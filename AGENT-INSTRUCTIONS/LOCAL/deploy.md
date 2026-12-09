@@ -1,0 +1,1 @@
+The finished toy is served as a static site from the repository root by the user's push, with GitHub Pages enabled on `main`. A phase's acceptance is its gates and the browser load check against the local static server.

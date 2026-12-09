@@ -1,0 +1,1 @@
+No reference element exists yet. The starting page renders a canvas, HUD counters for tick, bodies, particles and constraints, and Pause and Reset buttons. Those elements sit pending the user's acceptance in a UI check, and no later phase cites them as an accepted reference.
