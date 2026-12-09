@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics playground</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="hud">
+  <span class="counter">tick <output id="counter-tick">0</output></span>
+  <span class="counter">bodies <output id="counter-bodies">0</output></span>
+  <span class="counter">particles <output id="counter-particles">0</output></span>
+  <span class="counter">constraints <output id="counter-constraints">0</output></span>
+  <button id="pause-button" type="button">Pause</button>
+  <button id="reset-button" type="button">Reset</button>
+</header>
+<main class="stage">
+  <canvas id="scene" aria-label="Physics playground canvas"></canvas>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
