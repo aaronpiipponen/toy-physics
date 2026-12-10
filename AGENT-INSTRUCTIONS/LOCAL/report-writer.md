@@ -1,1 +1,1 @@
-Not applicable: the toy raytracer has no experiment reports.
+Not applicable: the physics playground has no experiment reports.

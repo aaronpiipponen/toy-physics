@@ -1,1 +1,1 @@
-The toy raytracer adds no examples to the shared style guide.
+The physics playground adds no examples to the shared style guide.

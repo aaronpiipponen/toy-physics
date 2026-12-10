@@ -1,1 +1,1 @@
-The comment writer works in `src/`.
+The comment writer works in `js/`.

@@ -1,1 +1,1 @@
-Not applicable: the toy raytracer has no documentation set beyond `README.md`.
+Not applicable: the physics playground has no documentation set beyond `README.md`.

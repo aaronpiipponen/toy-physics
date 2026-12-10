@@ -1,4 +1,4 @@
-The toy raytracer has no documentation checker, charts, captures or published pages. It renders an
+The physics playground has no documentation checker, charts, captures or published pages. It renders an
 SVG to a PNG, which the diagram rules and the logo guide need, and checks SVG syntax.
 
 ```bash
