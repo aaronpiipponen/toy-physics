@@ -23,7 +23,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 
 ## Rigid bodies and collision
 
-15. Rigid bodies include circles and convex polygons, and each body carries an angle and an angular velocity.
+15. Rigid bodies include circles and convex polygons, and each body carries an angle and an angular velocity. The starting page's falling circles are rigid bodies from this section onward: there is one body step, and every body in the world integrates and collides as a rigid body.
 16. Mass and inertia come from a body shape and its density.
 17. Rigid bodies integrate in fixed ticks under gravity and damping from world settings.
 18. A spatial hash broadphase rebuilds on each step and reports candidate pairs for narrowphase testing.
