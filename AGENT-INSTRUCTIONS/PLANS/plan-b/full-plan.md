@@ -1,7 +1,7 @@
 # Rigid Bodies and Collision Plan
 
 > **Status:** scoped forward plan on branch `plan-b`.
-> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase and the impulse solver (`docs/requirements.md` items 15 to 28).
+> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver, and the stress preset (`docs/requirements.md` items 15 to 28, and item 57).
 > **Out of scope:** cloth and soft bodies (the cloth plan); drag tools and camera (the interaction plan); scenarios and replay (the scenarios plan); performance polish (the polish plan).
 > **Target:** a static playground in which rigid bodies collide, stack and sleep in fixed ticks.
 >
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|---|
 | B1 | Rigid bodies in the step core | active | standard | - | `phases/B1-rigid-bodies-in-the-step-core.md` | rigid circles integrate and rest on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs and contacts come from the hash and SAT | gates green |
-| B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse and stacks settle | gates green |
+| B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle, and a stress preset builds 2,000 bodies through the maker | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: add a body, toggle trails, run a preset, counter moves, reset reproduces the opening state, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
@@ -44,7 +44,7 @@ A spatial hash rebuilt each step, SAT narrowphase for polygon and circle pairs, 
 
 ### B3 - Impulse solver, friction and stacks
 
-The impulse solver, per-material-pair friction and restitution, sleeping bodies, and stacks that settle and hold.
+The impulse solver, per-material-pair friction and restitution, sleeping bodies, and stacks that settle and hold. A `Stress` preset builds 2,000 seeded rigid circles through `makeRigidCircle`.
 
 ## Cleanup
 

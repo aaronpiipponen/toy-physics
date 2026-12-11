@@ -11,7 +11,7 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| E1 | Performance counts and the stress preset | active | standard | - | `phases/E1-performance-counts-and-the-stress-preset.md` | the step counter reports step time and the stress preset builds 2,000 bodies | gates green, browser load reports frame rate beside the step counter |
+| E1 | Performance counts | active | standard | - | `phases/E1-performance-counts-and-the-stress-preset.md` | the step counter reports step time | gates green, browser load reports frame rate beside the step counter |
 | E2 | Responsive layout and keyboard access | planned | standard | E1 | - | the layout holds at phone width and every tool has a keyboard equivalent | gates green |
 | E3 | Documentation and release polish | planned | standard | E2 | - | the docs pages match the playground and the final browser check passes | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
@@ -25,8 +25,8 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 ## Binding design rules
 
 - Shared files for this plan are the counters in `js/render.js`, `style.css` and `index.html`.
-- This plan carries no engineered conflict. It consumes the spatial hash from the rigid-body plan as landed.
-- The stress preset uses the rigid-body maker from the rigid-body plan as landed. E1 is detailed only after that maker exists.
+- This plan carries no engineered conflict.
+- E1 reads only `world.stats`; it needs no other plan's code and is completable on this plan's branch in any run order.
 
 ## Starting state
 
@@ -34,9 +34,9 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Scoped phases
 
-### E1 - Performance counts and the stress preset
+### E1 - Performance counts
 
-`world.stats` with `{ stepMs }`, a `recordStepMs(world, ms)` helper in `js/world.js`, a `step` counter in the HUD, and a `Stress` preset with 2,000 seeded rigid circles.
+`world.stats` with `{ stepMs }`, a `recordStepMs(world, ms)` helper in `js/world.js`, and a `step` counter in the HUD.
 
 ### E2 - Responsive layout and keyboard access
 
@@ -52,4 +52,4 @@ The plan ends with the cleanup stage: `SV` surveys the counters, the stylesheet,
 
 ## Carry-overs
 
-- E1 is detailed only after the rigid-body plan maker exists, and the stress preset adds bodies through that maker as landed. The spatial hash arrives from the rigid-body plan as landed and this plan consumes it with no second broadphase.
+- E1 is completable on this plan's branch in any run order: the counters read `world.stats` only and need no other plan's code. The stress preset lives in the rigid-body plan, which owns the maker.
