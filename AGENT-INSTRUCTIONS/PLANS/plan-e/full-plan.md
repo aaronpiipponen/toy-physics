@@ -1,7 +1,7 @@
 # Performance and Polish Plan
 
 > **Status:** scoped forward plan on branch `plan-e`.
-> **Scope:** performance at thousands of bodies, accessibility, documentation and release polish (`docs/requirements.md` items 57 to 70).
+> **Scope:** performance at thousands of bodies, accessibility, interface presentation and polish, documentation and release polish (`docs/requirements.md` items 57 to 71, plus the presentation clauses of items 35 and 38). Plan-e owns how the UI looks and communicates — panel grouping and layout, visible control state, and item 71 polish — and replaces plan-c's interim bare panel.
 > **Out of scope:** cloth physics (the cloth plan); rigid collision internals (the rigid-body plan); drag tools and camera (the interaction plan); scenarios and replay (the scenarios plan).
 > **Target:** a static playground that stays interactive at thousands of bodies and holds its layout and access at phone width.
 >

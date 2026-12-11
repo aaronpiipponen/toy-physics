@@ -1,7 +1,7 @@
 # Interaction and Presentation Plan
 
 > **Status:** scoped forward plan on branch `plan-c`.
-> **Scope:** interaction and presentation: canvas rendering, pointer drag, tools, camera, trails, toggles and keyboard control (`docs/requirements.md` items 29 to 42).
+> **Scope:** interaction mechanics: canvas rendering, pointer drag, tools, camera, trails, toggles and keyboard control (`docs/requirements.md` items 29 to 42). A plain functional panel may be included solely to operate and test these mechanics; presentation requirements (panel grouping and layout, visible control state, and item 71 polish) belong to plan-e and do not apply to plan-c's interim panel, which plan-e replaces.
 > **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance and accessibility polish (the polish plan).
 > **Target:** a static playground a user operates by mouse, touch and keyboard at phone and desktop sizes.
 >
