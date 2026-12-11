@@ -70,3 +70,10 @@ allow = ["*"]
 
 [external.renders]
 allow = ["/tmp/opencode/*.png", "/tmp/opencode/pages-proof*"]
+
+# Judge verdict files a product judge writes itself, stamped with its model.
+[write.verdicts]
+allow = ["/tmp/opencode/judge-verdicts*/*"]
+
+[external.verdicts]
+allow = ["/tmp/opencode/judge-verdicts*/*"]
