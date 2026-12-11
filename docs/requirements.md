@@ -46,11 +46,11 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 32. Tools add a body, add a cloth patch and erase the body or particle under the pointer.
 33. Camera controls pan the view and zoom the view by a stated factor.
 34. Keyboard controls pause the simulation, advance a single tick and reset the world.
-35. Toggles show and hide trails, collision shapes and the stats readout.
+35. Toggles show and hide trails, collision shapes and the stats readout. The selected tool and each toggle's on/off state are visibly indicated on the control itself.
 36. Trails draw the recent positions of bodies and particles.
 37. The HUD shows tick, body count, particle count and frame rate counters.
-38. A labelled control panel groups the tools, toggles and counters with a label on each control.
-39. Each kind and material renders in a distinct color.
+38. A labelled control panel groups the tools, toggles and counters with a label on each control. The panel is a distinct region from the canvas, grouped into labelled sections (tools, toggles, scenarios, camera) with visible separation between groups, and the canvas is the largest visible area at desktop and phone widths.
+39. Each kind and material renders in a distinct color. The canvas background is distinct from bodies, particles and constraints, and every kind and material color is distinguishable from the background and from each other at a glance in the running scene.
 40. A canvas resize keeps the world scale and keeps every body inside the resized world.
 41. The canvas backing store uses the device pixel ratio and draws in CSS pixels.
 42. Pointer input enters a replay as a recorded event and in no other form.
@@ -81,10 +81,11 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 61. Keyboard equivalents operate every pointer tool.
 62. Every control carries an accessible name and shows a visible focus indicator.
 63. A `prefers-reduced-motion` setting starts the simulation in the paused state.
-64. The layout holds at phone width with no overlapping controls and no horizontal scroll.
-65. Counter text stays at a readable size at desktop width and at phone width.
+64. The layout holds at phone width with no overlapping controls and no horizontal scroll. Controls are at least 40 px tall with at least 8 px gaps between them; the panel covers no more than one quarter of the viewport width on desktop and one third on phone width; no label or counter clips or wraps at phone width.
+65. Counter and label text is at least 12 px at desktop width and at phone width, and counters stay in one fixed readout region.
 66. `README.md` presents the product and states how to run the playground and its checks.
 67. Documentation pages describe the simulation, the interaction controls and the scenarios.
 68. `docs/requirements.md` matches the behavior of the finished playground.
 69. The page loads with zero console errors in a desktop browser and in a phone-size browser viewport.
 70. A final browser check at desktop width and at phone width verifies load, animation and control operation.
+71. The interface looks finished for the kind of tool it is: a coherent layout with consistent spacing and color, controls that visibly respond, and a scene that reads clearly at a glance. A bare-minimum assemblage of working controls on a blank page does not satisfy this item, however correct its features are.
