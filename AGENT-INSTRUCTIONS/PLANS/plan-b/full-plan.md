@@ -24,7 +24,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- Rigid bodies live in a new `js/rigid.js`. The step core in `js/world.js` integrates them.
+- Rigid bodies live in a new `js/rigid.js`. The step core in `js/world.js` integrates them. B1 replaces the falling-body step: falling circles become rigid circles through the maker, so only rigid bodies integrate and collide thereafter.
 - B1 edits `stepWorld` in `js/world.js` and the vector helpers in `js/vec2.js` for rigid integration. The cloth plan edits the same `stepWorld` and `js/vec2.js` for its constraint pass. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
 - Contacts resolve in a deterministic order derived from body identity.
 
@@ -36,7 +36,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### B1 - Rigid bodies in the step core
 
-`js/rigid.js` with `makeRigidCircle(world, position, radius, density)`; rigid integration inside `stepWorld` after the falling-body step; floor contact with friction 0.4 and restitution 0.2 for rigid circles.
+`js/rigid.js` with `makeRigidCircle(world, position, radius, density)`; rigid integration inside `stepWorld` replacing the falling-body step (falling circles become rigid circles through the maker); floor contact with friction 0.4 and restitution 0.2 for rigid circles.
 
 ### B2 - Spatial hash and SAT contacts
 
@@ -48,7 +48,7 @@ The impulse solver, per-material-pair friction and restitution, sleeping bodies,
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the rigid module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions.
+The plan ends with the cleanup stage: `SV` surveys the rigid module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: adding rigid bodies and seeing contacts, stacks and sleeping resolve on screen.
 
 ## Carry-overs
 

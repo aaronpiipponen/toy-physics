@@ -48,7 +48,7 @@ Trails from recent positions, toggles for trails, collision shapes and stats, an
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the interaction module, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions.
+The plan ends with the cleanup stage: `SV` surveys the interaction module, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's state and effect.
 
 ## Carry-overs
 

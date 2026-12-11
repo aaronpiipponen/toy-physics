@@ -48,7 +48,7 @@ Keyboard equivalents for the pointer tools, accessible names and a visible focus
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the counters, the stylesheet, the panel, the keyboard access path and the docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser checks at desktop width and at phone width and the user's acceptance of them. These rows are never detailed; the `cleanup` skill holds the instructions.
+The plan ends with the cleanup stage: `SV` surveys the counters, the stylesheet, the panel, the keyboard access path and the docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser checks at desktop width and at phone width and the user's acceptance of them. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: finished presentation at desktop and phone widths — panel grouping, visible control states, counter readability, and overall polish (item 71).
 
 ## Carry-overs
 

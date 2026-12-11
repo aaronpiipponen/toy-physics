@@ -48,7 +48,7 @@ Breakable constraints past a stretch limit, runtime pin and unpin for every part
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions.
+The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: dragging, pinning and releasing cloth and soft bodies at pointer and touch, and seeing them respond.
 
 ## Carry-overs
 

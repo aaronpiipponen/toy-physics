@@ -48,7 +48,7 @@ Replay from seed plus recorded events, identical positions at a tick, and per-sc
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the scenarios module, the serialization seam, the preset panel and the replay path, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions.
+The plan ends with the cleanup stage: `SV` surveys the scenarios module, the serialization seam, the preset panel and the replay path, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: switching presets and saving, loading, exporting and replaying scenarios through the panel, and seeing the rebuilt scene.
 
 ## Carry-overs
 
