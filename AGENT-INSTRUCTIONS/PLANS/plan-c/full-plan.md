@@ -1,7 +1,7 @@
-# Interaction and Presentation Plan
+# Interaction Plan
 
 > **Status:** scoped forward plan on branch `plan-c`.
-> **Scope:** interaction mechanics: canvas rendering, pointer drag, tools, camera, trails, toggles and keyboard control (`docs/requirements.md` items 29 to 42). A plain functional panel may be included solely to operate and test these mechanics; presentation requirements (panel grouping and layout, visible control state, and item 71 polish) belong to plan-e and do not apply to plan-c's interim panel, which plan-e replaces.
+> **Scope:** interaction mechanics: canvas rendering, pointer drag, tools, camera, trails, toggles and keyboard control (`docs/requirements.md` items 29 to 42). The panel is a bare functional panel with no grouped sections, no visible selected-tool or toggle state and no item 71 polish. It exists solely to operate and test these mechanics. Presentation requirements (panel grouping and layout, visible control state, and item 71 polish) belong to plan-e, and plan-e replaces the interim panel.
 > **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance and accessibility polish (the polish plan).
 > **Target:** a static playground a user operates by mouse, touch and keyboard at phone and desktop sizes.
 >
@@ -48,7 +48,7 @@ Trails from recent positions, toggles for trails, collision shapes and stats, an
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the interaction module, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's state and effect.
+The plan ends with the cleanup stage: `SV` surveys the interaction module, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's effect. The visible control state belongs to plan-e's user test.
 
 ## Carry-overs
 
