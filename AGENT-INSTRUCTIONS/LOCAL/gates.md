@@ -26,7 +26,7 @@ This project has no experiments.
 | Browser load     | The page, a `js/` module, the stylesheet or the server changed          |
 | Agent generation | `instructions/SUBAGENTS/**`, agent model assignment or generator behavior changed |
 
-Browser-load gate: serve the root with `python3 serve.py`, open the page, confirm the counters move, confirm zero console errors, and look at a screenshot at desktop width and at phone width.
+Browser-load gate: serve the root on the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json` with `python3 serve.py --port <port>`, open the page, confirm the counters move, confirm zero console errors, and look at a screenshot at desktop width and at phone width.
 
 Agent-generation gate: stamp the agents in a scratch copy first, then compare.
 
