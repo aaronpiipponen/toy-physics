@@ -28,6 +28,8 @@ This project has no experiments.
 
 Browser-load gate: serve the root on the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json` with `python3 serve.py --port <port>`, open the page, confirm the counters move, confirm zero console errors, and look at a screenshot at desktop width and at phone width.
 
+The page server on this half's port is a shared resource. Take `toy-physics-serve` before you start `python3 serve.py --port <port>`, and stop only the server process you started in this session, by the PID your own `serve.py` command returned, while you hold the lock. Never stop, kill or restart a listener you did not start. Never kill by port, by process name or with `pkill`, even when the page does not answer or a server looks stale. If the page is not served when you need it, take the lock and start your own server.
+
 Agent-generation gate: stamp the agents in a scratch copy first, then compare.
 
 ```bash
