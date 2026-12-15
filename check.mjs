@@ -1,4 +1,5 @@
 // Headless deterministic check for the opening world state.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./js/world.js";
 import { MAX_CATCHUP_TICKS, advanceClock, recordStepMs } from "./js/clock.js";
@@ -81,5 +82,23 @@ if (stats.stepMs !== 1 || stats.samples.length !== 60) {
 recordStepMs(stats, 61);
 if (stats.samples.length !== 60 || Math.abs(stats.stepMs - 2) > 1e-9) {
   throw new Error(`rolling mean after dropping a sample is ${stats.stepMs}, expected 2`);
+}
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+let controlCount = 0;
+for (const match of html.matchAll(/<(button|select|input)\b([^>]*)>/g)) {
+  controlCount += 1;
+  const [, tag, attributes] = match;
+  const label = attributes.match(/aria-label\s*=\s*"([^"]*)"/)?.[1]?.trim() ?? "";
+  if (label) continue;
+  if (tag === "button") {
+    const textStart = match.index + match[0].length;
+    const textEnd = html.indexOf("</button>", textStart);
+    const text = textEnd === -1 ? "" : html.slice(textStart, textEnd).trim();
+    if (text) continue;
+  }
+  throw new Error(`control ${tag} has no accessible name`);
+}
+if (controlCount === 0) {
+  throw new Error("accessible name check found no control");
 }
 console.log("ok");

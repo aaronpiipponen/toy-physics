@@ -10,7 +10,8 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
-  let paused = false;
+  let paused = hooks.initialPaused;
+  if (paused) pauseButton.textContent = "Play";
   pauseButton.addEventListener("click", () => {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";
