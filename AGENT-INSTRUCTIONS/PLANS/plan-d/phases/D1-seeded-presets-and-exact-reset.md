@@ -76,7 +76,7 @@
    - Exact reset on a non-opening preset: build `Cloth Drape` in a fresh world, snapshot it, step that world 120 ticks with `stepWorld`, then build `Cloth Drape` again in a fresh `createWorld(SEED, 960, 540)` and throw unless the snapshot equals the tick zero snapshot. Stepping is the reset simulation; `main.js` performs the same fresh build on Reset in the browser.
    - The existing 600 tick opening determinism block after the preset block stays as it is.
 4. `AGENT-INSTRUCTIONS/LOCAL/project.md` - add `js/scenarios.js` (the seeded preset builds) to the repository map list, beside the other `js/` modules. This is the map entry D1r deferred to this phase.
-5. Docs - no page under `docs/` changes. `docs/requirements.md` items 43, 44, 53 and 55 already state the presets, exact reset, the preset on page load and the headless double-build check. `docs/scenarios.md` lands with D3. `README.md` names no module list and states no panel element.
+5. Docs - in `docs/requirements.md`, correct item 44 to read "Reset rebuilds the selected preset and reproduces its tick zero positions exactly." (the Reset target is the stored selected preset, not only the opening preset). Items 43, 53 and 55 already state the presets, the preset on page load and the headless double-build check. `docs/scenarios.md` lands with D3. `README.md` names no module list and states no panel element. No other page under `docs/` changes.
 
 **Callers / wiring to update:**
 - `js/main.js` - no edit. `buildPreset` finds each new name in `PRESETS`, and `PRESETS[0]` stays `Opening`, so the stored initial preset and the selected option agree.
@@ -92,6 +92,7 @@
 - `index.html` - changed: five options added to `#preset-select`.
 - `check.mjs` - changed: every-preset double-build check, `Stress` count, exact-reset assertion.
 - `AGENT-INSTRUCTIONS/LOCAL/project.md` - changed: repository map gains the `js/scenarios.js` entry.
+- `docs/requirements.md` - changed: item 44 states Reset rebuilds the selected preset.
 - Adds: nothing
 <!-- touched-files:end -->
 
@@ -125,7 +126,7 @@
 - [ ] Browser load confirms every preset switches, counters follow, zero console errors, no overflow at desktop or phone width.
 - [ ] Test budget respected (REPO-RULES §3a). The receipt reports functions added and deleted (zero and zero for this phase).
 - [ ] Fast phase gate and the browser load conditional gate pass. Slow gates: none.
-- [ ] Named docs pages: none under `docs/` require an edit, the repository map gains `js/scenarios.js`, and no page refers to a plan.
+- [ ] Named docs pages: `docs/requirements.md` item 44 corrected, the repository map gains `js/scenarios.js`, and no page refers to a plan.
 - [ ] Safety commit on branch `plan-d` with a revision-bound verification receipt.
 - [ ] On passing evidence: compress this file into `phases/done/D1-seeded-presets-and-exact-reset.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
 

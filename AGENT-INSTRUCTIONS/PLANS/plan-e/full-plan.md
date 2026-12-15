@@ -13,8 +13,8 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | E1 | Performance counts | done | standard | - | `phases/done/E1-performance-counts-and-the-stress-preset.md` | the HUD reports step time and frame rate, and fixed ticks follow elapsed time under a named catch-up cap | gates green, browser load reports frame rate beside the step counter |
-| E2 | Responsive layout and accessibility | active | standard | E1 | `phases/E2-responsive-layout-and-accessibility.md` | the page holds at phone width, every control has an accessible name and a visible focus, and reduced motion starts paused | gates green |
-| E4 | Grouped panel and visible control states | planned | standard | E2 | - | the panel is one labelled region, grouped into labelled sections, with the selected tool and each toggle state visible on the control | gates green |
+| E2 | Responsive layout and accessibility | done | standard | E1 | `phases/done/E2-responsive-layout-and-accessibility.md` | the page holds at phone width, every control has an accessible name and a visible focus, and reduced motion starts paused | gates green |
+| E4 | Grouped panel and visible control states | active | standard | E2 | `phases/E4-grouped-panel-and-visible-control-states.md` | the panel is one labelled region, grouped into labelled sections, with the selected tool and each toggle state visible on the control | gates green |
 | E5 | Finished presentation at desktop and phone width | planned | standard | E4 | - | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | planned | standard | E5 | - | the README presents the playground and the page loads with zero console errors at both widths | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
