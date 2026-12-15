@@ -8,7 +8,8 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId, position, previous: { ...position }, pinned: row === 0 };
+      world.nextId += 1;
       world.particles.push(particle);
       grid[row].push(particle);
     }

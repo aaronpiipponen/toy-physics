@@ -24,6 +24,9 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    grab: null,
+    recordedEvents: [],
+    nextId: 1,
   };
   createOpeningState(world);
   return world;
@@ -86,10 +89,26 @@ function collideBodies(world) {
   }
 }
 
+/** Pull the grabbed target toward the grab point for one substep. */
+function pullGrab(world) {
+  if (!world.grab) return;
+  const { target, point } = world.grab;
+  if (target.pinned) return;
+  if (world.particles.includes(target)) {
+    target.position.x += (point.x - target.position.x) * 0.25;
+    target.position.y += (point.y - target.position.y) * 0.25;
+    target.previous = { x: target.position.x, y: target.position.y };
+  } else {
+    target.velocity.x = (point.x - target.position.x) * 4;
+    target.velocity.y = (point.y - target.position.y) * 4;
+  }
+}
+
 /** Advance the world by exactly one fixed tick. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
+    pullGrab(world);
     integrateParticles(world, dt);
     stepFallingBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);

@@ -2,7 +2,11 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import "./js/bodies.js";
+import { bodyOutline } from "./js/bodies.js";
+import { nearestGrabbable, outlineContains } from "./js/interaction.js";
+import { recordEvent } from "./js/events.js";
+import { KIND_COLORS } from "./js/render.js";
+import { distance } from "./js/vec2.js";
 
 function snapshot(world) {
   return {
@@ -34,4 +38,63 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+// Outline containment for a hand-built convex polygon and for a body outline.
+{
+  const square = { kind: "polygon", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }] };
+  if (!outlineContains(square, { x: 5, y: 5 })) throw new Error("polygon outline does not contain its center");
+  if (outlineContains(square, { x: 15, y: 5 })) throw new Error("polygon outline contains an outside point");
+  const world = createWorld(SEED, 960, 540);
+  const outline = bodyOutline(world.bodies[0]);
+  if (!outlineContains(outline, world.bodies[0].position)) throw new Error("body outline does not contain its center");
+  if (outlineContains(outline, { x: outline.center.x + 100, y: outline.center.y })) {
+    throw new Error("body outline contains a point 100 pixels away");
+  }
+}
+
+// Grab lookup prefers an unpinned particle, then a containing body, then null.
+{
+  const world = createWorld(SEED, 960, 540);
+  const atBody = nearestGrabbable(world, { x: 200, y: 80 });
+  if (!atBody || !world.particles.includes(atBody)) throw new Error("nearest grabbable does not prefer the nearby particle");
+  const isolated = world.bodies.find((body) =>
+    world.particles.every((particle) => particle.pinned || distance(particle.position, body.position) > 24));
+  if (!isolated) throw new Error("no body is isolated from unpinned particles");
+  if (nearestGrabbable(world, { ...isolated.position }) !== isolated) {
+    throw new Error("nearest grabbable does not return the isolated body");
+  }
+  if (nearestGrabbable(world, { x: 480, y: 270 }) !== null) throw new Error("nearest grabbable returns a target in empty space");
+}
+
+// A recorded grab, move and release pull a body toward the point without placing it there.
+{
+  const world = createWorld(SEED, 960, 540);
+  const body = world.bodies[0];
+  const point = { x: body.position.x + 100, y: body.position.y + 60 };
+  const grabDistance = distance(body.position, point);
+  recordEvent(world, { type: "grab", targetId: body.id, point });
+  recordEvent(world, { type: "move", point });
+  for (let tick = 0; tick < 60; tick += 1) stepWorld(world);
+  if (!(distance(body.position, point) < grabDistance)) throw new Error("grabbed body does not move toward the point");
+  if (body.position.x === point.x && body.position.y === point.y) throw new Error("grabbed body lands on the point");
+  if (!world.grab) throw new Error("grab is missing after move");
+  recordEvent(world, { type: "release" });
+  if (world.grab) throw new Error("grab survives release");
+  if (world.recordedEvents.length !== 3) throw new Error("recorded events do not hold the grab sequence");
+  if (world.recordedEvents.map((event) => event.type).join(",") !== "grab,move,release") {
+    throw new Error("recorded events are out of order");
+  }
+  if (world.recordedEvents.some((event) => typeof event.tick !== "number")) {
+    throw new Error("a recorded event carries no tick");
+  }
+}
+
+// Kind colors differ from each other and from body, background and floor colors.
+{
+  const colors = Object.values(KIND_COLORS);
+  if (new Set(colors).size !== colors.length) throw new Error("kind colors are not pairwise different");
+  for (const forbidden of ["#ececf2", "#232434", "#4a4c6b"]) {
+    if (colors.includes(forbidden)) throw new Error(`a kind color equals ${forbidden}`);
+  }
+}
+
 console.log("ok");
