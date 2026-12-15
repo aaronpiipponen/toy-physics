@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/E1-performance-counts-and-the-stress-preset.md`, then start E1's implementer.
+E1 implementer running; on its receipt spawn REVIEW AND ADVANCE advancer, then acceptance-check next phase.
 
 ## Current state
 
-The plan is scoped, and the initial active phase E1 is detailed in `phases/E1-performance-counts-and-the-stress-preset.md`. No code is implemented yet.
+E1 acceptance check passed (scoped clock/counters, no timing assertions, test cap respected). Implementer started.
 
 ## Learned rules
