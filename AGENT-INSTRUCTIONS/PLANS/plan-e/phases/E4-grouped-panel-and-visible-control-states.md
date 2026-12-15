@@ -1,68 +1,78 @@
 ## Phase E4 - Grouped panel and visible control states
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** E2 (`phases/done/E2-responsive-layout-and-accessibility.md`).
+**Scope:** the grouped-panel clauses of `docs/requirements.md` items 35, 38, 64 and 65. The control panel becomes one labelled region distinct from the canvas, its contents grouped into labelled sections with visible separation, every control at least 40px tall with at least 8px gaps, the panel no more than one quarter of the viewport width at desktop width and no more than one third at phone width, no label or counter clipping or wrapping at phone width, a control carrying `aria-pressed="true"` visibly indicated on the control itself, and counter and label text at least 12px with the counters in the one readout section. E2 already owns the page-level phone-width clauses of item 64 and the accessible name, focus and reduced-motion clauses of items 62 and 63.
+**Gate level:** standard - a bounded presentation change to the page layout and control styling, with no durable state, config, security seam or simulation change. The fast gate and the browser load gate at desktop and phone width bound the risk.
+**Simplicity statement:** this phase adds no control and no behaviour. It groups the controls and counters the page already has into labelled sections, lays the panel out as a side column, and styles every control and pressed state by element and attribute selector, so controls added by other parts of the playground take the same look without further rules. It does not add sections for tools, toggles, scenarios or camera controls, because no such control exists on this branch; the generic `section.panel-group` and element rules cover them when they arrive. It does not handle finished presentation polish (E5) or README prose (E3). Nothing is clipped or overflow-hidden to make a measurement pass; a counter that cannot fit is reported with its measurement.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `index.html:10-19` - `header.hud` holds the six counter spans (`tick`, `step`, `fps`, `bodies`, `particles`, `constraints`) and the Pause and Reset buttons as direct children. No `section.panel-group` exists on this branch, and no control carries `aria-pressed`. The four groups named in `full-plan.md` (tools, toggles, scenarios, camera) arrive with other plans' controls at merge, so this phase styles by selector and groups only what exists.
+- `style.css:12-26` - `body` is a column flex and `.hud` is a wrapping row across the top (gap `8px 16px`, padding `10px 14px`); the canvas stage takes the remaining height. `style.css:28-30` sets `.counter` at 15px. `style.css:36-44` is the one `button` rule (padding `6px 14px`, border `1px solid #4a4c6b`, radius `6px`, background `#2e3045`) and the reference element for every control. `style.css:46-51` carries the generalized `:focus-visible` rule from E2. No media query exists.
+- `js/app.js:4` - `mountApp(document, hooks)` looks up the six counters and both buttons by id, starts `paused` from `hooks.initialPaused`, writes `Play` or `Pause` as the Pause button text, and calls `hooks.onTogglePause(paused)` on click. No code sets `aria-pressed`.
+- `js/main.js:18-29` - reads `prefers-reduced-motion` once, passes `initialPaused`, and sizes the canvas from its bounding rect on load and resize, so a layout change needs no frame-loop change.
+- `check.mjs:86-103` - the E2 accessible-name assertion scans opening `button`, `select` and `input` tags in `index.html`. Group sections and headings are not controls and do not affect it.
+- `docs/requirements.md:49,52,84,85` - items 35, 38, 64 and 65 as scoped above. `README.md` names no layout, grouping or control-state behaviour, so nothing in it goes stale. `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` names no accepted reference element; the existing `button` rule in `style.css` is the reference element for control appearance.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `index.html`, `style.css`, `js/app.js`, `js/main.js` and `check.mjs` - the signatures and rules above.
+- `docs/requirements.md` items 35, 38, 64 and 65, and `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md`.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `index.html`, `header.hud` - add `aria-label="Playground controls"` to the header. Wrap the six counter spans, unchanged in class, ids and text, in `<section class="panel-group" data-group="readout" aria-label="Counters">` whose first child is `<h2 class="panel-group-label">Counters</h2>`. Wrap the Pause and Reset buttons, unchanged in id, type and text, in `<section class="panel-group" data-group="controls" aria-label="Simulation controls">` whose first child is `<h2 class="panel-group-label">Simulation</h2>`. No other markup changes. No section is created for a control kind that does not exist on this branch.
+2. `js/app.js`, `mountApp` - directly after the initial `Play` label is set (line 14), add `pauseButton.setAttribute("aria-pressed", String(paused));`, and inside the Pause click listener directly after `paused = !paused;` add the same line. Nothing else changes: the button text flip and `hooks.onTogglePause(paused)` stay as they are, and Reset never touches pressed state.
+3. `style.css`, `body` - change `flex-direction: column` to `flex-direction: row`, so the header is a side panel and `.stage` takes the remaining width.
+4. `style.css`, `.hud` - replace the wrapping-row declarations with a column: `flex-direction: column`, `align-items: stretch`, `gap: 8px`, `width: 25vw`, `max-width: 240px`, `padding: 10px 14px`, `border-right: 1px solid #4a4c6b`, and `overflow-y: auto` so a panel taller than a short viewport scrolls inside its own region instead of pushing the canvas. Keep the existing padding values.
+5. `style.css`, after `.hud` - add `.panel-group { display: flex; flex-direction: column; gap: 8px; }`, `.panel-group + .panel-group { margin-top: 8px; padding-top: 10px; border-top: 1px solid #4a4c6b; }` for visible separation between groups, and `.panel-group-label { margin: 0; font-size: 12px; font-weight: 600; color: #a3a4b8; }`. The label copies the counter text conventions at the 12px floor.
+6. `style.css`, `.counter` - keep `font-size: 15px` and add `white-space: nowrap`, so a counter never wraps onto a second line inside the narrow panel.
+7. `style.css`, after the `button` rule - add one element rule `button, select, input { font: inherit; min-height: 40px; }` so every control kind is at least 40px tall and inherits the page font. Add `[aria-pressed="true"] { background: #5a1e9c; border-color: #a98ae0; }` so a pressed control reads differently from an unpressed one on the control itself, by attribute selector for every element kind. The existing `button` colours, the `:focus-visible` rule from E2 and all counter ids stay untouched.
+8. `style.css`, `.stage` - add `min-width: 0` beside the existing `flex: 1` and `min-height: 0`, so the canvas stage shrinks beside the panel instead of forcing the row wider than the viewport.
+9. `style.css`, end of file - add `@media (max-width: 600px) { .hud { width: 33vw; padding: 10px 8px; } .counter { font-size: 12px; } }`. At 390px the panel is 33vw (about 129px) and the counters drop to the 12px floor; every other rule is unchanged at phone width.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/app.js` `mountApp` is the sole caller of `getElementById` for the counter and button ids; step 1 keeps every id, so no caller changes. `js/main.js` needs no change: it passes `initialPaused` and sizes the canvas from its rect, which the row layout supplies.
+- `index.html`, `js/app.js` and `style.css` are edited in parallel by other parts of the playground; those overlaps are resolved at merge. Controls those parts add inside `header.hud` take the element, group and pressed-state rules above without further styling steps.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. Retained records: none.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `index.html` - changed: labelled panel region with the readout and controls group sections and visible group labels.
+- `js/app.js` - changed: `aria-pressed` set on the Pause button at mount and on each toggle.
+- `style.css` - changed: side-panel row layout, panel width fractions, group separation and labels, 40px control height, pressed-state rule, nowrap counters, phone-width media rule.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- No build step, backend, dependency or external asset, and no absolute asset path.
+- No new control, tool, toggle, scenario or camera section for a control that does not exist on this branch, and no behaviour change: simulation, reset, pause toggling and reduced-motion start act exactly as after E2.
+- No clipping, hidden overflow or text shrink below 12px to make a phone-width measurement pass. `.hud` scrolls vertically inside its own region only.
+- Presentation applies by selector (`section.panel-group`, `[aria-pressed="true"]`, `button`/`select`/`input`), never by naming another part's control id.
+- Permanent comments never name a plan or a phase.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none. Zero new test functions and no adapted test: `check.mjs` has no test functions, its E2 accessible-name assertion still covers every control after step 1, and the layout and pressed-state behaviour is proven by the browser measurements in the acceptance test, which a headless script cannot observe.
+- Fast gate: `node check.mjs`, `node --check` once per `js/` file, `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gate: browser load, because the page, a `js/` module and the stylesheet change. Desktop width 960 by 540 and phone width 390 by 844, under the `toy-physics-serve` lock, stopping only the server this session started, by its own PID.
+- Slow gate: none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- Executor: agent.
+- Run `node check.mjs` and confirm it prints `ok`.
+- Serve the root with `python3 serve.py --port <port from AGENT-INSTRUCTIONS/LOCAL/user-test.json>` under the `toy-physics-serve` lock. At 960 by 540 and at 390 by 844, confirm the page loads with zero console errors and the counters move; measure and report: the documented element's bounding width is at most 25% of the viewport width at desktop width and at most 33% at phone width, and the canvas stage is wider than the panel at both widths; every `button`, `select` and `input` bounding height is at least 40px, and the vertical gap between successive controls in a group is at least 8px; every counter and group label computes a font size of at least 12px, has no wrapped second line (its height stays within one line at its font size), and its bounding box lies within the panel's bounding box with nothing clipped; no two header controls or counters overlap; and `document.documentElement.scrollWidth` does not exceed the viewport width.
+- Pressed-state proof at desktop width: load without reduced-motion emulation and confirm Pause computes no pressed background and carries `aria-pressed="false"`, then click Pause and confirm it carries `aria-pressed="true"` with background `rgb(90, 30, 156)` while Reset keeps `rgb(46, 48, 69)`; click again and confirm the pressed state clears. Reload with `prefers-reduced-motion: reduce` emulated and confirm the tick counter stays at `0`, the button reads `Play`, and it carries the pressed background from the start.
+- Save one screenshot at 960 by 540 and one at 390 by 844 and state what each shows.
 
 **Completion checklist (gate):**
-- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/E4-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Gate level requirements are satisfied.
+- [ ] The header is one labelled panel region distinct from the canvas, holding the counters in the readout section and Pause and Reset in the simulation section, each section with a visible label and visible separation between sections.
+- [ ] Panel width is at most one quarter of the viewport at 960 by 540 and at most one third at 390 by 844, measured, with the canvas the wider area at both widths.
+- [ ] Every control is at least 40px tall with at least 8px gaps, by element selector.
+- [ ] No label or counter clips or wraps at phone width, measured; counter and label text is at least 12px at both widths.
+- [ ] A control with `aria-pressed="true"` shows the pressed background on the control itself, proven for Pause in both toggle directions and on a reduced-motion start.
+- [ ] Named tests pass and the browser load carries zero console errors at both widths, with screenshots at both widths.
+- [ ] Test budget respected (REPO-RULES section 3a); the receipt reports functions added and deleted.
+- [ ] Safety commit on branch `plan-e` and a verification receipt.
 
-**Exit:** <observable end state>.
+**Exit:** the page reads as a labelled side panel grouped into labelled sections beside a larger canvas, every control is full-size with a gap and a visible pressed state, counters hold their one readout section without wrapping, and the layout holds at phone width with no horizontal scroll and no overlap.
