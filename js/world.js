@@ -22,7 +22,8 @@ export const GRAB_PULL_RATE = 12;
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
- * scenario, and a load or reset clears it.
+ * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
+ * as `js/events.js` describes.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -33,6 +34,7 @@ export function createWorld(seed, width, height) {
     height,
     nextId: 0,
     grab: null,
+    recordedEvents: [],
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],

@@ -3,6 +3,7 @@ import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
+import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
   return {
@@ -46,4 +47,19 @@ const constraintCount = grabbed.constraints.length;
 stepWorld(grabbed);
 if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
 if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
+const pinned = createWorld(SEED, 960, 540);
+const loose = pinned.particles.find((particle) => !particle.pinned);
+recordEvent(pinned, { type: "pin", targetId: loose.id });
+if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents[0].tick !== 0) {
+  throw new Error("pin event did not apply by id or was not recorded at its tick");
+}
+applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
+if (loose.pinned) throw new Error("unpin event did not apply by id");
+let unknownThrew = false;
+try {
+  applyEvent(pinned, { tick: 0, type: "unknown" });
+} catch (error) {
+  unknownThrew = error.message.startsWith("unknown event type");
+}
+if (!unknownThrew) throw new Error("an unknown event type did not throw");
 console.log("ok");
