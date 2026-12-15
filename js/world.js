@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepRigidBodies } from "./bodies.js";
+import { bodyOutline, makeFallingCircle, stepRigidBodies } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -74,15 +74,28 @@ function collideParticles(world) {
 /** Clamp bodies inside the world walls. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    const outline = bodyOutline(body);
+    let minX;
+    let maxX;
+    let lowest;
+    if (outline.kind === "circle") {
+      minX = outline.center.x - outline.radius;
+      maxX = outline.center.x + outline.radius;
+      lowest = outline.center.y + outline.radius;
+    } else {
+      minX = Math.min(...outline.points.map((point) => point.x));
+      maxX = Math.max(...outline.points.map((point) => point.x));
+      lowest = Math.max(...outline.points.map((point) => point.y));
+    }
+    if (minX < 0) {
+      body.position.x -= minX;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (maxX > world.width) {
+      body.position.x -= maxX - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (lowest > world.height) {
+      body.position.y -= lowest - world.height;
     }
   }
 }

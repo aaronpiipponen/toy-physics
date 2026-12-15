@@ -2,7 +2,8 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SUBSTEPS, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { makeFallingCircle, stepRigidBodies } from "./js/bodies.js";
+import { makeFallingCircle, makePolygon, bodyOutline, stepRigidBodies } from "./js/bodies.js";
+import { candidatePairs, findContacts } from "./js/collision.js";
 
 function snapshot(world) {
   return {
@@ -122,5 +123,77 @@ if (wallBody.position.x < wallBody.radius) {
 }
 if (!(wallBody.velocity.x > 0)) {
   throw new Error(`side wall contact produced velocity.x ${wallBody.velocity.x}, expected a positive value`);
+}
+const polygonWorld = createWorld(SEED, 960, 540);
+const expectedPolygonId = polygonWorld.nextId;
+const squarePoints = [{ x: -10, y: -10 }, { x: 10, y: -10 }, { x: 10, y: 10 }, { x: -10, y: 10 }];
+const polygonBody = makePolygon(polygonWorld, { x: 100, y: 100 }, squarePoints, 2);
+if (polygonBody.id !== expectedPolygonId) {
+  throw new Error(`polygon body id ${polygonBody.id} does not equal ${expectedPolygonId}`);
+}
+if (polygonBody.mass !== 2 * 400) {
+  throw new Error(`polygon body mass ${polygonBody.mass} does not equal ${2 * 400}`);
+}
+const expectedPolygonInertia = 2 * (160000 + 160000) / 12;
+if (polygonBody.inertia !== expectedPolygonInertia) {
+  throw new Error(`polygon body inertia ${polygonBody.inertia} does not equal ${expectedPolygonInertia}`);
+}
+polygonBody.angle = Math.PI / 2;
+const rotatedPoint = bodyOutline(polygonBody).points[0];
+if (Math.abs(rotatedPoint.x - 110) > 0.001 || Math.abs(rotatedPoint.y - 90) > 0.001) {
+  throw new Error(`rotated outline point ${rotatedPoint.x},${rotatedPoint.y} does not equal 110,90`);
+}
+const gridWorld = createWorld(SEED, 960, 540);
+const grid = [];
+for (let row = 0; row < 15; row += 1) {
+  for (let col = 0; col < 15; col += 1) {
+    grid.push(makeFallingCircle(gridWorld, { x: 64 + 128 * col, y: 64 + 128 * row }, 10));
+  }
+}
+if (candidatePairs(grid).length !== 0) {
+  throw new Error(`grid candidate pairs ${candidatePairs(grid).length} does not equal 0`);
+}
+const neighbor = makeFallingCircle(gridWorld, { x: 74, y: 64 }, 10);
+const neighborPairs = candidatePairs([...grid, neighbor]);
+if (neighborPairs.length !== 1 || neighborPairs[0][0] !== grid[0] || neighborPairs[0][1] !== neighbor) {
+  throw new Error(`neighbor candidate pairs ${neighborPairs.length} does not hold the first grid body and the neighbor in id order`);
+}
+const satWorld = createWorld(SEED, 960, 540);
+const satSquareA = makePolygon(satWorld, { x: 100, y: 100 }, squarePoints);
+const satSquareB = makePolygon(satWorld, { x: 115, y: 100 }, squarePoints);
+const squareContacts = findContacts([satSquareA, satSquareB]);
+if (squareContacts.length !== 1) {
+  throw new Error(`square contacts ${squareContacts.length} does not equal 1`);
+}
+const squareContact = squareContacts[0];
+if (Math.abs(squareContact.depth - 5) > 0.001) {
+  throw new Error(`square contact depth ${squareContact.depth} does not equal 5`);
+}
+if (Math.abs(squareContact.normal.x - 1) > 0.001 || Math.abs(squareContact.normal.y) > 0.001) {
+  throw new Error(`square contact normal ${squareContact.normal.x},${squareContact.normal.y} does not equal 1,0`);
+}
+if (Math.abs(squareContact.point.x - 107.5) > 0.001) {
+  throw new Error(`square contact point.x ${squareContact.point.x} does not equal 107.5`);
+}
+const separatedWorld = createWorld(SEED, 960, 540);
+const separatedA = makePolygon(separatedWorld, { x: 100, y: 100 }, squarePoints);
+const separatedB = makePolygon(separatedWorld, { x: 140, y: 100 }, squarePoints);
+const separatedContacts = findContacts([separatedA, separatedB]);
+if (separatedContacts.length !== 0) {
+  throw new Error(`separated square contacts ${separatedContacts.length} does not equal 0`);
+}
+const circleSatWorld = createWorld(SEED, 960, 540);
+const circleSatSquare = makePolygon(circleSatWorld, { x: 100, y: 100 }, squarePoints);
+const circleSatCircle = makeFallingCircle(circleSatWorld, { x: 115, y: 100 }, 10);
+const circleSatContacts = findContacts([circleSatSquare, circleSatCircle]);
+if (circleSatContacts.length !== 1) {
+  throw new Error(`circle square contacts ${circleSatContacts.length} does not equal 1`);
+}
+const circleSatContact = circleSatContacts[0];
+if (Math.abs(circleSatContact.depth - 5) > 0.001) {
+  throw new Error(`circle square contact depth ${circleSatContact.depth} does not equal 5`);
+}
+if (Math.abs(circleSatContact.normal.x - 1) > 0.001 || Math.abs(circleSatContact.normal.y) > 0.001) {
+  throw new Error(`circle square contact normal ${circleSatContact.normal.x},${circleSatContact.normal.y} does not equal 1,0`);
 }
 console.log("ok");
