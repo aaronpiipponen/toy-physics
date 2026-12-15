@@ -83,4 +83,44 @@ if (!(contactBody.velocity.y < 0 && Math.abs(Math.abs(contactBody.velocity.y) - 
 if (Math.abs(contactBody.velocity.x - 100 * 0.99 * 0.6) > 2) {
   throw new Error(`floor friction produced velocity.x ${contactBody.velocity.x}, expected a value near ${100 * 0.99 * 0.6}`);
 }
+const angleWorld = createWorld(SEED, 960, 540);
+const angleBody = angleWorld.bodies[0];
+angleBody.angle = 0.25;
+angleBody.angularVelocity = 2;
+angleBody.position = { x: 480, y: 100 };
+stepRigidBodies(angleWorld, FIXED_DT / SUBSTEPS);
+const expectedAngle = 0.25 + 2 * (FIXED_DT / SUBSTEPS);
+if (Math.abs(angleBody.angle - expectedAngle) > 0.001) {
+  throw new Error(`angle advance produced angle ${angleBody.angle}, expected a value near ${expectedAngle}`);
+}
+const densityWorld = createWorld(SEED, 960, 540);
+const expectedDensityId = densityWorld.nextId;
+const densityBody = makeFallingCircle(densityWorld, { x: 100, y: 100 }, 10, 2);
+if (densityBody.id !== expectedDensityId) {
+  throw new Error(`density body id ${densityBody.id} does not equal ${expectedDensityId}`);
+}
+if (densityBody.density !== 2) {
+  throw new Error(`density body density ${densityBody.density} does not equal 2`);
+}
+if (densityBody.material !== "default") {
+  throw new Error(`density body material ${densityBody.material} does not equal default`);
+}
+const expectedDensityMass = 2 * Math.PI * 10 * 10;
+if (densityBody.mass !== expectedDensityMass) {
+  throw new Error(`density body mass ${densityBody.mass} does not equal ${expectedDensityMass}`);
+}
+if (densityBody.inertia !== 0.5 * densityBody.mass * 10 * 10) {
+  throw new Error(`density body inertia ${densityBody.inertia} does not equal ${0.5 * densityBody.mass * 10 * 10}`);
+}
+const wallWorld = createWorld(SEED, 960, 540);
+const wallBody = wallWorld.bodies[0];
+wallBody.position = { x: wallBody.radius + 1, y: 100 };
+wallBody.velocity = { x: -300, y: 0 };
+stepWorld(wallWorld);
+if (wallBody.position.x < wallBody.radius) {
+  throw new Error(`side wall contact produced position.x ${wallBody.position.x}, expected at least radius ${wallBody.radius}`);
+}
+if (!(wallBody.velocity.x > 0)) {
+  throw new Error(`side wall contact produced velocity.x ${wallBody.velocity.x}, expected a positive value`);
+}
 console.log("ok");
