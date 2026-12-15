@@ -1,6 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, FIXED_DT, SEED } from "./js/world.js";
+import { MAX_CATCHUP_TICKS, advanceClock, recordStepMs } from "./js/clock.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
 
@@ -33,5 +34,52 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   if (JSON.stringify(a.bodies[index]) !== JSON.stringify(b.bodies[index])) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
+}
+const batchedA = createWorld(SEED, 960, 540);
+const batchedB = createWorld(SEED, 960, 540);
+const clockA = { accumulator: 0 };
+const clockB = { accumulator: 0 };
+for (let frame = 0; frame < 120; frame += 1) {
+  advanceClock(clockA, FIXED_DT, () => stepWorld(batchedA));
+}
+for (let frame = 0; frame < 60; frame += 1) {
+  advanceClock(clockB, 2 * FIXED_DT, () => stepWorld(batchedB));
+}
+if (batchedA.tick !== 120 || batchedB.tick !== 120) {
+  throw new Error(`batched ticks differ: ${batchedA.tick} and ${batchedB.tick}`);
+}
+const snapA = snapshot(batchedA);
+const snapB = snapshot(batchedB);
+for (let index = 0; index < snapA.particles.length; index += 1) {
+  if (JSON.stringify(snapA.particles[index]) !== JSON.stringify(snapB.particles[index])) {
+    throw new Error(`particle ${index} differs between batchings at tick ${batchedA.tick}`);
+  }
+}
+for (let index = 0; index < snapA.bodies.length; index += 1) {
+  if (JSON.stringify(snapA.bodies[index]) !== JSON.stringify(snapB.bodies[index])) {
+    throw new Error(`body ${index} differs between batchings at tick ${batchedA.tick}`);
+  }
+}
+
+const capClock = { accumulator: 0 };
+let capTicks = 0;
+const capRan = advanceClock(capClock, 0.25, () => {
+  capTicks += 1;
+});
+if (capRan !== MAX_CATCHUP_TICKS || capTicks !== MAX_CATCHUP_TICKS) {
+  throw new Error(`catch-up cap ran ${capTicks} ticks, expected ${MAX_CATCHUP_TICKS}`);
+}
+if (!(capClock.accumulator < FIXED_DT)) {
+  throw new Error("catch-up cap kept leftover time at or above one tick");
+}
+
+const stats = { stepMs: 0, samples: [] };
+for (let sample = 0; sample < 60; sample += 1) recordStepMs(stats, 1);
+if (stats.stepMs !== 1 || stats.samples.length !== 60) {
+  throw new Error("rolling mean differs after 60 samples of 1 ms");
+}
+recordStepMs(stats, 61);
+if (stats.samples.length !== 60 || Math.abs(stats.stepMs - 2) > 1e-9) {
+  throw new Error(`rolling mean after dropping a sample is ${stats.stepMs}, expected 2`);
 }
 console.log("ok");
