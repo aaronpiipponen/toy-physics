@@ -24,7 +24,11 @@
 2. `check.mjs`, density scaling - in the same added region, call `makeFallingCircle(world, { x: 100, y: 100 }, 10, 2)` on a fresh world, importing `makeFallingCircle` from `./js/bodies.js` beside the existing `stepRigidBodies` import. Assert the returned body carries `density` `2`, `material` `"default"`, `mass` exactly `2 * Math.PI * 100`, and `inertia` exactly `0.5 * mass * 100`. Throw a clear error naming the value otherwise.
 3. `check.mjs`, side wall contact - in the same added region, build a fresh world, take `bodies[0]`, set `position` to `{ x: radius + 1, y: 100 }` and `velocity` to `{ x: -300, y: 0 }`, then call `stepWorld(world)` once. Assert `position.x` is at least `radius` and `velocity.x` is positive. Throw a clear error naming the values otherwise. This proves the wall clamp in `collideBodies` (`js/world.js:74`) through the public step, with no new helper.
 4. `check.mjs`, replay of angle - extend the snapshot at `check.mjs:7` so each body entry also carries `angle` and `angularVelocity` beside `position`. The existing equality loops stay unchanged, so the 600 tick determinism check now covers angle as well as position.
-5. Production code - change nothing in `js/bodies.js`, `js/world.js`, `js/render.js`, `js/main.js`, `js/app.js` or `index.html` unless steps 1 to 4 fail. If a step fails, the fix is confined to the root cause line it names: angle advance at `js/bodies.js:31`, density arithmetic at `js/bodies.js:5` and `js/bodies.js:6`, or the wall clamp at `js/world.js:76` to `js/world.js:82`. No signature, field set, settings key or step order change is in scope. Report any such failure as a root cause in the receipt instead of widening the fix.
+5. Production code - change nothing in any production file unless steps 1 to 4 fail. If a step fails because the named line differs from the exact text below, restore that exact line and nothing else, then rerun `node check.mjs`:
+   - Angle advance fails: in `stepRigidBodies(world, dt)` in `js/bodies.js`, the line after the position advance must read exactly `body.angle += body.angularVelocity * dt;`.
+   - Density scaling fails: in `makeFallingCircle` in `js/bodies.js`, the two lines must read exactly `const mass = density * Math.PI * radius * radius;` and `const inertia = 0.5 * mass * radius * radius;`.
+   - Side wall contact fails: in `collideBodies(world)` in `js/world.js`, the wall clamp must read exactly, in order: `if (body.position.x - body.radius < 0) { body.position.x = body.radius; body.velocity.x = Math.abs(body.velocity.x); } else if (body.position.x + body.radius > world.width) { body.position.x = world.width - body.radius; body.velocity.x = -Math.abs(body.velocity.x); }`.
+   No other production change, signature, field set, settings key or step order change is in scope. If restoring the exact line does not make the assertion pass, stop and report the root cause in the receipt instead of widening the fix.
 6. No `docs/` page changes: `docs/requirements.md` items 15, 16, 17 and 22 already state this behaviour, and `docs/bodies.md` belongs to B3.
 
 **Callers / wiring to update:**
@@ -36,8 +40,9 @@
 <!-- touched-files:start -->
 **Touched files:**
 - `check.mjs` - changed: angle advance, non-default density, side wall contact and angle-in-snapshot assertions added in place, zero new test functions
+- `js/bodies.js` - conditional only: build step 5 restores the exact angle advance line in `stepRigidBodies` or the exact mass and inertia lines in `makeFallingCircle` if a new assertion fails because the line differs
+- `js/world.js` - conditional only: build step 5 restores the exact side wall clamp lines in `collideBodies` if a new assertion fails because the lines differ
 - Adds: nothing
-- Production files change only if a new assertion fails, confined to the root cause line named in build step 5
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
@@ -57,7 +62,7 @@
 **Acceptance test:**
 - **Executor:** agent.
 - Run `node check.mjs` and confirm it prints `ok`, with the angle advance, density scaling, side wall and snapshot assertions passing.
-- Serve the root with `python3 serve.py` under the `toy-physics-serve` lock, open the page at desktop width, and confirm the opening rigid circles fall and rest on the floor, the tick and body counters move, and the console carries no error. At phone width confirm zero console errors and moving counters.
+- Take the `toy-physics-serve` lock, then serve the root with `python3 serve.py --port 8912` (the port in `base_url` in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`). Open the page at desktop width and confirm the opening rigid circles fall and rest on the floor, the tick and body counters move, and the console carries no error. At phone width confirm zero console errors and moving counters. Stop only the server process this command started, by its own PID, before releasing the lock. Never stop, kill or restart a listener this session did not start, and never kill by port or process name.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements are satisfied.
