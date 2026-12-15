@@ -38,7 +38,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### E1 - Performance counts
 
-`world.stats` with `{ stepMs }`, a `recordStepMs(world, ms)` helper in `js/world.js`, and a `step` counter in the HUD.
+`world.stats` with `{ stepMs }`, a `recordStepMs(world, ms)` helper in `js/world.js`, and a `step` counter in the HUD. The HUD also shows the frame rate. Simulation speed follows elapsed time in fixed ticks, with catch-up ticks per frame capped at a stated maximum (items 59 and 60). Step cost grows near-linearly with body count, and the frame rate at the rigid-body plan's `Stress` preset stays interactive on a desktop browser (items 57 and 58); this plan builds no preset.
 
 ### E2 - Responsive layout and keyboard access
 

@@ -40,11 +40,11 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### D2 - Save, load, export and import
 
-Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on bad data. A saved scenario carries seed, bodies, particles, constraints, settings and a format version.
+Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on bad data. A saved scenario carries seed, bodies, particles, constraints, settings, the paused or playing state and a format version, and a load restores the paused or playing state on the page (item 54).
 
 ### D3 - Deterministic replay and scenario stats
 
-Replay from seed plus recorded events, identical positions at a tick, and per-scenario counts and elapsed ticks in the stats readout.
+Replay from seed plus recorded events, identical positions at a tick, and per-scenario counts and elapsed ticks in the stats readout. The recorded events are the interaction plan's pointer events (grab, move, release, add body, add cloth, erase); replay applies each at its tick.
 
 ## Cleanup
 

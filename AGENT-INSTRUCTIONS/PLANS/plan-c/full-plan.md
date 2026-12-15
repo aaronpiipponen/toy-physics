@@ -36,11 +36,11 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### C1 - Canvas presentation and drag interaction
 
-`js/interaction.js` with `nearestGrabbable(world, point)` and `createPointerDrag(canvas, world, hooks)`; a `Drag` tool button in `index.html` beside Pause and Reset.
+`js/interaction.js` with `nearestGrabbable(world, point)` and `createPointerDrag(canvas, world, hooks)`; a `Drag` tool button in `index.html` beside Pause and Reset. A grabbed body stays a live body: it is pulled toward the pointer inside the step, never placed on it, so it keeps colliding with other bodies while held, and a sleeping body is woken on grab through the rigid-body plan's `wakeBody` once that exists. The grab never breaks while held.
 
 ### C2 - Tools, camera and touch
 
-Tools to add a body, add cloth and erase; camera pan and zoom; touch pointers at phone size.
+Tools to add a body, add cloth and erase, where erasing an item wakes every sleeping body in contact with it; camera pan and zoom; touch pointers at phone size; a canvas resize that keeps the world scale and every body inside the world, and a backing store that follows the device pixel ratio and draws in CSS pixels (items 40 and 41). Every pointer action (grab, move, release, add body, add cloth, erase) is emitted as a recorded event with the tick it happened at (item 42); the scenarios plan replays them.
 
 ### C3 - Trails, toggles and keyboard control
 

@@ -1,7 +1,7 @@
 # Rigid Bodies and Collision Plan
 
 > **Status:** scoped forward plan on branch `plan-b`.
-> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver, and the stress preset (`docs/requirements.md` items 15 to 28, and item 57).
+> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver, and the stress preset that item 57 runs (`docs/requirements.md` items 15 to 28). This plan builds the `Stress` preset; the polish plan measures the frame rate at it.
 > **Out of scope:** cloth and soft bodies (the cloth plan); drag tools and camera (the interaction plan); scenarios and replay (the scenarios plan); performance polish (the polish plan).
 > **Target:** a static playground in which rigid bodies collide, stack and sleep in fixed ticks.
 >
@@ -44,7 +44,7 @@ A spatial hash rebuilt each step, SAT narrowphase for polygon and circle pairs, 
 
 ### B3 - Impulse solver, friction and stacks
 
-The impulse solver, per-material-pair friction and restitution, sleeping bodies, and stacks that settle and hold. A `Stress` preset builds 2,000 seeded rigid circles through `makeRigidCircle`.
+The impulse solver, per-material-pair friction and restitution, sleeping bodies, and stacks that settle and hold. An impulse applied away from a body's center changes its angle and angular velocity (item 23). `wakeBody(body)` in `js/rigid.js` wakes a sleeping body; the interaction plan's drag and erase tools call it. A `Stress` preset builds 2,000 seeded rigid circles through `makeRigidCircle`; this plan owns that preset and the polish plan measures the frame rate at it.
 
 ## Cleanup
 
