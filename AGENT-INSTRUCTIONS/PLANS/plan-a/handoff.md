@@ -2,7 +2,7 @@
 
 ## Next action
 
-A4 advancer detailing (DETAIL ACTIVE). On DETAIL READY, acceptance-check A4 then start its implementer. When A4 done, mark UT done.
+A4 re-detail running (fresh advancer, DETAIL ACTIVE on implementer blocker). On DETAIL READY, acceptance-check the correction then retry A4 implementer (fresh session resuming WIP 1627efb state); when A4 done mark UT done, then stop (release is a separate session).
 
 ## Current state
 
