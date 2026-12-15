@@ -2,7 +2,7 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SUBSTEPS, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { stepRigidBodies } from "./js/bodies.js";
+import { makeFallingCircle, stepRigidBodies } from "./js/bodies.js";
 
 function snapshot(world) {
   return {
@@ -49,6 +49,28 @@ if (firstBody.mass !== expectedMass) {
 }
 if (firstBody.inertia !== 0.5 * expectedMass * firstBody.radius * firstBody.radius) {
   throw new Error(`body inertia ${firstBody.inertia} does not equal ${0.5 * expectedMass * firstBody.radius * firstBody.radius}`);
+}
+for (let index = 0; index < first.bodies.length; index += 1) {
+  const body = first.bodies[index];
+  if (index > 0 && body.id !== first.bodies[index - 1].id + 1) {
+    throw new Error(`body ${index} id ${body.id} does not follow id ${first.bodies[index - 1].id} by one`);
+  }
+  if (first.bodies.slice(0, index).some((other) => other.id === body.id)) {
+    throw new Error(`body ${index} id ${body.id} repeats an earlier body id`);
+  }
+}
+const lastBody = first.bodies[first.bodies.length - 1];
+if (first.nextId !== lastBody.id + 1) {
+  throw new Error(`world nextId ${first.nextId} does not equal last body id ${lastBody.id} plus one`);
+}
+const idWorld = createWorld(SEED, 960, 540);
+const expectedId = idWorld.nextId;
+const madeBody = makeFallingCircle(idWorld, { x: 100, y: 100 }, 10);
+if (madeBody.id !== expectedId) {
+  throw new Error(`made body id ${madeBody.id} does not equal ${expectedId}`);
+}
+if (idWorld.nextId !== expectedId + 1) {
+  throw new Error(`world nextId ${idWorld.nextId} does not equal made body id ${madeBody.id} plus one`);
 }
 const contactWorld = createWorld(SEED, 960, 540);
 const contactBody = contactWorld.bodies[0];

@@ -5,6 +5,7 @@ export function makeFallingCircle(world, position, radius, density = 1, material
   const mass = density * Math.PI * radius * radius;
   const inertia = 0.5 * mass * radius * radius;
   const body = {
+    id: world.nextId,
     kind: "circle",
     position: { x: position.x, y: position.y },
     velocity: { x: 0, y: 0 },
@@ -16,6 +17,7 @@ export function makeFallingCircle(world, position, radius, density = 1, material
     mass,
     inertia,
   };
+  world.nextId += 1;
   world.bodies.push(body);
   return body;
 }

@@ -24,6 +24,7 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    nextId: 1,
   };
   createOpeningState(world);
   return world;
