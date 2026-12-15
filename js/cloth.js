@@ -8,7 +8,8 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId, position, previous: { ...position }, pinned: row === 0 };
+      world.nextId += 1;
       world.particles.push(particle);
       grid[row].push(particle);
     }
@@ -55,4 +56,16 @@ export function solveClothConstraints(world, iterations) {
       }
     }
   }
+}
+
+/** Pin a particle at its current position. */
+export function pinParticle(world, particle) {
+  particle.pinned = true;
+  particle.previous.x = particle.position.x;
+  particle.previous.y = particle.position.y;
+}
+
+/** Release a particle from its pin. */
+export function unpinParticle(world, particle) {
+  particle.pinned = false;
 }

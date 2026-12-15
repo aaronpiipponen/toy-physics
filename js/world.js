@@ -25,6 +25,7 @@ export function createWorld(seed, width, height) {
     constraints: [],
     bodies: [],
     recordedEvents: [],
+    nextId: 1,
   };
   createOpeningState(world);
   return world;

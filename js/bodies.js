@@ -2,7 +2,8 @@
 
 /** Append one falling circle with zero velocity to the world and return it. */
 export function makeFallingCircle(world, position, radius) {
-  const body = { kind: "circle", position: { x: position.x, y: position.y }, velocity: { x: 0, y: 0 }, radius };
+  const body = { id: world.nextId, kind: "circle", position: { x: position.x, y: position.y }, velocity: { x: 0, y: 0 }, radius };
+  world.nextId += 1;
   world.bodies.push(body);
   return body;
 }

@@ -2,7 +2,7 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, deserializeWorld, serializeWorld, stepWorld, SEED } from "./js/world.js";
 import { PRESETS } from "./js/scenarios.js";
-import "./js/cloth.js";
+import { pinParticle, unpinParticle } from "./js/cloth.js";
 import "./js/bodies.js";
 
 function snapshot(world) {
@@ -44,12 +44,52 @@ for (const preset of PRESETS) {
 const clothDrape = PRESETS.find((preset) => preset.name === "Cloth Drape");
 const drapeWorld = createWorld(SEED, 960, 540);
 clothDrape.build(drapeWorld);
-const tickZero = snapshot(drapeWorld);
+const drapeTickZero = snapshot(drapeWorld);
 for (let tick = 0; tick < 120; tick += 1) stepWorld(drapeWorld);
 const resetWorld = createWorld(SEED, 960, 540);
 clothDrape.build(resetWorld);
-if (JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(tickZero)) {
+if (JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(drapeTickZero)) {
   throw new Error("reset does not reproduce the Cloth Drape tick zero positions");
+}
+
+const idWorld = createWorld(SEED, 960, 540);
+const liveIds = [
+  ...idWorld.particles.map((particle) => particle.id),
+  ...idWorld.bodies.map((body) => body.id),
+];
+if (
+  !liveIds.every((id) => Number.isInteger(id)) ||
+  new Set(liveIds).size !== liveIds.length ||
+  !liveIds.every((id) => id < idWorld.nextId)
+) {
+  throw new Error("live particle and body ids are not distinct integers below nextId");
+}
+for (const items of [idWorld.particles, idWorld.bodies]) {
+  for (let index = 1; index < items.length; index += 1) {
+    if (items[index].id <= items[index - 1].id) {
+      throw new Error("live ids do not increase in array order");
+    }
+  }
+}
+const pinTarget = idWorld.particles.find((particle) => particle.pinned === false);
+pinTarget.previous.x = pinTarget.position.x + 25;
+pinTarget.previous.y = pinTarget.position.y + 25;
+pinParticle(idWorld, pinTarget);
+if (
+  pinTarget.pinned !== true ||
+  pinTarget.previous.x !== pinTarget.position.x ||
+  pinTarget.previous.y !== pinTarget.position.y ||
+  pinTarget.previous === pinTarget.position
+) {
+  throw new Error("pinParticle does not pin and copy position values into previous");
+}
+unpinParticle(idWorld, pinTarget);
+if (
+  pinTarget.pinned !== false ||
+  pinTarget.previous.x !== pinTarget.position.x ||
+  pinTarget.previous.y !== pinTarget.position.y
+) {
+  throw new Error("unpinParticle releases the pin and touches nothing else");
 }
 
 const first = createWorld(SEED, 960, 540);
