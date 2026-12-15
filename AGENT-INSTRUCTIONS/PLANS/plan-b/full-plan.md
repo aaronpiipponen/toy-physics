@@ -13,7 +13,8 @@
 |---|---|---|---|---|---|---|---|
 | B1r | Rigid body step | done | standard | - | `phases/done/B1r-rigid-body-step.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step at the settled slot and rests on the floor with friction 0.4 and restitution 0.2 | gates green, browser load shows the rigid circles at rest |
 | B1r2 | Rigid circle id | done | standard | B1r | `phases/done/B1r2-rigid-circle-id.md` | every rigid circle from `makeFallingCircle` carries `id` from `world.nextId`, assigned identically to plan-c's maker | gates green, browser load |
-| B1 | Rigid bodies in the step core | active | standard | B1r2 | `phases/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
+| B1r3 | Snapshot body angle | active | minimal | B1r2 | `phases/B1r3-snapshot-body-angle.md` | body entries in `snapshot(world)` also carry `angle` and `angularVelocity` beside `position`, with no production change | `node check.mjs` prints `ok` |
+| B1 | Rigid bodies in the step core | planned | standard | B1r2 | - | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |

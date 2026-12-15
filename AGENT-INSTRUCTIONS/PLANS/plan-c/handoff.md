@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C1 (verify-only re-detail) implementer receipt, then REVIEW AND ADVANCE. C2r is next in table order after C1; do not promote C2 until C1 then C2r complete.
+Await C1 REVIEW AND ADVANCE verdict. C2r already acceptance-checked and is next in table order after C1; held phase C2 (plan-e pair) must still get its phase_subagent call when reached.
 
 ## Current state
 
