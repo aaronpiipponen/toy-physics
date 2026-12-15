@@ -81,8 +81,23 @@ export function makeRope(world, origin, segments, spacing, pinStart, pinEnd) {
   return particles;
 }
 
-/** Satisfy every distance constraint in the world the given number of times. */
+/** Pin a particle at its current position with zero velocity. */
+export function pinParticle(particle) {
+  particle.pinned = true;
+  particle.previous.x = particle.position.x;
+  particle.previous.y = particle.position.y;
+}
+
+/** Clear the pinned flag on a particle. */
+export function unpinParticle(particle) {
+  particle.pinned = false;
+}
+
+/** Satisfy every distance constraint in the world the given number of times. Constraints stretched past rest times settings.stretchLimit leave world.constraints at the start of the pass, and a torn constraint never returns. */
 export function solveClothConstraints(world, iterations) {
+  world.constraints = world.constraints.filter(
+    (constraint) => distance(constraint.a.position, constraint.b.position) <= constraint.rest * world.settings.stretchLimit,
+  );
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     for (const constraint of world.constraints) {
       const { a, b, rest } = constraint;

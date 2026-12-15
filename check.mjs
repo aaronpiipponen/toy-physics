@@ -2,7 +2,7 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { distance } from "./js/vec2.js";
-import { makeRope, makeSoftBody } from "./js/cloth.js";
+import { makeRope, makeSoftBody, pinParticle, unpinParticle } from "./js/cloth.js";
 import "./js/bodies.js";
 
 function snapshot(world) {
@@ -49,6 +49,9 @@ for (const constraint of first.constraints) {
     throw new Error(`constraint length ${length} differs from rest length ${constraint.rest} by more than 2 pixels`);
   }
 }
+if (first.constraints.length !== 237) {
+  throw new Error(`opening scene holds ${first.constraints.length} constraints after 600 ticks, expected 237`);
+}
 const softCount = first.particles.filter((particle) => particle.kind === "soft").length;
 if (softCount !== 8) throw new Error(`opening state holds ${softCount} soft particles, expected 8`);
 const ropeCount = first.particles.filter((particle) => particle.kind === "rope").length;
@@ -82,6 +85,42 @@ if (
   softConstraintCount !== 20
 ) {
   throw new Error("soft body maker does not build a pinned top loop with 20 constraints");
+}
+{ // Tearing removes stretched constraints and leaves both particles in the world.
+  const tearWorld = createWorld(SEED, 960, 540);
+  const tearRope = makeRope(tearWorld, { x: 100, y: 100 }, 4, 20, true, false);
+  tearRope[1].position.x += 100;
+  stepWorld(tearWorld);
+  const tearSet = new Set(tearRope);
+  const survivors = tearWorld.constraints.filter(
+    (constraint) => tearSet.has(constraint.a) && tearSet.has(constraint.b),
+  );
+  if (
+    survivors.length !== 1 ||
+    survivors[0].a !== tearRope[2] ||
+    survivors[0].b !== tearRope[3] ||
+    tearRope.some((particle) => !tearWorld.particles.includes(particle))
+  ) {
+    throw new Error("tearing does not remove the stretched rope constraints and keep the vertex particles");
+  }
+}
+{ // Runtime pinning holds a particle in place and unpinning releases it to gravity.
+  const pinWorld = createWorld(SEED, 960, 540);
+  const pinRope = makeRope(pinWorld, { x: 100, y: 100 }, 4, 20, false, false);
+  const pinnedParticle = pinRope[2];
+  const recorded = { ...pinnedParticle.position };
+  pinParticle(pinnedParticle);
+  if (!pinnedParticle.pinned) throw new Error("pinParticle does not set the pinned flag");
+  for (let tick = 0; tick < 5; tick += 1) stepWorld(pinWorld);
+  if (pinnedParticle.position.x !== recorded.x || pinnedParticle.position.y !== recorded.y) {
+    throw new Error("runtime pinned particle moved from its recorded position");
+  }
+  unpinParticle(pinnedParticle);
+  if (pinnedParticle.pinned) throw new Error("unpinParticle does not clear the pinned flag");
+  stepWorld(pinWorld);
+  if (!(pinnedParticle.position.y > recorded.y)) {
+    throw new Error("unpinned particle did not fall under gravity");
+  }
 }
 const overridden = createWorld(SEED, 960, 540);
 const overriddenTickZero = overridden.particles.map((particle) => ({ ...particle.position }));
