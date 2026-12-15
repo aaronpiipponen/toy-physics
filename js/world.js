@@ -89,7 +89,17 @@ function collideBodies(world) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. The constraint pass runs `settings.constraintIterations` times in each substep. */
+/**
+ * Advance the world by exactly one fixed tick.
+ *
+ * Each substep runs these steps in order: 1. `integrateParticles(world, dt)`,
+ * 2. the one body step, 3. `solveClothConstraints(world, world.settings.constraintIterations)`,
+ * 4. `collideParticles(world)`, 5. `collideBodies(world)`.
+ * The constraint pass in step 3 runs `settings.constraintIterations` times in each substep.
+ * A bracketed grab call slot between steps 1 and 2 is a placeholder for a later grab owner.
+ * No grab call runs in that slot.
+ * The tick increments by one after the substeps complete.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
