@@ -1,0 +1,14 @@
+## Phase A3 - Tearing, pinning and cloth presets
+
+**Status:** done.
+**Depends on:** A2 (done, `phases/done/A2-soft-bodies-and-ropes.md`).
+
+Frozen contract for later phases:
+
+- `settings.stretchLimit` on the world defaults to `1.5` in `createWorld`, a unitless ratio against each constraint rest length. Saved scenarios carry settings whole, so the value persists with a scenario.
+- Tearing applies to every constraint in `world.constraints` with no kind exception, no pinned-pair exception and no per-constraint or per-kind limit. `solveClothConstraints` in `js/cloth.js` removes every constraint whose current length passes `rest * settings.stretchLimit` at the start of the call, once per substep inside the fixed tick. A torn constraint leaves `world.constraints` and never returns. No repair, reconnection, record or event exists for a break. Both endpoint particles stay in `world.particles`. The renderer and the counters read `world.constraints`, so a tear shows in the drawing and the counters at the next frame.
+- `pinParticle(particle)` and `unpinParticle(particle)` in `js/cloth.js` are the runtime pin helpers for every particle. `pinParticle` sets `pinned` and copies `position` into `previous`, so the particle holds its current position with zero velocity. `unpinParticle` clears `pinned` and touches nothing else. Neither helper searches the world or addresses a particle by id, because particles carry no id. Maker-time `pinned` flags from the three makers remain the placement-time path. No UI element calls the runtime helpers in this plan.
+- The opening state at the 960 by 540 world size settles with all 237 constraints intact under the default limit after 600 ticks. At a phone width the opening placements beyond the right wall clamp against the walls, stretch past the limit and tear, so the counter reads fewer constraints (209 at the tested phone width). Tearing at phone width is the stated behavior, not a defect.
+- `docs/cloth.md` is the developer page for particles, cloth, soft bodies, ropes, world settings, pinning, tearing and seeded placement as built. `README.md` and `docs/requirements.md` gain no edit from this phase.
+- Headless proof lives in `check.mjs` with zero new test functions: the opening constraint count of 237 after the 600-tick drape settle, a tearing block where a displaced rope particle loses both stretched constraints and the third-to-fourth constraint survives with every particle retained, and a pinning block where a runtime-pinned particle holds its recorded position for five ticks and falls after unpinning.
+- Gate level was standard. Verification at the tested head: `node check.mjs` prints `ok`, `node --check` per `js/` file, `python3 -m py_compile serve.py`, `git diff --check`, and the browser load at desktop width (138 particles, 237 constraints, advancing tick, zero console errors) and at phone width (advancing tick, zero console errors).
