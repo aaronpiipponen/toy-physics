@@ -2,10 +2,10 @@
 
 ## Next action
 
-E1 implementer running; on its receipt spawn REVIEW AND ADVANCE advancer, then acceptance-check next phase.
+Spawned E1 advancer in REVIEW AND ADVANCE mode.
 
 ## Current state
 
-E1 acceptance check passed (scoped clock/counters, no timing assertions, test cap respected). Implementer started.
+E1 implemented at 6aa59e0; receipt passed review loop. Advancer judging. Note phase doc drift on readout markup for advancer correction.
 
 ## Learned rules
