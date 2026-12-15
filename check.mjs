@@ -85,9 +85,9 @@ for (let index = 0; index < windWorld.particles.length; index += 1) {
   let ropeMaxX = -Infinity;
   let softMinX = Infinity;
   let softMaxX = -Infinity;
-  let loopMin = Infinity;
-  let loopMax = -Infinity;
   let maxRopeBend = 0;
+  let maxLoopBow = 0;
+  const softSides = [softParticlesInSway[1], softParticlesInSway[2], softParticlesInSway[3], softParticlesInSway[5], softParticlesInSway[6], softParticlesInSway[7]];
   for (let tick = 0; tick < 2400; tick += 1) {
     stepWorld(swayWorld);
     clothMinX = Math.min(clothMinX, clothCorner.position.x);
@@ -96,9 +96,18 @@ for (let index = 0; index < windWorld.particles.length; index += 1) {
     ropeMaxX = Math.max(ropeMaxX, ropeEnd.position.x);
     softMinX = Math.min(softMinX, softBottom.position.x);
     softMaxX = Math.max(softMaxX, softBottom.position.x);
-    const loopLength = distance(softPin.position, softBottom.position);
-    loopMin = Math.min(loopMin, loopLength);
-    loopMax = Math.max(loopMax, loopLength);
+    const loopDx = softBottom.position.x - softPin.position.x;
+    const loopDy = softBottom.position.y - softPin.position.y;
+    const loopLength = Math.sqrt(loopDx * loopDx + loopDy * loopDy);
+    if (loopLength > 0) {
+      for (const particle of softSides) {
+        const bow = Math.abs(
+          (particle.position.x - softPin.position.x) * loopDy -
+            (particle.position.y - softPin.position.y) * loopDx,
+        ) / loopLength;
+        maxLoopBow = Math.max(maxLoopBow, bow);
+      }
+    }
     const ropeDx = ropeEnd.position.x - ropeStart.position.x;
     const ropeDy = ropeEnd.position.y - ropeStart.position.y;
     const ropeLength = Math.sqrt(ropeDx * ropeDx + ropeDy * ropeDy);
@@ -115,18 +124,17 @@ for (let index = 0; index < windWorld.particles.length; index += 1) {
   const clothRange = clothMaxX - clothMinX;
   const ropeRange = ropeMaxX - ropeMinX;
   const softRange = softMaxX - softMinX;
-  const loopStretch = loopMax - loopMin;
   if (
     !(clothRange >= 30) ||
     !(ropeRange >= 50) ||
     !(softRange >= 15) ||
     !(maxRopeBend >= 6) ||
-    !(loopStretch >= 6)
+    !(maxLoopBow >= 2)
   ) {
     throw new Error(
       `settled sway ranges too small at ticks 2400 to 4800: cloth corner ${clothRange.toFixed(2)} px, ` +
         `rope end ${ropeRange.toFixed(2)} px, soft bottom ${softRange.toFixed(2)} px, ` +
-        `rope bend ${maxRopeBend.toFixed(2)} px, loop stretch ${loopStretch.toFixed(2)} px`,
+        `rope bend ${maxRopeBend.toFixed(2)} px, loop bow ${maxLoopBow.toFixed(2)} px`,
     );
   }
 }
