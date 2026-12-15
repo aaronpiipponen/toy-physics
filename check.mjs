@@ -38,6 +38,28 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 // The assertion blocks in this region are independent and merge-ready.
 // Each block reads only the opening worlds it captures or builds, and
 // keeps its own internal order.
+const softParticles = first.particles.filter((particle) => particle.kind === "soft");
+if (softParticles.length !== 10) {
+  throw new Error(`soft particle count ${softParticles.length} differs from expected count 10`);
+}
+const ropeParticles = first.particles.filter((particle) => particle.kind === "rope");
+if (ropeParticles.length !== 8) {
+  throw new Error(`rope particle count ${ropeParticles.length} differs from expected count 8`);
+}
+const pinnedRopeParticles = ropeParticles.filter((particle) => particle.pinned);
+if (pinnedRopeParticles.length !== 1) {
+  throw new Error(`pinned rope particle count ${pinnedRopeParticles.length} differs from expected count 1`);
+}
+const firstSoft = softParticles[0];
+const lastSoft = softParticles[softParticles.length - 1];
+const closingConstraint = first.constraints.some(
+  (constraint) =>
+    (constraint.a === firstSoft && constraint.b === lastSoft) ||
+    (constraint.a === lastSoft && constraint.b === firstSoft),
+);
+if (!closingConstraint) {
+  throw new Error("soft particles first and last carry no closing constraint");
+}
 for (let index = 0; index < first.particles.length; index += 1) {
   if (!first.particles[index].pinned) continue;
   if (JSON.stringify(first.particles[index].position) !== JSON.stringify(tickZero[index])) {
@@ -55,6 +77,7 @@ for (const constraint of first.constraints) {
 const overridden = createWorld(SEED, 960, 540);
 const beforeOverride = overridden.particles.map((particle) => ({ ...particle.position }));
 overridden.settings.kinds = { cloth: { gravityY: 0 } };
+overridden.settings.windX = 0;
 stepWorld(overridden);
 if (overridden.settings.gravityY !== first.settings.gravityY) {
   throw new Error("cloth gravity override changed the world gravity value");

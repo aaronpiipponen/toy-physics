@@ -30,6 +30,49 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
   return grid.flat();
 }
 
+/** Append a closed loop of soft particles to the world and return its particles. */
+export function makeSoftBody(world, center, radius, segments) {
+  const particles = [];
+  for (let index = 0; index < segments; index += 1) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / segments;
+    const position = {
+      x: center.x + radius * Math.cos(angle),
+      y: center.y + radius * Math.sin(angle),
+    };
+    const particle = { kind: "soft", position, previous: { ...position }, pinned: false };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < segments; index += 1) {
+    const a = particles[index];
+    const b = particles[(index + 1) % segments];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
+}
+
+/** Append a row of rope particles to the world and return its particles. */
+export function makeRope(world, origin, segments, spacing, pinnedStart) {
+  const particles = [];
+  for (let index = 0; index <= segments; index += 1) {
+    const position = { x: origin.x + index * spacing, y: origin.y };
+    const particle = {
+      kind: "rope",
+      position,
+      previous: { ...position },
+      pinned: pinnedStart && index === 0,
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < segments; index += 1) {
+    const a = particles[index];
+    const b = particles[index + 1];
+    world.constraints.push({ a, b, rest: spacing });
+  }
+  return particles;
+}
+
 /** Satisfy every distance constraint in the world the given number of times. */
 export function solveClothConstraints(world, iterations) {
   for (let iteration = 0; iteration < iterations; iteration += 1) {
