@@ -10,7 +10,7 @@
 - `js/world.js:16` - `createWorld(seed, width, height)` builds settings `{ gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {} }` and calls `createOpeningState(world)`. No `windX` exists yet.
 - `js/world.js:33` - `createOpeningState(world)` calls `makeClothPatch(world, {x: 120, y: 60}, 10, 6, 28)`, `makeClothPatch(world, {x: 540, y: 80}, 8, 5, 26)`, then three `makeFallingCircle` calls at `{x: 200, y: 80}`, `{x: 320, y: 40}`, `{x: 420, y: 120}`.
 - `js/world.js:43` - `integrateParticles(world, dt)` skips pinned particles, reads `world.settings.kinds?.[particle.kind]` (the A1 carry-over), applies per-kind gravity and damping overrides, and moves `position` by verlet velocity plus `gravityStep` on y. No horizontal acceleration is applied.
-- `js/world.js:103` - `stepWorld(world)` runs two substeps of `integrateParticles`, `stepFallingBodies`, `solveClothConstraints(world, world.settings.constraintIterations)`, `collideParticles`, `collideBodies`, then increments `tick`. Its doc comment at `js/world.js:92` states this order and records that the grab call slot between steps 1 and 2 holds no call (A1r, done).
+- `js/world.js:102` - `stepWorld(world)` runs two substeps of `integrateParticles`, `stepFallingBodies`, `solveClothConstraints(world, world.settings.constraintIterations)`, `collideParticles`, `collideBodies`, then increments `tick`. Its doc comment at `js/world.js:92` states this order and records that the grab call slot between steps 1 and 2 holds no call (A1r, done).
 - `js/cloth.js:5` - `makeClothPatch(world, origin, columns, rows, spacing)` stamps `kind: "cloth"`, pins row 0, and adds neighbor constraints with `rest` from `distance` in `js/vec2.js:22`. `js/cloth.js:34` - `solveClothConstraints(world, iterations)` satisfies every constraint in `world.constraints`. No `pinParticle`, `unpinParticle`, particle ids, `world.grab`, or `js/events.js` exist in the tree; A3 creates the pin helpers.
 - `js/render.js:4` - `drawWorld(ctx, world, width, height)` already draws every constraint in `world.constraints` and every particle in `world.particles`, so new makers need no render change.
 - `check.mjs` - builds the opening world twice at 960 by 540, asserts deterministic positions after 600 ticks, pinned particles at tick zero positions, every constraint length within 2 pixels of rest, and that a zero cloth gravity override leaves cloth particles in place after one tick. It is one script with no test functions.
@@ -45,7 +45,7 @@
 **Touched files:**
 <!-- touched-files:start -->
 - `js/cloth.js` - changed: add `makeSoftBody` and `makeRope` makers
-- `js/world.js` - changed: `settings.windX`, wind term and `kinds` guard removal in `integrateParticles`, soft body and rope in `createOpeningState`
+- `js/world.js` - changed: `settings.windX`, wind term and `kinds` guard removal in `integrateParticles`, soft body and rope in `createOpeningState`, constant doc comments at lines 6, 9, 12 rewritten as noun phrases (A1r carry-over)
 - `check.mjs` - changed: kind counts, closed loop assertion, wind zeroed in override block
 - Adds: `settings.windX` configuration key on world settings; nothing else
 <!-- touched-files:end -->

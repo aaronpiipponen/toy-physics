@@ -2,10 +2,10 @@
 
 ## Next action
 
-E2 advancer REVIEW AND ADVANCE spawned.
+Leader settlement for pair plan-e-coding-done+plan-a-coding-done: shared design written, advancer detailing both resolution phases (E4r, A2r).
 
 ## Current state
 
-E2 implemented at 4f8b376; receipt passed. Advancer judging.
+E1, E2 done. E4 held by coordinator; settlement in progress.
 
 ## Learned rules
