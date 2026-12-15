@@ -56,4 +56,4 @@ An unpressed control lightens on hover, and a pressed Pause button keeps its pre
 
 ## Documentation
 
-[Requirements](/docs/requirements.md) states the behaviour of the finished playground, item by item.
+[Requirements](/docs/requirements.md) states the behavior of the finished playground, item by item.
