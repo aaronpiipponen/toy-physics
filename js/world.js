@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
@@ -20,7 +20,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {} },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 } },
     particles: [],
     constraints: [],
     bodies: [],
@@ -29,18 +29,24 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patches and falling circles. */
+/** Populate a world with the seeded opening cloth patches, soft body, rope and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 480, y: 60 }, 10, 6, 28);
+  const softX = 780 + world.rng.next() * 120;
+  const softY = 280 + world.rng.next() * 80;
+  makeSoftBody(world, { x: softX, y: softY }, 28, 8);
+  makeRope(world, { x: 740 + world.rng.next() * 140, y: 40 }, 10, 24, true, false);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. */
+/** Integrate verlet particles for one substep with gravity, damping and wind. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. Wind from settings.wind applies to every particle. */
 function integrateParticles(world, dt) {
+  const windStepX = world.settings.wind.x * dt * dt;
+  const windStepY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const gravityY = world.settings.kinds[particle.kind]?.gravityY ?? world.settings.gravityY;
@@ -50,8 +56,8 @@ function integrateParticles(world, dt) {
     const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windStepX;
+    particle.position.y += vy + gravityStep + windStepY;
   }
 }
 

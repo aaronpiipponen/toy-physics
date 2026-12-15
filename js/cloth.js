@@ -30,6 +30,57 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
   return grid.flat();
 }
 
+/** Append a closed loop of soft particles with its top particle pinned and return its particles. */
+export function makeSoftBody(world, center, radius, segments) {
+  const particles = [];
+  for (let i = 0; i < segments; i += 1) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / segments;
+    const position = {
+      x: center.x + radius * Math.cos(angle),
+      y: center.y + radius * Math.sin(angle),
+    };
+    const particle = { kind: "soft", position, previous: { ...position }, pinned: i === 0 };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let i = 0; i < segments; i += 1) {
+    const a = particles[i];
+    const b = particles[(i + 1) % segments];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  for (let i = 0; i < segments; i += 1) {
+    const a = particles[i];
+    const b = particles[(i + 2) % segments];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  for (let i = 0; i < segments / 2; i += 1) {
+    const a = particles[i];
+    const b = particles[i + segments / 2];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
+}
+
+/** Append a vertical chain of rope particles and return its particles. */
+export function makeRope(world, origin, segments, spacing, pinStart, pinEnd) {
+  const particles = [];
+  for (let i = 0; i < segments; i += 1) {
+    const position = { x: origin.x, y: origin.y + i * spacing };
+    const particle = {
+      kind: "rope",
+      position,
+      previous: { ...position },
+      pinned: (i === 0 && pinStart) || (i === segments - 1 && pinEnd),
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let i = 0; i + 1 < segments; i += 1) {
+    world.constraints.push({ a: particles[i], b: particles[i + 1], rest: spacing });
+  }
+  return particles;
+}
+
 /** Satisfy every distance constraint in the world the given number of times. */
 export function solveClothConstraints(world, iterations) {
   for (let iteration = 0; iteration < iterations; iteration += 1) {
