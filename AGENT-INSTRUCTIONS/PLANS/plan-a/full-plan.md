@@ -1,8 +1,8 @@
 # Cloth and Soft Bodies Plan
 
 > **Status:** scoped forward plan on branch `plan-a`.
-> **Scope:** the particle core, cloth, soft bodies and ropes (`docs/requirements.md` items 1 to 14).
-> **Out of scope:** rigid bodies and collision (the rigid-body plan); interaction tools and camera (the interaction plan); scenarios and replay (the scenarios plan); performance, accessibility and release polish (the polish plan).
+> **Scope:** the particle core, cloth, soft bodies and ropes (`docs/requirements.md` items 1 to 12 and 14). Item 13, constraint state inside a saved scenario, belongs to the scenarios plan, which owns saving.
+> **Out of scope:** rigid bodies and collision (the rigid-body plan); interaction tools and camera (the interaction plan); scenarios, saving and replay (the scenarios plan); performance, accessibility and release polish (the polish plan).
 > **Target:** a static playground in which cloth, soft bodies and ropes simulate in fixed ticks.
 >
 > **How to use this plan:** expand exactly one phase into an implementation-grade phase from current code before coding. The cleanup rows are never detailed.
@@ -11,11 +11,11 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| A1 | Cloth patch and constraints in the step core | active | standard | - | `phases/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints run from world settings and a second patch hangs free | gates green, browser load shows both patches |
+| A1 | Cloth patch and constraints in the step core | active | standard | - | `phases/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
 | A2 | Soft bodies and ropes | planned | standard | A1 | - | soft-body loops and ropes simulate from seeded placement | gates green |
 | A3 | Tearing, pinning and cloth presets | planned | standard | A2 | - | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: add a body, toggle trails, run a preset, counter moves, reset reproduces the opening state, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, soft bodies and ropes hang and swing, a torn constraint disappears, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -25,18 +25,25 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 ## Binding design rules
 
 - The particle core lives in `js/world.js`, `js/cloth.js` and `js/vec2.js`. All randomness comes from `js/rng.js` under the world seed.
-- A1 edits the constraint pass inside `stepWorld` in `js/world.js`, `js/cloth.js` and the vector helpers in `js/vec2.js`. The rigid-body plan edits the same `stepWorld` in `js/world.js` and `js/vec2.js` for rigid integration. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
+- A1 edits the particle integration and the opening state in `js/world.js`. The rigid-body plan edits the body step inside the same `stepWorld`. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
 - `settings.constraintIterations` on the world drives `solveClothConstraints`.
+- Tearing applies to every constraint in `world.constraints`. A pointer grab is never a constraint: it lives in `world.grab`, so tearing never meets it.
+
+**Seams the starting tree provides.** This plan builds on these and changes none of their contracts:
+- Ids: every particle maker stamps `id: world.nextId++`. This plan's new makers (soft-body loops, ropes) do the same.
+- `pinParticle(world, particle)` and `unpinParticle(world, particle)` in `js/cloth.js` set `particle.pinned`. This plan calls them for runtime pinning and adds no second pin path.
+- `world.grab` is read by the starting step's `pullGrab`. This plan keeps that call in the step and does not write `world.grab`.
+- `settings` on the world is saved whole by the scenarios side. This plan adds its settings there (constraint iterations, per-kind overrides, wind, stretch limit), so they save with the scenario.
 
 ## Starting state
 
-`js/world.js` holds `createWorld(seed, width, height)`, `createOpeningState(world)` and `stepWorld(world)`, with `FIXED_DT` of 1/120 seconds and `SUBSTEPS` of 2. `js/cloth.js` holds `makeClothPatch(world, origin, columns, rows, spacing)` and `solveClothConstraints(world, iterations)`. `stepWorld` already calls `solveClothConstraints` with `world.settings.constraintIterations`.
+`js/world.js` holds `createWorld(seed, width, height)`, `createOpeningState(world)` and `stepWorld(world)`, with `FIXED_DT` of 1/120 seconds and `SUBSTEPS` of 2. Each substep runs particle integration with `settings.gravityY` and `settings.damping`, `pullGrab`, the falling-body step, `solveClothConstraints(world, world.settings.constraintIterations)`, then particle and body wall clamps. `js/cloth.js` holds `makeClothPatch(world, origin, columns, rows, spacing)`, which gives each particle an id and pins the top row, `pinParticle`, `unpinParticle` and `solveClothConstraints(world, iterations)`. Particles carry no kind field.
 
 ## Scoped phases
 
 ### A1 - Cloth patch and constraints in the step core
 
-`settings.constraintIterations` drives `solveClothConstraints`; `pinParticle(world, particle)` and `unpinParticle(world, particle)` live in `js/cloth.js`; the opening state gains a free-hanging second patch through `makeClothPatch`.
+`settings.constraintIterations` drives `solveClothConstraints`; particles carry a `kind`, and per-kind gravity and damping overrides in `settings.kinds` replace the world values for that kind (items 3 and 4); the opening state gains a second patch, hanging clear of the first, through `makeClothPatch`.
 
 ### A2 - Soft bodies and ropes
 
@@ -44,11 +51,11 @@ Soft-body loops with internal constraints and ropes as pinned or free chains, pl
 
 ### A3 - Tearing, pinning and cloth presets
 
-Breakable constraints past a stretch limit, runtime pin and unpin for every particle, and cloth drape and settle checks in `check.mjs`.
+Breakable constraints past a stretch limit in world settings, applied to every constraint in `world.constraints`; runtime pin and unpin for every particle through `pinParticle` and `unpinParticle`; and cloth drape and settle checks in `check.mjs`.
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: dragging, pinning and releasing cloth and soft bodies at pointer and touch, and seeing them respond.
+The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: cloth, soft bodies and ropes hanging, swinging in the wind and tearing on screen.
 
 ## Carry-overs
 
