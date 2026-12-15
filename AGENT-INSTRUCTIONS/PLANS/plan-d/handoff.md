@@ -2,10 +2,10 @@
 
 ## Next action
 
-Implement D1r (resolution phase, acceptance-checked). On receipt, spawn fresh advancer REVIEW AND ADVANCE for D1r; then re-detail D1 fresh.
+Fresh advancer REVIEW AND ADVANCE D1r on receipt e78b1e7..cc1adf5. Then acceptance-check its handoff and re-detail D1 fresh.
 
 ## Current state
 
-Coordinator settlement plan-c-coding-done+plan-d-coding-done resolved. D1r active (Opening preset + preset-select wiring only); D1 planned again, to be re-detailed after D1r.
+D1r implemented and reviewed, receipt ready. D1 planned, to be re-detailed after D1r advances.
 
 ## Learned rules
