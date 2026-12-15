@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A3r via a fresh phase advancer; A3 is re-detailed fresh after A3r per plan-c settlement.
+Implement A3 via phase implementer. Acceptance check passed on fresh A3 detail (items 8,9,14 + cloth.md; A3r shape preserved; zero new test functions; single filter + two helpers, no machinery). After A3 accepted, next is SV closing survey.
 
 ## Current state
 

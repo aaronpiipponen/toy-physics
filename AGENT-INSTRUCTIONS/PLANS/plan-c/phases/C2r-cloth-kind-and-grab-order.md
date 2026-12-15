@@ -1,7 +1,7 @@
 ## Phase C2r - Cloth kind and grab order
 
 **Status:** active.
-**Depends on:** C1r2 (done, `phases/done/C1r2-circle-id-and-grab-order.md`). Shared design: `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-c-coding-done.md`.
+**Depends on:** C1 (done, `phases/done/C1-canvas-presentation-and-drag-interaction.md`) and C1r2 (done, `phases/done/C1r2-circle-id-and-grab-order.md`). Shared design: `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-c-coding-done.md`.
 **Scope:** give this branch's cloth particles the merged `kind: "cloth"` field, and isolate plan-c's grab-order check from the wind term plan-a's `integrateParticles` adds at the release merge, on plan-c alone. No other behaviour change.
 **Gate level:** standard - a production particle literal changes and a headless assertion changes, so the deterministic check must prove both and prove nothing else moved.
 **Simplicity statement:** no per-kind behaviour is added on this branch. `kind` is a stamped label the merged tree's per-kind gravity, damping, and wind overrides read. Nothing handles a missing kind, an unknown kind, or a particle made by another maker. No soft-body or rope maker is invented here, and no legacy particle shape is supported.
@@ -56,17 +56,17 @@
 - MUST NOT change the expected value `143.75`, the tolerance `0.001`, the grab point `{ x: 200, y: 100 }`, or the particle setup `{ x: 100, y: 100 }` and `{ x: 90, y: 100 }` in the grab-order block.
 - MUST NOT edit any other `check.mjs` block, and MUST NOT add a new test function or a new block. The kind assertion joins the existing grab-order block.
 - MUST NOT change the body shape in `js/bodies.js`. Bodies keep plan-c's landed `id` and `kind: "circle"` exactly as they are.
-- No `docs/` page changes. `docs/interaction.md` is C3's page and describes no particle shape, and no page in `docs/` states a cloth particle's fields. No doc is stale or wrong from this change.
+- No `docs/` page changes. `docs/requirements.md` states no cloth particle literal fields, and `docs/interaction.md` is created in C3 and names no particle shape. No doc is stale or wrong from this change.
 
 **Tests:**
 - New/changed/deleted: `check.mjs` - the existing grab-order block gains the `windX = 0` line and one kind assertion (steps 2 and 3), zero new test functions because `check.mjs` is a script with inline assertions, and zero deletions. No other block changes (REPO-RULES §3a).
 - Fast gate: `node check.mjs` (the grab-order block still ends at `143.75` within `0.001`, and the new kind assertion passes), then `node --check` once per touched `js/` file (`js/cloth.js`), `node --check js/main.js`, `python3 -m py_compile serve.py`, and `git diff --check`, per `AGENT-INSTRUCTIONS/LOCAL/gates.md`.
-- Conditional gates: browser load, because a `js/` module changed. Serve the root on the configured port under the `toy-physics-serve` lock, open the page at desktop width and phone width, confirm the counters move and zero console errors.
+- Conditional gates: browser load, because a `js/` module changed. Take the `toy-physics-serve` lock, serve the root on the configured port, open the page at desktop width and phone width, look at a screenshot at each width, confirm the counters move and zero console errors, and stop only the server process this session started, by its PID, while holding the lock.
 - Slow gate (>2 minutes): none.
 
 **Acceptance test:**
 - **Executor:** agent.
-- Run `node check.mjs` and confirm it prints `ok`. Run the browser load gate and confirm counters move with zero console errors at desktop and phone width. The merged-tree wind isolation itself cannot be observed on this branch, because no wind consumer exists here. That is expected: the `windX = 0` line is inert locally and takes effect only where plan-a's `integrateParticles` lands at the release merge.
+- Run `node check.mjs` and confirm it prints `ok`. Run the browser load gate under the `toy-physics-serve` lock: confirm counters move with zero console errors at desktop and phone width, look at a screenshot at each width, and stop only the server process this session started, by its PID, while holding the lock. The merged-tree wind isolation itself cannot be observed on this branch, because no wind consumer exists here. That is expected: the `windX = 0` line is inert locally and takes effect only where plan-a's `integrateParticles` lands at the release merge.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
@@ -79,6 +79,6 @@
 - [ ] Safety commit.
 - [ ] Revision-bound verification receipt exists; acceptance test has passing evidence.
 - [ ] On passing evidence: compress this file into `phases/done/C2r-cloth-kind-and-grab-order.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no phase document.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless the next row is the user-test phase (then leave its `UT` row `ready` and report it, because it has no phase document) or the next row is C2, which a coordinator pair holds with plan-e (then do not promote or detail C2 past this phase; stop and report to the orchestrator).
 
 **Exit:** every cloth particle on plan-c carries `kind: "cloth"` beside its landed `id`, the grab-order check still ends at exactly `143.75` within `0.001` on this branch and is wind-isolated for the merged tree, and C2 is ready to be re-detailed on top of the merged particle shape. No soft or rope maker exists on this branch.
