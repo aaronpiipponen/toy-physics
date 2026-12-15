@@ -1,10 +1,59 @@
+<div align="center">
+
 # toy-physics
 
-A static soft-body and cloth and rigid-body physics playground that runs as plain files from the repository root.
+A static soft-body, cloth and rigid-body physics playground that runs as plain files from the repository root.
 
-```sh
-python3 serve.py
-node check.mjs
-```
+</div>
 
-Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does.
+---
+
+**Contents**
+
+- [Run the playground](#run-the-playground)
+- [Run the check](#run-the-check)
+- [What the page shows](#what-the-page-shows)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+
+## Run the playground
+
+Requirements: Python 3 for the local server, and a browser that loads ES modules from a local server.
+
+1. Run `python3 serve.py` from the repository root. The server prints a URL on `127.0.0.1` port `8911`, and `--port PORT` selects another port.
+2. Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel, and the counters in the panel start counting.
+
+The server uses only the Python standard library and serves the files at the repository root. The page loads its stylesheet and its scripts by relative paths, so the same files run from a local folder and from a hosted sub-path.
+
+## Run the check
+
+Requirements: Node.js.
+
+Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, and every control in `index.html` carries an accessible name.
+
+## What the page shows
+
+The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout and the simulation controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, and Reset rebuilds the opening scene. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
+
+An unpressed control lightens on hover, and a pressed Pause button keeps its pressed background while hovered. Counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
+
+## Repository layout
+
+- `index.html` holds the canvas, the counter readout and the panel groups.
+- `style.css` holds the page layout and the control styling.
+- `serve.py` serves the repository root from a local static server.
+- `check.mjs` runs the headless deterministic check in Node.js.
+- `js/main.js` holds the fixed step frame loop and the page entry point.
+- `js/app.js` holds the counter updates and the Pause and Reset wiring.
+- `js/render.js` draws the world state on the canvas.
+- `js/world.js` holds the DOM free fixed step world and step loop.
+- `js/clock.js` holds fixed tick advancement and step timing statistics.
+- `js/cloth.js` holds cloth patches and constraint solving.
+- `js/bodies.js` holds falling circle bodies and the floor bounce.
+- `js/rng.js` holds the one seeded generator for the simulation.
+- `js/vec2.js` holds pure two dimensional vector helpers.
+- `docs/requirements.md` states what the finished playground does.
+
+## Documentation
+
+[Requirements](/docs/requirements.md) states the behaviour of the finished playground, item by item.
