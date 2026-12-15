@@ -1,65 +1,141 @@
 /* Layout and control styling for the physics playground page. */
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body {
-  height: 100%;
-  margin: 0;
-}
+html, body { height: 100%; margin: 0; }
 
 body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(240px, 24vw) 1fr;
   font-family: system-ui, sans-serif;
+  font-size: 14px;
   color: #ececf2;
-  background: #232434;
+  background: #171826;
+  overflow: hidden;
 }
 
 .hud {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 12px;
+  background: #22243a;
+  border-right: 2px solid #343753;
+  overflow-y: auto;
+  min-width: 0;
 }
 
-.readout,
+.title {
+  font-size: 20px;
+  margin: 0;
+  color: #f2f0e6;
+  letter-spacing: 0.02em;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  padding: 10px;
+  background: #1b1e2e;
+  border: 1px solid #343753;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.readout.hidden { display: none; }
+
+.counter { white-space: nowrap; font-size: 13px; }
+.counter output { font-variant-numeric: tabular-nums; color: #ffd479; font-weight: 600; }
+
 .panel-group {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #262941;
+  border: 1px solid #343753;
+  border-radius: 8px;
 }
 
-.counter {
-  font-size: 15px;
+.panel-group h2 {
+  font-size: 13px;
+  margin: 0 0 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #aab0d4;
 }
 
-.counter output {
-  font-variant-numeric: tabular-nums;
-}
+.panel-group label { font-size: 13px; color: #c6cbe8; }
 
-button {
+button, select, input[type="text"] {
   font: inherit;
-  padding: 6px 14px;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #4a4c6b;
+  border-radius: 8px;
+  color: #ececf2;
+  background: #343753;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+input[type="file"] {
+  font: inherit;
+  font-size: 12px;
+  min-height: 40px;
+  color: transparent;
+  width: 100%;
+}
+
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 12px;
+  color: #ececf2;
+  background: #343753;
   border: 1px solid #4a4c6b;
   border-radius: 6px;
-  color: #ececf2;
-  background: #2e3045;
+  padding: 4px 8px;
+  margin-right: 6px;
   cursor: pointer;
 }
 
-button:focus-visible {
-  outline: 2px solid #a98ae0;
+button:hover { background: #41456b; }
+button:active { background: #565d8f; }
+
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible {
+  outline: 3px solid #ffd479;
   outline-offset: 2px;
 }
 
-.stage {
-  flex: 1;
-  min-height: 0;
+button[aria-pressed="true"] {
+  background: #ffd479;
+  color: #22243a;
+  border-color: #ffd479;
+  font-weight: 700;
 }
 
-#scene {
-  display: block;
-  width: 100%;
-  height: 100%;
+.status { margin: 0; font-size: 13px; color: #ffb3c0; min-height: 18px; overflow-wrap: anywhere; }
+.status:empty { display: none; }
+
+.stage { min-width: 0; min-height: 0; position: relative; }
+
+#scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; background: #1b1e2e; }
+
+@media (max-width: 640px) {
+  body { grid-template-columns: 31vw 1fr; font-size: 12px; }
+  .hud { padding: 10px 6px; gap: 8px; }
+  .title { font-size: 15px; }
+  .readout { grid-template-columns: 1fr; padding: 8px; gap: 4px; }
+  .counter { font-size: 12px; }
+  .panel-group { padding: 8px 4px; gap: 8px; }
+  .panel-group h2 { font-size: 12px; }
+  .panel-group label, .status { font-size: 12px; }
+  button, select, input[type="text"] { font-size: 12px; padding: 6px 4px; }
+  input[type="file"] { padding: 2px 0; border-width: 1px; }
+  input[type="file"]::file-selector-button { font-size: 12px; padding: 4px 1px; margin-right: 1px; border-width: 0; }
 }

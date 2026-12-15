@@ -7,24 +7,68 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
+<header class="hud" aria-label="Playground controls">
+  <h1 class="title">Physics playground</h1>
   <section class="readout" aria-label="Readout">
     <span class="counter">tick <output id="counter-tick">0</output></span>
     <span class="counter">bodies <output id="counter-bodies">0</output></span>
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    <span class="counter">fps <output id="counter-fps">0</output></span>
+    <span class="counter">step ms <output id="counter-step">0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <h2>Tools</h2>
+    <button id="tool-drag" type="button" data-tool="drag" aria-pressed="true" title="Drag tool (V)">Drag</button>
+    <button id="tool-add-body" type="button" data-tool="add-body" aria-pressed="false" title="Add body tool (B)">Add body</button>
+    <button id="tool-add-cloth" type="button" data-tool="add-cloth" aria-pressed="false" title="Add cloth tool (C)">Add cloth</button>
+    <button id="tool-erase" type="button" data-tool="erase" aria-pressed="false" title="Erase tool (E)">Erase</button>
+  </section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
+    <h2>Toggles</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <button id="step-button" type="button" title="Advance one tick (.)">Step</button>
+    <button id="trails-button" type="button" aria-pressed="false" title="Toggle trails (T)">Trails</button>
+    <button id="shapes-button" type="button" aria-pressed="false" title="Toggle collision shapes (H)">Shapes</button>
+    <button id="stats-button" type="button" aria-pressed="true" title="Toggle statistics readout (S)">Stats</button>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
-    <button id="reset-button" type="button">Reset</button>
+    <h2>Scenarios</h2>
+    <label for="preset-select">Preset</label>
+    <select id="preset-select" aria-label="Preset">
+      <option value="opening" selected>Opening</option>
+      <option value="cloth-drape">Cloth drape</option>
+      <option value="rope-drop">Rope drop</option>
+      <option value="ball-rain">Ball rain</option>
+      <option value="stack-corner">Stack corner</option>
+      <option value="stress">Stress</option>
+    </select>
+    <button id="reset-button" type="button" title="Reset the selected preset (R)">Reset</button>
+    <label for="save-name-input">Save name</label>
+    <input id="save-name-input" type="text" placeholder="my scene" aria-label="Save name">
+    <button id="save-button" type="button">Save</button>
+    <label for="slot-select">Saved slot</label>
+    <select id="slot-select" aria-label="Saved slot"></select>
+    <button id="load-button" type="button">Load</button>
+    <button id="export-button" type="button">Export</button>
+    <button id="export-replay-button" type="button" title="Export the replay record as JSON">Replay</button>
+    <label for="import-input">Import file</label>
+    <input id="import-input" type="file" accept="application/json,.json" aria-label="Import scenario file">
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <h2>Camera</h2>
+    <button id="zoom-in-button" type="button" title="Zoom in (+)">Zoom +</button>
+    <button id="zoom-out-button" type="button" title="Zoom out (-)">Zoom −</button>
+    <button id="pan-left-button" type="button" title="Pan left (ArrowLeft)">Pan ←</button>
+    <button id="pan-right-button" type="button" title="Pan right (ArrowRight)">Pan →</button>
+    <button id="pan-up-button" type="button" title="Pan up (ArrowUp)">Pan ↑</button>
+    <button id="pan-down-button" type="button" title="Pan down (ArrowDown)">Pan ↓</button>
+    <button id="camera-reset-button" type="button" title="Reset camera (0)">Reset view</button>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
 </header>
 <main class="stage">
-  <canvas id="scene" aria-label="Physics playground canvas"></canvas>
+  <canvas id="scene" aria-label="Physics playground canvas" tabindex="0"></canvas>
 </main>
 <script type="module" src="./js/main.js"></script>
 </body>
