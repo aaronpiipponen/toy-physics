@@ -12,8 +12,8 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| E1 | Performance counts | active | standard | - | `phases/E1-performance-counts-and-the-stress-preset.md` | the HUD reports step time and frame rate, and fixed ticks follow elapsed time under a named catch-up cap | gates green, browser load reports frame rate beside the step counter |
-| E2 | Responsive layout and accessibility | planned | standard | E1 | - | the page holds at phone width, every control has an accessible name and a visible focus, and reduced motion starts paused | gates green |
+| E1 | Performance counts | done | standard | - | `phases/done/E1-performance-counts-and-the-stress-preset.md` | the HUD reports step time and frame rate, and fixed ticks follow elapsed time under a named catch-up cap | gates green, browser load reports frame rate beside the step counter |
+| E2 | Responsive layout and accessibility | active | standard | E1 | `phases/E2-responsive-layout-and-accessibility.md` | the page holds at phone width, every control has an accessible name and a visible focus, and reduced motion starts paused | gates green |
 | E4 | Grouped panel and visible control states | planned | standard | E2 | - | the panel is one labelled region, grouped into labelled sections, with the selected tool and each toggle state visible on the control | gates green |
 | E5 | Finished presentation at desktop and phone width | planned | standard | E4 | - | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | planned | standard | E5 | - | the README presents the playground and the page loads with zero console errors at both widths | gates green |
@@ -33,20 +33,20 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - No timing assertion in any check.
 
 **Seams the starting tree provides.** This plan owns the presentation side:
-- The starting panel in `index.html`: `section.readout` holds the counters, and four `section.panel-group` elements carry `data-group` `tools`, `toggles`, `scenarios` and `camera` and an `aria-label`. This plan styles the groups and the readout and adds a visible label to each group.
+- The starting panel in `index.html`: `header.hud` holds the counters, and four `section.panel-group` elements carry `data-group` `tools`, `toggles`, `scenarios` and `camera` and an `aria-label`. This plan styles the groups and the readout and adds a visible label to each group.
 - `aria-pressed` marks a selected tool or an on toggle; the starting Pause button carries it. This plan makes the pressed state visible.
 - `FIXED_DT` and `stepWorld(world)` in `js/world.js`: the frame loop's clock calls `stepWorld` once per fixed tick.
 - `hooks.onTogglePause(paused)` and the Pause button: reduced motion starts the page paused through the same state.
 
 ## Starting state
 
-`js/main.js` owns the frame loop: it caps elapsed time at 0.25 seconds per frame, runs at most 5 `stepWorld` calls per frame from an accumulator, drops the leftover when capped, then draws and calls the counter `update(world)`. `js/app.js` holds `mountApp(document, hooks)` and sets `aria-pressed` on Pause. `index.html` holds `section.readout` with the tick, bodies, particles and constraints counters and the four empty or near-empty panel groups, which `style.css` lays out as one row through `display: contents`. `style.css` already gives `button:focus-visible` an outline. No step timing or frame-rate state exists.
+`js/main.js` owns the frame loop: it caps elapsed time at 0.25 seconds per frame, runs at most 5 `stepWorld` calls per frame from an accumulator, drops the leftover when capped, then draws and calls the counter `update(world)`. `js/app.js` holds `mountApp(document, hooks)` and sets `aria-pressed` on Pause. `index.html` holds `header.hud` with the tick, bodies, particles and constraints counters and the four empty or near-empty panel groups, which `style.css` lays out as one row through `display: contents`. `style.css` already gives `button:focus-visible` an outline. No step timing or frame-rate state exists.
 
 ## Scoped phases
 
 ### E1 - Performance counts
 
-`js/clock.js` with `MAX_CATCHUP_TICKS`, `advanceClock(clock, elapsedSeconds, stepOnce)` holding the fixed-tick accumulator that `js/main.js` calls, and `recordStepMs(stats, ms)` keeping a rolling mean; a `step` counter and an `fps` counter in the readout (items 37, 59 and 60); a headless check that the same number of ticks gives identical positions however the elapsed time is batched per frame.
+`js/clock.js` with `MAX_CATCHUP_TICKS`, `advanceClock(clock, elapsedSeconds, stepOnce)` holding the fixed-tick accumulator that `js/main.js` calls, and `recordStepMs(stats, ms)` keeping a rolling mean; a `step` counter and an `fps` counter in the HUD (items 37, 59 and 60); a headless check that the same number of ticks gives identical positions however the elapsed time is batched per frame.
 
 ### E2 - Responsive layout and accessibility
 
