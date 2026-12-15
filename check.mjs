@@ -71,6 +71,9 @@ if (pinnedRopeParticles.length !== 1) {
 if (first.constraints.length !== 188) {
   throw new Error(`opening constraint count ${first.constraints.length} differs from expected count 188`);
 }
+if (first.particles.length !== 118) {
+  throw new Error(`opening particle count ${first.particles.length} differs from expected count 118`);
+}
 const firstSoft = softParticles[0];
 const lastSoft = softParticles[softParticles.length - 1];
 const closingConstraint = first.constraints.some(
@@ -108,6 +111,54 @@ for (let index = 0; index < overridden.particles.length; index += 1) {
   if (particle.kind !== "cloth") continue;
   if (JSON.stringify(particle.position) !== JSON.stringify(beforeOverride[index])) {
     throw new Error(`cloth particle ${index} moved under a zero gravity override`);
+  }
+}
+{
+  const dampingWorld = createWorld(SEED, 960, 540);
+  dampingWorld.settings.kinds = { cloth: { gravityY: 0, damping: 0 } };
+  dampingWorld.settings.windX = 0;
+  const dampingTarget = dampingWorld.particles.find((particle) => particle.kind === "cloth" && particle.pinned === false);
+  const dampingX = dampingTarget.position.x;
+  const dampingY = dampingTarget.position.y;
+  dampingTarget.previous.x = dampingX - 10;
+  dampingTarget.previous.y = dampingY;
+  stepWorld(dampingWorld);
+  if (dampingTarget.position.x !== dampingX || dampingTarget.position.y !== dampingY) {
+    throw new Error(`cloth particle with a zero damping override moved from ${dampingX}, ${dampingY} to ${dampingTarget.position.x}, ${dampingTarget.position.y}`);
+  }
+}
+{
+  const windWorld = createWorld(SEED, 960, 540);
+  windWorld.settings.gravityY = 0;
+  windWorld.settings.windX = 120;
+  const windTarget = windWorld.particles.find((particle) => particle.pinned === false);
+  windWorld.constraints = windWorld.constraints.filter((constraint) => constraint.a !== windTarget && constraint.b !== windTarget);
+  const windXBefore = windTarget.position.x;
+  stepWorld(windWorld);
+  if (!(windTarget.position.x > windXBefore)) {
+    throw new Error(`free particle position.x ${windTarget.position.x} did not pass wind start ${windXBefore} under positive windX 120`);
+  }
+}
+{
+  const clampWorld = createWorld(SEED, 960, 540);
+  clampWorld.settings.windX = 0;
+  const clampTarget = clampWorld.particles.find((particle) => particle.pinned === false);
+  clampWorld.constraints = clampWorld.constraints.filter((constraint) => constraint.a !== clampTarget && constraint.b !== clampTarget);
+  clampTarget.position.x = clampWorld.width + 50;
+  clampTarget.position.y = clampWorld.height + 50;
+  clampTarget.previous.x = clampTarget.position.x;
+  clampTarget.previous.y = clampTarget.position.y;
+  stepWorld(clampWorld);
+  if (clampTarget.position.x !== clampWorld.width || clampTarget.position.y !== clampWorld.height || clampTarget.previous.x !== clampWorld.width || clampTarget.previous.y !== clampWorld.height) {
+    throw new Error(`particle beyond the right wall and floor clamped to ${clampTarget.position.x}, ${clampTarget.position.y} differs from expected ${clampWorld.width}, ${clampWorld.height}`);
+  }
+  clampTarget.position.x = -50;
+  clampTarget.position.y = 100;
+  clampTarget.previous.x = clampTarget.position.x;
+  clampTarget.previous.y = clampTarget.position.y;
+  stepWorld(clampWorld);
+  if (clampTarget.position.x !== 0 || clampTarget.previous.x !== 0) {
+    throw new Error(`particle beyond the left wall clamped to ${clampTarget.position.x} differs from expected 0`);
   }
 }
 {

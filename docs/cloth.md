@@ -28,7 +28,7 @@ World settings carry the values in the table below.
 | `windX` | 120 pixels per second squared | Horizontal acceleration for particles |
 | `stretchLimit` | 2 | Unitless tearing ratio applied to each rest length |
 
-The `kinds` setting maps a particle kind to optional `gravityY` and `damping` overrides. Integration reads the override for the particle kind when present and reads the world value otherwise.
+The `kinds` setting maps a particle kind to optional `gravityY` and `damping` overrides. Integration reads the override for the particle kind when present and reads the world value otherwise. The `kinds` setting is an empty object by default, so integration reads the world gravity and damping values until an override entry is present for a kind.
 
 ## Cloth patches
 
