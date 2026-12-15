@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A3 via phase implementer. Acceptance check passed on fresh A3 detail (items 8,9,14 + cloth.md; A3r shape preserved; zero new test functions; single filter + two helpers, no machinery). After A3 accepted, next is SV closing survey.
+REVIEW AND ADVANCE A3 via a fresh phase advancer. After A3 accepted, next is SV closing survey. Note plan-d hold (tickZero/pin semantics, plan-a leads) — no deliberate status changes.
 
 ## Current state
 
