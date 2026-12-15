@@ -2,10 +2,10 @@
 
 ## Next action
 
-E2 acceptance check passed; implementer starting.
+E2 advancer REVIEW AND ADVANCE spawned.
 
 ## Current state
 
-E1 done and compressed. E2 detailed and accepted.
+E2 implemented at 4f8b376; receipt passed. Advancer judging.
 
 ## Learned rules
