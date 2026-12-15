@@ -2,10 +2,10 @@
 
 ## Next action
 
-B1r3 REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase (re-detailed B1) before its implementer.
+Start B1's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
 
 ## Current state
 
-B1r3 implemented and verified: revision `71605f7..a67a714`, `node check.mjs` ok, review pass clean, 0 test functions added, no production file changed. B1 `planned` behind B1r3, to be re-detailed fresh. Outside-scope stale wording noted earlier: `js/render.js:3` and `js/world.js:32` still say "falling circles".
+B1r3 done and compressed (revision `a67a714`). Acceptance check on revised B1 passed: proof-only `check.mjs` additions, snapshot clause landed by B1r3 and verify-only, zero new test functions, no production change expected. B1 active.
 
 ## Learned rules
