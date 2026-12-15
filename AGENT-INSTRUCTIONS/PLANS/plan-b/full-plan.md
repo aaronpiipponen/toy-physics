@@ -1,8 +1,8 @@
 # Rigid Bodies and Collision Plan
 
 > **Status:** scoped forward plan on branch `plan-b`.
-> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver, and the stress preset that item 57 runs (`docs/requirements.md` items 15 to 28). This plan builds the `Stress` preset; the polish plan measures the frame rate at it.
-> **Out of scope:** cloth and soft bodies (the cloth plan); drag tools and camera (the interaction plan); scenarios and replay (the scenarios plan); performance polish (the polish plan).
+> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver and sleeping (`docs/requirements.md` items 15 to 26 and 28, item 58, and the clause of item 30 that a held body keeps colliding). Item 27's frame rate in a desktop browser is checked with item 57 after the final merge, outside the plans; this plan proves the step structure behind it through item 58.
+> **Out of scope:** cloth and soft bodies (the cloth plan); drag tools and camera (the interaction plan); scenarios, presets and replay (the scenarios plan); performance counters and polish (the polish plan).
 > **Target:** a static playground in which rigid bodies collide, stack and sleep in fixed ticks.
 >
 > **How to use this plan:** expand exactly one phase into an implementation-grade phase from current code before coding. The cleanup rows are never detailed.
@@ -11,11 +11,11 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| B1 | Rigid bodies in the step core | active | standard | - | `phases/B1-rigid-bodies-in-the-step-core.md` | rigid circles integrate and rest on the floor with friction | gates green, browser load shows the rigid circles at rest |
-| B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs and contacts come from the hash and SAT | gates green |
-| B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle, and a stress preset builds 2,000 bodies through the maker | gates green |
+| B1 | Rigid bodies in the step core | active | standard | - | `phases/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
+| B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
+| B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: add a body, toggle trails, run a preset, counter moves, reset reproduces the opening state, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall, collide and come to rest, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -24,31 +24,39 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- Rigid bodies live in a new `js/rigid.js`. The step core in `js/world.js` integrates them. B1 replaces the falling-body step: falling circles become rigid circles through the maker, so only rigid bodies integrate and collide thereafter.
-- B1 edits `stepWorld` in `js/world.js` and the vector helpers in `js/vec2.js` for rigid integration. The cloth plan edits the same `stepWorld` and `js/vec2.js` for its constraint pass. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
-- Contacts resolve in a deterministic order derived from body identity.
+- Rigid bodies live in `js/bodies.js`. `makeFallingCircle` stays the one circle maker; B1 makes the bodies it returns rigid and replaces the falling-body step, so only rigid bodies integrate and collide thereafter. The polygon maker B2 adds sits beside it. Broadphase, narrowphase and solver modules are named when their phases are detailed.
+- B1 edits the body step inside `stepWorld` in `js/world.js`. The cloth plan edits particle integration and the opening state in the same file. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
+- Contacts resolve in a deterministic order derived from body `id`.
+- This plan builds no preset and asserts no timing. Its scaling proof is structural.
+
+**Seams the starting tree provides.** This plan owns the body side of each:
+- `makeFallingCircle(world, position, radius, density = 1, material = "default")` in `js/bodies.js`: callers pass three to five arguments. This plan adds mass, inertia, angle and angular velocity behind the same signature.
+- `bodyOutline(body)` in `js/bodies.js`: the starting version returns `{ kind: "circle", center, radius }`. This plan adds `{ kind: "polygon", points }` in world space for polygons, and the debug-draw data of item 28 comes from it.
+- `sleeping` on every body and `wakeBody(body)` in `js/bodies.js`: the starting `wakeBody` sets `sleeping = false`. This plan owns the sleeping logic and may extend `wakeBody`, for example to reset its own rest timer, without changing its signature.
+- `world.grab`: null or `{ target, point }`. The starting `pullGrab` in `js/world.js` wakes a grabbed body and eases its `velocity` toward the point without setting its position. This plan keeps `position` and `velocity` on every body so that pull keeps working, never lets the grab target sleep, and collides a held body like any other.
+- Ids: every body carries `id` from `world.nextId`.
 
 ## Starting state
 
-`js/world.js` holds `createWorld`, `createOpeningState` and `stepWorld`. `js/bodies.js` holds falling circles with zero velocity and a floor bounce of restitution 0.5. A rigid body carries angle, angular velocity, mass and inertia.
+`js/world.js` holds `createWorld`, `createOpeningState` and `stepWorld`. Each substep runs particle integration, `pullGrab`, `stepFallingBodies`, the cloth constraint pass and the wall clamps. `js/bodies.js` holds `makeFallingCircle`, which appends `{ id, kind: "circle", position, velocity, radius, density, material, sleeping: false }` with zero velocity, `bodyOutline`, `wakeBody` and `stepFallingBodies`, which applies gravity and a floor bounce of restitution 0.5. No body carries angle, angular velocity, mass or inertia, and bodies do not collide with each other.
 
 ## Scoped phases
 
 ### B1 - Rigid bodies in the step core
 
-`js/rigid.js` with `makeRigidCircle(world, position, radius, density)`; rigid integration inside `stepWorld` replacing the falling-body step (falling circles become rigid circles through the maker); floor contact with friction 0.4 and restitution 0.2 for rigid circles.
+`makeFallingCircle` returns a rigid circle with angle, angular velocity, and mass and inertia from its radius and density; `stepRigidBodies(world, dt)` in `js/bodies.js` replaces `stepFallingBodies` in `stepWorld`; floor contact with friction 0.4 and restitution 0.2.
 
 ### B2 - Spatial hash and SAT contacts
 
-A spatial hash rebuilt each step, SAT narrowphase for polygon and circle pairs, and contact data for the debug draw.
+Convex polygon bodies through one polygon maker, with their outline in `bodyOutline`; a spatial hash rebuilt each step whose candidate pairs grow linearly with body count for a seeded spread (item 58, a structural check with no timing); SAT narrowphase for polygon and circle pairs.
 
 ### B3 - Impulse solver, friction and stacks
 
-The impulse solver, per-material-pair friction and restitution, sleeping bodies, and stacks that settle and hold. An impulse applied away from a body's center changes its angle and angular velocity (item 23). `wakeBody(body)` in `js/rigid.js` wakes a sleeping body; the interaction plan's drag and erase tools call it. A `Stress` preset builds 2,000 seeded rigid circles through `makeRigidCircle`; this plan owns that preset and the polish plan measures the frame rate at it.
+The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held.
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the rigid module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: adding rigid bodies and seeing contacts, stacks and sleeping resolve on screen.
+The plan ends with the cleanup stage: `SV` surveys the body module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: the opening circles falling, colliding, stacking and coming to rest on screen.
 
 ## Carry-overs
 
