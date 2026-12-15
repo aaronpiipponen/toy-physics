@@ -2,10 +2,10 @@
 
 ## Next action
 
-E4 fresh-detail acceptance passed; E4 implementer starting.
+E4 advancer REVIEW AND ADVANCE spawned. Coding-done hold vs plan-c C2 armed (plan-e leads); coordinator stops at next status change.
 
 ## Current state
 
-E1, E2, E4r, E4r2 done. E4 active and accepted.
+E4 implemented at 0034650; receipt passed. Advancer judging.
 
 ## Learned rules
