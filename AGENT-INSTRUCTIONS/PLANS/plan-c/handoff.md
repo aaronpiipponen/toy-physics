@@ -2,10 +2,10 @@
 
 ## Next action
 
-Await C1 implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1.
+Spawn resolution advancer for pair plan-c-coding-done+plan-d-coding-done, then acceptance-check C1r and D1r and close the channel.
 
 ## Current state
 
-Acceptance check on C1 passed (2026-12-16, autonomous). C1 implementer starting; no code yet.
+C1 held by coordinator (overlap with plan-d D1 in `js/app.js`/`index.html`). Shared design agreed with plan-d and written to `PLANS/shared/plan-c-coding-done+plan-d-coding-done.md`. No phase implemented yet.
 
 ## Learned rules
