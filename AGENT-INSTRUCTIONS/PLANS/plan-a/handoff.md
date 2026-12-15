@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A1r via a fresh phase advancer; A2 detail already exists behind it. Note plan-e hold (check.mjs, plan-e leads) — no status changes on purpose until coordinator stops me.
+Implement A2r (check.mjs block-independence comment) via phase implementer, then REVIEW AND ADVANCE; A2 is re-detailed fresh after A2r per plan-e settlement.
 
 ## Current state
 

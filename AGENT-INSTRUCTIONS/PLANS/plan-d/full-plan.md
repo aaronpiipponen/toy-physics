@@ -36,7 +36,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch`, plus `createOpeningState`: preset builds call them; the opening preset delegates to `createOpeningState`.
 - `recordEvent`, `applyEvent` and `world.recordedEvents` in `js/events.js`: replay calls `applyEvent` for each recorded event, whatever its type. This plan's checks use the starting `pin` and `unpin` types.
 - `world.grab` and `world.recordedEvents` are not part of a saved scenario; a load clears both.
-- `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: Reset rebuilds the selected preset, and a load sets the paused or playing state through the same app state, keeping the Pause button's `aria-pressed` in step.
+- `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: Reset rebuilds the selected preset, and a load sets the paused or playing state through the same app state, keeping the Pause button label in step through the `setPaused` return `mountApp` adds in D2.
 - The starting panel in `index.html`: this plan's controls (preset select, save, load, export, import, replay) go in the `scenarios` group, and its counts go in the `section.readout` region.
 
 ## Starting state

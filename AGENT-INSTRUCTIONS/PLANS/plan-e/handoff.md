@@ -2,10 +2,10 @@
 
 ## Next action
 
-Leader settlement for pair plan-e-coding-done+plan-a-coding-done: shared design written, advancer detailing both resolution phases (E4r, A2r).
+Pair settled and channel closed; E4r implementer starting. After E4r, detail E4 fresh.
 
 ## Current state
 
-E1, E2 done. E4 held by coordinator; settlement in progress.
+E1, E2 done. Resolution E4r active and accepted; E4 planned (re-detail fresh after E4r).
 
 ## Learned rules

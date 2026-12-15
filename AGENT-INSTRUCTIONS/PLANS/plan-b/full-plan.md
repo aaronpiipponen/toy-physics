@@ -11,8 +11,8 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| B1r | Rigid body step | active | standard | - | `phases/B1r-rigid-body-step.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step at the settled slot and rests on the floor with friction 0.4 and restitution 0.2 | gates green, browser load shows the rigid circles at rest |
-| B1 | Rigid bodies in the step core | planned | standard | - | - | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
+| B1r | Rigid body step | done | standard | - | `phases/done/B1r-rigid-body-step.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step at the settled slot and rests on the floor with friction 0.4 and restitution 0.2 | gates green, browser load shows the rigid circles at rest |
+| B1 | Rigid bodies in the step core | active | standard | - | `phases/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
@@ -30,7 +30,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - Contacts resolve in a deterministic order derived from body `id`.
 - This plan builds no preset and asserts no timing. Its scaling proof is structural.
 
-**Seams the starting tree provides.** This plan owns the body side of each:
+**Seams the starting tree provides.** On this branch the starting tree provides none of the `id`, `sleeping`, grab, outline or materials seams below (verified when B1r landed, see `phases/done/B1r-rigid-body-step.md`). The phase that needs a seam introduces it. This plan owns the body side of each:
 - `makeFallingCircle(world, position, radius, density = 1, material = "default")` in `js/bodies.js`: callers pass three to five arguments. This plan adds mass, inertia, angle and angular velocity behind the same signature.
 - `bodyOutline(body)` in `js/bodies.js`: the starting version returns `{ kind: "circle", center, radius }`. This plan adds `{ kind: "polygon", points }` in world space for polygons, and the debug-draw data of item 28 comes from it.
 - `sleeping` on every body and `wakeBody(body)` in `js/bodies.js`: the starting `wakeBody` sets `sleeping = false`. This plan owns the sleeping logic and may extend `wakeBody`, for example to reset its own rest timer, without changing its signature.

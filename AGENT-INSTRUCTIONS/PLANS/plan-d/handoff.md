@@ -2,10 +2,10 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D1 on receipt cc1adf5..9c55dec. Then acceptance-check D2 detail.
+Implement D2 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D2; then detail D3 (note: no js/events.js in this tree).
 
 ## Current state
 
-D1 implemented and reviewed, receipt ready. D2 planned next.
+D1 done/compressed. D2 active/detailed: serializeWorld/deserializeWorld (index endpoints), slots/export/import, mountApp returns {update,setPaused}.
 
 ## Learned rules
