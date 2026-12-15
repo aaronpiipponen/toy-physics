@@ -35,6 +35,9 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+// The assertion blocks in this region are independent and merge-ready.
+// Each block reads only the opening worlds it captures or builds, and
+// keeps its own internal order.
 for (let index = 0; index < first.particles.length; index += 1) {
   if (!first.particles[index].pinned) continue;
   if (JSON.stringify(first.particles[index].position) !== JSON.stringify(tickZero[index])) {
