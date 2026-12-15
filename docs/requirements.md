@@ -41,9 +41,9 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 ## Interaction and presentation
 
 29. The canvas renders every particle, constraint, rigid body and falling body on each frame.
-30. A pointer drag holds the grabbed target with a grab constraint for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held. The grab does not break while held.
+30. A pointer drag holds the grabbed target toward the pointer for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held.
 31. Touch pointers add bodies, drag targets and operate the controls at phone size.
-32. Tools add a body, add a cloth patch and erase the body or particle under the pointer. Erasing an item wakes every sleeping body in contact with it.
+32. Tools add a body, add a cloth patch and erase the body or particle under the pointer. Erasing an item wakes every sleeping body in the world.
 33. Camera controls pan the view and zoom the view by a stated factor.
 34. Keyboard controls pause the simulation, advance a single tick and reset the world.
 35. Toggles show and hide trails, collision shapes and the stats readout. The selected tool and each toggle's on/off state are visibly indicated on the control itself.
