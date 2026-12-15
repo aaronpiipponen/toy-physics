@@ -2,10 +2,10 @@
 
 ## Next action
 
-B2 REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase (B3) before its implementer.
+Start B3's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
 
 ## Current state
 
-B2 implemented and verified: revision `1bda355..e635482`, `node check.mjs` ok, fast gate green, browser load passed desktop + phone, one review pass with no findings, 0 test functions added.
+B2 done and compressed (revision `e635482`). Acceptance check on B3 passed: one `MATERIALS` entry, sequential impulses + positional correction, sleeping/wake rules, grab target immovable and sleepless, `docs/bodies.md` created, zero new test functions. B3 active (last implementation phase; SV/UT/REL follow).
 
 ## Learned rules

@@ -2,10 +2,10 @@
 
 ## Next action
 
-Await C2r2 REVIEW AND ADVANCE verdict and the fresh C2 detail it produces; acceptance-check C2 before its implementer.
+Spawn resolution advancer for pair plan-c-C2+plan-d-D3, then acceptance-check C2r3 and D3r3 and close the channel.
 
 ## Current state
 
-C1r done (ce6291b). C1 implemented (159c2c3, receipt green); its REVIEW AND ADVANCE advancer was launched before the plan-b hold stopped the loop. Pair plan-c-coding-done+plan-b-coding-done settlement agreed with plan-b; shared design at `PLANS/shared/plan-c-coding-done+plan-b-coding-done.md`.
+Done so far: C1r, C1, C1r2, C2r, C2r2. C2 detailed/active but held by pair plan-c-C2+plan-d-D3 (plan-c leads); shared design agreed with plan-d at `PLANS/shared/plan-c-C2+plan-d-D3.md`.
 
 ## Learned rules

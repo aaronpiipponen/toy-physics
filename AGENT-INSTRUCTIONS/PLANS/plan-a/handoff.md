@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A4 via phase implementer (acceptance check passed: exactly the accepted survey small-fix list, no behaviour change, zero new test functions). After A4 accepted: mark SV done, start UT user-story writer and wait. Never start release.
+REVIEW AND ADVANCE A4 via a fresh phase advancer. After A4 accepted: mark SV done, start UT user-story writer and wait. Never start release.
 
 ## Current state
 
