@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement SVr (tickZero rename) via phase implementer, then REVIEW AND ADVANCE; next after that: SV closing survey.
+REVIEW AND ADVANCE SVr via a fresh phase advancer; next after that: SV closing survey (mark SV active when cleanup survey starts).
 
 ## Current state
 
