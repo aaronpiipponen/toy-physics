@@ -1,7 +1,7 @@
 # Scenarios, Persistence and Replay Plan
 
 > **Status:** scoped forward plan on branch `plan-d`.
-> **Scope:** scenarios, persistence and replay: seeded presets including the `Stress` preset, save slots, export, import and deterministic replay (`docs/requirements.md` item 13 and items 43 to 56).
+> **Scope:** scenarios, persistence and replay: seeded presets including the `Stress` preset, save slots, export, import and deterministic replay (`docs/requirements.md` item 13 and items 43 to 56), and `docs/scenarios.md`, this plan's part of item 67.
 > **Out of scope:** cloth and rigid physics (the cloth and rigid-body plans); drag tools, camera and the recording of pointer events (the interaction plan); performance counters and polish (the polish plan).
 > **Target:** a static playground in which a saved scenario replays to identical positions at a given tick.
 >
@@ -35,7 +35,8 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch`, plus `createOpeningState`: preset builds call them; the opening preset delegates to `createOpeningState`.
 - `recordEvent`, `applyEvent` and `world.recordedEvents` in `js/events.js`: replay calls `applyEvent` for each recorded event, whatever its type. This plan's checks use the starting `pin` and `unpin` types.
 - `world.grab` and `world.recordedEvents` are not part of a saved scenario; a load clears both.
-- `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: Reset rebuilds the selected preset, and a load sets the paused or playing state through the same app state.
+- `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: Reset rebuilds the selected preset, and a load sets the paused or playing state through the same app state, keeping the Pause button's `aria-pressed` in step.
+- The starting panel in `index.html`: this plan's controls (preset select, save, load, export, import, replay) go in the `scenarios` group, and its counts go in the `section.readout` region.
 
 ## Starting state
 
@@ -45,7 +46,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### D1 - Seeded presets and exact reset
 
-`js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` with five named presets and a `Stress` preset of 2,000 seeded circles through `makeFallingCircle`; a preset `<select>` in `index.html` with the opening preset selected at page load; Reset rebuilds the selected preset (items 43, 44, 53 and 55).
+`js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` with five named presets and a `Stress` preset of 2,000 seeded circles through `makeFallingCircle`; a preset `<select>` in the `scenarios` panel group with the opening preset selected at page load; Reset rebuilds the selected preset (items 43, 44, 53 and 55).
 
 ### D2 - Save, load, export and import
 
@@ -53,7 +54,7 @@ Named `localStorage` slots, JSON export to a download, and JSON import with a lo
 
 ### D3 - Deterministic replay and scenario stats
 
-A replay record is `{ seed, preset, events }`: the seed, the name of the preset the run was built from, and `world.recordedEvents` since that build. Replay builds `createWorld(seed, width, height)` plus that preset and steps it, applying each event through `applyEvent` before the step of its tick (items 50 and 51). A run that began at a load or import has no preset base, so Replay reports that a Reset is needed first. The headless check records `pin` and `unpin` events during a run and asserts the replay matches positions at the checked tick (item 56). The stats readout shows per-scenario body and particle counts and elapsed ticks (item 52).
+A replay record is `{ seed, preset, events }`: the seed, the name of the preset the run was built from, and `world.recordedEvents` since that build. Replay builds `createWorld(seed, width, height)` plus that preset and steps it, applying each event through `applyEvent` before the step of its tick (items 50 and 51). A run that began at a load or import has no preset base, so Replay reports that a Reset is needed first. The headless check records `pin` and `unpin` events during a run and asserts the replay matches positions at the checked tick (item 56). The stats readout, the starting `section.readout` region, shows per-scenario body and particle counts and elapsed ticks (item 52). `docs/scenarios.md` describes presets, saving, import and export, and replay as built.
 
 ## Cleanup
 

@@ -1,7 +1,7 @@
 # Cloth and Soft Bodies Plan
 
 > **Status:** scoped forward plan on branch `plan-a`.
-> **Scope:** the particle core, cloth, soft bodies and ropes (`docs/requirements.md` items 1 to 12 and 14). Item 13, constraint state inside a saved scenario, belongs to the scenarios plan, which owns saving.
+> **Scope:** the particle core, cloth, soft bodies and ropes (`docs/requirements.md` items 1 to 12 and 14), and `docs/cloth.md`, this plan's part of item 67. Item 13, constraint state inside a saved scenario, belongs to the scenarios plan, which owns saving.
 > **Out of scope:** rigid bodies and collision (the rigid-body plan); interaction tools and camera (the interaction plan); scenarios, saving and replay (the scenarios plan); performance, accessibility and release polish (the polish plan).
 > **Target:** a static playground in which cloth, soft bodies and ropes simulate in fixed ticks.
 >
@@ -51,7 +51,7 @@ Soft-body loops with internal constraints and ropes as pinned or free chains, pl
 
 ### A3 - Tearing, pinning and cloth presets
 
-Breakable constraints past a stretch limit in world settings, applied to every constraint in `world.constraints`; runtime pin and unpin for every particle through `pinParticle` and `unpinParticle`; and cloth drape and settle checks in `check.mjs`.
+Breakable constraints past a stretch limit in world settings, applied to every constraint in `world.constraints`; runtime pin and unpin for every particle through `pinParticle` and `unpinParticle`; cloth drape and settle checks in `check.mjs`; and `docs/cloth.md` describing particles, cloth, soft bodies, ropes, pinning and tearing as built.
 
 ## Cleanup
 

@@ -2,7 +2,7 @@
 
 **Status:** active.
 **Depends on:** none (starting tree at the seed `main` head).
-**Scope:** create `js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` where `build(world)` clears and fills one named scene, with five named presets (the starting opening, a cloth drape, a rope drop, a ball rain and a stack corner) and a `Stress` preset of 2,000 seeded circles through `makeFallingCircle`, each using only the world's seeded generator; add a preset `<select>` in the `index.html` panel with the opening preset selected at page load; make Reset rebuild the selected preset through `createWorld(SEED, width, height)` plus its `build`; extend `check.mjs`.
+**Scope:** create `js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` where `build(world)` clears and fills one named scene, with five named presets (the starting opening, a cloth drape, a rope drop, a ball rain and a stack corner) and a `Stress` preset of 2,000 seeded circles through `makeFallingCircle`, each using only the world's seeded generator; add a preset `<select>` to the starting `scenarios` panel group in `index.html`, with the opening preset selected at page load; make Reset rebuild the selected preset through `createWorld(SEED, width, height)` plus its `build`; extend `check.mjs`.
 **Gate level:** standard - user-visible scenario selection and exact reset behavior, no config or security seam; targeted headless determinism checks plus the fast gate and the browser load gate bound the risk.
 **Simplicity statement:** this phase handles preset builds and exact reset. It does not handle save slots, export, import, replay or scenario stats. Those belong to D2 and D3. No second scene-building path and no second body maker is added.
 
@@ -10,7 +10,7 @@
 - `js/world.js` - `createWorld(seed, width, height)` builds the world with `nextId: 0`, `grab: null`, `recordedEvents: []`, `settings`, `particles`, `constraints` and `bodies`, and calls `createOpeningState(world)` before returning. `createOpeningState(world)` builds the opening cloth patch through `makeClothPatch` and three circles through `makeFallingCircle`.
 - `js/bodies.js` - `makeFallingCircle(world, position, radius, density = 1, material = "default")` appends a body with a fresh `id`.
 - `js/cloth.js` - `makeClothPatch(world, origin, columns, rows, spacing)` appends particles with fresh ids and structural constraints.
-- `index.html` - `header.hud` carries the HUD counters and the Pause and Reset buttons, with no preset selector.
+- `index.html` - `header.hud` holds a `section.readout` with the counters and four `section.panel-group` elements with `data-group` `tools`, `toggles` (the Pause button), `scenarios` (the Reset button) and `camera`, with no preset selector.
 - `js/app.js` - `mountApp(document, hooks)` wires Pause and Reset through `hooks.onTogglePause(paused)` and `hooks.onReset()`.
 - `js/main.js` - `onReset` resizes the canvas and replaces `world` with `createWorld(SEED, canvas.width, canvas.height)`.
 - `check.mjs` - builds the opening state twice, checks ids, steps 600 ticks and asserts identical positions, then checks outlines, the grab pull and the `pin` and `unpin` events.
@@ -22,7 +22,7 @@
 
 **Build plan:**
 1. `js/scenarios.js` (create) - `PRESETS` with the six entries. Each `build(world)` clears particles, constraints and bodies, then fills the scene from `world.rng` through `makeClothPatch` and `makeFallingCircle`. The opening preset delegates to `createOpeningState` without a second copy of its placements. `Stress` places 2,000 circles at seeded positions inside the world.
-2. `index.html` - a labelled preset `<select>` in the panel listing every preset, the opening preset selected at page load. `js/app.js` reports the selection through the existing hooks shape.
+2. `index.html` - a labelled preset `<select>` in the `scenarios` group listing every preset, the opening preset selected at page load. `js/app.js` reports the selection through the existing hooks shape.
 3. `js/main.js` - Reset calls `createWorld(SEED, width, height)`, runs the selected preset's `build`, and keeps the tick counter at the built state; a change of selection rebuilds the same way.
 4. `check.mjs` - every preset builds twice with identical serialized positions, `Stress` builds exactly 2,000 bodies, and a reset after 600 ticks returns a selected preset other than the opening one to its tick zero positions.
 
@@ -35,7 +35,7 @@
 
 **Touched files:**
 - `js/scenarios.js` - created: the six preset builds.
-- `index.html` - changed: preset select in the panel.
+- `index.html` - changed: preset select in the `scenarios` group.
 - `js/app.js` - changed: preset selection wiring.
 - `js/main.js` - changed: reset and selection rebuild the selected preset.
 - `check.mjs` - changed: preset determinism, `Stress` count and exact reset assertions.

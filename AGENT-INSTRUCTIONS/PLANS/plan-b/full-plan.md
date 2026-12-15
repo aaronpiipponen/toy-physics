@@ -1,7 +1,7 @@
 # Rigid Bodies and Collision Plan
 
 > **Status:** scoped forward plan on branch `plan-b`.
-> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver and sleeping (`docs/requirements.md` items 15 to 26 and 28, item 58, and the clause of item 30 that a held body keeps colliding). Item 27's frame rate in a desktop browser is checked with item 57 after the final merge, outside the plans; this plan proves the step structure behind it through item 58.
+> **Scope:** rigid bodies and collision: circles and convex polygons, the spatial hash, SAT narrowphase, the impulse solver and sleeping (`docs/requirements.md` items 15 to 26 and 28, item 58, and the clause of item 30 that a held body keeps colliding), and `docs/bodies.md`, this plan's part of item 67. Item 27's frame rate in a desktop browser is checked with item 57 after the final merge, outside the plans; this plan proves the step structure behind it through item 58.
 > **Out of scope:** cloth and soft bodies (the cloth plan); drag tools and camera (the interaction plan); scenarios, presets and replay (the scenarios plan); performance counters and polish (the polish plan).
 > **Target:** a static playground in which rigid bodies collide, stack and sleep in fixed ticks.
 >
@@ -53,7 +53,7 @@ Convex polygon bodies through one polygon maker, with their outline in `bodyOutl
 
 ### B3 - Impulse solver, friction and stacks
 
-The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held.
+The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held. `docs/bodies.md` describes rigid bodies, materials, collision and sleeping as built.
 
 ## Cleanup
 

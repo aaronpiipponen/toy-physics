@@ -1,8 +1,8 @@
 # Interaction Plan
 
 > **Status:** scoped forward plan on branch `plan-c`.
-> **Scope:** interaction mechanics: canvas rendering and colors, pointer drag, tools, camera, resize, trails, toggles, keyboard pause, single step and reset, and recorded pointer events (`docs/requirements.md` items 29 to 36 and 38 to 42). Three clauses inside that range belong elsewhere: the visible selected-tool and toggle state of item 35 and the grouping and layout of item 38 belong to the polish plan, and item 30's clause that a held body keeps colliding belongs to the rigid-body plan. Item 37's frame-rate counter belongs to the polish plan. The panel is a bare functional panel with no grouped sections, no visible selected-tool or toggle state and no item 71 polish; it exists solely to operate and test these mechanics, and the polish plan replaces it.
-> **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance counters, keyboard equivalents for pointer tools and accessibility polish (the polish plan).
+> **Scope:** interaction mechanics: canvas rendering and colors, pointer drag, tools, camera, resize, trails, toggles, keyboard pause, single step and reset, keyboard equivalents for the pointer tools, and recorded pointer events (`docs/requirements.md` items 29 to 36, 38 to 42 and 61), and `docs/interaction.md`, this plan's part of item 67. Three clauses inside that range belong elsewhere: the visible styling of the selected-tool and toggle state of item 35 and the visible grouping and layout of item 38 belong to the polish plan, and item 30's clause that a held body keeps colliding belongs to the rigid-body plan. Item 37's frame-rate counter belongs to the polish plan. This plan puts its controls in the starting panel groups and marks state with `aria-pressed`, and styles nothing; the polish plan styles the panel.
+> **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance counters, panel styling and accessibility polish (the polish plan).
 > **Target:** a static playground a user operates by mouse, touch and keyboard at phone and desktop sizes.
 >
 > **How to use this plan:** expand exactly one phase into an implementation-grade phase from current code before coding. The cleanup rows are never detailed.
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|---|
 | C1 | Canvas presentation and drag interaction | active | standard | - | `phases/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
 | C2 | Tools, camera and touch | planned | standard | C1 | - | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
-| C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails and toggles operate, and the keyboard pauses, single-steps and resets | gates green |
+| C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
@@ -38,6 +38,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - `MATERIALS` in `js/bodies.js`: a body is drawn in its material's color.
 - Ids: events name particles and bodies by `id`.
 - `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: the keyboard calls the same hooks as the buttons.
+- The starting panel in `index.html`: tool buttons go in the `tools` group, toggles in the `toggles` group beside Pause, camera controls in the `camera` group, and a selected tool or an on toggle carries `aria-pressed="true"`. The stats readout is the starting `section.readout` region; the stats toggle shows and hides it.
 
 ## Starting state
 
@@ -47,7 +48,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### C1 - Canvas presentation and drag interaction
 
-`js/interaction.js` with `nearestGrabbable(world, point)`, `outlineContains(outline, point)` and `createPointerDrag(canvas, getWorld)`; the `grab`, `move` and `release` event cases writing `world.grab`; a `Drag` tool button in `index.html` beside Pause and Reset; each kind (pinned particle, free particle, constraint) and each material drawn in a distinct color against the background, and the grabbed target marked (items 29, 30 and 39). A grabbed body is pulled toward the pointer by the starting step and woken, never placed on it.
+`js/interaction.js` with `nearestGrabbable(world, point)`, `outlineContains(outline, point)` and `createPointerDrag(canvas, getWorld)`; the `grab`, `move` and `release` event cases writing `world.grab`; a `Drag` tool button in the `tools` panel group; each kind (pinned particle, free particle, constraint) and each material drawn in a distinct color against the background, and the grabbed target marked (items 29, 30 and 39). A grabbed body is pulled toward the pointer by the starting step and woken, never placed on it.
 
 ### C2 - Tools, camera and touch
 
@@ -55,7 +56,7 @@ Tools to add a body, add cloth and erase, through the `addBody`, `addCloth` and 
 
 ### C3 - Trails, toggles and keyboard control
 
-Trails from recent positions, toggles for trails, collision shapes and the stats readout, and keyboard pause, single step and reset through the existing hooks (items 34 to 36). Keyboard equivalents for the pointer tools belong to the polish plan.
+Trails from recent positions, toggles for trails, collision shapes and the stats readout, keyboard pause, single step and reset through the existing hooks (items 34 to 36), and a keyboard equivalent for every pointer tool, recorded through the same events as the pointer (item 61). `docs/interaction.md` describes the tools, camera, toggles and keyboard controls as built.
 
 ## Cleanup
 
