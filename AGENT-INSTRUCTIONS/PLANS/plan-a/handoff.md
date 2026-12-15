@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A3 via phase implementer. Acceptance check passed (items 8,9,14 + docs/cloth.md part of 67; tearing filter + pin helpers only; zero new test functions; no machinery). Note plan-c hold (particle ids / windX step position, plan-a leads) — coordinator will stop the phase start; follow it.
+DETAIL RESOLUTION pair plan-a-coding-done+plan-c-coding-done via a fresh phase advancer (shared design agreed and written); then acceptance-check both A3r and C2r files and channel_close. A3 detail already exists behind A3r.
 
 ## Current state
 
