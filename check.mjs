@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import "./js/bodies.js";
+import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
@@ -38,6 +38,9 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+const outline = bodyOutline(first.bodies[0]);
+if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
 const point = { x: body.position.x + 200, y: body.position.y };

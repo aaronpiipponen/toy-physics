@@ -16,6 +16,14 @@ export function makeFallingCircle(world, position, radius, density = 1, material
   return body;
 }
 
+/** Return a body's collision outline in world space: `{ kind: "circle", center, radius }` for a circle. Throws on a body kind it does not know. */
+export function bodyOutline(body) {
+  if (body.kind === "circle") {
+    return { kind: "circle", center: { x: body.position.x, y: body.position.y }, radius: body.radius };
+  }
+  throw new Error(`no outline for body kind ${body.kind}`);
+}
+
 /** Wake a body so it integrates again. */
 export function wakeBody(body) {
   body.sleeping = false;
