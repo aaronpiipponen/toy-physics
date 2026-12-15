@@ -2,7 +2,7 @@
 
 ## Next action
 
-DETAIL RESOLUTION pair plan-a-coding-done+plan-c-coding-done via a fresh phase advancer (shared design agreed and written); then acceptance-check both A3r and C2r files and channel_close. A3 detail already exists behind A3r.
+Implement A3r (particle ids) via phase implementer, then REVIEW AND ADVANCE; A3 is re-detailed fresh after A3r per plan-c settlement.
 
 ## Current state
 

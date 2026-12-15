@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C1r2 REVIEW AND ADVANCE verdict (or coordinator channel-open for pair plan-a-coding-done+plan-c-coding-done, plan-a leads). Do not promote C2 until the C1r2 then re-detailed C1 sequence completes.
+Await C1 (verify-only re-detail) implementer receipt, then REVIEW AND ADVANCE. C2r is next in table order after C1; do not promote C2 until C1 then C2r complete.
 
 ## Current state
 
