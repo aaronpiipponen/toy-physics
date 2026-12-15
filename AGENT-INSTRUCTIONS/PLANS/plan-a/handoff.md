@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`, then start A1's implementer.
+Spawn fresh phase-advancer REVIEW AND ADVANCE for A1, then on its handoff run acceptance check for A2 before its implementer.
 
 ## Current state
 
-The plan is scoped, and the initial active phase A1 is detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`. No code is implemented yet.
+A1 implemented and committed (1499448), receipt passed with 1 clean review. Note: implementer found starting-tree seams (pullGrab/world.grab, ids, pin helpers) absent in actual tree; A2/A3 detailing must work from actual contracts.
 
 ## Learned rules
