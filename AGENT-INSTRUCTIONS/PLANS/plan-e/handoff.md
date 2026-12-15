@@ -2,10 +2,10 @@
 
 ## Next action
 
-E4r advancer REVIEW AND ADVANCE spawned. Second hold armed for E4 vs plan-d (plan-d leads); attempt E4 implementer after fresh detailing to record stop.
+Pair plan-d-coding-done+plan-e-E4 resolved by plan-d; E4r2 implementer starting.
 
 ## Current state
 
-E1, E2 done. E4r implemented at f1db513; advancer judging. E4 planned, held vs plan-d.
+E1, E2, E4r done. E4r2 active and accepted; E4 planned (re-detail fresh after E4r2).
 
 ## Learned rules
