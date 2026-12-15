@@ -12,8 +12,8 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | D1r | Preset select wiring | done | standard | - | `phases/done/D1r-preset-select-wiring.md` | the scenarios group holds the labelled preset select, switching rebuilds at once and reset rebuilds the stored preset | gates green, browser load |
-| D1 | Seeded presets and exact reset | active | standard | D1r | `phases/D1-seeded-presets-and-exact-reset.md` | five named presets and `Stress` build from the seed and reset reproduces the selected preset's tick zero | gates green, browser load switches presets |
-| D2 | Save, load, export and import | planned | standard | D1 | - | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
+| D1 | Seeded presets and exact reset | done | standard | D1r | `phases/done/D1-seeded-presets-and-exact-reset.md` | five named presets and `Stress` build from the seed and reset reproduces the selected preset's tick zero | gates green, browser load switches presets |
+| D2 | Save, load, export and import | active | standard | D1 | `phases/D2-save-load-export-and-import.md` | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
 | D3 | Deterministic replay and scenario stats | planned | standard | D2 | - | replay from a replay record reproduces positions at a tick | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
@@ -28,11 +28,11 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - Scenarios live in a new `js/scenarios.js`. This plan owns the serialization seam in `js/world.js`: `serializeWorld(world)` and `deserializeWorld(data)` beside `createWorld`, reading and writing `settings`. Adding them is a parallel edit to a file the cloth and rigid-body plans also edit, resolved at merge.
 - The interaction plan reads the same `settings` seam as its read side.
 - The interaction plan edits app state in `js/app.js` and the panel in `index.html`. This plan edits the same files. The shared files are `js/app.js` and `index.html`, and the settlement goes through the coordinator before the phase that serializes state is detailed. `js/main.js` is also edited in parallel by the interaction and polish plans; those edits are ordinary parallel work resolved at merge.
-- Serialization copies every plain field of each particle, constraint and body, writing a constraint's endpoints as particle ids, so fields any part of the playground adds save without a change here.
+- Serialization copies every plain field of each particle, constraint and body, writing a constraint's endpoints as indexes into `particles` (particles carry no `id` field in this tree), so fields any part of the playground adds save without a change here.
 
 **Seams the starting tree provides.** This plan owns the saving and replay side:
 - `settings` on the world: saved and restored whole.
-- Ids and `world.nextId`: constraint endpoints and events name particles and bodies by `id`, and a save carries `nextId`.
+- Constraint endpoints serialize as indexes into `particles`; particles and bodies carry no `id` field and the world carries no `nextId` in this tree.
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch`, plus `createOpeningState`: preset builds call them; the opening preset delegates to `createOpeningState`.
 - `recordEvent`, `applyEvent` and `world.recordedEvents` in `js/events.js`: replay calls `applyEvent` for each recorded event, whatever its type. This plan's checks use the starting `pin` and `unpin` types.
 - `world.grab` and `world.recordedEvents` are not part of a saved scenario; a load clears both.
@@ -51,7 +51,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### D2 - Save, load, export and import
 
-Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on data with a bad shape or version (items 45 to 48). A saved scenario carries the format version, seed, tick, `nextId`, settings, particles, constraints with their endpoints and rest lengths, bodies, and the paused or playing state (items 13 and 49); it never carries `world.grab` or `world.recordedEvents`, and a load clears both. A load restores the paused or playing state on the page (item 54). Loading does not change the selected preset, so Reset after a load or import rebuilds the selected preset.
+Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on data with a bad shape or version (items 45 to 48). A saved scenario carries the format version, seed, tick, settings, particles, constraints with their endpoints (as particle indexes) and rest lengths, bodies, and the paused or playing state (items 13 and 49). A load restores the paused or playing state on the page (item 54). Loading does not change the selected preset, so Reset after a load or import rebuilds the selected preset.
 
 ### D3 - Deterministic replay and scenario stats
 
