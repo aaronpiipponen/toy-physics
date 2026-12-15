@@ -1,0 +1,15 @@
+## Phase A4 - Sustained sway in the breeze
+
+**Status:** done.
+**Depends on:** UT report problems P1 to P5; A2 and A3 frozen contracts in `phases/done/`.
+
+Frozen contract for later phases:
+
+- The world damping default is 0.995 per substep in `createWorld`. Per-kind damping overrides in `settings.kinds` keep their precedence, and falling bodies do not read the world damping value.
+- The horizontal wind delivered by `integrateParticles` in `js/world.js` is `settings.wind.x` scaled by a deterministic gust multiplier computed from simulation time (world tick, substep index, and the fixed tick duration). The multiplier uses sine periods of 3.7 seconds and 1.3 seconds and ranges roughly from -0.65 to 2.65, so the breeze strengthens, weakens and briefly reverses. The x component of 0 gives a gust term of 0 at every tick, and `settings.wind.y` carries no gust. No wall-clock time, `Math.random`, extra seeded draw or new settings key feeds the gust, so stepped worlds with the same seed stay identical and a saved tick reproduces the same wind.
+- `makeSoftBody` in `js/cloth.js` builds ring constraints only. Chord and diameter constraints do not exist, and no shape-locking pass replaces them. Particle 0 at the top of the loop carries the pin. A perimeter-only loop hangs from that pin and deforms under gravity and gusts.
+- The opening soft body has radius 40 and eight segments. Its pinned top particle sits between 56 and 72 pixels from the top of the world, seeded as the second `rng.next()` draw, after the center x draw and before the rope origin draw. The loop hangs below that point.
+- The opening scene at the 960 by 540 world size holds 225 constraints after 600 ticks under the default stretch limit, with no constraint torn in normal running. The two cloth patches, the rope and the soft loop sway at settled ticks: the headless check in `check.mjs` samples ticks 2400 to 4800 and asserts a cloth corner x range of at least 30 pixels, a rope end x range of at least 50 pixels, a soft bottom x range of at least 15 pixels, a rope bend of at least 6 pixels and a loop bow of at least 2 pixels. The loop deformation measure is the bow of the side particles from the pin-to-bottom line, not a pin-to-bottom distance range, because both taut perimeter sides cap that distance.
+- Movement lives in particle positions. The renderer draws the surviving constraints unchanged and carries no animation layer for the sway.
+- `docs/cloth.md` records the damping default, the gust behavior, the ring-only soft body, the radius 40 loop with its seeded top placement, and the settled-sway thresholds as built. `docs/requirements.md` gained no edit from this phase.
+- Gate level was standard. Verification at the tested head `d0cb7a9`: `node check.mjs` prints `ok`, `node --check` per `js/` file (8 files: main, app, render, world, cloth, bodies, vec2, rng), `python3 -m py_compile serve.py`, `git diff --check`, and the browser load at port 8911 with moving counters, zero console errors, and desktop and phone screenshots showing settled-tick movement. Test budget: 1 new settled-sway block in `check.mjs`, 2 adapted assertions, 0 deleted.
