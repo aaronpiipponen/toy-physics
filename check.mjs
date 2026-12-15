@@ -37,4 +37,13 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+const grabbed = createWorld(SEED, 960, 540);
+const body = grabbed.bodies[0];
+const point = { x: body.position.x + 200, y: body.position.y };
+body.sleeping = true;
+grabbed.grab = { target: body, point };
+const constraintCount = grabbed.constraints.length;
+stepWorld(grabbed);
+if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
+if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
 console.log("ok");
