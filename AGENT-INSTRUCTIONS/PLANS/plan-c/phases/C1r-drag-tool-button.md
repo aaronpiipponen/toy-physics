@@ -27,7 +27,7 @@
    </section>
    ```
    The `Drag` text is the accessible name. No other panel group and no preset select enters the file in this phase.
-2. `js/app.js`, `mountApp(document, hooks)` - signature and return value stay as they are. After the Pause and Reset consts add tool-button state:
+2. `js/app.js`, `mountApp(document, hooks)` - signature and return value stay as they are. Change the line 1 header comment to `// HUD counters, Pause and Reset button wiring, and tool selection state.` After the Pause and Reset consts add tool-button state:
    - `const toolButtons = document.querySelectorAll("button[data-tool]");`
    - `let selectedTool = "drag";`
    - An inner `renderToolState()` function sets `button.setAttribute("aria-pressed", String(button.dataset.tool === selectedTool))` for every button in `toolButtons`. Call it once during mount so the Drag button reads `"true"` and every other `data-tool` button reads `"false"`.

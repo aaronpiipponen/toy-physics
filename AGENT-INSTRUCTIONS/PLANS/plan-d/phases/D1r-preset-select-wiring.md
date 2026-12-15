@@ -60,7 +60,7 @@
    }
    ```
    The focus-visible outline for buttons stays as it is, and `select:focus-visible` gets no rule in this phase.
-4. `js/app.js`, `mountApp(document, hooks)` - signature and return value stay as they are. Add `const presetSelect = document.getElementById("preset-select");` beside the button consts, and one listener calling `hooks.onPresetChange?.(presetSelect.value)` with the property read inline at event time. Mount makes no `onPresetChange` call. The Pause listener, the Reset listener and the returned `update(world)` keep their current lines.
+4. `js/app.js`, `mountApp(document, hooks)` - signature and return value stay as they are. Change the line 1 header comment to `// HUD counters, Pause and Reset button wiring, and preset selection reporting.` Add `const presetSelect = document.getElementById("preset-select");` beside the button consts, and one listener calling `hooks.onPresetChange?.(presetSelect.value)` with the property read inline at event time. Mount makes no `onPresetChange` call. The Pause listener, the Reset listener and the returned `update(world)` keep their current lines.
 5. `js/main.js` - three edits, all in the mount block at lines 16-26:
    - Add `import { PRESETS } from "./scenarios.js";` after the `mountApp` import.
    - Declare `let presetName = PRESETS[0].name;` before the `mountApp` call. `PRESETS[0].name` is `"Opening"`, the entry marked `selected` in the select and the scene `createWorld` builds opening state from.
