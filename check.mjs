@@ -7,7 +7,7 @@ import { makeFallingCircle, stepRigidBodies } from "./js/bodies.js";
 function snapshot(world) {
   return {
     particles: world.particles.map((particle) => ({ ...particle.position })),
-    bodies: world.bodies.map((body) => ({ ...body.position })),
+    bodies: world.bodies.map((body) => ({ ...body.position, angle: body.angle, angularVelocity: body.angularVelocity })),
   };
 }
 
