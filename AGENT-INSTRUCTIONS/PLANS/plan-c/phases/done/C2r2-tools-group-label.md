@@ -1,0 +1,7 @@
+## Phase C2r2 - Tools group label (done)
+
+**Frozen contract:**
+
+- `index.html` tools group (`section.panel-group[data-group="tools"][aria-label="Tools"]`) is led by `<h2 class="panel-group-label">Tools</h2>` as its first child, before the Drag button. The heading carries the class only: no id, no `data-tool`, no `aria-pressed`, no style attribute. The section attributes and the Drag button attributes are unchanged, and Pause and Reset stay ungrouped on this branch.
+- `style.css` on this branch carries no `.panel-group-label` rule, so the heading renders with the browser default `h2` style until the release merge brings the polish plan's rule. No C2r2 style rule is copied onto this branch.
+- Merged panel settlement (pair `plan-e-coding-done+plan-c-C2`, shared design `PLANS/shared/plan-e-coding-done+plan-c-C2.md`, recorded in the `full-plan.md` binding design rules): at the release merge `header.hud` holds the readout group ("Counters"), the tools group ("Tools"), the Simulation controls group ("Simulation", holding Pause and Reset) and the camera group ("Camera") in that order, and the merge places the camera group after the Simulation group. The camera group C2 adds carries `aria-label="Camera"` and a first-child `h2.panel-group-label` "Camera" holding six plain camera buttons with no `data-tool` and no pressed state. On this branch alone C2 adds that group right after the tools group. The selected tool keeps `aria-pressed="true"` through `renderToolState()`, and the polish plan's `[aria-pressed="true"]` rule renders it at the merge.

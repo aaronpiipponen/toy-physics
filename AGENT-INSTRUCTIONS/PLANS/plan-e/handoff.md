@@ -2,10 +2,10 @@
 
 ## Next action
 
-E5 acceptance passed; implementer starting.
+E5 advancer REVIEW AND ADVANCE spawned; afterwards E3 is detailed fresh.
 
 ## Current state
 
-E1, E2, E4, E4r, E4r2, E5r done. E5 active and accepted.
+E5 implemented at cfa91b1; receipt passed. Advancer judging.
 
 ## Learned rules
