@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE SVr via a fresh phase advancer; next after that: SV closing survey (mark SV active when cleanup survey starts).
+Run SV closing survey: three parallel ops-scouts (step core; cloth module; tests+docs), then one cross-check scout, then write dated survey note and present for acceptance. UT follows after survey acceptance/remediation.
 
 ## Current state
 
