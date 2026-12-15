@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A4 via a fresh phase advancer. After A4 accepted: mark SV done, start UT user-story writer and wait. Never start release.
+Start the plan's user-story writer, wait for its completion, then tell the driver the suite is ready for /user-test and stop at the UT milestone. Never start release.
 
 ## Current state
 
