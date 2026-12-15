@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A3r (particle ids) via phase implementer, then REVIEW AND ADVANCE; A3 is re-detailed fresh after A3r per plan-c settlement.
+REVIEW AND ADVANCE A3r via a fresh phase advancer; A3 is re-detailed fresh after A3r per plan-c settlement.
 
 ## Current state
 
