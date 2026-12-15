@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn resolution advancer for pair plan-c-coding-done+plan-b-coding-done, then acceptance-check C1r2 and B1r2 and close the channel.
+Await C1r2 implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1r2. Do not promote C2 until the C1r2 then re-detailed C1 sequence completes.
 
 ## Current state
 

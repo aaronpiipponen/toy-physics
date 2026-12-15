@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A2 via phase implementer. Orchestrator acceptance check passed on fresh A2 detail (requirements 6,7,10,12,14; A1/A1r/A2r contracts; shared check.mjs design; zero new test functions; no added machinery). Also fixed stale A1 row to done.
+REVIEW AND ADVANCE A2 via a fresh phase advancer.
 
 ## Current state
 
