@@ -3,6 +3,7 @@ import { createRng } from "./js/rng.js";
 import { createWorld, deserializeWorld, serializeWorld, stepWorld, SEED } from "./js/world.js";
 import { PRESETS } from "./js/scenarios.js";
 import { pinParticle, unpinParticle } from "./js/cloth.js";
+import { applyEvent, recordEvent } from "./js/events.js";
 import "./js/bodies.js";
 
 function snapshot(world) {
@@ -190,4 +191,42 @@ try {
   brokenShapeThrew = true;
 }
 if (!brokenShapeThrew) throw new Error("deserializeWorld accepts a broken shape");
+const eventWorld = createWorld(SEED, 960, 540);
+clothDrape.build(eventWorld);
+const eventTarget = eventWorld.particles.find((particle) => particle.pinned === true);
+const targetId = eventTarget.id;
+for (let tick = 0; tick < 5; tick += 1) stepWorld(eventWorld);
+recordEvent(eventWorld, { type: "unpin", targetId });
+if (eventTarget.pinned !== false) throw new Error("recorded unpin event does not release the pin");
+if (eventWorld.recordedEvents.length !== 1) throw new Error("recorded unpin event count is not one");
+const unpinEvent = eventWorld.recordedEvents[0];
+if (unpinEvent.type !== "unpin" || unpinEvent.tick !== 5 || unpinEvent.targetId !== targetId) {
+  throw new Error("recorded unpin event does not carry its type, tick and targetId");
+}
+for (let tick = 5; tick < 20; tick += 1) stepWorld(eventWorld);
+recordEvent(eventWorld, { type: "pin", targetId });
+if (eventTarget.pinned !== true) throw new Error("recorded pin event does not pin the particle");
+if (eventWorld.recordedEvents.length !== 2) throw new Error("recorded pin event count is not two");
+let unknownTargetThrew = false;
+try {
+  recordEvent(eventWorld, { type: "pin", targetId: -1 });
+} catch {
+  unknownTargetThrew = true;
+}
+if (!unknownTargetThrew) throw new Error("recordEvent accepts an unknown targetId");
+if (eventWorld.recordedEvents.length !== 2) throw new Error("a rejected event enters recordedEvents");
+let unknownTypeThrew = false;
+try {
+  applyEvent(eventWorld, { type: "grab", tick: 20, targetId });
+} catch {
+  unknownTypeThrew = true;
+}
+if (!unknownTypeThrew) throw new Error("applyEvent accepts an unknown event type");
+let badTickThrew = false;
+try {
+  applyEvent(eventWorld, { type: "pin", tick: -1, targetId });
+} catch {
+  badTickThrew = true;
+}
+if (!badTickThrew) throw new Error("applyEvent accepts a bad tick");
 console.log("ok");
