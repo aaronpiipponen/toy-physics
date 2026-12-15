@@ -12,8 +12,8 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | C1r | Drag tool button | done | standard | - | `phases/done/C1r-drag-tool-button.md` | the tools group holds the selected Drag button and tool changes report through `hooks.onSelectTool?.(tool)` | gates green, browser load |
-| C1r2 | Circle id and grab order | active | minimal | C1 | `phases/C1r2-circle-id-and-grab-order.md` | ids assign from `world.nextId` in the maker and `pullGrab` runs first in the substep, proven headless with no production change | gates green |
-| C1 | Canvas presentation and drag interaction | planned | standard | C1r2 | - | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
+| C1r2 | Circle id and grab order | done | minimal | C1 | `phases/done/C1r2-circle-id-and-grab-order.md` | ids assign from `world.nextId` in the maker and `pullGrab` runs first in the substep, proven headless with no production change | gates green |
+| C1 | Canvas presentation and drag interaction | active | standard | C1r2 | `phases/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
 | C2 | Tools, camera and touch | planned | standard | C1 | `phases/C2-tools-camera-and-touch.md` | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
 | C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
