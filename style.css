@@ -11,7 +11,7 @@ body {
 
 body {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   font-family: system-ui, sans-serif;
   color: #ececf2;
   background: #232434;
@@ -19,14 +19,38 @@ body {
 
 .hud {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 25vw;
+  max-width: 240px;
   padding: 10px 14px;
+  border-right: 1px solid #4a4c6b;
+  overflow-y: auto;
+}
+
+.panel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-group + .panel-group {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #4a4c6b;
+}
+
+.panel-group-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a3a4b8;
 }
 
 .counter {
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .counter output {
@@ -43,6 +67,18 @@ button {
   cursor: pointer;
 }
 
+button,
+select,
+input {
+  font: inherit;
+  min-height: 40px;
+}
+
+[aria-pressed="true"] {
+  background: #5a1e9c;
+  border-color: #a98ae0;
+}
+
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
@@ -52,6 +88,7 @@ input:focus-visible {
 
 .stage {
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -59,4 +96,15 @@ input:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+@media (max-width: 600px) {
+  .hud {
+    width: 33vw;
+    padding: 10px 8px;
+  }
+
+  .counter {
+    font-size: 12px;
+  }
 }

@@ -13,8 +13,10 @@ export function mountApp(document, hooks) {
   // The paused flag, the Pause button label and its aria-pressed value change together.
   let paused = hooks.initialPaused;
   if (paused) pauseButton.textContent = "Play";
+  pauseButton.setAttribute("aria-pressed", String(paused));
   pauseButton.addEventListener("click", () => {
     paused = !paused;
+    pauseButton.setAttribute("aria-pressed", String(paused));
     pauseButton.textContent = paused ? "Play" : "Pause";
     hooks.onTogglePause(paused);
   });
