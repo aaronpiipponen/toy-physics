@@ -17,7 +17,7 @@ The [requirements page](/docs/requirements.md) states the particle behavior cove
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | `gravityY` | Downward acceleration in pixels per second squared | 900 |
-| `damping` | Velocity factor per integration step, dimensionless | 0.995 |
+| `damping` | Velocity factor per integration step, dimensionless | 0.99 |
 | `constraintIterations` | Constraint passes per substep | 3 |
 | `wind` | Acceleration in pixels per second squared, as an `{ x, y }` pair applied to every particle. The x component receives a deterministic gust multiplier from simulation time each substep, with periods of 3.7 seconds and 1.3 seconds. The multiplier strengthens, weakens and briefly reverses the breeze. A wind x value of 0 gives a gust term of 0 at every tick | `{ x: 140, y: 0 }` |
 | `stretchLimit` | Tear threshold as a ratio of rest length, dimensionless | 1.5 |
@@ -44,7 +44,7 @@ The opening state holds one rope with 10 segments at a spacing of 24 pixels, wit
 
 ## Pinning
 
-The makers set `pinned` at placement time. `pinParticle(particle)` in `js/cloth.js` sets the flag at runtime and copies `position` into `previous`, so the particle holds its current position with zero velocity. `unpinParticle(particle)` clears the flag and touches nothing else.
+The makers set `pinned` at placement time. `pinParticle(world, particle)` in `js/cloth.js` sets the flag at runtime and copies `position` into `previous`, so the particle holds its current position with zero velocity. `unpinParticle(world, particle)` clears the flag and touches nothing else.
 
 Integration skips a pinned particle. In the constraint pass, a pinned end acts as an anchor and the free end takes the full correction.
 
