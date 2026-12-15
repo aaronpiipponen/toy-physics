@@ -1,68 +1,125 @@
 ## Phase E3 - Documentation and release polish
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** E5 (`phases/done/E5-finished-presentation-at-desktop-and-phone-width.md`), which froze the finished presentation at desktop and phone width and kept the two acceptance screenshots in the plan folder `findings/` directory.
+**Scope:** `README.md` presenting the playground on this branch and stating how to run the playground and its check (requirements item 66), linking the documentation pages under `docs/`, plus a clean page load with zero console errors at desktop width and at phone width (item 69). No page, script, stylesheet, simulation or documentation page under `docs/` changes.
+**Gate level:** standard, as the `full-plan.md` row declares. The change is prose only, but the phase owns the item 69 browser proof at both widths, so the browser load gate runs on the unchanged page code.
+**Simplicity statement:** this phase handles only the root README and the item 69 load proof. It adds no screenshot, logo, badge, license section or architecture diagram, because the repository holds none of those assets and a small repository needs none. It does not describe behaviour beyond what this branch renders, and it writes no `docs/` page: `docs/requirements.md` is the only page under `docs/` on this branch and its item 66 and item 69 statements gain no correction from this phase. A README claim that source does not support is deleted from the text in step 1, not hedged.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `README.md:1-10` - title, one summary sentence, the two run commands in one fence, and one closing sentence naming `docs/requirements.md`. It states no controls, counters, layout, checks output or repository contents, so item 66 presentation work remains.
+- `docs/requirements.md:86` - item 66: "`README.md` presents the product and states how to run the playground and its checks." `docs/requirements.md:89` - item 69: "The page loads with zero console errors in a desktop browser and in a phone-size browser viewport." `docs/` holds only `requirements.md` on this branch.
+- `serve.py:13-19` - `python3 serve.py` binds `127.0.0.1` on port `8911` by default, accepts `--port PORT`, and prints `http://127.0.0.1:<port>/` with flushing. It imports only the Python standard library.
+- `check.mjs:108` - `node check.mjs` prints `ok` and takes no argument. `AGENT-INSTRUCTIONS/LOCAL/gates.md:16` - documentation-only changes require a changed-file reread plus `git diff --check`.
+- `index.html:11-24` - the readout group shows tick, step ms, fps, bodies, particles and constraints counters, and the Simulation group holds Pause and Reset. `js/app.js:1` - "HUD counters and Pause and Reset button wiring." `js/main.js:1` - "Fixed step frame loop and entry point for the playground page." `js/world.js:1` - "The DOM free fixed step world and its step loop." `js/render.js` draws the world on the canvas.
+- `AGENT-INSTRUCTIONS/LOCAL/user-test.json:3` - `base_url` is `http://127.0.0.1:8912/`, so the browser proof serves on port `8912`. `AGENT-INSTRUCTIONS/LOCAL/gates.md:31` - take the `toy-physics-serve` lock before starting the server and stop only the server this session started, by its own PID.
+- No logo, badge, license file or screenshot asset exists at the repository root or under `docs/`, so the README header carries none of them.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `README.md`, `docs/requirements.md` items 64 to 66 and 69, `serve.py`, `check.mjs`, `index.html` and `style.css` - the run commands, the visible controls and the claims step 1 states.
+- `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md` and `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the README structure and the prose rules.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - the documentation gate, the browser load gate and the proof port.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `README.md` - replace the whole file with the text in the block below, verbatim except for the fences already shown. Headings, order and links stay as written. The contents links use heading slugs from the same file, and the documentation link uses the repository root path `/docs/requirements.md`.
+2. No other file changes. `index.html`, `style.css`, every file under `js/`, `serve.py`, `check.mjs` and every page under `docs/` stay untouched. No asset is created under `docs/assets/` or the repository root.
+
+```markdown
+# toy-physics
+
+A static soft-body, cloth and rigid-body physics playground that runs as plain files from the repository root.
+
+**Contents**
+
+- [Run the playground](#run-the-playground)
+- [Run the check](#run-the-check)
+- [What the page shows](#what-the-page-shows)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+
+## Run the playground
+
+Requirements: Python 3 for the local server, and a browser that loads ES modules from a local server.
+
+1. Run `python3 serve.py` from the repository root. The server prints a URL on `127.0.0.1` port `8911`, and `--port PORT` selects another port.
+2. Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel, and the counters in the panel start counting.
+
+The server uses only the Python standard library and serves the files at the repository root. The page loads its stylesheet and its scripts by relative paths, so the same files run from a local folder and from a hosted sub-path.
+
+## Run the check
+
+Requirements: Node.js.
+
+Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, and every control in `index.html` carries an accessible name.
+
+## What the page shows
+
+The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout and the simulation controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, and Reset rebuilds the opening scene. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
+
+Controls respond on hover, counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
+
+## Repository layout
+
+- `index.html` holds the canvas, the counter readout and the panel groups.
+- `style.css` holds the page layout and the control styling.
+- `serve.py` serves the repository root from a local static server.
+- `check.mjs` runs the headless deterministic check in Node.js.
+- `js/main.js` holds the fixed step frame loop and the page entry point.
+- `js/app.js` holds the counter updates and the Pause and Reset wiring.
+- `js/render.js` draws the world state on the canvas.
+- `js/world.js` holds the DOM free fixed step world and step loop.
+- `js/clock.js` holds fixed tick advancement and step timing statistics.
+- `js/cloth.js` holds cloth patches and constraint solving.
+- `js/bodies.js` holds falling circle bodies and the floor bounce.
+- `js/rng.js` holds the one seeded generator for the simulation.
+- `js/vec2.js` holds pure two dimensional vector helpers.
+- `js/scenarios.js` holds the seeded preset builds.
+- `docs/requirements.md` states what the finished playground does.
+
+## Documentation
+
+[Requirements](/docs/requirements.md) states the behaviour of the finished playground, item by item.
+```
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- None. Prose in `README.md` has no caller in code, and no code reads `README.md`. The contents links target headings in the same file, listed in step 1.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. Retained records: none. The browser proof screenshots are viewed during acceptance and not retained, because the E5 screenshots in the plan folder `findings/` directory already record both widths on unchanged page code.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `README.md` - changed: product presentation, run and check instructions, page description, repository layout list and a link to `docs/requirements.md`, replacing the 10 line starter text.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- No build step, backend, dependency or external asset, and no absolute asset path in the README text or its links.
+- No behaviour claim the branch does not render: the README describes the counters, Pause, Reset, the reduced-motion start, hover and pressed states, and the layout pinned in step 1, and nothing beyond them.
+- No `docs/` page is created, updated or deleted, and no screenshot, logo, badge or license file is added to the repository.
+- README prose follows `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`: no dashes as punctuation, no semicolons, no first person, no history words that imply a before or an after, and digits for values with units.
+- Permanent prose never names a plan or a phase.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none. Zero new test functions: `check.mjs` keeps its deterministic replay, clock and accessible-name assertions unchanged, and a README text check would assert wording rather than behaviour.
+- Fast gate for this documentation-only change: reread `README.md` after writing it, run `node check.mjs`, and run `git diff --check`. The node check proves the page code the README names still passes, and `git diff --check` covers the edited file.
+- Conditional gate: browser load, only for the item 69 proof in the acceptance test. No `js/` file, stylesheet or server changes, so no other conditional gate runs.
+- Slow gate: none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- Executor: agent.
+- Reread the written `README.md` against `serve.py`, `check.mjs`, `index.html` and `style.css`. Confirm each command, port, counter, control and layout claim matches source, confirm each contents slug matches a heading in the file, and confirm the documentation link resolves to `docs/requirements.md`.
+- Run `node check.mjs` and confirm it prints `ok`. Run `git diff --check` and confirm it reports nothing.
+- Serve the root with `python3 serve.py --port 8912` under the `toy-physics-serve` lock, stopping only the server this session started, by its own PID. At 960 by 540 and at 390 by 844, open the page, confirm the counters move, confirm zero console errors, and view a screenshot at each width. Confirm the README run steps reproduce this load: the printed URL opens the playground and the canvas shows the scene beside the panel.
 
 **Completion checklist (gate):**
-- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/E3-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Gate level requirements are satisfied.
+- [ ] `README.md` matches step 1 verbatim and presents the product, the run steps, the check command and its output, the visible page behaviour and the repository layout, with a working link to `/docs/requirements.md`.
+- [ ] Every README claim was verified against `serve.py`, `check.mjs`, `index.html` and `style.css` in the reread.
+- [ ] `node check.mjs` prints `ok` and `git diff --check` reports nothing.
+- [ ] The page loads with zero console errors at 960 by 540 and at 390 by 844, with counters moving and the scene visible beside the panel at both widths.
+- [ ] No file outside `README.md` changed, and no asset was added.
+- [ ] Test budget respected (REPO-RULES section 3a); the receipt reports functions added and deleted.
+- [ ] Safety commit on branch `plan-e` and a verification receipt.
 
-**Exit:** <observable end state>.
+**Exit:** a reader landing on the repository root reads what the playground is, runs it from the README steps, runs its check, and follows the link to the requirements, and the page loads clean at desktop and phone width.
