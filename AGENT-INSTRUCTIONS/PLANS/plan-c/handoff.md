@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C1 REVIEW AND ADVANCE verdict. C2r already acceptance-checked and is next in table order after C1; held phase C2 (plan-e pair) must still get its phase_subagent call when reached.
+Await C2r implementer receipt, then REVIEW AND ADVANCE. Held C2 (plan-e pair): when reached, acceptance-check its detail then make the phase_subagent call so the refusal records the stop.
 
 ## Current state
 

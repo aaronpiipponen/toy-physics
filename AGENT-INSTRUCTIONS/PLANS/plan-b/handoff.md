@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start B1r3's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode (it re-details held B1 fresh).
+B1r3 REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase (re-detailed B1) before its implementer.
 
 ## Current state
 
-Pair plan-b-coding-done+plan-d-D3 settled (plan-b led; shared design in `PLANS/shared/`): version-2 serializer extension and createWorld union are release-merge work; D3's version-1 freeze drops on re-detail. Acceptance checks on both resolution files passed. B1r3 active (snapshot extension only, minimal gate); B1 `planned` behind it. Outside-scope stale wording noted by advancer: `js/render.js:3` and `js/world.js:32` still say "falling circles".
+B1r3 implemented and verified: revision `71605f7..a67a714`, `node check.mjs` ok, review pass clean, 0 test functions added, no production file changed. B1 `planned` behind B1r3, to be re-detailed fresh. Outside-scope stale wording noted earlier: `js/render.js:3` and `js/world.js:32` still say "falling circles".
 
 ## Learned rules
