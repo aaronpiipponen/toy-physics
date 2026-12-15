@@ -20,7 +20,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
+    settings: { gravityY: 900, damping: 0.995, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -34,8 +34,8 @@ export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 480, y: 60 }, 10, 6, 28);
   const softX = 780 + world.rng.next() * 120;
-  const softY = 280 + world.rng.next() * 80;
-  makeSoftBody(world, { x: softX, y: softY }, 28, 8);
+  const softTopY = 56 + world.rng.next() * 16;
+  makeSoftBody(world, { x: softX, y: softTopY + 40 }, 40, 8);
   makeRope(world, { x: 740 + world.rng.next() * 140, y: 40 }, 10, 24, true, false);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
@@ -43,9 +43,15 @@ export function createOpeningState(world) {
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity, damping and wind. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. Wind from settings.wind applies to every particle. */
-function integrateParticles(world, dt) {
-  const windStepX = world.settings.wind.x * dt * dt;
+/** Return the gust multiplier for a simulation time in seconds. */
+function gustFactor(seconds) {
+  return 1 + 1.2 * Math.sin((2 * Math.PI * seconds) / 3.7) + 0.45 * Math.sin((2 * Math.PI * seconds) / 1.3 + 1.7);
+}
+
+/** Integrate verlet particles for one substep with gravity, damping and wind. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. Wind from settings.wind applies to every particle, and the x component carries the gust multiplier for the substep time. */
+function integrateParticles(world, dt, substep) {
+  const seconds = world.tick * FIXED_DT + substep * dt;
+  const windStepX = world.settings.wind.x * gustFactor(seconds) * dt * dt;
   const windStepY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
@@ -99,7 +105,7 @@ function collideBodies(world) {
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
-    integrateParticles(world, dt);
+    integrateParticles(world, dt, substep);
     stepFallingBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);

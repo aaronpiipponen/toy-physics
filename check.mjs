@@ -49,8 +49,8 @@ for (const constraint of first.constraints) {
     throw new Error(`constraint length ${length} differs from rest length ${constraint.rest} by more than 2 pixels`);
   }
 }
-if (first.constraints.length !== 237) {
-  throw new Error(`opening scene holds ${first.constraints.length} constraints after 600 ticks, expected 237`);
+if (first.constraints.length !== 225) {
+  throw new Error(`opening scene holds ${first.constraints.length} constraints after 600 ticks, expected 225`);
 }
 const softCount = first.particles.filter((particle) => particle.kind === "soft").length;
 if (softCount !== 8) throw new Error(`opening state holds ${softCount} soft particles, expected 8`);
@@ -68,6 +68,68 @@ for (let index = 0; index < windWorld.particles.length; index += 1) {
     throw new Error(`unpinned particle ${index} did not move in the wind direction`);
   }
 }
+{ // Sustained sway in the breeze moves the cloth corner, rope end and soft loop after settling, and bends the rope.
+  const swayWorld = createWorld(SEED, 960, 540);
+  const clothParticles = swayWorld.particles.filter((particle) => particle.kind === "cloth");
+  const ropeParticlesInSway = swayWorld.particles.filter((particle) => particle.kind === "rope");
+  const softParticlesInSway = swayWorld.particles.filter((particle) => particle.kind === "soft");
+  const clothCorner = clothParticles[59];
+  const ropeStart = ropeParticlesInSway[0];
+  const ropeEnd = ropeParticlesInSway[9];
+  const softPin = softParticlesInSway[0];
+  const softBottom = softParticlesInSway[4];
+  for (let tick = 0; tick < 2400; tick += 1) stepWorld(swayWorld);
+  let clothMinX = Infinity;
+  let clothMaxX = -Infinity;
+  let ropeMinX = Infinity;
+  let ropeMaxX = -Infinity;
+  let softMinX = Infinity;
+  let softMaxX = -Infinity;
+  let loopMin = Infinity;
+  let loopMax = -Infinity;
+  let maxRopeBend = 0;
+  for (let tick = 0; tick < 2400; tick += 1) {
+    stepWorld(swayWorld);
+    clothMinX = Math.min(clothMinX, clothCorner.position.x);
+    clothMaxX = Math.max(clothMaxX, clothCorner.position.x);
+    ropeMinX = Math.min(ropeMinX, ropeEnd.position.x);
+    ropeMaxX = Math.max(ropeMaxX, ropeEnd.position.x);
+    softMinX = Math.min(softMinX, softBottom.position.x);
+    softMaxX = Math.max(softMaxX, softBottom.position.x);
+    const loopLength = distance(softPin.position, softBottom.position);
+    loopMin = Math.min(loopMin, loopLength);
+    loopMax = Math.max(loopMax, loopLength);
+    const ropeDx = ropeEnd.position.x - ropeStart.position.x;
+    const ropeDy = ropeEnd.position.y - ropeStart.position.y;
+    const ropeLength = Math.sqrt(ropeDx * ropeDx + ropeDy * ropeDy);
+    if (ropeLength > 0) {
+      for (const particle of ropeParticlesInSway) {
+        const bend = Math.abs(
+          (particle.position.x - ropeStart.position.x) * ropeDy -
+            (particle.position.y - ropeStart.position.y) * ropeDx,
+        ) / ropeLength;
+        maxRopeBend = Math.max(maxRopeBend, bend);
+      }
+    }
+  }
+  const clothRange = clothMaxX - clothMinX;
+  const ropeRange = ropeMaxX - ropeMinX;
+  const softRange = softMaxX - softMinX;
+  const loopStretch = loopMax - loopMin;
+  if (
+    !(clothRange >= 30) ||
+    !(ropeRange >= 50) ||
+    !(softRange >= 15) ||
+    !(maxRopeBend >= 6) ||
+    !(loopStretch >= 6)
+  ) {
+    throw new Error(
+      `settled sway ranges too small at ticks 2400 to 4800: cloth corner ${clothRange.toFixed(2)} px, ` +
+        `rope end ${ropeRange.toFixed(2)} px, soft bottom ${softRange.toFixed(2)} px, ` +
+        `rope bend ${maxRopeBend.toFixed(2)} px, loop stretch ${loopStretch.toFixed(2)} px`,
+    );
+  }
+}
 const makerWorld = createWorld(SEED, 960, 540);
 const ropeParticles = makeRope(makerWorld, { x: 100, y: 100 }, 4, 20, false, true);
 if (ropeParticles.length !== 4 || ropeParticles[0].pinned || !ropeParticles[3].pinned) {
@@ -82,9 +144,9 @@ if (
   softParticles.length !== 8 ||
   !softParticles[0].pinned ||
   softParticles.slice(1).some((particle) => particle.pinned) ||
-  softConstraintCount !== 20
+  softConstraintCount !== 8
 ) {
-  throw new Error("soft body maker does not build a pinned top loop with 20 constraints");
+  throw new Error("soft body maker does not build a pinned top loop with 8 ring constraints");
 }
 { // Tearing removes stretched constraints and leaves both particles in the world.
   const tearWorld = createWorld(SEED, 960, 540);
