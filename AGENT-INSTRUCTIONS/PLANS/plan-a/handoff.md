@@ -2,7 +2,7 @@
 
 ## Next action
 
-Run SV closing survey: three parallel ops-scouts (step core; cloth module; tests+docs), then one cross-check scout, then write dated survey note and present for acceptance. UT follows after survey acceptance/remediation.
+Await survey acceptance in plain chat (survey note written). On acceptance: add one small remediation phase (A4) for the survey's small-fix list, detail+implement it, mark SV done, then start UT user-story writer. Never start release.
 
 ## Current state
 
