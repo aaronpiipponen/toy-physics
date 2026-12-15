@@ -1,4 +1,4 @@
-// HUD counters and Pause and Reset button wiring.
+// HUD counters, Pause and Reset button wiring, and tool selection state.
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {
@@ -8,6 +8,23 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const toolButtons = document.querySelectorAll("button[data-tool]");
+  let selectedTool = "drag";
+  function renderToolState() {
+    for (const button of toolButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.tool === selectedTool));
+    }
+  }
+  renderToolState();
+  for (const button of toolButtons) {
+    button.addEventListener("click", () => {
+      const tool = button.dataset.tool;
+      if (tool === selectedTool) return;
+      selectedTool = tool;
+      renderToolState();
+      hooks.onSelectTool?.(tool);
+    });
+  }
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
