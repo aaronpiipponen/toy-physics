@@ -2,10 +2,10 @@
 
 ## Next action
 
-UT user milestone: suite written under user-stories/ (4 stories), no report yet. User runs /user-test and approves the merged report in chat; then add remediation phases for approved non-interactive problems. Release is a separate session, never run by the orchestrator.
+A4 advancer detailing (DETAIL ACTIVE). On DETAIL READY, acceptance-check A4 then start its implementer. When A4 done, mark UT done.
 
 ## Current state
 
-A1-A3 done. SV accepted by the user and flipped to done (limitations in findings/survey-2026-12-16.md accepted; small slips fixed in f508f44).
+A1-A3, SV done. UT ran: counters pass; problems P1-P5 (no sustained sway of cloth/rope, soft loop rigid/floating-looking) all treated real non-interactive per user. One remediation phase A4 added after UT, active; UT back to planned. UT server stopped by PID 3998965.
 
 ## Learned rules
