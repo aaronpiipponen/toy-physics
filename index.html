@@ -22,7 +22,19 @@
       <option value="Stack Corner">Stack Corner</option>
       <option value="Stress">Stress</option>
     </select>
+    <label for="slot-name">Slot name</label>
+    <input id="slot-name" type="text">
+    <button id="save-slot" type="button">Save</button>
+    <label for="slot-select">Saved slot</label>
+    <select id="slot-select">
+      <option value="" selected></option>
+    </select>
+    <button id="load-slot" type="button">Load</button>
+    <button id="export-scenario" type="button">Export</button>
+    <label for="import-file">Import</label>
+    <input id="import-file" type="file" accept=".json,application/json">
   </section>
+  <output id="scenario-message" aria-live="polite"></output>
   <button id="pause-button" type="button">Pause</button>
   <button id="reset-button" type="button">Reset</button>
 </header>

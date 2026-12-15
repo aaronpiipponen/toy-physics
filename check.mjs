@@ -1,6 +1,6 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, deserializeWorld, serializeWorld, stepWorld, SEED } from "./js/world.js";
 import { PRESETS } from "./js/scenarios.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
@@ -75,4 +75,73 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+const roundTripWorld = createWorld(SEED, 960, 540);
+clothDrape.build(roundTripWorld);
+for (let tick = 0; tick < 30; tick += 1) stepWorld(roundTripWorld);
+const savedScenario = serializeWorld(roundTripWorld, true);
+const restoredWorld = deserializeWorld(JSON.parse(JSON.stringify(savedScenario)), 960, 540);
+if (restoredWorld.tick !== roundTripWorld.tick) throw new Error("restored tick differs from saved tick");
+if (JSON.stringify(restoredWorld.settings) !== JSON.stringify(roundTripWorld.settings)) {
+  throw new Error("restored settings differ from saved settings");
+}
+if (savedScenario.paused !== true) throw new Error("saved paused state is not true");
+if (restoredWorld.particles.length !== roundTripWorld.particles.length) {
+  throw new Error("restored particle count differs from saved particle count");
+}
+for (let index = 0; index < roundTripWorld.particles.length; index += 1) {
+  const savedParticle = roundTripWorld.particles[index];
+  const restoredParticle = restoredWorld.particles[index];
+  if (
+    JSON.stringify(restoredParticle.position) !== JSON.stringify(savedParticle.position) ||
+    JSON.stringify(restoredParticle.previous) !== JSON.stringify(savedParticle.previous) ||
+    restoredParticle.pinned !== savedParticle.pinned
+  ) {
+    throw new Error(`restored particle ${index} differs from saved particle`);
+  }
+}
+if (restoredWorld.bodies.length !== roundTripWorld.bodies.length) {
+  throw new Error("restored body count differs from saved body count");
+}
+for (let index = 0; index < roundTripWorld.bodies.length; index += 1) {
+  const savedBody = roundTripWorld.bodies[index];
+  const restoredBody = restoredWorld.bodies[index];
+  if (
+    restoredBody.kind !== savedBody.kind ||
+    JSON.stringify(restoredBody.position) !== JSON.stringify(savedBody.position) ||
+    JSON.stringify(restoredBody.velocity) !== JSON.stringify(savedBody.velocity) ||
+    restoredBody.radius !== savedBody.radius
+  ) {
+    throw new Error(`restored body ${index} differs from saved body`);
+  }
+}
+if (restoredWorld.constraints.length !== savedScenario.constraints.length) {
+  throw new Error("restored constraint count differs from saved constraint count");
+}
+for (let index = 0; index < savedScenario.constraints.length; index += 1) {
+  const savedConstraint = savedScenario.constraints[index];
+  const restoredConstraint = restoredWorld.constraints[index];
+  if (
+    restoredConstraint.rest !== savedConstraint.rest ||
+    restoredConstraint.a !== restoredWorld.particles[savedConstraint.a] ||
+    restoredConstraint.b !== restoredWorld.particles[savedConstraint.b]
+  ) {
+    throw new Error(`restored constraint ${index} differs from saved constraint`);
+  }
+}
+let wrongVersionThrew = false;
+try {
+  deserializeWorld({ ...savedScenario, version: 2 }, 960, 540);
+} catch {
+  wrongVersionThrew = true;
+}
+if (!wrongVersionThrew) throw new Error("deserializeWorld accepts a wrong version");
+const brokenShape = { ...savedScenario };
+delete brokenShape.particles;
+let brokenShapeThrew = false;
+try {
+  deserializeWorld(brokenShape, 960, 540);
+} catch {
+  brokenShapeThrew = true;
+}
+if (!brokenShapeThrew) throw new Error("deserializeWorld accepts a broken shape");
 console.log("ok");
