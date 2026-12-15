@@ -86,6 +86,14 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   if (world.recordedEvents.some((event) => typeof event.tick !== "number")) {
     throw new Error("a recorded event carries no tick");
   }
+  let rejected = false;
+  try {
+    recordEvent(world, { type: "move", point });
+  } catch {
+    rejected = true;
+  }
+  if (!rejected) throw new Error("move with no grab does not throw");
+  if (world.recordedEvents.length !== 3) throw new Error("a rejected event is recorded");
 }
 
 // Kind colors differ from each other and from body, background and floor colors.

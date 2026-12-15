@@ -1,10 +1,10 @@
 // Recorded pointer events and their application to the world.
 
-/** Stamp the event with the world tick, record it, apply it, and return the stamped event. */
+/** Stamp the event with the world tick, apply it, record it, and return the stamped event. */
 export function recordEvent(world, event) {
   const stamped = { ...event, tick: world.tick };
-  world.recordedEvents.push(stamped);
   applyEvent(world, stamped);
+  world.recordedEvents.push(stamped);
   return stamped;
 }
 
