@@ -2,10 +2,10 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D1r on receipt e78b1e7..cc1adf5. Then acceptance-check its handoff and re-detail D1 fresh.
+Implement D1 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D1; then detail D2.
 
 ## Current state
 
-D1r implemented and reviewed, receipt ready. D1 planned, to be re-detailed after D1r advances.
+D1r done/compressed. D1 active, re-detailed by advancer: six presets in js/scenarios.js + select options + check.mjs + item44/map doc fixes, no app/main/style edits.
 
 ## Learned rules
