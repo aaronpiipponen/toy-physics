@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A1 via a fresh phase advancer.
+DETAIL RESOLUTION for pair plan-a-coding-done+plan-b-coding-done via a fresh phase advancer (shared design agreed and written); then acceptance-check both resolution files and channel_close.
 
 ## Current state
 

@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C1r implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1r.
+Await C1r REVIEW AND ADVANCE verdict, then acceptance-check the next active phase (re-detailed C1) before its implementer.
 
 ## Current state
 
