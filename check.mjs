@@ -2,7 +2,7 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle } from "./js/bodies.js";
 import { nearestGrabbable, outlineContains } from "./js/interaction.js";
 import { recordEvent } from "./js/events.js";
 import { KIND_COLORS } from "./js/render.js";
@@ -94,6 +94,38 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   if (new Set(colors).size !== colors.length) throw new Error("kind colors are not pairwise different");
   for (const forbidden of ["#ececf2", "#232434", "#4a4c6b"]) {
     if (colors.includes(forbidden)) throw new Error(`a kind color equals ${forbidden}`);
+  }
+}
+
+// Circle ids come from the world counter and increase in creation order.
+{
+  const world = createWorld(SEED, 960, 540);
+  const ids = world.bodies.map((body) => body.id);
+  if (new Set(ids).size !== ids.length) throw new Error(`opening body ids are not distinct: ${ids.join(", ")}`);
+  for (let index = 1; index < ids.length; index += 1) {
+    if (!(ids[index] > ids[index - 1])) throw new Error(`opening body ids do not increase: ${ids.join(", ")}`);
+  }
+  for (const id of ids) {
+    if (!(id < world.nextId)) throw new Error(`opening body id ${id} is not below nextId ${world.nextId}`);
+  }
+  const expectedId = world.nextId;
+  const body = makeFallingCircle(world, { x: 100, y: 100 }, 10);
+  if (body.id !== expectedId) throw new Error(`made circle id ${body.id} differs from expected id ${expectedId}`);
+  if (world.nextId !== expectedId + 1) throw new Error(`nextId ${world.nextId} differs from expected ${expectedId + 1}`);
+}
+
+// A grabbed particle is pulled before integration in each substep, so its prior velocity is cleared before it can move the particle.
+{
+  const world = createWorld(SEED, 960, 540);
+  const particle = world.particles.find((candidate) => !candidate.pinned);
+  if (!particle) throw new Error("no unpinned particle for the grab order check");
+  world.constraints = world.constraints.filter((constraint) => constraint.a !== particle && constraint.b !== particle);
+  particle.position = { x: 100, y: 100 };
+  particle.previous = { x: 90, y: 100 };
+  recordEvent(world, { type: "grab", targetId: particle.id, point: { x: 200, y: 100 } });
+  stepWorld(world);
+  if (Math.abs(particle.position.x - 143.75) > 0.001) {
+    throw new Error(`grab order check position ${particle.position.x} differs from expected 143.75`);
   }
 }
 
