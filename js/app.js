@@ -1,4 +1,4 @@
-// HUD counters and Pause and Reset button wiring.
+// HUD counters, Pause and Reset button wiring, and preset selection reporting.
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {
@@ -8,6 +8,10 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const presetSelect = document.getElementById("preset-select");
+  presetSelect.addEventListener("change", () => {
+    hooks.onPresetChange?.(presetSelect.value);
+  });
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;

@@ -1,6 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { PRESETS } from "./js/scenarios.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
 
@@ -9,6 +10,30 @@ function snapshot(world) {
     particles: world.particles.map((particle) => ({ ...particle.position })),
     bodies: world.bodies.map((body) => ({ ...body.position })),
   };
+}
+
+if (PRESETS[0].name !== "Opening") throw new Error("opening preset is not the first preset");
+const presetFirst = createWorld(SEED, 960, 540);
+PRESETS[0].build(presetFirst);
+const presetSecond = createWorld(SEED, 960, 540);
+PRESETS[0].build(presetSecond);
+const presetA = snapshot(presetFirst);
+const presetB = snapshot(presetSecond);
+if (
+  presetA.particles.length === 0 ||
+  presetA.bodies.length === 0 ||
+  presetA.particles.length !== presetB.particles.length ||
+  presetA.bodies.length !== presetB.bodies.length ||
+  JSON.stringify(presetA) !== JSON.stringify(presetB)
+) {
+  throw new Error("opening preset build differs between two worlds");
+}
+const plainOpening = createWorld(SEED, 960, 540);
+if (
+  presetA.particles.length !== plainOpening.particles.length ||
+  presetA.bodies.length !== plainOpening.bodies.length
+) {
+  throw new Error("opening preset counts differ from the plain opening counts");
 }
 
 const first = createWorld(SEED, 960, 540);
