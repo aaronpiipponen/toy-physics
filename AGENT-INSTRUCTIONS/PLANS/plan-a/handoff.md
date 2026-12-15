@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A2 via a fresh phase advancer.
+Implement A3 via phase implementer. Acceptance check passed (items 8,9,14 + docs/cloth.md part of 67; tearing filter + pin helpers only; zero new test functions; no machinery). Note plan-c hold (particle ids / windX step position, plan-a leads) — coordinator will stop the phase start; follow it.
 
 ## Current state
 
