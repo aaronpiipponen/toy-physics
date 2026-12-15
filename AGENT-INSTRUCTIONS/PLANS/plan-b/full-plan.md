@@ -12,7 +12,8 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | B1r | Rigid body step | done | standard | - | `phases/done/B1r-rigid-body-step.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step at the settled slot and rests on the floor with friction 0.4 and restitution 0.2 | gates green, browser load shows the rigid circles at rest |
-| B1 | Rigid bodies in the step core | active | standard | - | `phases/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
+| B1r2 | Rigid circle id | active | standard | B1r | `phases/B1r2-rigid-circle-id.md` | every rigid circle from `makeFallingCircle` carries `id` from `world.nextId`, assigned identically to plan-c's maker | gates green, browser load |
+| B1 | Rigid bodies in the step core | planned | standard | B1r2 | - | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
@@ -29,6 +30,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - B1 edits the body step inside `stepWorld` in `js/world.js`. The cloth plan edits particle integration and the opening state in the same file. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
 - Contacts resolve in a deterministic order derived from body `id`.
 - This plan builds no preset and asserts no timing. Its scaling proof is structural.
+- Merged step order (pair `plan-c-coding-done+plan-b-coding-done`, shared design `PLANS/shared/plan-c-coding-done+plan-b-coding-done.md`): after the release merge `pullGrab(world)` runs first in each substep, before `integrateParticles`, with `stepRigidBodies` at slot 2. `pullGrab` first supersedes the grab bracket in the earlier plan-a pair settlement (grab between particle integration and the body step); the release merge must not restore that bracket. On this branch B1r2 adds no grab machinery.
 
 **Seams the starting tree provides.** On this branch the starting tree provides none of the `id`, `sleeping`, grab, outline or materials seams below (verified when B1r landed, see `phases/done/B1r-rigid-body-step.md`). The phase that needs a seam introduces it. This plan owns the body side of each:
 - `makeFallingCircle(world, position, radius, density = 1, material = "default")` in `js/bodies.js`: callers pass three to five arguments. This plan adds mass, inertia, angle and angular velocity behind the same signature.

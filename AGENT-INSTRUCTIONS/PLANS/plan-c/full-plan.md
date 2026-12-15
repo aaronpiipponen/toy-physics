@@ -12,8 +12,9 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | C1r | Drag tool button | done | standard | - | `phases/done/C1r-drag-tool-button.md` | the tools group holds the selected Drag button and tool changes report through `hooks.onSelectTool?.(tool)` | gates green, browser load |
-| C1 | Canvas presentation and drag interaction | done | standard | C1r | `phases/done/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
-| C2 | Tools, camera and touch | active | standard | C1 | `phases/C2-tools-camera-and-touch.md` | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
+| C1r2 | Circle id and grab order | active | minimal | C1 | `phases/C1r2-circle-id-and-grab-order.md` | ids assign from `world.nextId` in the maker and `pullGrab` runs first in the substep, proven headless with no production change | gates green |
+| C1 | Canvas presentation and drag interaction | planned | standard | C1r2 | - | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
+| C2 | Tools, camera and touch | planned | standard | C1 | `phases/C2-tools-camera-and-touch.md` | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
 | C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
@@ -29,11 +30,12 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - The scenarios plan edits the same app state in `js/app.js` and the panel in `index.html`. The shared files are `js/app.js` and the panel in `index.html`, and the settlement goes through the coordinator before the phase that serializes state is detailed. `js/main.js` is also edited in parallel by the scenarios and polish plans; those edits are ordinary parallel work resolved at merge.
 - This plan reads the serialization seam `settings` on the world in `js/world.js`, which the scenarios plan writes.
 - A drag is never a constraint. Live pointer input never writes `world.grab` or the world directly from a handler: every pointer action calls `recordEvent`, and its effect lives in the matching `applyEvent` case.
+- Merged step order (pair `plan-c-coding-done+plan-b-coding-done`, shared design `PLANS/shared/plan-c-coding-done+plan-b-coding-done.md`): `pullGrab(world)` runs first in each substep, before `integrateParticles`, with `stepRigidBodies` at slot 2 after the merge. `pullGrab` first supersedes the grab bracket in the earlier plan-a pair settlement (grab between particle integration and the body step); the release merge must not restore that bracket.
 
 **Seams the starting tree provides.** This plan owns the input side:
 - `recordEvent(world, event)` and `applyEvent(world, event)` in `js/events.js`, with `world.recordedEvents`: the starting module handles `pin` and `unpin` and throws on any other type. This plan adds the cases `grab`, `move`, `release`, `addBody`, `addCloth` and `erase`; `grab` and `erase` name their particle or body by `targetId`, and every point is in world coordinates.
 - `world.grab`: null or `{ target, point }`. The `grab`, `move` and `release` cases write it; the starting step's `pullGrab` pulls the target toward `point`.
-- `wakeBody(body)` and `sleeping` in `js/bodies.js`: grabbing goes through `pullGrab`, which wakes the target; the `erase` case calls `wakeBody` on every body in the world.
+- Grabbing goes through `pullGrab` in `js/world.js`, which pulls the target toward the grab point. `js/bodies.js` in this branch holds no `wakeBody` or `sleeping` state, so the `erase` case removes the item and clears a grab on it and adds no wake machinery.
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch(world, origin, columns, rows, spacing)`: the `addBody` and `addCloth` cases call them.
 - `bodyOutline(body)` in `js/bodies.js`: grabbing, drawing and the collision-shape toggle read a body's shape only through it, handling both the `circle` and the `polygon` outline kinds.
 - `MATERIALS` in `js/bodies.js`: a body is drawn in its material's color.
@@ -53,7 +55,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### C2 - Tools, camera and touch
 
-Tools to add a body, add cloth and erase, through the `addBody`, `addCloth` and `erase` event cases, where erasing an item wakes every body in the world through `wakeBody` and clears a grab on the erased item; camera pan and zoom by a stated factor; touch pointers at phone size; a canvas resize that keeps the world scale and every body inside the world, and a backing store that follows the device pixel ratio and draws in CSS pixels (items 31 to 33, 40 and 41).
+Tools to add a body, add cloth and erase, through the `addBody`, `addCloth` and `erase` event cases, where erasing an item removes it (and its constraints) and clears a grab on the erased item; camera pan and zoom by a stated factor; touch pointers at phone size; a canvas resize that keeps the world scale and every body inside the world, and a backing store that follows the device pixel ratio and draws in CSS pixels (items 31 to 33, 40 and 41).
 
 ### C3 - Trails, toggles and keyboard control
 

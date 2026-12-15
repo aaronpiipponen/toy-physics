@@ -36,7 +36,7 @@
    - Extend the import at line 3 to `import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";`.
    - `createWorld` settings gain `windX: 120`, in the same units as `gravityY` (pixels per second squared).
    - `integrateParticles` gains `const windStep = world.settings.windX * dt * dt;` beside `gravityStep`, and the x move at line 54 becomes `particle.position.x += vx + windStep;`, applied to every non-pinned particle regardless of kind. In the same edit, `world.settings.kinds?.[particle.kind]` at line 46 becomes `world.settings.kinds[particle.kind]` (A1 carry-over).
-   - Rewrite the three constant doc comments at lines 6, 9 and 12 as noun phrases: "The fixed duration in seconds of one simulation tick.", "The number of substeps in one fixed tick.", "The fixed seed of the opening scene." (A1r carry-over, comment text only).
+   - Rewrite the three constant doc comments at lines 6, 9 and 12 as noun phrases: "The fixed duration in seconds of one simulation tick.", "The number of substeps in one fixed tick.", "The fixed seed of the opening scene." (A1r carry-over, comment text only). In the same edit, keep the two function doc comments accurate: the `createOpeningState` comment at line 32 gains the soft body and rope beside the cloth patches and falling circles, and the `integrateParticles` comment at line 42 gains wind beside gravity and damping.
    - `createOpeningState` calls `makeSoftBody(world, { x: 790, y: 170 }, 46, 10)` and `makeRope(world, { x: 430, y: 44 }, 7, 24, true)` after the two cloth patches and before the falling circles.
 3. `check.mjs` - adapt assertions in place inside the A2r region. Add no test functions and keep exactly one final `console.log("ok");`:
    - Insert kind-count and closed-loop assertions at the head of the declared region, immediately after the A2r comment lines at 38 to 40 (which stay in place as the region boundary) and before the pinned-particle loop. The assertions read `first` only:
@@ -84,7 +84,7 @@
 - [ ] Gate level requirements are satisfied.
 - [ ] `makeSoftBody` builds a closed perimeter loop of `kind: "soft"` particles with the closing constraint, and `makeRope` builds a chain of `kind: "rope"` particles with an optional pinned start.
 - [ ] `settings.windX` applies in `integrateParticles` to every non-pinned particle, and the `settings.kinds` access carries no defensive guard.
-- [ ] The three constant doc comments in `js/world.js` read as noun phrases.
+- [ ] The three constant doc comments in `js/world.js` read as noun phrases, and the `createOpeningState` and `integrateParticles` doc comments name the soft body, rope and wind the phase adds.
 - [ ] The opening state holds both cloth patches, one soft body and one rope, and `check.mjs` asserts kind counts, loop closure, the rope pin, settle within tolerance and the override behavior, with the A2r comment intact and one final `console.log("ok");` last.
 - [ ] No `js/clock.js` or `node:fs` import in `check.mjs` and no `docs/` page created, updated or deleted, because `docs/requirements.md` already states this behavior and `docs/cloth.md` belongs to A3.
 - [ ] Named checks pass, including the browser load at desktop width and phone width with zero console errors.

@@ -35,6 +35,7 @@
 5. `js/main.js` - own the camera and the new wiring:
    - Import `createPointerTools`, `createCamera`, `panCamera`, `zoomCamera` from `./interaction.js` and `resizeWorld` from `./world.js`. Replace `createPointerDrag` with `const pointerTools = createPointerTools(canvas, () => world, () => camera)` and `const camera = createCamera()` declared before it.
    - `sizeCanvas()` returns the CSS box `{ width, height }` from `getBoundingClientRect()` and sets the backing store to `Math.floor(box.width * pixelRatio)` by `Math.floor(box.height * pixelRatio)` where `pixelRatio` is `window.devicePixelRatio || 1`. The frame loop calls `ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)` once before `drawWorld(ctx, world, box.width, box.height, camera)`, where `box` is the CSS size kept in a module variable updated by `sizeCanvas()` and by the resize listener. `world.width` and `world.height` always hold CSS pixels.
+   - Both `createWorld(SEED, canvas.width, canvas.height)` sites change to the CSS box: the initial world at `js/main.js:17` and the `onReset` world at `js/main.js:23` become `createWorld(SEED, box.width, box.height)`, because `canvas.width` is the DPR-scaled backing size after this step while `world.width` and `world.height` always hold CSS pixels.
    - `onReset()` keeps its C1 behaviour (re-size, recreate the world) and also resets `camera` in place to `createCamera()` values. `onSelectTool(tool)` calls `pointerTools.setTool(tool)`.
    - The resize listener calls `sizeCanvas()` then `resizeWorld(world, box.width, box.height)`.
    - Camera buttons: `document.getElementById` for `pan-left-button`, `pan-right-button`, `pan-up-button`, `pan-down-button`, `zoom-in-button`, `zoom-out-button`. Pan buttons call `panCamera(camera, dx, dy)` with a 48 CSS pixel step in their direction. Zoom-in calls `zoomCamera(camera, 1.25, center)` and zoom-out calls `zoomCamera(camera, 0.8, center)` where `center` is `{ x: box.width / 2, y: box.height / 2 }` at click time. Resetting via `onReset` is the only way back to scale 1 besides zoom-out clicks; no reset-camera button is added.
@@ -46,6 +47,7 @@
 **Callers / wiring to update:**
 - `js/main.js:5` - import line gains the new interaction and world symbols; `createPointerDrag` import is replaced.
 - `js/main.js:19` - `const pointerDrag = createPointerDrag(canvas, () => world)` becomes the camera plus `createPointerTools(canvas, () => world, () => camera)`.
+- `js/main.js:17` and `js/main.js:23` - both `createWorld(SEED, canvas.width, canvas.height)` sites switch to `createWorld(SEED, box.width, box.height)` so the world size stays in CSS pixels after the backing store becomes DPR-scaled.
 - `js/main.js:28` - `onSelectTool` body changes from `pointerDrag.setEnabled(tool === "drag")` to `pointerTools.setTool(tool)`.
 - `js/main.js:33` - resize listener gains the `resizeWorld` call and the CSS box update.
 - `js/main.js:57` - the `drawWorld` call gains the CSS size and camera arguments and the preceding `setTransform` for the device pixel ratio.
