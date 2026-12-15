@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r REVIEW AND ADVANCE verdict. Held C2 (plan-e pair): when reached (after acceptance check of its detail), make its phase_subagent call so the refusal records the stop, then follow the hold.
+Await C2r2 implementer receipt, then REVIEW AND ADVANCE. C2 follows after C2r2, to be re-detailed fresh against the plan-e shared panel design.
 
 ## Current state
 
