@@ -8,7 +8,7 @@ import "./js/bodies.js";
 function snapshot(world) {
   return {
     particles: world.particles.map((particle) => ({ ...particle.position })),
-    bodies: world.bodies.map((body) => ({ ...body.position })),
+    bodies: world.bodies.map((body) => ({ ...body.position, angle: body.angle, angularVelocity: body.angularVelocity })),
   };
 }
 
@@ -54,6 +54,9 @@ if (JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(tickZero)) {
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
+if (!Array.isArray(first.recordedEvents) || first.recordedEvents.length !== 0) {
+  throw new Error(`built world recordedEvents is not an empty array: ${String(first.recordedEvents)}`);
+}
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
@@ -80,6 +83,9 @@ clothDrape.build(roundTripWorld);
 for (let tick = 0; tick < 30; tick += 1) stepWorld(roundTripWorld);
 const savedScenario = serializeWorld(roundTripWorld, true);
 const restoredWorld = deserializeWorld(JSON.parse(JSON.stringify(savedScenario)), 960, 540);
+if (!Array.isArray(restoredWorld.recordedEvents) || restoredWorld.recordedEvents.length !== 0) {
+  throw new Error(`restored world recordedEvents is not an empty array: ${String(restoredWorld.recordedEvents)}`);
+}
 if (restoredWorld.tick !== roundTripWorld.tick) throw new Error("restored tick differs from saved tick");
 if (JSON.stringify(restoredWorld.settings) !== JSON.stringify(roundTripWorld.settings)) {
   throw new Error("restored settings differ from saved settings");
