@@ -11,7 +11,7 @@
 - `docs/requirements.md:86` - item 66: "`README.md` presents the product and states how to run the playground and its checks." `docs/requirements.md:89` - item 69: "The page loads with zero console errors in a desktop browser and in a phone-size browser viewport." `docs/` holds only `requirements.md` on this branch.
 - `serve.py:13-19` - `python3 serve.py` binds `127.0.0.1` on port `8911` by default, accepts `--port PORT`, and prints `http://127.0.0.1:<port>/` with flushing. It imports only the Python standard library.
 - `check.mjs:108` - `node check.mjs` prints `ok` and takes no argument. `AGENT-INSTRUCTIONS/LOCAL/gates.md:16` - documentation-only changes require a changed-file reread plus `git diff --check`.
-- `index.html:11-24` - the readout group shows tick, step ms, fps, bodies, particles and constraints counters, and the Simulation group holds Pause and Reset. `js/app.js:1` - "HUD counters and Pause and Reset button wiring." `js/main.js:1` - "Fixed step frame loop and entry point for the playground page." `js/world.js:1` - "The DOM free fixed step world and its step loop." `js/render.js` draws the world on the canvas.
+- `index.html:11-24` - the readout group shows tick, step ms, fps, bodies, particles and constraints counters, and the Simulation group holds Pause and Reset. `js/app.js:1` - "HUD counters and Pause and Reset button wiring." `js/main.js:1` - "Fixed step frame loop and entry point for the playground page." `js/world.js:1` - "The DOM free fixed step world and its step loop." `js/render.js` draws the world on the canvas. The `js/` directory holds exactly `app.js`, `bodies.js`, `clock.js`, `cloth.js`, `main.js`, `render.js`, `rng.js`, `vec2.js` and `world.js`, which is the list step 1 carries.
 - `AGENT-INSTRUCTIONS/LOCAL/user-test.json:3` - `base_url` is `http://127.0.0.1:8912/`, so the browser proof serves on port `8912`. `AGENT-INSTRUCTIONS/LOCAL/gates.md:31` - take the `toy-physics-serve` lock before starting the server and stop only the server this session started, by its own PID.
 - No logo, badge, license file or screenshot asset exists at the repository root or under `docs/`, so the README header carries none of them.
 
@@ -73,7 +73,6 @@ Controls respond on hover, counter text stays at 12 px or larger, and every cont
 - `js/bodies.js` holds falling circle bodies and the floor bounce.
 - `js/rng.js` holds the one seeded generator for the simulation.
 - `js/vec2.js` holds pure two dimensional vector helpers.
-- `js/scenarios.js` holds the seeded preset builds.
 - `docs/requirements.md` states what the finished playground does.
 
 ## Documentation
