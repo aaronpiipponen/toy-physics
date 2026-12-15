@@ -1,4 +1,4 @@
-// Cloth patches and distance constraint solving for the world.
+// Cloth patches, soft bodies, ropes, pin helpers and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /** Append a pinned grid of particles to the world and return its particles. */

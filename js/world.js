@@ -3,13 +3,13 @@ import { createRng } from "./rng.js";
 import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
 
-/** Return the fixed duration in seconds of one simulation tick. */
+/** The fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
 
-/** Return the number of substeps in one fixed tick. */
+/** The number of substeps in one fixed tick. */
 export const SUBSTEPS = 2;
 
-/** Return the fixed seed of the opening scene. */
+/** The fixed seed of the opening scene. */
 export const SEED = 1234;
 
 /** Create a world and populate it with the seeded opening scene. */

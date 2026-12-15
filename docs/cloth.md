@@ -8,7 +8,7 @@ Each particle carries a `position`, a `previous` position, a `kind` and a `pinne
 
 Each constraint holds references to two particles and a `rest` length in pixels. `solveClothConstraints` in `js/cloth.js` runs `settings.constraintIterations` passes per substep. Each pass moves the free ends of every constraint toward the rest length.
 
-The [requirements page](/docs/requirements.md) states the particle behavior in numbered items 1 to 14.
+The [requirements page](/docs/requirements.md) states the particle behavior covered here in numbered items 1 to 12 and item 14.
 
 ## World settings
 
@@ -58,4 +58,4 @@ At the start of each constraint pass, `solveClothConstraints` drops every constr
 
 The opening soft body center and the rope origin come from `world.rng.next()` in a fixed order. The soft body center x comes from `780 + next * 120`, the center y from `280 + next * 80`, and the rope origin x from `740 + next * 140` at a y of 40 pixels.
 
-`check.mjs` steps two identical opening worlds for 600 ticks and compares every particle and body position. The check asserts a constraint length tolerance of 2 pixels at settle, an opening constraint count of 237 under the default stretch limit, a torn rope constraint beside an intact rope constraint, and a runtime pinned particle that holds position and falls after unpinning.
+`check.mjs` steps two identical opening worlds for 600 ticks and compares every particle and body position. The check asserts pinned particles at their tick zero positions, a constraint length tolerance of 2 pixels at settle, an opening constraint count of 237 under the default stretch limit, the soft and rope particle counts and end pinning, wind displacement under zero gravity, a torn rope constraint beside an intact rope constraint, a runtime pinned particle that holds position and falls after unpinning, and cloth particles held still by a zero gravity kind override.
