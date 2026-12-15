@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start B1's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
+B1 REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase (B2) before its implementer.
 
 ## Current state
 
-B1r3 done and compressed (revision `a67a714`). Acceptance check on revised B1 passed: proof-only `check.mjs` additions, snapshot clause landed by B1r3 and verify-only, zero new test functions, no production change expected. B1 active.
+B1 implemented and verified: revision `a67a714..1bda355`, proof-only `check.mjs` additions, no production change, `node check.mjs` ok, fast gate green, browser load passed desktop + phone, one review pass with no findings, 0 test functions added.
 
 ## Learned rules
