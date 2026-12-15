@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
+import { makeFallingCircle, stepRigidBodies } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -91,7 +91,7 @@ export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

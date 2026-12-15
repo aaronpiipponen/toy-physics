@@ -1,8 +1,8 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, FIXED_DT, SUBSTEPS, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import "./js/bodies.js";
+import { stepRigidBodies } from "./js/bodies.js";
 
 function snapshot(world) {
   return {
@@ -33,5 +33,32 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   if (JSON.stringify(a.bodies[index]) !== JSON.stringify(b.bodies[index])) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
+}
+for (const body of first.bodies) {
+  if (body.position.y !== 540 - body.radius) {
+    throw new Error(`body at y ${body.position.y} does not rest on the floor for radius ${body.radius}`);
+  }
+}
+const firstBody = first.bodies[0];
+const expectedMass = Math.PI * firstBody.radius * firstBody.radius;
+if (firstBody.angle !== 0 || firstBody.angularVelocity !== 0) {
+  throw new Error(`body angle ${firstBody.angle} and angular velocity ${firstBody.angularVelocity} are not zero`);
+}
+if (firstBody.mass !== expectedMass) {
+  throw new Error(`body mass ${firstBody.mass} does not equal ${expectedMass}`);
+}
+if (firstBody.inertia !== 0.5 * expectedMass * firstBody.radius * firstBody.radius) {
+  throw new Error(`body inertia ${firstBody.inertia} does not equal ${0.5 * expectedMass * firstBody.radius * firstBody.radius}`);
+}
+const contactWorld = createWorld(SEED, 960, 540);
+const contactBody = contactWorld.bodies[0];
+contactBody.position.y = contactWorld.height - contactBody.radius;
+contactBody.velocity = { x: 100, y: 100 };
+stepRigidBodies(contactWorld, FIXED_DT / SUBSTEPS);
+if (!(contactBody.velocity.y < 0 && Math.abs(Math.abs(contactBody.velocity.y) - 100 * 0.2) <= 2)) {
+  throw new Error(`floor restitution produced velocity.y ${contactBody.velocity.y}, expected a negative value near ${-100 * 0.2}`);
+}
+if (Math.abs(contactBody.velocity.x - 100 * 0.99 * 0.6) > 2) {
+  throw new Error(`floor friction produced velocity.x ${contactBody.velocity.x}, expected a value near ${100 * 0.99 * 0.6}`);
 }
 console.log("ok");
