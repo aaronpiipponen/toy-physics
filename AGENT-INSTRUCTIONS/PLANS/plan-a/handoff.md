@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await survey acceptance in plain chat (survey note written). On acceptance: add one small remediation phase (A4) for the survey's small-fix list, detail+implement it, mark SV done, then start UT user-story writer. Never start release.
+Detail A4 (survey remediation) via a fresh phase advancer in DETAIL ACTIVE mode; survey accepted by driver 2026-12-16 with recommendation applied. After A4: mark SV done, start UT user-story writer and wait. Never start release.
 
 ## Current state
 

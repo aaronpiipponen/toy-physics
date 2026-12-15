@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start B2's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
+B2 REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase (B3) before its implementer.
 
 ## Current state
 
-B1 done and compressed (revision `1bda355`). Acceptance check on B2 passed: `makePolygon` + `bodyOutline`, new `js/collision.js` hash/SAT, outline-extent clamps and draw, no impulse or contact storage (B3 wires the call), zero new test functions. B2 active.
+B2 implemented and verified: revision `1bda355..e635482`, `node check.mjs` ok, fast gate green, browser load passed desktop + phone, one review pass with no findings, 0 test functions added.
 
 ## Learned rules
