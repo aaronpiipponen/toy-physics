@@ -15,6 +15,7 @@ const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const tickZero = first.particles.map((particle) => ({ ...particle.position }));
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -32,6 +33,34 @@ for (let index = 0; index < a.particles.length; index += 1) {
 for (let index = 0; index < a.bodies.length; index += 1) {
   if (JSON.stringify(a.bodies[index]) !== JSON.stringify(b.bodies[index])) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
+  }
+}
+for (let index = 0; index < first.particles.length; index += 1) {
+  if (!first.particles[index].pinned) continue;
+  if (JSON.stringify(first.particles[index].position) !== JSON.stringify(tickZero[index])) {
+    throw new Error(`pinned particle ${index} moved from its tick zero position`);
+  }
+}
+for (const constraint of first.constraints) {
+  const dx = constraint.b.position.x - constraint.a.position.x;
+  const dy = constraint.b.position.y - constraint.a.position.y;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  if (Math.abs(length - constraint.rest) > 2) {
+    throw new Error(`constraint length ${length} differs from rest length ${constraint.rest} by more than 2 pixels`);
+  }
+}
+const overridden = createWorld(SEED, 960, 540);
+const beforeOverride = overridden.particles.map((particle) => ({ ...particle.position }));
+overridden.settings.kinds = { cloth: { gravityY: 0 } };
+stepWorld(overridden);
+if (overridden.settings.gravityY !== first.settings.gravityY) {
+  throw new Error("cloth gravity override changed the world gravity value");
+}
+for (let index = 0; index < overridden.particles.length; index += 1) {
+  const particle = overridden.particles[index];
+  if (particle.kind !== "cloth") continue;
+  if (JSON.stringify(particle.position) !== JSON.stringify(beforeOverride[index])) {
+    throw new Error(`cloth particle ${index} moved under a zero gravity override`);
   }
 }
 console.log("ok");
