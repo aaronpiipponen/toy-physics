@@ -6,7 +6,7 @@ export const MAX_CATCHUP_TICKS = 5;
 
 /** Advance a fixed tick clock by elapsed seconds and return the ticks run. */
 export function advanceClock(clock, elapsedSeconds, stepOnce) {
-  clock.accumulator = (clock.accumulator ?? 0) + elapsedSeconds;
+  clock.accumulator += elapsedSeconds;
   let ticks = 0;
   while (clock.accumulator >= FIXED_DT && ticks < MAX_CATCHUP_TICKS) {
     stepOnce();
@@ -19,7 +19,6 @@ export function advanceClock(clock, elapsedSeconds, stepOnce) {
 
 /** Record one step duration in milliseconds and update the rolling mean in stats.stepMs. The mean covers the last 60 samples. */
 export function recordStepMs(stats, ms) {
-  if (!Array.isArray(stats.samples)) stats.samples = [];
   stats.samples.push(ms);
   if (stats.samples.length > 60) stats.samples.shift();
   let total = 0;

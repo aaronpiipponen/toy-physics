@@ -21,8 +21,8 @@ export function mountApp(document, hooks) {
   });
   return function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
-    step.textContent = (stepMs ?? 0).toFixed(2);
-    fps.textContent = String(Math.round(frameRate ?? 0));
+    step.textContent = stepMs.toFixed(2);
+    fps.textContent = String(Math.round(frameRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
