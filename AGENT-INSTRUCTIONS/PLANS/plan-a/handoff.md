@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn fresh phase-advancer REVIEW AND ADVANCE for A1, then on its handoff run acceptance check for A2 before its implementer.
+A2 implementer running. On receipt, spawn fresh phase-advancer REVIEW AND ADVANCE for A2.
 
 ## Current state
 
-A1 implemented and committed (1499448), receipt passed with 1 clean review. Note: implementer found starting-tree seams (pullGrab/world.grab, ids, pin helpers) absent in actual tree; A2/A3 detailing must work from actual contracts.
+A1 done and compressed. A2 detailed and acceptance-checked by orchestrator; implementer starting. Full plan seam claims corrected to actual tree (no ids/grab/pin helpers).
 
 ## Learned rules
