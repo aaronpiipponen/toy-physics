@@ -2,10 +2,10 @@
 
 ## Next action
 
-E3 acceptance passed; implementer starting. Afterwards cleanup stage (SV).
+E3 advancer REVIEW AND ADVANCE spawned. Afterwards cleanup: SV survey, then UT.
 
 ## Current state
 
-All implementation phases E1–E5 plus resolutions done. E3 active and accepted.
+E3 implemented at 812ab5b; receipt passed. Advancer judging.
 
 ## Learned rules

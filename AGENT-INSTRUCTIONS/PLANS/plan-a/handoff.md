@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start the plan's user-story writer, wait for its completion, then tell the driver the suite is ready for /user-test and stop at the UT milestone. Never start release.
+UT milestone reached: user-story suite written under user-stories/opening-scene/ (4 stories). Driver runs /user-test; on approved report, add remediation phases and mark UT done when its remediation is done. Never start release.
 
 ## Current state
 
