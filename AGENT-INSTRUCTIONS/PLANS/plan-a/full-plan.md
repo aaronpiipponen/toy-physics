@@ -14,8 +14,8 @@
 | A1r | Step order contract | done | minimal | - | `phases/done/A1r-step-order-contract.md` | the `stepWorld` doc comment states the settled five step order with the grab bracket, and no behaviour changes | gates green |
 | A1 | Cloth patch and constraints in the step core | done | standard | - | `phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
 | A2r | Check script blocks independent | done | minimal | A1 | `phases/done/A2r-check-script-blocks-independent.md` | `check.mjs` declares the blocks after the replay loop independent and merge-ready, with no assertion or import change | gates green |
-| A2 | Soft bodies and ropes | active | standard | A1 | `phases/A2-soft-bodies-and-ropes.md` | soft-body loops and ropes simulate from seeded placement | gates green |
-| A3 | Tearing, pinning and cloth presets | planned | standard | A2 | - | constraints break past a stretch limit and particles pin at runtime | gates green |
+| A2 | Soft bodies and ropes | done | standard | A1 | `phases/done/A2-soft-bodies-and-ropes.md` | soft-body loops and ropes simulate from seeded placement | gates green |
+| A3 | Tearing, pinning and cloth presets | active | standard | A2 | `phases/A3-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
