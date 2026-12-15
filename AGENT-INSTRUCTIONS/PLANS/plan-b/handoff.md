@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start B1r's implementer with `phase_subagent`. On its receipt (review loop finished), spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
+B1r REVIEW AND ADVANCE advancer is running. On its handoff, run the acceptance check on the next active phase before its implementer. Note the second coordinator hold (plan-c leads, `makeFallingCircle`/`pullGrab` overlap): expect a coordinator stop at the next status change; wait for CHANNEL OPEN then.
 
 ## Current state
 
-Pair plan-a-coding-done+plan-b-coding-done settled (shared design in `PLANS/shared/`); plan-a led, plan-b correction on the 3-argument `makeFallingCircle` incorporated. Acceptance check on `phases/B1r-rigid-body-step.md` passed. B1r is the active phase; no code implemented yet. B1 row is `planned` behind B1r.
+B1r implemented and verified: revision `e78b1e7..5bb3c2e`, `node check.mjs` ok, fast gate green, browser load passed desktop + phone, one review pass with no findings, 0 test functions added. B1 row is `planned` behind B1r.
 
 ## Learned rules
