@@ -1,8 +1,8 @@
 # Interaction Plan
 
 > **Status:** scoped forward plan on branch `plan-c`.
-> **Scope:** interaction mechanics: canvas rendering, pointer drag, tools, camera, trails, toggles and keyboard control (`docs/requirements.md` items 29 to 42). The panel is a bare functional panel with no grouped sections, no visible selected-tool or toggle state and no item 71 polish. It exists solely to operate and test these mechanics. Presentation requirements (panel grouping and layout, visible control state, and item 71 polish) belong to plan-e, and plan-e replaces the interim panel.
-> **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance and accessibility polish (the polish plan).
+> **Scope:** interaction mechanics: canvas rendering and colors, pointer drag, tools, camera, resize, trails, toggles, keyboard pause, single step and reset, and recorded pointer events (`docs/requirements.md` items 29 to 36 and 38 to 42). Three clauses inside that range belong elsewhere: the visible selected-tool and toggle state of item 35 and the grouping and layout of item 38 belong to the polish plan, and item 30's clause that a held body keeps colliding belongs to the rigid-body plan. Item 37's frame-rate counter belongs to the polish plan. The panel is a bare functional panel with no grouped sections, no visible selected-tool or toggle state and no item 71 polish; it exists solely to operate and test these mechanics, and the polish plan replaces it.
+> **Out of scope:** cloth physics and rigid collision (the cloth and rigid-body plans); scenarios, persistence and replay (the scenarios plan); performance counters, keyboard equivalents for pointer tools and accessibility polish (the polish plan).
 > **Target:** a static playground a user operates by mouse, touch and keyboard at phone and desktop sizes.
 >
 > **How to use this plan:** expand exactly one phase into an implementation-grade phase from current code before coding. The cleanup rows are never detailed.
@@ -11,11 +11,11 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| C1 | Canvas presentation and drag interaction | active | standard | - | `phases/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag moves the grabbed circle and the tick counter advances | gates green, browser load with a scripted drag |
-| C2 | Tools, camera and touch | planned | standard | C1 | - | tools add and erase, and the camera pans and zooms | gates green |
-| C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails, toggles and keyboard controls operate every tool | gates green |
+| C1 | Canvas presentation and drag interaction | active | standard | - | `phases/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
+| C2 | Tools, camera and touch | planned | standard | C1 | - | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
+| C3 | Trails, toggles and keyboard control | planned | standard | C2 | - | trails and toggles operate, and the keyboard pauses, single-steps and resets | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: add a body, toggle trails, run a preset, counter moves, reset reproduces the opening state, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -24,31 +24,42 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- C1 edits `js/render.js`, `js/app.js` and the control block in `index.html`.
-- The scenarios plan edits the same app state in `js/app.js` and the panel in `index.html`. The shared files are `js/app.js` and the panel in `index.html`, and the settlement goes through the coordinator before the phase that serializes state is detailed.
+- C1 edits `js/render.js`, `js/app.js`, `js/main.js`, `js/events.js` and the control block in `index.html`, and creates `js/interaction.js`.
+- The scenarios plan edits the same app state in `js/app.js` and the panel in `index.html`. The shared files are `js/app.js` and the panel in `index.html`, and the settlement goes through the coordinator before the phase that serializes state is detailed. `js/main.js` is also edited in parallel by the scenarios and polish plans; those edits are ordinary parallel work resolved at merge.
 - This plan reads the serialization seam `settings` on the world in `js/world.js`, which the scenarios plan writes.
+- A drag is never a constraint. Live pointer input never writes `world.grab` or the world directly from a handler: every pointer action calls `recordEvent`, and its effect lives in the matching `applyEvent` case.
+
+**Seams the starting tree provides.** This plan owns the input side:
+- `recordEvent(world, event)` and `applyEvent(world, event)` in `js/events.js`, with `world.recordedEvents`: the starting module handles `pin` and `unpin` and throws on any other type. This plan adds the cases `grab`, `move`, `release`, `addBody`, `addCloth` and `erase`, each naming its particle or body by `targetId`.
+- `world.grab`: null or `{ target, point }`. The `grab`, `move` and `release` cases write it; the starting step's `pullGrab` pulls the target toward `point`.
+- `wakeBody(body)` and `sleeping` in `js/bodies.js`: grabbing goes through `pullGrab`, which wakes the target; the `erase` case calls `wakeBody` on every body in the world.
+- `makeFallingCircle(world, position, radius)` and `makeClothPatch(world, origin, columns, rows, spacing)`: the `addBody` and `addCloth` cases call them.
+- `bodyOutline(body)` in `js/bodies.js`: grabbing, drawing and the collision-shape toggle read a body's shape only through it, handling both the `circle` and the `polygon` outline kinds.
+- `MATERIALS` in `js/bodies.js`: a body is drawn in its material's color.
+- Ids: events name particles and bodies by `id`.
+- `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: the keyboard calls the same hooks as the buttons.
 
 ## Starting state
 
-`js/render.js` holds `drawWorld(ctx, world, width, height)`. `js/app.js` holds `mountApp(document, hooks)` returning the counter `update(world)` function, with Pause and Reset buttons from `hooks.onTogglePause(paused)` and `hooks.onReset()`.
+`js/render.js` holds `drawWorld(ctx, world, width, height)`, which draws the floor, constraints and particles and each body from `bodyOutline` in its `MATERIALS` color; constraints and the default material share one color. `js/app.js` holds `mountApp(document, hooks)` returning the counter `update(world)` function, with Pause and Reset buttons calling `hooks.onTogglePause(paused)` and `hooks.onReset()`. `js/main.js` owns the frame loop, sizes the canvas backing store to its CSS box with no device pixel ratio, and replaces `world` on reset. `js/events.js` holds `recordEvent` and `applyEvent` for `pin` and `unpin`.
 
 ## Scoped phases
 
 ### C1 - Canvas presentation and drag interaction
 
-`js/interaction.js` with `nearestGrabbable(world, point)` and `createPointerDrag(canvas, world, hooks)`; a `Drag` tool button in `index.html` beside Pause and Reset. A grabbed body stays a live body: it is pulled toward the pointer inside the step, never placed on it, so it keeps colliding with other bodies while held, and a sleeping body is woken on grab through the rigid-body plan's `wakeBody` once that exists. The grab never breaks while held.
+`js/interaction.js` with `nearestGrabbable(world, point)`, `outlineContains(outline, point)` and `createPointerDrag(canvas, getWorld)`; the `grab`, `move` and `release` event cases writing `world.grab`; a `Drag` tool button in `index.html` beside Pause and Reset; each kind (pinned particle, free particle, constraint) and each material drawn in a distinct color against the background, and the grabbed target marked (items 29, 30 and 39). A grabbed body is pulled toward the pointer by the starting step and woken, never placed on it.
 
 ### C2 - Tools, camera and touch
 
-Tools to add a body, add cloth and erase, where erasing an item wakes every sleeping body in contact with it; camera pan and zoom; touch pointers at phone size; a canvas resize that keeps the world scale and every body inside the world, and a backing store that follows the device pixel ratio and draws in CSS pixels (items 40 and 41). Every pointer action (grab, move, release, add body, add cloth, erase) is emitted as a recorded event with the tick it happened at (item 42); the scenarios plan replays them.
+Tools to add a body, add cloth and erase, through the `addBody`, `addCloth` and `erase` event cases, where erasing an item wakes every body in the world through `wakeBody` and clears a grab on the erased item; camera pan and zoom by a stated factor; touch pointers at phone size; a canvas resize that keeps the world scale and every body inside the world, and a backing store that follows the device pixel ratio and draws in CSS pixels (items 31 to 33, 40 and 41).
 
 ### C3 - Trails, toggles and keyboard control
 
-Trails from recent positions, toggles for trails, collision shapes and stats, and keyboard pause, single-step and reset.
+Trails from recent positions, toggles for trails, collision shapes and the stats readout, and keyboard pause, single step and reset through the existing hooks (items 34 to 36). Keyboard equivalents for the pointer tools belong to the polish plan.
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the interaction module, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's effect. The visible control state belongs to plan-e's user test.
+The plan ends with the cleanup stage: `SV` surveys the interaction module, the event cases, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's effect. The visible control state belongs to the polish plan's user test.
 
 ## Carry-overs
 

@@ -34,6 +34,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - `bodyOutline(body)` in `js/bodies.js`: the starting version returns `{ kind: "circle", center, radius }`. This plan adds `{ kind: "polygon", points }` in world space for polygons, and the debug-draw data of item 28 comes from it.
 - `sleeping` on every body and `wakeBody(body)` in `js/bodies.js`: the starting `wakeBody` sets `sleeping = false`. This plan owns the sleeping logic and may extend `wakeBody`, for example to reset its own rest timer, without changing its signature.
 - `world.grab`: null or `{ target, point }`. The starting `pullGrab` in `js/world.js` wakes a grabbed body and eases its `velocity` toward the point without setting its position. This plan keeps `position` and `velocity` on every body so that pull keeps working, never lets the grab target sleep, and collides a held body like any other.
+- `MATERIALS` in `js/bodies.js`: a table from material name to `{ color }`, starting with `default`, and `makeFallingCircle` throws on a name it lacks. This plan adds its materials there with their friction and restitution, and gives each a display color distinct from every other entry and from the page background `#232434`.
 - Ids: every body carries `id` from `world.nextId`.
 
 ## Starting state
