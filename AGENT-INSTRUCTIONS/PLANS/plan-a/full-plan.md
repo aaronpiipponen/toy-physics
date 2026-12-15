@@ -11,8 +11,8 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| A1 | Cloth patch and constraints in the step core | active | standard | - | `phases/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
-| A2 | Soft bodies and ropes | planned | standard | A1 | - | soft-body loops and ropes simulate from seeded placement | gates green |
+| A1 | Cloth patch and constraints in the step core | done | standard | - | `phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
+| A2 | Soft bodies and ropes | active | standard | A1 | `phases/A2-soft-bodies-and-ropes.md` | soft-body loops and ropes simulate from seeded placement | gates green |
 | A3 | Tearing, pinning and cloth presets | planned | standard | A2 | - | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
@@ -27,17 +27,16 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - The particle core lives in `js/world.js`, `js/cloth.js` and `js/vec2.js`. All randomness comes from `js/rng.js` under the world seed.
 - A1 edits the particle integration and the opening state in `js/world.js`. The rigid-body plan edits the body step inside the same `stepWorld`. The shared files are `js/world.js` and `js/vec2.js`, and the step order is settled through the coordinator before the phase that locks it is detailed.
 - `settings.constraintIterations` on the world drives `solveClothConstraints`.
-- Tearing applies to every constraint in `world.constraints`. A pointer grab is never a constraint: it lives in `world.grab`, so tearing never meets it.
+- Tearing applies to every constraint in `world.constraints`.
 
-**Seams the starting tree provides.** This plan builds on these and changes none of their contracts:
-- Ids: every particle maker stamps `id: world.nextId++`. This plan's new makers (soft-body loops, ropes) do the same.
-- `pinParticle(world, particle)` and `unpinParticle(world, particle)` in `js/cloth.js` set `particle.pinned`. This plan calls them for runtime pinning and adds no second pin path.
-- `world.grab` is read by the starting step's `pullGrab`. This plan keeps that call in the step and does not write `world.grab`.
+**Seams the tree provides** (verified against the actual tree at A1 completion; an earlier draft of this section named particle ids, `pinParticle`/`unpinParticle` helpers, `world.grab` and `pullGrab`, none of which exist in the tree):
+- Particles carry no id. Constraints hold particle object references directly. New makers follow the same shape.
+- Pinning is a maker-time `pinned` flag on the particle (`js/cloth.js` sets it for the cloth top row). Runtime pin and unpin helpers arrive with A3 and are created there, not assumed.
 - `settings` on the world is saved whole by the scenarios side. This plan adds its settings there (constraint iterations, per-kind overrides, wind, stretch limit), so they save with the scenario.
 
 ## Starting state
 
-`js/world.js` holds `createWorld(seed, width, height)`, `createOpeningState(world)` and `stepWorld(world)`, with `FIXED_DT` of 1/120 seconds and `SUBSTEPS` of 2. Each substep runs particle integration with `settings.gravityY` and `settings.damping`, `pullGrab`, the falling-body step, `solveClothConstraints(world, world.settings.constraintIterations)`, then particle and body wall clamps. `js/cloth.js` holds `makeClothPatch(world, origin, columns, rows, spacing)`, which gives each particle an id and pins the top row, `pinParticle`, `unpinParticle` and `solveClothConstraints(world, iterations)`. Particles carry no kind field.
+`js/world.js` holds `createWorld(seed, width, height)`, `createOpeningState(world)` and `stepWorld(world)`, with `FIXED_DT` of 1/120 seconds and `SUBSTEPS` of 2. Each substep runs particle integration with `settings.gravityY`, `settings.damping` and per-kind overrides from `settings.kinds`, the falling-body step, `solveClothConstraints(world, world.settings.constraintIterations)`, then particle and body wall clamps. `js/cloth.js` holds `makeClothPatch(world, origin, columns, rows, spacing)`, which stamps `kind: "cloth"` on each particle and pins the top row, and `solveClothConstraints(world, iterations)`. The opening state holds two cloth patches and three falling circles.
 
 ## Scoped phases
 
