@@ -2,7 +2,7 @@
 
 ## Next action
 
-Detail A4 (survey remediation) via a fresh phase advancer in DETAIL ACTIVE mode; survey accepted by driver 2026-12-16 with recommendation applied. After A4: mark SV done, start UT user-story writer and wait. Never start release.
+Implement A4 via phase implementer (acceptance check passed: exactly the accepted survey small-fix list, no behaviour change, zero new test functions). After A4 accepted: mark SV done, start UT user-story writer and wait. Never start release.
 
 ## Current state
 

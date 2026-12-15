@@ -68,10 +68,11 @@
      }
    }
    ```
-6. `check.mjs`, isolated wall clamps (requirement 11) - after the wind block, add a braced block building its own world. The chosen free particle has its constraints removed for isolation, then sits beyond the right wall and the floor with `previous` equal to `position`, so velocity is zero. One `stepWorld` clamps position and previous to `world.width` and `world.height`. The same block then places the particle beyond the left wall at interior height and asserts the clamp to 0:
+6. `check.mjs`, isolated wall clamps (requirement 11) - after the wind block, add a braced block building its own world. The chosen free particle has its constraints removed for isolation, and `windX` is zeroed so a later substep cannot move the particle off a clamped wall. The particle then sits beyond the right wall and the floor with `previous` equal to `position`, so velocity is zero. One `stepWorld` clamps position and previous to `world.width` and `world.height`. The same block then places the particle beyond the left wall at interior height and asserts the clamp to 0:
    ```js
    {
      const clampWorld = createWorld(SEED, 960, 540);
+     clampWorld.settings.windX = 0;
      const clampTarget = clampWorld.particles.find((particle) => particle.pinned === false);
      clampWorld.constraints = clampWorld.constraints.filter((constraint) => constraint.a !== clampTarget && constraint.b !== clampTarget);
      clampTarget.position.x = clampWorld.width + 50;

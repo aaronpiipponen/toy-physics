@@ -13,21 +13,28 @@
 - `check.mjs:108` - `node check.mjs` prints `ok` and takes no argument. `AGENT-INSTRUCTIONS/LOCAL/gates.md:16` - documentation-only changes require a changed-file reread plus `git diff --check`.
 - `index.html:11-24` - the readout group shows tick, step ms, fps, bodies, particles and constraints counters, and the Simulation group holds Pause and Reset. `js/app.js:1` - "HUD counters and Pause and Reset button wiring." `js/main.js:1` - "Fixed step frame loop and entry point for the playground page." `js/world.js:1` - "The DOM free fixed step world and its step loop." `js/render.js` draws the world on the canvas. The `js/` directory holds exactly `app.js`, `bodies.js`, `clock.js`, `cloth.js`, `main.js`, `render.js`, `rng.js`, `vec2.js` and `world.js`, which is the list step 1 carries.
 - `AGENT-INSTRUCTIONS/LOCAL/user-test.json:3` - `base_url` is `http://127.0.0.1:8912/`, so the browser proof serves on port `8912`. `AGENT-INSTRUCTIONS/LOCAL/gates.md:31` - take the `toy-physics-serve` lock before starting the server and stop only the server this session started, by its own PID.
-- No logo, badge, license file or screenshot asset exists at the repository root or under `docs/`, so the README header carries none of them.
+- No logo, badge, license file or screenshot asset exists at the repository root or under `docs/`, so the README header carries none of them. `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md:1` names the documentation set as `README.md` and `docs/requirements.md` plus the pages product plans add, and names no glossary. `AGENT-INSTRUCTIONS/LOCAL/publish.md` is the README guide source for a public repository address and badges.
 
 **Read first (do not invent):**
 - `README.md`, `docs/requirements.md` items 64 to 66 and 69, `serve.py`, `check.mjs`, `index.html` and `style.css` - the run commands, the visible controls and the claims step 1 states.
-- `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md` and `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the README structure and the prose rules.
+- `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md` and `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the README structure and the prose rules. Before writing, run `AGENT-INSTRUCTIONS/TOOLS/humanized README.md` and leave any humanized paragraph wording alone unless its content is stale.
+- `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md` and `AGENT-INSTRUCTIONS/LOCAL/publish.md` - the documentation set, the glossary source and the public repository source the README guide names. The documentation-pages file names no glossary, so step 1 introduces no glossary term.
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - the documentation gate, the browser load gate and the proof port.
 
 **Build plan:**
-1. `README.md` - replace the whole file with the text in the block below, verbatim except for the fences already shown. Headings, order and links stay as written. The contents links use heading slugs from the same file, and the documentation link uses the repository root path `/docs/requirements.md`.
+1. `README.md` - replace the whole file with the text in the block below, verbatim except for the fences already shown. Headings, order and links stay as written. The contents links use heading slugs from the same file, and the documentation link uses the repository root path `/docs/requirements.md`, the form `DOCUMENTATION-STYLE-GUIDE.md` and `README-GUIDE.md` require for a link to a repository file. That link sits in README prose rendered by a repository viewer. It is not a page asset: `index.html` loads `./style.css` and `./js/main.js` by relative path, and the hosted sub-path sentence in the text speaks only of those page assets. README guide departures, each forced by an absent asset or a section with nothing to state on this branch and each to be listed in the implementer closing report: no logo (no brand asset exists), no badge block (no CI, license or version source exists), the Why it exists, Features, Tech stack, Architecture, Data and limits and License sections are left out rather than left empty (`README-GUIDE.md` permits that), with their subjects folded into the run sections, What the page shows and Repository layout, and no screenshot or diagram (the repository is small and the E5 acceptance screenshots stay in the plan folder). The header keeps the centred summary sentence, the Contents list and the horizontal rule the guide requires.
 2. No other file changes. `index.html`, `style.css`, every file under `js/`, `serve.py`, `check.mjs` and every page under `docs/` stay untouched. No asset is created under `docs/assets/` or the repository root.
 
 ```markdown
+<div align="center">
+
 # toy-physics
 
 A static soft-body, cloth and rigid-body physics playground that runs as plain files from the repository root.
+
+</div>
+
+---
 
 **Contents**
 
@@ -56,7 +63,7 @@ Run `node check.mjs` from the repository root. The check prints `ok` and exits w
 
 The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout and the simulation controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, and Reset rebuilds the opening scene. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
 
-Controls respond on hover, counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
+An unpressed control lightens on hover, and a pressed Pause button keeps its pressed background while hovered. Counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
 
 ## Repository layout
 
@@ -93,7 +100,7 @@ Controls respond on hover, counter text stays at 12 px or larger, and every cont
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- No build step, backend, dependency or external asset, and no absolute asset path in the README text or its links.
+- No build step, backend, dependency or external asset. Page assets stay on relative paths in `index.html`. The one root-relative link in the README is the documentation link `/docs/requirements.md` required by the style and README guides, and it names a repository file in prose, not a page asset.
 - No behaviour claim the branch does not render: the README describes the counters, Pause, Reset, the reduced-motion start, hover and pressed states, and the layout pinned in step 1, and nothing beyond them.
 - No `docs/` page is created, updated or deleted, and no screenshot, logo, badge or license file is added to the repository.
 - README prose follows `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`: no dashes as punctuation, no semicolons, no first person, no history words that imply a before or an after, and digits for values with units.
@@ -107,7 +114,7 @@ Controls respond on hover, counter text stays at 12 px or larger, and every cont
 
 **Acceptance test:**
 - Executor: agent.
-- Reread the written `README.md` against `serve.py`, `check.mjs`, `index.html` and `style.css`. Confirm each command, port, counter, control and layout claim matches source, confirm each contents slug matches a heading in the file, and confirm the documentation link resolves to `docs/requirements.md`.
+- Reread the written `README.md` against `serve.py`, `check.mjs`, `index.html` and `style.css`. Confirm each command, port, counter, control and layout claim matches source, confirm each contents slug matches a heading in the file, and confirm the documentation link resolves to `docs/requirements.md`. Run the documentation style self-check searches on `README.md` for em and en dashes, spaced and double hyphens as punctuation, semicolons, first person pronouns, backstory words and filler words, and fix every hit that is prose. List every departure from `README-GUIDE.md` named in step 1 in the receipt.
 - Run `node check.mjs` and confirm it prints `ok`. Run `git diff --check` and confirm it reports nothing.
 - Serve the root with `python3 serve.py --port 8912` under the `toy-physics-serve` lock, stopping only the server this session started, by its own PID. At 960 by 540 and at 390 by 844, open the page, confirm the counters move, confirm zero console errors, and view a screenshot at each width. Confirm the README run steps reproduce this load: the printed URL opens the playground and the canvas shows the scene beside the panel.
 
