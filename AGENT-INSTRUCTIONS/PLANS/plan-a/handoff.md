@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A3 via a fresh phase advancer. After A3 accepted, next is SV closing survey. Note plan-d hold (tickZero/pin semantics, plan-a leads) — no deliberate status changes.
+DETAIL RESOLUTION pair plan-a-coding-done+plan-d-D3 via a fresh phase advancer (shared design agreed and written); then acceptance-check both resolution files and channel_close. Next after that: SV closing survey.
 
 ## Current state
 
