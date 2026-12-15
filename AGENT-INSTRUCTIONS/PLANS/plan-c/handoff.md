@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C1 implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1.
+Await C1 REVIEW AND ADVANCE verdict (or coordinator hold/channel for pair plan-c-coding-done+plan-b-coding-done), then acceptance-check the next active phase before its implementer.
 
 ## Current state
 
