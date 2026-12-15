@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/D1-seeded-presets-and-exact-reset.md`, then start D1's implementer.
+Start D1 implementer (acceptance check passed 2026-12-16). On receipt, spawn fresh advancer REVIEW AND ADVANCE for D1.
 
 ## Current state
 
-The plan is scoped, and the initial active phase D1 is detailed in `phases/D1-seeded-presets-and-exact-reset.md`. No code is implemented yet.
+Plan-d autonomous/coordinator-linked run. D1 detailed and acceptance-checked: presets+exact reset only, no D2/D3 pull-forward, 0 new test functions. Awaiting/contending coordinator hold on shared js/app.js+index.html if armed.
 
 ## Learned rules

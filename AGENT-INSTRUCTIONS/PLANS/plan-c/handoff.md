@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/C1-canvas-presentation-and-drag-interaction.md`, then start C1's implementer.
+Await C1 implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1.
 
 ## Current state
 
-The plan is scoped, and the initial active phase C1 is detailed in `phases/C1-canvas-presentation-and-drag-interaction.md`. No code is implemented yet.
+Acceptance check on C1 passed (2026-12-16, autonomous). C1 implementer starting; no code yet.
 
 ## Learned rules
