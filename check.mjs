@@ -36,6 +36,10 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+// The clock batching, catch-up cap and rolling mean blocks below, and the
+// accessible-name block after them, are independent and merge-ready. Each
+// block reads only the imports, the snapshot helper above, and the worlds,
+// clocks and values it creates for itself.
 const batchedA = createWorld(SEED, 960, 540);
 const batchedB = createWorld(SEED, 960, 540);
 const clockA = { accumulator: 0 };
