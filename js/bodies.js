@@ -1,10 +1,24 @@
 // Falling circle bodies with a floor bounce for the world.
 
-/** Append one falling circle with zero velocity to the world and return it. */
-export function makeFallingCircle(world, position, radius) {
-  const body = { kind: "circle", position: { x: position.x, y: position.y }, velocity: { x: 0, y: 0 }, radius };
+/** Append one falling circle with zero velocity, a fresh world id and an awake state to the world and return it. Density and material default to 1 and "default". */
+export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
+  const body = {
+    id: world.nextId++,
+    kind: "circle",
+    position: { x: position.x, y: position.y },
+    velocity: { x: 0, y: 0 },
+    radius,
+    density,
+    material,
+    sleeping: false,
+  };
   world.bodies.push(body);
   return body;
+}
+
+/** Wake a body so it integrates again. */
+export function wakeBody(body) {
+  body.sleeping = false;
 }
 
 /** Apply gravity to falling circles for one step and bounce them on the floor. */

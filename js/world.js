@@ -12,7 +12,7 @@ export const SUBSTEPS = 2;
 /** Return the fixed seed of the opening scene. */
 export const SEED = 1234;
 
-/** Create a world and populate it with the seeded opening scene. */
+/** Create a world and populate it with the seeded opening scene. `nextId` hands every particle and body a unique integer id in build order. */
 export function createWorld(seed, width, height) {
   const world = {
     seed,
@@ -20,6 +20,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
+    nextId: 0,
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],

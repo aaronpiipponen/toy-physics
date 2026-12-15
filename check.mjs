@@ -13,6 +13,9 @@ function snapshot(world) {
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
+const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
+if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
+if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
