@@ -1,14 +1,14 @@
 // Cloth patches, soft bodies, ropes, pin helpers and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
-/** Append a pinned grid of particles to the world and return its particles. */
+/** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
 export function makeClothPatch(world, origin, columns, rows, spacing) {
   const grid = [];
   for (let row = 0; row < rows; row += 1) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId++, kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
       world.particles.push(particle);
       grid[row].push(particle);
     }
@@ -39,7 +39,7 @@ export function makeSoftBody(world, center, radius, segments) {
       x: center.x + radius * Math.cos(angle),
       y: center.y + radius * Math.sin(angle),
     };
-    const particle = { kind: "soft", position, previous: { ...position }, pinned: i === 0 };
+    const particle = { id: world.nextId++, kind: "soft", position, previous: { ...position }, pinned: i === 0 };
     world.particles.push(particle);
     particles.push(particle);
   }
@@ -57,6 +57,7 @@ export function makeRope(world, origin, segments, spacing, pinStart, pinEnd) {
   for (let i = 0; i < segments; i += 1) {
     const position = { x: origin.x, y: origin.y + i * spacing };
     const particle = {
+      id: world.nextId++,
       kind: "rope",
       position,
       previous: { ...position },
@@ -71,15 +72,15 @@ export function makeRope(world, origin, segments, spacing, pinStart, pinEnd) {
   return particles;
 }
 
-/** Pin a particle at its current position with zero velocity. */
-export function pinParticle(particle) {
+/** Pin a particle at its current position with zero velocity. The world is the seam runtime tools pass. */
+export function pinParticle(world, particle) {
   particle.pinned = true;
   particle.previous.x = particle.position.x;
   particle.previous.y = particle.position.y;
 }
 
-/** Clear the pinned flag on a particle. */
-export function unpinParticle(particle) {
+/** Clear the pinned flag on a particle. The world is the seam runtime tools pass. */
+export function unpinParticle(world, particle) {
   particle.pinned = false;
 }
 

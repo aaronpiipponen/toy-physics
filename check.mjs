@@ -1,9 +1,10 @@
-// Headless deterministic check for the opening world state.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { distance } from "./js/vec2.js";
 import { makeRope, makeSoftBody, pinParticle, unpinParticle } from "./js/cloth.js";
-import "./js/bodies.js";
+import { bodyOutline } from "./js/bodies.js";
+import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
   return {
@@ -14,6 +15,9 @@ function snapshot(world) {
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
+const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
+if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
+if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 const tickZero = first.particles.map((particle) => ({ ...particle.position }));
@@ -179,13 +183,13 @@ if (
   const pinRope = makeRope(pinWorld, { x: 100, y: 100 }, 4, 20, false, false);
   const pinnedParticle = pinRope[2];
   const recorded = { ...pinnedParticle.position };
-  pinParticle(pinnedParticle);
+  pinParticle(pinWorld, pinnedParticle);
   if (!pinnedParticle.pinned) throw new Error("pinParticle does not set the pinned flag");
   for (let tick = 0; tick < 5; tick += 1) stepWorld(pinWorld);
   if (pinnedParticle.position.x !== recorded.x || pinnedParticle.position.y !== recorded.y) {
     throw new Error("runtime pinned particle moved from its recorded position");
   }
-  unpinParticle(pinnedParticle);
+  unpinParticle(pinWorld, pinnedParticle);
   if (pinnedParticle.pinned) throw new Error("unpinParticle does not clear the pinned flag");
   stepWorld(pinWorld);
   if (!(pinnedParticle.position.y > recorded.y)) {
@@ -205,4 +209,31 @@ for (let index = 0; index < overridden.particles.length; index += 1) {
     throw new Error(`cloth particle ${index} moved under a zero gravity override`);
   }
 }
+const outline = bodyOutline(first.bodies[0]);
+if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
+const grabbed = createWorld(SEED, 960, 540);
+const body = grabbed.bodies[0];
+const point = { x: body.position.x + 200, y: body.position.y };
+body.sleeping = true;
+grabbed.grab = { target: body, point };
+const constraintCount = grabbed.constraints.length;
+stepWorld(grabbed);
+if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
+if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
+const pinned = createWorld(SEED, 960, 540);
+const loose = pinned.particles.find((particle) => !particle.pinned);
+recordEvent(pinned, { type: "pin", targetId: loose.id });
+if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents[0].tick !== 0) {
+  throw new Error("pin event did not apply by id or was not recorded at its tick");
+}
+applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
+if (loose.pinned) throw new Error("unpin event did not apply by id");
+let unknownThrew = false;
+try {
+  applyEvent(pinned, { tick: 0, type: "unknown" });
+} catch (error) {
+  unknownThrew = error.message.startsWith("unknown event type");
+}
+if (!unknownThrew) throw new Error("an unknown event type did not throw");
 console.log("ok");
