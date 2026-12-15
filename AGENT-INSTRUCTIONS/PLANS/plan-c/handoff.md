@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn resolution advancer for pair plan-c-C2+plan-d-D3, then acceptance-check C2r3 and D3r3 and close the channel.
+Await C2r3 implementer receipt, then REVIEW AND ADVANCE. C2 follows, re-detailed against the merged eight-case events contract.
 
 ## Current state
 

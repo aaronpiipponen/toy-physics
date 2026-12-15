@@ -2,7 +2,7 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D3r2 on receipt 49ce8fb..cf1c0a8, re-detailing D3. Then acceptance-check D3 and attempt its phase_subagent start (plan-c hold expected).
+Implement D3r3 (resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r3; then re-detail D3 fresh (events dropped, whole-event replay copies).
 
 ## Current state
 

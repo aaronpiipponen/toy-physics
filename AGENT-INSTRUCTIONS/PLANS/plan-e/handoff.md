@@ -2,10 +2,10 @@
 
 ## Next action
 
-E3 advancer REVIEW AND ADVANCE spawned. Afterwards cleanup: SV survey, then UT.
+SV closing survey running: four area scouts dispatched in parallel; then one cross-check scout; then orchestrator writes the dated survey note. Then UT.
 
 ## Current state
 
-E3 implemented at 812ab5b; receipt passed. Advancer judging.
+All implementation phases done (E3 advancer fixed one word, 92d3809). SV active.
 
 ## Learned rules
