@@ -22,7 +22,9 @@ export function mountApp(document, hooks) {
   function applyPaused(nextPaused) {
     paused = nextPaused;
     pauseButton.textContent = paused ? "Play" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(paused));
   }
+  applyPaused(Boolean(hooks.initialPaused));
   pauseButton.addEventListener("click", () => {
     applyPaused(!paused);
     hooks.onTogglePause(paused);
