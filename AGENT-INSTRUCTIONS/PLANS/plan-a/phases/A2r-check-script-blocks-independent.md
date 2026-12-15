@@ -23,9 +23,9 @@
 **Build plan:**
 1. `check.mjs`, immediately before line 38 (the pinned-particle loop `for (let index = 0; index < first.particles.length; index += 1) {`) and after the replay equality loop that ends at line 37, insert exactly these three comment lines, with no blank line added or removed around them beyond the insertion itself:
    ```js
-   // The assertion blocks in this region read only the opening worlds they
-   // capture or build. Each block keeps its own internal order, and no
-   // block reads state from another block.
+   // The assertion blocks in this region are independent and merge-ready.
+   // Each block reads only the opening worlds it captures or builds, and
+   // keeps its own internal order.
    ```
 2. Change nothing else in `check.mjs`. Every import line, every assertion line, the internal order of each block, the relative order of the three blocks, and the single final `console.log("ok");` at line 66 stay exactly as verified above. Do not add an import, do not import `js/clock.js` or `node:fs`, and do not move the comment inside a block or after the pinned-particle loop starts.
 3. The boundaries the comment covers are the region after the replay equality assertions: the pinned-particle block (lines 38 to 43 before the edit), the all-constraints-within-rest block (lines 44 to 51) and the zero-gravity override block (lines 52 to 65). Kind-count and closed-loop assertions that A2 adds immediately after the replay loop, reading `first`, fall inside this region when A2 is re-detailed after this phase, and the comment wording in step 1 covers them without a further edit. The shared opening (snapshot helper, rng check, tick-zero capture and replay equality) sits before the comment and is not part of the declared region.
