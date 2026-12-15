@@ -41,9 +41,9 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 ## Interaction and presentation
 
 29. The canvas renders every particle, constraint, rigid body and falling body on each frame.
-30. A pointer drag holds the grabbed target with a grab constraint for the duration of the drag.
+30. A pointer drag holds the grabbed target with a grab constraint for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held. The grab does not break while held.
 31. Touch pointers add bodies, drag targets and operate the controls at phone size.
-32. Tools add a body, add a cloth patch and erase the body or particle under the pointer.
+32. Tools add a body, add a cloth patch and erase the body or particle under the pointer. Erasing an item wakes every sleeping body in contact with it.
 33. Camera controls pan the view and zoom the view by a stated factor.
 34. Keyboard controls pause the simulation, advance a single tick and reset the world.
 35. Toggles show and hide trails, collision shapes and the stats readout. The selected tool and each toggle's on/off state are visibly indicated on the control itself.
@@ -53,17 +53,17 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 39. Each kind and material renders in a distinct color. The canvas background is distinct from bodies, particles and constraints, and every kind and material color is distinguishable from the background and from each other at a glance in the running scene.
 40. A canvas resize keeps the world scale and keeps every body inside the resized world.
 41. The canvas backing store uses the device pixel ratio and draws in CSS pixels.
-42. Pointer input enters a replay as a recorded event and in no other form.
+42. Pointer input enters a replay as a recorded event and in no other form. The recorded pointer events are grab, move, release, add body, add cloth and erase.
 
 ## Scenarios, persistence and replay
 
 43. At least five built-in presets build seeded scenes, and each preset uses only the world seed.
-44. Reset rebuilds the opening preset and reproduces its tick zero positions exactly.
+44. Reset rebuilds the selected preset and reproduces its tick zero positions exactly. The opening preset is selected at page load.
 45. Named save slots in localStorage store scenarios under names the user chooses.
 46. Loading a named slot rebuilds the scenario held in that slot.
 47. Export writes the active scenario to a JSON download.
 48. Import reads a JSON scenario file and reports a loud error on data with a bad shape or version.
-49. A saved scenario carries the seed, bodies, particles, constraints, settings and a format version.
+49. A saved scenario carries the seed, bodies, particles, constraints, settings, the paused or playing state and a format version.
 50. Replay rebuilds a world from its seed and applies the recorded events at their ticks.
 51. Replay reproduces identical positions at a given tick on every run from the same seed and events.
 52. The stats readout shows per-scenario body and particle counts and elapsed ticks.
