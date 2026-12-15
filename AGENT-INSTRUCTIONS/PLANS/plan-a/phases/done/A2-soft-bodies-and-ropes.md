@@ -9,3 +9,7 @@
 - Headless proof in `check.mjs`: the opening world holds 10 soft particles, 8 rope particles and exactly 1 pinned rope particle, a constraint joins the first and last soft particles, all constraints settle within 2 pixels of rest at tick 600, and the zero-gravity override block zeroes `windX` so it isolates gravity.
 
 **Carry-overs completed in A2:** the A1 `settings.kinds` guard removal and the A1r noun-phrase doc comments for `FIXED_DT`, `SUBSTEPS` and `SEED` in `js/world.js`.
+
+**Carry-over into A3 (fix alongside A3 work, no extra tests):**
+
+- `js/cloth.js:1` module header still describes only cloth patches and constraint solving after A2 added the soft-body and rope makers. Rewrite the header in the same edit that adds tearing and the pin helpers, so it names everything the module holds.
