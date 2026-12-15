@@ -1,7 +1,13 @@
 // Rigid bodies with a floor contact for the world.
 
+/** Friction and restitution values by material name. */
+export const MATERIALS = { default: { friction: 0.4, restitution: 0.2 } };
+
 /** Append one rigid circle with zero velocity to the world and return it. */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
+  if (MATERIALS[material] === undefined) {
+    throw new Error("unknown material " + material);
+  }
   const mass = density * Math.PI * radius * radius;
   const inertia = 0.5 * mass * radius * radius;
   const body = {
@@ -14,6 +20,8 @@ export function makeFallingCircle(world, position, radius, density = 1, material
     radius,
     density,
     material,
+    sleeping: false,
+    restTimer: 0,
     mass,
     inertia,
   };
@@ -24,6 +32,9 @@ export function makeFallingCircle(world, position, radius, density = 1, material
 
 /** Append one rigid polygon with zero velocity to the world and return it. */
 export function makePolygon(world, position, points, density = 1, material = "default") {
+  if (MATERIALS[material] === undefined) {
+    throw new Error("unknown material " + material);
+  }
   if (points.length < 3) {
     throw new Error("polygon needs at least three points");
   }
@@ -52,6 +63,8 @@ export function makePolygon(world, position, points, density = 1, material = "de
     points: points.map((point) => ({ x: point.x, y: point.y })),
     density,
     material,
+    sleeping: false,
+    restTimer: 0,
     mass,
     inertia,
   };
@@ -79,9 +92,20 @@ export function bodyOutline(body) {
   throw new Error("unknown body kind " + body.kind);
 }
 
+/** Wake a body and clear its rest timer. */
+export function wakeBody(body) {
+  body.sleeping = false;
+  body.restTimer = 0;
+}
+
 /** Apply gravity and damping to rigid bodies for one step and resolve the floor contact. */
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
+    if (world.grab && world.grab.target === body) {
+      body.sleeping = false;
+      body.restTimer = 0;
+    }
+    if (body.sleeping) continue;
     body.velocity.y += world.settings.gravityY * dt;
     body.velocity.x *= world.settings.damping;
     body.velocity.y *= world.settings.damping;

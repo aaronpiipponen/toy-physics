@@ -2,6 +2,7 @@
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
 import { bodyOutline, makeFallingCircle, stepRigidBodies } from "./bodies.js";
+import { solveContacts } from "./collision.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -106,6 +107,7 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     stepRigidBodies(world, dt);
+    solveContacts(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

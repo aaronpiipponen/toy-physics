@@ -1,5 +1,5 @@
 // Spatial hash broadphase and separating axis contacts for rigid bodies.
-import { bodyOutline } from "./bodies.js";
+import { MATERIALS, bodyOutline, wakeBody } from "./bodies.js";
 import { sub, scale, dot, length } from "./vec2.js";
 
 /** Return the axis-aligned bounds of a body outline. */
@@ -210,4 +210,93 @@ export function findContacts(bodies) {
     if (contact) contacts.push(contact);
   }
   return contacts;
+}
+
+/** Resolve body contacts with sequential impulses and update sleeping state for one step. */
+export function solveContacts(world, dt) {
+  const grabTarget = world.grab ? world.grab.target : null;
+  function invMass(body) {
+    return body.sleeping || body === grabTarget ? 0 : 1 / body.mass;
+  }
+  function invInertia(body) {
+    return body.sleeping || body === grabTarget ? 0 : 1 / body.inertia;
+  }
+  function cross(a, b) {
+    return a.x * b.y - a.y * b.x;
+  }
+  function pointVelocity(body, r) {
+    return {
+      x: body.velocity.x - body.angularVelocity * r.y,
+      y: body.velocity.y + body.angularVelocity * r.x,
+    };
+  }
+  for (let pass = 0; pass < 4; pass += 1) {
+    for (const contact of findContacts(world.bodies)) {
+      const { a, b, normal, depth, point } = contact;
+      if (a.sleeping && b.sleeping) continue;
+      if (a.sleeping && length(b.velocity) > 20) wakeBody(a);
+      if (b.sleeping && length(a.velocity) > 20) wakeBody(b);
+      const invMassA = invMass(a);
+      const invMassB = invMass(b);
+      const invInertiaA = invInertia(a);
+      const invInertiaB = invInertia(b);
+      const totalInv = invMassA + invMassB;
+      if (totalInv > 0 && depth > 0) {
+        const correctionA = scale(normal, -depth * invMassA / totalInv);
+        a.position.x += correctionA.x;
+        a.position.y += correctionA.y;
+        const correctionB = scale(normal, depth * invMassB / totalInv);
+        b.position.x += correctionB.x;
+        b.position.y += correctionB.y;
+      }
+      const rA = sub(point, a.position);
+      const rB = sub(point, b.position);
+      const rel = sub(pointVelocity(b, rB), pointVelocity(a, rA));
+      const vn = dot(rel, normal);
+      const denomN = invMassA + invMassB
+        + cross(rA, normal) ** 2 * invInertiaA
+        + cross(rB, normal) ** 2 * invInertiaB;
+      if (vn >= 0 || denomN === 0) continue;
+      const friction = (MATERIALS[a.material].friction + MATERIALS[b.material].friction) / 2;
+      const restitution = Math.max(MATERIALS[a.material].restitution, MATERIALS[b.material].restitution);
+      const e = -vn > 1 ? restitution : 0;
+      const jn = -(1 + e) * vn / denomN;
+      const impulseA = scale(normal, jn);
+      a.velocity.x -= impulseA.x * invMassA;
+      a.velocity.y -= impulseA.y * invMassA;
+      a.angularVelocity -= cross(rA, impulseA) * invInertiaA;
+      b.velocity.x += impulseA.x * invMassB;
+      b.velocity.y += impulseA.y * invMassB;
+      b.angularVelocity += cross(rB, impulseA) * invInertiaB;
+      const relAfter = sub(pointVelocity(b, rB), pointVelocity(a, rA));
+      const tangent = { x: -normal.y, y: normal.x };
+      const vt = dot(relAfter, tangent);
+      const denomT = invMassA + invMassB
+        + cross(rA, tangent) ** 2 * invInertiaA
+        + cross(rB, tangent) ** 2 * invInertiaB;
+      if (denomT > 0) {
+        let jt = -vt / denomT;
+        const limit = friction * jn;
+        jt = Math.max(-limit, Math.min(limit, jt));
+        const frictionImpulse = scale(tangent, jt);
+        a.velocity.x -= frictionImpulse.x * invMassA;
+        a.velocity.y -= frictionImpulse.y * invMassA;
+        a.angularVelocity -= cross(rA, frictionImpulse) * invInertiaA;
+        b.velocity.x += frictionImpulse.x * invMassB;
+        b.velocity.y += frictionImpulse.y * invMassB;
+        b.angularVelocity += cross(rB, frictionImpulse) * invInertiaB;
+      }
+    }
+  }
+  for (const body of world.bodies) {
+    if (body === grabTarget) {
+      body.sleeping = false;
+      body.restTimer = 0;
+    } else if (length(body.velocity) < 5 && Math.abs(body.angularVelocity) < 0.1) {
+      body.restTimer += dt;
+      if (body.restTimer >= 0.5) body.sleeping = true;
+    } else {
+      body.restTimer = 0;
+    }
+  }
 }

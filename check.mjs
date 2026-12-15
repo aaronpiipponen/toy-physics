@@ -3,7 +3,8 @@ import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SUBSTEPS, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import { makeFallingCircle, makePolygon, bodyOutline, stepRigidBodies } from "./js/bodies.js";
-import { candidatePairs, findContacts } from "./js/collision.js";
+import { candidatePairs, findContacts, solveContacts } from "./js/collision.js";
+import { length } from "./js/vec2.js";
 
 function snapshot(world) {
   return {
@@ -195,5 +196,88 @@ if (Math.abs(circleSatContact.depth - 5) > 0.001) {
 }
 if (Math.abs(circleSatContact.normal.x - 1) > 0.001 || Math.abs(circleSatContact.normal.y) > 0.001) {
   throw new Error(`circle square contact normal ${circleSatContact.normal.x},${circleSatContact.normal.y} does not equal 1,0`);
+}
+const impulseWorld = createWorld(SEED, 960, 540);
+const impulseA = makeFallingCircle(impulseWorld, { x: 100, y: 100 }, 10);
+const impulseB = makeFallingCircle(impulseWorld, { x: 115, y: 100 }, 10);
+impulseA.velocity = { x: 0, y: 0 };
+impulseB.velocity = { x: -120, y: 50 };
+solveContacts(impulseWorld, FIXED_DT / SUBSTEPS);
+if (Math.abs((impulseB.velocity.x - impulseA.velocity.x) - 24) > 1) {
+  throw new Error(`circle impulse relative velocity.x ${impulseB.velocity.x - impulseA.velocity.x} does not equal 24 within 1`);
+}
+if (Math.abs(impulseA.velocity.x - -72) > 1) {
+  throw new Error(`circle impulse velocity.x ${impulseA.velocity.x} does not equal -72 within 1`);
+}
+if (!(Math.abs(impulseB.velocity.y - impulseA.velocity.y) < 50)) {
+  throw new Error(`circle impulse tangential relative velocity ${impulseB.velocity.y - impulseA.velocity.y} magnitude is not below 50`);
+}
+for (const contact of findContacts([impulseA, impulseB])) {
+  if (contact.depth > 0.001) {
+    throw new Error(`circle impulse overlap depth ${contact.depth} exceeds 0.001 after correction`);
+  }
+}
+const offCenterWorld = createWorld(SEED, 960, 540);
+const leftSquare = makePolygon(offCenterWorld, { x: 100, y: 100 }, squarePoints);
+const rightSquare = makePolygon(offCenterWorld, { x: 115, y: 100 }, squarePoints);
+rightSquare.velocity = { x: -120, y: 0 };
+solveContacts(offCenterWorld, FIXED_DT / SUBSTEPS);
+if (!(Math.abs(leftSquare.angularVelocity) > 0.01 || Math.abs(rightSquare.angularVelocity) > 0.01)) {
+  throw new Error(`off center impulse angular velocities ${leftSquare.angularVelocity} and ${rightSquare.angularVelocity} are both within 0.01 of zero`);
+}
+if (!(rightSquare.velocity.x > -120)) {
+  throw new Error(`off center impulse velocity.x ${rightSquare.velocity.x} did not increase from -120`);
+}
+const stackWorld = createWorld(SEED, 960, 540);
+stackWorld.bodies.length = 0;
+const lowerCircle = makeFallingCircle(stackWorld, { x: 200, y: 530 }, 10);
+const upperCircle = makeFallingCircle(stackWorld, { x: 200, y: 506 }, 10);
+for (let tick = 0; tick < 1200; tick += 1) stepWorld(stackWorld);
+if (Math.abs(lowerCircle.position.y - 530) > 3) {
+  throw new Error(`stack lower circle position.y ${lowerCircle.position.y} is not within 3 of 530`);
+}
+if (Math.abs(upperCircle.position.y - 510) > 3) {
+  throw new Error(`stack upper circle position.y ${upperCircle.position.y} is not within 3 of 510`);
+}
+if (!(length(lowerCircle.velocity) < 5)) {
+  throw new Error(`stack lower circle speed ${length(lowerCircle.velocity)} is not below 5`);
+}
+if (!(length(upperCircle.velocity) < 5)) {
+  throw new Error(`stack upper circle speed ${length(upperCircle.velocity)} is not below 5`);
+}
+if (upperCircle.sleeping !== true) {
+  throw new Error("stack upper circle is not sleeping");
+}
+const stackLowerY = lowerCircle.position.y;
+const stackUpperY = upperCircle.position.y;
+for (let tick = 0; tick < 120; tick += 1) stepWorld(stackWorld);
+if (lowerCircle.position.y !== stackLowerY || upperCircle.position.y !== stackUpperY) {
+  throw new Error(`sleeping stack moved from ${stackLowerY},${stackUpperY} to ${lowerCircle.position.y},${upperCircle.position.y}`);
+}
+const heldWorld = createWorld(SEED, 960, 540);
+const heldSquare = makePolygon(heldWorld, { x: 100, y: 100 }, squarePoints);
+const otherSquare = makePolygon(heldWorld, { x: 200, y: 100 }, squarePoints);
+heldWorld.grab = { target: heldSquare, point: { x: 400, y: 100 } };
+for (let tick = 0; tick < 240; tick += 1) {
+  const toPoint = { x: heldWorld.grab.point.x - heldSquare.position.x, y: heldWorld.grab.point.y - heldSquare.position.y };
+  const toPointLength = length(toPoint);
+  heldSquare.velocity = toPointLength > 0
+    ? { x: toPoint.x / toPointLength * 150, y: toPoint.y / toPointLength * 150 }
+    : { x: 0, y: 0 };
+  stepWorld(heldWorld);
+  if (heldSquare.sleeping !== false) {
+    throw new Error(`held body is sleeping at tick ${heldWorld.tick}`);
+  }
+  for (const contact of findContacts([heldSquare, otherSquare])) {
+    if (contact.depth > 0.01) {
+      throw new Error(`held body overlap depth ${contact.depth} exceeds 0.01 at tick ${heldWorld.tick}`);
+    }
+  }
+}
+if (!(heldSquare.position.x > 170)) {
+  throw new Error(`held body position.x ${heldSquare.position.x} did not pass 170`);
+}
+if (!(otherSquare.position.x > 200)) {
+  throw new Error(`other body position.x ${otherSquare.position.x} did not pass 200`);
 }
 console.log("ok");

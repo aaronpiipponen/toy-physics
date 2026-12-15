@@ -1,0 +1,43 @@
+# Rigid bodies
+
+This page describes rigid bodies, materials, collision and sleeping in the playground.
+
+## Rigid bodies
+
+A rigid body is one circle or one convex polygon. Each body carries a position in the world, a velocity, an angle, an angular velocity, a mass and a moment of inertia.
+
+Mass and inertia come from the shape and the density. A circle of radius `r` and density `d` has mass `d * π * r²` and inertia `0.5 * mass * r²`. A polygon has mass `d * abs(area)` and inertia from the polygon inertia sum divided by `12`, scaled by the density. The makers are `makeFallingCircle` for circles and `makePolygon` for polygons in `/js/bodies.js`.
+
+Bodies integrate in fixed ticks under gravity and damping from the world settings. The body step advances position by velocity and advances angle by angular velocity, both scaled by the step duration.
+
+The floor contact in the body step produces a bounce. A body that moves downward into the floor gets its vertical velocity multiplied by `-0.2`, so the floor restitution value is `0.2`. Its horizontal velocity is multiplied by `0.6`, so the floor friction factor is `0.6`. A vertical velocity with magnitude under `1 unit per second` is set to `0` after the bounce.
+
+## Materials
+
+The `MATERIALS` table in `/js/bodies.js` holds friction and restitution values by material name. The table holds one entry named `default`, with friction `0.4` and restitution `0.2`.
+
+A pair of contacting bodies derives its values from the two material entries. Pair friction is the mean of the two friction values. Pair restitution is the maximum of the two restitution values.
+
+Both makers throw an error with the text `unknown material` and the name when the table holds no entry for a given material name. The check runs before a body receives an `id`, so a failed maker call consumes no `id`.
+
+## Collision
+
+Each call to `findContacts` and `candidatePairs` in `/js/collision.js` rebuilds a spatial hash from current outlines. Candidate pairs share a hash cell and are sorted in ascending order of body `id`. The separating axis test reports one contact per candidate pair whose projections overlap on every tested axis, with depth `0` included for touching pairs.
+
+The solver `solveContacts` runs after the body step in each substep. It runs four passes, and each pass calls `findContacts` again. Contacts resolve in the returned order, which is ascending order of the body `id` pair.
+
+Each pass applies a positional correction first. Overlapping bodies move apart along the contact normal by the full reported depth, split in proportion to inverse mass. The correction has no slop value and no percent value.
+
+The impulse pass then applies a normal impulse at the contact point when the relative velocity along the normal is approaching. Restitution applies through the pair restitution value when the approach speed along the normal exceeds `1 unit per second`. At lower approach speeds the restitution term is `0`, so resting contacts produce no bounce.
+
+Friction applies in the same pass as a normal impulse. The tangential impulse is clamped to the range from `-friction * jn` to `friction * jn`, where `jn` is the normal impulse magnitude and the friction value is the pair friction.
+
+An impulse at a contact point away from a body center changes the angular velocity of that body. A contact point on the line of centers produces no angular change.
+
+## Sleeping
+
+A body accumulates a rest timer while its speed is under `5 units per second` and its angular speed is under `0.1 radians per second`. The body sleeps when the timer reaches `0.5 seconds`. A sleeping body skips integration in the body step.
+
+A contact wakes a sleeping body when exactly one body in the pair sleeps and the other body moves faster than `20 units per second`. A pair of sleeping bodies produces no motion or impulse. The function `wakeBody` in `/js/bodies.js` clears the sleeping state and the rest timer.
+
+The grab target counts as immovable for impulses and positional correction. The solver sets the grab target awake with a zero rest timer in each step, so a held body interacts with contacts and moves other bodies.
