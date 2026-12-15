@@ -1,4 +1,4 @@
-// Cloth patches and distance constraint solving for the world.
+// Cloth patches, soft bodies, ropes, pinning and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /** Append a pinned grid of particles to the world and return its particles. */
@@ -77,8 +77,9 @@ export function makeRope(world, origin, segments, spacing, pinnedStart) {
   return particles;
 }
 
-/** Satisfy every distance constraint in the world the given number of times. */
+/** Satisfy every distance constraint in the world the given number of times. Constraints stretched past `settings.stretchLimit` times their rest length leave the world before the iterations run. */
 export function solveClothConstraints(world, iterations) {
+  world.constraints = world.constraints.filter((constraint) => distance(constraint.a.position, constraint.b.position) <= constraint.rest * world.settings.stretchLimit);
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     for (const constraint of world.constraints) {
       const { a, b, rest } = constraint;
@@ -102,4 +103,16 @@ export function solveClothConstraints(world, iterations) {
       }
     }
   }
+}
+
+/** Pin a particle at its current position. */
+export function pinParticle(world, particle) {
+  particle.pinned = true;
+  particle.previous.x = particle.position.x;
+  particle.previous.y = particle.position.y;
+}
+
+/** Release a particle from its pin. */
+export function unpinParticle(world, particle) {
+  particle.pinned = false;
 }

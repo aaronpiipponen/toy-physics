@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import { makeRope, makeSoftBody } from "./js/cloth.js";
+import { makeRope, makeSoftBody, pinParticle, unpinParticle } from "./js/cloth.js";
 import "./js/bodies.js";
 
 function snapshot(world) {
@@ -68,6 +68,9 @@ const pinnedRopeParticles = ropeParticles.filter((particle) => particle.pinned);
 if (pinnedRopeParticles.length !== 1) {
   throw new Error(`pinned rope particle count ${pinnedRopeParticles.length} differs from expected count 1`);
 }
+if (first.constraints.length !== 188) {
+  throw new Error(`opening constraint count ${first.constraints.length} differs from expected count 188`);
+}
 const firstSoft = softParticles[0];
 const lastSoft = softParticles[softParticles.length - 1];
 const closingConstraint = first.constraints.some(
@@ -105,6 +108,37 @@ for (let index = 0; index < overridden.particles.length; index += 1) {
   if (particle.kind !== "cloth") continue;
   if (JSON.stringify(particle.position) !== JSON.stringify(beforeOverride[index])) {
     throw new Error(`cloth particle ${index} moved under a zero gravity override`);
+  }
+}
+{
+  const torn = createWorld(SEED, 960, 540);
+  const ropeParticlesInTorn = torn.particles.filter((particle) => particle.kind === "rope");
+  const tornParticle = ropeParticlesInTorn[ropeParticlesInTorn.length - 1];
+  const tornCount = torn.constraints.length;
+  tornParticle.position.x += 200;
+  tornParticle.previous.x = tornParticle.position.x;
+  stepWorld(torn);
+  const tornRemaining = torn.constraints.some(
+    (constraint) => constraint.a === tornParticle || constraint.b === tornParticle,
+  );
+  if (tornRemaining || torn.constraints.length !== tornCount - 1) {
+    throw new Error(`torn constraint count ${torn.constraints.length} differs from expected count ${tornCount - 1} or a torn constraint remains`);
+  }
+}
+{
+  const pinWorld = createWorld(SEED, 960, 540);
+  const pinParticleTarget = pinWorld.particles.find((particle) => particle.kind === "rope" && particle.pinned === false);
+  const pinX = pinParticleTarget.position.x;
+  const pinY = pinParticleTarget.position.y;
+  pinParticle(pinWorld, pinParticleTarget);
+  stepWorld(pinWorld);
+  if (pinParticleTarget.position.x !== pinX || pinParticleTarget.position.y !== pinY) {
+    throw new Error(`pinned particle moved from ${pinX}, ${pinY} to ${pinParticleTarget.position.x}, ${pinParticleTarget.position.y}`);
+  }
+  unpinParticle(pinWorld, pinParticleTarget);
+  stepWorld(pinWorld);
+  if (pinParticleTarget.position.y === pinY) {
+    throw new Error(`unpinned particle position.y equals the recorded value ${pinY}`);
   }
 }
 console.log("ok");
