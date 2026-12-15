@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn resolution advancer for pair plan-c-coding-done+plan-d-coding-done, then acceptance-check C1r and D1r and close the channel.
+Await C1r implementer receipt, then spawn REVIEW AND ADVANCE advancer for C1r.
 
 ## Current state
 
-C1 held by coordinator (overlap with plan-d D1 in `js/app.js`/`index.html`). Shared design agreed with plan-d and written to `PLANS/shared/plan-c-coding-done+plan-d-coding-done.md`. No phase implemented yet.
+Pair plan-c-coding-done+plan-d-coding-done settled and channel closed; shared design in `PLANS/shared/plan-c-coding-done+plan-d-coding-done.md`. C1r (`phases/C1r-drag-tool-button.md`) passed acceptance check; its implementer is starting. C1 is `planned` again behind C1r.
 
 ## Learned rules
