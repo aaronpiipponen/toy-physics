@@ -1,0 +1,8 @@
+## Phase E4 - Grouped panel and visible control states
+
+**Status:** done.
+**Depends on:** E2 (`phases/done/E2-responsive-layout-and-accessibility.md`) and E4r2 (`phases/done/E4r2-declare-pressed-state-on-the-paused-path.md`).
+
+The control panel is one labelled region distinct from the canvas: `header.hud` carries `aria-label="Playground controls"` and `index.html` groups the six counters in `section.panel-group[data-group=readout][aria-label=Counters]` and Pause and Reset in `section.panel-group[data-group=controls][aria-label="Simulation controls"]`, each section led by a visible `h2.panel-group-label`. The body lays the header out as a side column (`width: 25vw`, `max-width: 240px`, `33vw` under the 600px media rule) beside a `main.stage` that takes the remaining width, so the panel holds at most one quarter of the viewport width at desktop width and one third at phone width with the canvas the wider area. Presentation applies by selector: `section.panel-group` and the adjacent-group rule give visible separation between groups, `button, select, input` carry `min-height: 40px`, `[aria-pressed="true"]` shows the pressed background `#5a1e9c` with border `#a98ae0` on the control itself, and counters and group labels stay at or above 12px with counters on one line. `js/app.js` sets `aria-pressed` on the Pause button at mount from `hooks.initialPaused` and on each toggle, under the E4r2 declaration that the flag, label and attribute change together. No control, section or behaviour beyond these exists on this branch.
+
+**Carry-over to E5:** `style.css` declares `font: inherit` twice for buttons, once in the `button` rule and once in the `button, select, input` element rule. E5 removes the duplicate from the `button` rule.
