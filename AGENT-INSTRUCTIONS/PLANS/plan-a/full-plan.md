@@ -11,7 +11,7 @@
 
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
-| A1r | Step order contract | active | minimal | - | `phases/A1r-step-order-contract.md` | the `stepWorld` doc comment states the settled five step order with the placeholder grab bracket, and no behaviour changes | gates green |
+| A1r | Step order contract | done | minimal | - | `phases/done/A1r-step-order-contract.md` | the `stepWorld` doc comment states the settled five step order with the grab bracket, and no behaviour changes | gates green |
 | A1 | Cloth patch and constraints in the step core | planned | standard | - | - | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
 | A2 | Soft bodies and ropes | active | standard | A1 | `phases/A2-soft-bodies-and-ropes.md` | soft-body loops and ropes simulate from seeded placement | gates green |
 | A3 | Tearing, pinning and cloth presets | planned | standard | A2 | - | constraints break past a stretch limit and particles pin at runtime | gates green |
