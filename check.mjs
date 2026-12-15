@@ -13,27 +13,43 @@ function snapshot(world) {
 }
 
 if (PRESETS[0].name !== "Opening") throw new Error("opening preset is not the first preset");
-const presetFirst = createWorld(SEED, 960, 540);
-PRESETS[0].build(presetFirst);
-const presetSecond = createWorld(SEED, 960, 540);
-PRESETS[0].build(presetSecond);
-const presetA = snapshot(presetFirst);
-const presetB = snapshot(presetSecond);
-if (
-  presetA.particles.length === 0 ||
-  presetA.bodies.length === 0 ||
-  presetA.particles.length !== presetB.particles.length ||
-  presetA.bodies.length !== presetB.bodies.length ||
-  JSON.stringify(presetA) !== JSON.stringify(presetB)
-) {
-  throw new Error("opening preset build differs between two worlds");
+for (const preset of PRESETS) {
+  const presetFirst = createWorld(SEED, 960, 540);
+  preset.build(presetFirst);
+  const presetSecond = createWorld(SEED, 960, 540);
+  preset.build(presetSecond);
+  const presetA = snapshot(presetFirst);
+  const presetB = snapshot(presetSecond);
+  if (
+    presetA.particles.length === 0 && presetA.bodies.length === 0 ||
+    presetA.particles.length !== presetB.particles.length ||
+    presetA.bodies.length !== presetB.bodies.length ||
+    JSON.stringify(presetA) !== JSON.stringify(presetB)
+  ) {
+    throw new Error(`preset ${preset.name} build differs between two worlds`);
+  }
+  if (preset.name === "Opening") {
+    const plainOpening = createWorld(SEED, 960, 540);
+    if (
+      presetA.particles.length !== plainOpening.particles.length ||
+      presetA.bodies.length !== plainOpening.bodies.length
+    ) {
+      throw new Error("opening preset counts differ from the plain opening counts");
+    }
+  }
+  if (preset.name === "Stress" && presetFirst.bodies.length !== 2000) {
+    throw new Error("stress preset does not hold exactly 2000 bodies");
+  }
 }
-const plainOpening = createWorld(SEED, 960, 540);
-if (
-  presetA.particles.length !== plainOpening.particles.length ||
-  presetA.bodies.length !== plainOpening.bodies.length
-) {
-  throw new Error("opening preset counts differ from the plain opening counts");
+const clothDrape = PRESETS.find((preset) => preset.name === "Cloth Drape");
+const drapeWorld = createWorld(SEED, 960, 540);
+clothDrape.build(drapeWorld);
+const tickZero = snapshot(drapeWorld);
+for (let tick = 0; tick < 120; tick += 1) stepWorld(drapeWorld);
+const resetWorld = createWorld(SEED, 960, 540);
+clothDrape.build(resetWorld);
+if (JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(tickZero)) {
+  throw new Error("reset does not reproduce the Cloth Drape tick zero positions");
 }
 
 const first = createWorld(SEED, 960, 540);
