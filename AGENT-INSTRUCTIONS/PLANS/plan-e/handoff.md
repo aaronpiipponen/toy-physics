@@ -2,10 +2,10 @@
 
 ## Next action
 
-Pair plan-e-coding-done+plan-c-C2 resolved and closed; E5r implementer starting. After E5r, E5 re-detailed fresh.
+E5r advancer REVIEW AND ADVANCE spawned; after it, E5 re-detailed fresh.
 
 ## Current state
 
-E1, E2, E4, E4r, E4r2 done. E5r active and accepted; E5 planned.
+E5r implemented at 73a2f1f; receipt passed. Advancer judging.
 
 ## Learned rules

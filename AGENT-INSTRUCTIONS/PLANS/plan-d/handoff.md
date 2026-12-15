@@ -2,7 +2,7 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D3r on receipt f498b6c..49ce8fb, re-detailing D3 (v1 freeze dropped). Then acceptance-check D3 and attempt its phase_subagent start (plan-a hold expected).
+Implement D3r2 (resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r2; then re-detail D3 fresh (id-identity events delegating to pin helpers).
 
 ## Current state
 

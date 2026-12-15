@@ -2,7 +2,7 @@
 
 ## Next action
 
-DETAIL RESOLUTION pair plan-a-coding-done+plan-d-D3 via a fresh phase advancer (shared design agreed and written); then acceptance-check both resolution files and channel_close. Next after that: SV closing survey.
+Implement SVr (tickZero rename) via phase implementer, then REVIEW AND ADVANCE; next after that: SV closing survey.
 
 ## Current state
 
