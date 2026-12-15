@@ -15,7 +15,7 @@ const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
-const tickZero = first.particles.map((particle) => ({ ...particle.position }));
+const openingTickZero = first.particles.map((particle) => ({ ...particle.position }));
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -83,7 +83,7 @@ if (!closingConstraint) {
 }
 for (let index = 0; index < first.particles.length; index += 1) {
   if (!first.particles[index].pinned) continue;
-  if (JSON.stringify(first.particles[index].position) !== JSON.stringify(tickZero[index])) {
+  if (JSON.stringify(first.particles[index].position) !== JSON.stringify(openingTickZero[index])) {
     throw new Error(`pinned particle ${index} moved from its tick zero position`);
   }
 }
