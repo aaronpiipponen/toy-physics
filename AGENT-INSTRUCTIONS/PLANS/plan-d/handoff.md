@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D2r (resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D2r; then re-detail D3 fresh (note: D3's earlier detail assumed seams to be created in-phase).
+Fresh advancer REVIEW AND ADVANCE D2r on receipt 0e382b9..f498b6c, re-detailing D3. Then acceptance-check D3 and attempt its phase_subagent start (plan-b hold expected).
 
 ## Current state
 
