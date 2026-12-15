@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r2 implementer receipt, then REVIEW AND ADVANCE. C2 follows after C2r2, to be re-detailed fresh against the plan-e shared panel design.
+Await C2r2 REVIEW AND ADVANCE verdict and the fresh C2 detail it produces; acceptance-check C2 before its implementer.
 
 ## Current state
 
