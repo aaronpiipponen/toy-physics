@@ -1,4 +1,4 @@
-# Scope: plan-c (interaction and the interim panel)
+# Scope: plan-c (interaction)
 
 - **Authorized unit:** the interaction plan, `AGENT-INSTRUCTIONS/PLANS/plan-c/full-plan.md`.
 - **Branch and commits:** work on branch `plan-c` in the `plan-c/` worktree; commit whenever useful, never squash, never commit to `main`.

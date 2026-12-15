@@ -30,7 +30,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - A drag is never a constraint. Live pointer input never writes `world.grab` or the world directly from a handler: every pointer action calls `recordEvent`, and its effect lives in the matching `applyEvent` case.
 
 **Seams the starting tree provides.** This plan owns the input side:
-- `recordEvent(world, event)` and `applyEvent(world, event)` in `js/events.js`, with `world.recordedEvents`: the starting module handles `pin` and `unpin` and throws on any other type. This plan adds the cases `grab`, `move`, `release`, `addBody`, `addCloth` and `erase`, each naming its particle or body by `targetId`.
+- `recordEvent(world, event)` and `applyEvent(world, event)` in `js/events.js`, with `world.recordedEvents`: the starting module handles `pin` and `unpin` and throws on any other type. This plan adds the cases `grab`, `move`, `release`, `addBody`, `addCloth` and `erase`; `grab` and `erase` name their particle or body by `targetId`, and every point is in world coordinates.
 - `world.grab`: null or `{ target, point }`. The `grab`, `move` and `release` cases write it; the starting step's `pullGrab` pulls the target toward `point`.
 - `wakeBody(body)` and `sleeping` in `js/bodies.js`: grabbing goes through `pullGrab`, which wakes the target; the `erase` case calls `wakeBody` on every body in the world.
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch(world, origin, columns, rows, spacing)`: the `addBody` and `addCloth` cases call them.
@@ -60,7 +60,7 @@ Trails from recent positions, toggles for trails, collision shapes and the stats
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the interaction module, the event cases, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's effect. The visible control state belongs to the polish plan's user test.
+The plan ends with the cleanup stage: `SV` surveys the interaction module, the event cases, the render path, the control panel and the keyboard and touch handling, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: operating every tool and toggle at phone size and seeing each control's effect. Visible control state is not among these stories; it belongs to the polish plan.
 
 ## Carry-overs
 

@@ -15,7 +15,7 @@
 | B2 | Spatial hash and SAT contacts | planned | standard | B1 | - | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall, collide and come to rest, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -57,7 +57,7 @@ The impulse solver in deterministic contact order by body `id`, per-material-pai
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the body module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: the opening circles falling, colliding, stacking and coming to rest on screen.
+The plan ends with the cleanup stage: `SV` surveys the body module, the hash and solver, the step order and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: the opening circles falling and coming to rest on the floor on screen. Collisions, stacks and sleeping are proven headless, because the opening scene holds no touching bodies.
 
 ## Carry-overs
 

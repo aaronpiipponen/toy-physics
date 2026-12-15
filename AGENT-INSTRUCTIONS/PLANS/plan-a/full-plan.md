@@ -15,7 +15,7 @@
 | A2 | Soft bodies and ropes | planned | standard | A1 | - | soft-body loops and ropes simulate from seeded placement | gates green |
 | A3 | Tearing, pinning and cloth presets | planned | standard | A2 | - | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, soft bodies and ropes hang and swing, a torn constraint disappears, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -47,7 +47,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### A2 - Soft bodies and ropes
 
-Soft-body loops with internal constraints and ropes as pinned or free chains, placed from the world seed, with a wind force in world settings.
+Soft-body loops with internal constraints and ropes as pinned or free chains, placed from the world seed, with a wind force in world settings; the opening state gains one soft body and one rope.
 
 ### A3 - Tearing, pinning and cloth presets
 
@@ -55,7 +55,7 @@ Breakable constraints past a stretch limit in world settings, applied to every c
 
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: cloth, soft bodies and ropes hanging, swinging in the wind and tearing on screen.
+The plan ends with the cleanup stage: `SV` surveys the particle core, the cloth and constraint modules and the step loop, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: the opening cloth, soft body and rope hanging and swinging in the wind on screen. Tearing is proven headless.
 
 ## Carry-overs
 
