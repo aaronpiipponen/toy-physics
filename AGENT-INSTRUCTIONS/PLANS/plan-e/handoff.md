@@ -2,10 +2,10 @@
 
 ## Next action
 
-E4r2 advancer REVIEW AND ADVANCE spawned; after it, E4 is re-detailed fresh.
+E4 fresh-detail acceptance passed; E4 implementer starting.
 
 ## Current state
 
-E4r2 implemented at f14780e; receipt passed. Advancer judging.
+E1, E2, E4r, E4r2 done. E4 active and accepted.
 
 ## Learned rules

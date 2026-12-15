@@ -55,13 +55,13 @@
    ```
 
    The soft and rope calls append particles to that block's own world only, after the opening assertions on that world. The existing blocks after it keep reading `first` unchanged.
-7. No other file changes. `js/bodies.js`, `js/events.js`, `js/render.js`, `js/app.js`, `js/main.js`, and `index.html` stay untouched. The `stepWorld` doc comment at `js/world.js:95` stays byte-identical: on this branch there is no `pullGrab` to document, and the corrected final comment is release merge work.
+7. No other file changes. `js/bodies.js`, `js/render.js`, `js/app.js`, `js/main.js`, and `index.html` stay untouched. The `stepWorld` doc comment at `js/world.js:95` stays byte-identical: on this branch there is no `pullGrab` to document, and the corrected final comment is release merge work.
 
 Opening arithmetic on this branch alone: the two cloth patches stamp ids 1 to 60 and 61 to 100, the soft body stamps 101 to 110, and the rope stamps 111 to 118. `nextId` reads 119 after the opening state, because this branch's `makeFallingCircle` stamps nothing. The block in step 6 asserts relations (distinct, increasing, below `nextId`, next ids taken), never these counts as literals.
 
 **Callers / wiring to update:**
 - `js/world.js:28`, `createOpeningState(world)` - no edit. It runs after the literal carrying `nextId: 1`, so every maker it calls reads a live counter.
-- `check.mjs:4` - the named cloth import in step 5 is the only wiring change. Every other caller of the three makers (`js/events.js` pin and unpin cases, `js/render.js`, `js/app.js`) reads particles by object reference and needs no change.
+- `check.mjs:4` - the named cloth import in step 5 is the only wiring change. No production caller of the three makers exists outside `createOpeningState` in `js/world.js` on this branch, and `js/render.js` and `js/app.js` read particles by object reference, so they need no change.
 - No event case, grab path, or erase path is added or edited. Ids have no consumer on this branch beyond the makers and the check. That is the shared design: grab and erase by id arrive at the release merge from plan-c.
 
 **Config / schema / migrations:**
