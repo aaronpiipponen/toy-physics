@@ -2,7 +2,7 @@
 
 ## Next action
 
-DETAIL RESOLUTION for pair plan-a-coding-done+plan-b-coding-done via a fresh phase advancer (shared design agreed and written); then acceptance-check both resolution files and channel_close.
+Implement A1r (step order contract, comment-only) via phase implementer, then REVIEW AND ADVANCE it; A2 detail already exists behind it.
 
 ## Current state
 
