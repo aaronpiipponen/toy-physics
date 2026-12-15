@@ -96,8 +96,7 @@ function collideBodies(world) {
  * 2. the one body step, 3. `solveClothConstraints(world, world.settings.constraintIterations)`,
  * 4. `collideParticles(world)`, 5. `collideBodies(world)`.
  * The constraint pass in step 3 runs `settings.constraintIterations` times in each substep.
- * A bracketed grab call slot between steps 1 and 2 is a placeholder for a later grab owner.
- * No grab call runs in that slot.
+ * Between steps 1 and 2 sits the grab call slot, and the slot holds no call.
  * The tick increments by one after the substeps complete.
  */
 export function stepWorld(world) {
