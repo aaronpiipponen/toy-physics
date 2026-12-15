@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement A2r (check.mjs block-independence comment) via phase implementer, then REVIEW AND ADVANCE; A2 is re-detailed fresh after A2r per plan-e settlement.
+REVIEW AND ADVANCE A2r via a fresh phase advancer; A2 is re-detailed fresh after A2r per plan-e settlement.
 
 ## Current state
 
