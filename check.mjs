@@ -122,6 +122,8 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   world.constraints = world.constraints.filter((constraint) => constraint.a !== particle && constraint.b !== particle);
   particle.position = { x: 100, y: 100 };
   particle.previous = { x: 90, y: 100 };
+  world.settings.windX = 0;
+  if (particle.kind !== "cloth") throw new Error(`grabbed particle kind ${particle.kind} differs from expected cloth`);
   recordEvent(world, { type: "grab", targetId: particle.id, point: { x: 200, y: 100 } });
   stepWorld(world);
   if (Math.abs(particle.position.x - 143.75) > 0.001) {
