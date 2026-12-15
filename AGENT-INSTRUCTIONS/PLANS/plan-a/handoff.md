@@ -2,10 +2,10 @@
 
 ## Next action
 
-A2 implementer running. On receipt, spawn fresh phase-advancer REVIEW AND ADVANCE for A2.
+Spawn fresh phase-advancer REVIEW AND ADVANCE for A2, then acceptance-check A3 before its implementer.
 
 ## Current state
 
-A1 done and compressed. A2 detailed and acceptance-checked by orchestrator; implementer starting. Full plan seam claims corrected to actual tree (no ids/grab/pin helpers).
+A1 done. A2 implemented/committed b300331, receipt passed 1 clean review, 0/0 tests.
 
 ## Learned rules
