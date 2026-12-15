@@ -8,7 +8,8 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId, kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
+      world.nextId += 1;
       world.particles.push(particle);
       grid[row].push(particle);
     }
@@ -39,7 +40,8 @@ export function makeSoftBody(world, center, radius, segments) {
       x: center.x + radius * Math.cos(angle),
       y: center.y + radius * Math.sin(angle),
     };
-    const particle = { kind: "soft", position, previous: { ...position }, pinned: false };
+    const particle = { id: world.nextId, kind: "soft", position, previous: { ...position }, pinned: false };
+    world.nextId += 1;
     world.particles.push(particle);
     particles.push(particle);
   }
@@ -57,11 +59,13 @@ export function makeRope(world, origin, segments, spacing, pinnedStart) {
   for (let index = 0; index <= segments; index += 1) {
     const position = { x: origin.x + index * spacing, y: origin.y };
     const particle = {
+      id: world.nextId,
       kind: "rope",
       position,
       previous: { ...position },
       pinned: pinnedStart && index === 0,
     };
+    world.nextId += 1;
     world.particles.push(particle);
     particles.push(particle);
   }

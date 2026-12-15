@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
+import { makeRope, makeSoftBody } from "./js/cloth.js";
 import "./js/bodies.js";
 
 function snapshot(world) {
@@ -38,6 +38,24 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 // The assertion blocks in this region are independent and merge-ready.
 // Each block reads only the opening worlds it captures or builds, and
 // keeps its own internal order.
+// Opening particle ids are distinct, increasing in creation order, and below nextId.
+{
+  const world = createWorld(SEED, 960, 540);
+  const ids = world.particles.map((particle) => particle.id);
+  if (new Set(ids).size !== ids.length) throw new Error(`opening particle ids are not distinct: ${ids.join(", ")}`);
+  for (let index = 1; index < ids.length; index += 1) {
+    if (!(ids[index] > ids[index - 1])) throw new Error(`opening particle ids do not increase: ${ids.join(", ")}`);
+  }
+  for (const id of ids) {
+    if (!(id < world.nextId)) throw new Error(`opening particle id ${id} is not below nextId ${world.nextId}`);
+  }
+  const softId = world.nextId;
+  const soft = makeSoftBody(world, { x: 100, y: 100 }, 10, 3);
+  if (soft[0].id !== softId) throw new Error(`made soft particle id ${soft[0].id} differs from expected id ${softId}`);
+  const ropeId = world.nextId;
+  const rope = makeRope(world, { x: 200, y: 100 }, 2, 10, true);
+  if (rope[0].id !== ropeId) throw new Error(`made rope particle id ${rope[0].id} differs from expected id ${ropeId}`);
+}
 const softParticles = first.particles.filter((particle) => particle.kind === "soft");
 if (softParticles.length !== 10) {
   throw new Error(`soft particle count ${softParticles.length} differs from expected count 10`);
