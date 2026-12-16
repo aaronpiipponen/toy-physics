@@ -18,7 +18,7 @@ Select the active tool again to clear the tool selection.
 The **Camera** group holds the camera moves.
 
 - **Pan left**, **Pan right**, **Pan up** and **Pan down** move the view.
-- **Zoom in** multiplies the view scale by 1.25. **Zoom out** divides the view scale by 1.25. The view scale stays between 0.25 and 4.
+- **Zoom in** multiplies the view scale by 1.25. **Zoom out** divides the view scale by 1.25. The view scale is clamped between 0.25 and 4.
 - **Reset view** returns the view to the world origin at zoom one.
 
 ## Toggles
@@ -34,12 +34,12 @@ A selected tool and an on toggle show a pressed state on the button.
 
 ## Keyboard controls
 
-Arrow keys move the keyboard cursor on the canvas. The cursor appears on the first handled arrow or tool key and starts at the center of the world at that press. The cursor stays inside the world extent.
+Arrow keys move the keyboard cursor on the canvas. The cursor appears on the first handled arrow or tool key and starts at the center of the world at that press. The cursor is clamped inside the world extent.
 
-- Hold `G` to grab the target at the cursor. Arrow keys pull the grabbed target while `G` is held, and releasing `G` releases the target.
-- Press `B` to add a body at the cursor.
-- Press `C` to add cloth at the cursor.
-- Press `E` to erase the item at the cursor.
-- Press `Space` or `P` to pause the simulation or resume the simulation. The header lists the shortcuts.
-- Press `S` while paused to advance the simulation by one tick.
-- Press `R` to reset the world.
+- Hold **G** to grab the target at the cursor. Arrow keys pull the grabbed target while **G** is held, and releasing **G** releases the target.
+- Press **B** to add a body at the cursor.
+- Press **C** to add cloth at the cursor.
+- Press **E** to erase the item at the cursor.
+- Press **Space** or **P** to toggle pause. The header lists these shortcuts.
+- Press **S** while paused to advance the simulation by one tick.
+- Press **R** to reset the world.

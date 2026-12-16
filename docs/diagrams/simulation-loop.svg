@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+  <title id="t">Simulation loop</title>
+  <desc id="d">A frame flows from the frame clock through a fixed tick and two substeps, then through trail recording to rendering and counters.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#232434"/>
+  <text x="372" y="48" font-size="16" fill="#a3a4b8">Substeps in one tick</text>
+  <rect x="24" y="64" width="300" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="174" y="90" text-anchor="middle" font-size="16" fill="#ececf2">Frame clock</text>
+  <text x="174" y="112" text-anchor="middle" font-size="14" fill="#a3a4b8">clamped to 0.25 s</text>
+  <rect x="24" y="192" width="300" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="174" y="218" text-anchor="middle" font-size="16" fill="#ececf2">Fixed tick accumulator</text>
+  <text x="174" y="240" text-anchor="middle" font-size="14" fill="#a3a4b8">at most five per frame</text>
+  <rect x="372" y="64" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="90" text-anchor="middle" font-size="16" fill="#ececf2">1 Integrate particles</text>
+  <rect x="372" y="136" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="162" text-anchor="middle" font-size="16" fill="#ececf2">2 Pull grab</text>
+  <rect x="372" y="208" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="234" text-anchor="middle" font-size="16" fill="#ececf2">3 Step rigid bodies</text>
+  <rect x="372" y="280" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="306" text-anchor="middle" font-size="16" fill="#ececf2">4 Find and resolve contacts</text>
+  <rect x="372" y="352" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="378" text-anchor="middle" font-size="16" fill="#ececf2">5 Solve cloth constraints</text>
+  <rect x="372" y="424" width="300" height="40" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="522" y="450" text-anchor="middle" font-size="16" fill="#ececf2">6 Collide with bounds</text>
+  <rect x="720" y="352" width="216" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="828" y="378" text-anchor="middle" font-size="16" fill="#ececf2">Tick and trails</text>
+  <text x="828" y="400" text-anchor="middle" font-size="14" fill="#a3a4b8">after both substeps</text>
+  <rect x="720" y="480" width="216" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="828" y="506" text-anchor="middle" font-size="16" fill="#ececf2">Render and counters</text>
+  <text x="828" y="528" text-anchor="middle" font-size="14" fill="#a3a4b8">draw and update</text>
+  <path d="M174 128 L174 192" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M324 224 L348 224 L348 84 L372 84" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="356" y="120" font-size="14" fill="#a3a4b8">each whole tick</text>
+  <path d="M522 104 L522 136" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M522 176 L522 208" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M522 248 L522 280" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M522 320 L522 352" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M522 392 L522 424" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M672 444 L696 444 L696 384 L720 384" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M828 416 L828 480" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="836" y="452" font-size="14" fill="#a3a4b8">each frame</text>
+</svg>
