@@ -1,4 +1,4 @@
-// Spatial hash broadphase and separating axis contacts for rigid bodies.
+// Spatial hash broadphase, separating axis contacts, the impulse solver and sleeping for rigid bodies.
 import { MATERIALS, bodyOutline, wakeBody } from "./bodies.js";
 import { sub, scale, dot, length } from "./vec2.js";
 
