@@ -25,6 +25,7 @@
 - `js/vec2.js` - `sub`, `scale`, `dot`, `length` (lines 2 to 20), the only vector helpers the narrowphase edits may use. This file does not change.
 - `check.mjs` - the blocks named in Current state; blocks are adapted or added in place, zero new test functions.
 - `docs/bodies.md` - Materials (line 21), Collision (lines 25, 29 and 35) and Resizing and erasing (line 65), edited in this same change.
+- `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the binding text rules for every prose edit in step 9 and the `js/world.js` comment in step 8.
 - `AGENT-INSTRUCTIONS/PLANS/plan-b/findings/closing-survey-2026-12-16.md` - findings 1 to 8 are the scope; the user-review list after finding 8 is explicitly not scope.
 
 **Build plan:**
@@ -36,7 +37,7 @@
 6. `js/bodies.js`, `stepRigidBodies` (lines 104 to 107) - replace the two grab-target assignments `body.sleeping = false; body.restTimer = 0;` with the single call `wakeBody(body);`. The `sleeping` skip after it does not change. The identical grab assignment inside `solveContacts` in `js/collision.js` (lines 292 to 294) is not part of this phase and does not change.
 7. `check.mjs` - adapt and add assertion blocks per the Tests section. Zero new test functions; all edits are inside existing blocks or new top-level blocks in the existing style.
 8. `js/world.js`, `createOpeningState` doc comment (line 34) - replace "falling circles" with "rigid circles", giving `/** Populate a world with the seeded opening cloth patch and rigid circles. */`. No code line in this file changes.
-9. `docs/bodies.md` - make the five named wording fixes in the same change, each anchored to its current sentence, following `DOCUMENTATION-STYLE-GUIDE.md`:
+9. `docs/bodies.md` - make the six named wording fixes in the same change, each anchored to its current sentence, following `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`. The first five are the survey wording items; the Materials bullet is the documentation ripple of finding 5 (step 5):
    - Rigid bodies paragraph (line 9): add the polygon precondition after the maker sentence: polygon points are local coordinates centered on the origin, and the body position and angle act about that origin.
    - Materials (line 21): state the own-entry rule, that both makers throw when the table holds no own entry for the name, and that inherited names such as `toString` have no own entry and throw.
    - Collision (line 25 area): state that the reported depth is the escape penetration on the winning axis, the smaller relative translation along that axis that separates the projections, and that a polygon face attaining the extreme projection contributes the midpoint of its points to the contact point.
@@ -47,7 +48,7 @@
 **Callers / wiring to update:**
 - `js/collision.js`, `solveContacts` (line 234) - no edit; it consumes the corrected `findContacts` output (face-midpoint points, escape depths, dot-zero normals) through the same `{ a, b, normal, depth, point }` shape. The four-pass structure and the `wakeBody` calls at lines 237 to 238 do not change.
 - `js/bodies.js`, `wakeBody` (line 96) - no edit and no signature change; `stepRigidBodies` becomes its second caller beside `solveContacts` and the erase path.
-- Maker callers (`js/world.js` `createOpeningState`, `js/scenarios.js`, `check.mjs`) - no edit; both maker signatures stay `(world, position, radius, density = 1, material = "default")` and `(world, position, points, density = 1, material = "default")`.
+- Maker callers (`js/world.js` `createOpeningState` lines 37 to 39, `check.mjs`) - no edit; both maker signatures stay `(world, position, radius, density = 1, material = "default")` and `(world, position, points, density = 1, material = "default")`.
 - Imports/exports: none change in any file. `js/collision.js` already imports `wakeBody`; `js/bodies.js` needs no import for its own `wakeBody`.
 
 **Config / schema / migrations:**
@@ -78,13 +79,13 @@
   - Off-center block (adapted): move the right square to `(115, 106)` so the centers are genuinely offset. Before solving, assert `findContacts([leftSquare, rightSquare])` gives one contact with `point.y` within `0.001` of `103`. After `solveContacts`, assert the signed angular velocities `leftSquare.angularVelocity < -1` and `rightSquare.angularVelocity > 1` (expected near -2.85 and +2.85), `rightSquare.velocity.x` within `1` of `-56.6`, and `leftSquare.velocity.x` within `1` of `-63.4`. The existing `velocity.x` increase assertion stays.
   - Containment block (added): a half-size-20 square polygon at `(100, 100)` and a half-size-10 square polygon at `(105, 100)`, both from `squarePoints` scaled by 2 and 1. Assert one contact with depth within `0.001` of `25` (the escape penetration, not the overlap length 20), normal `(1, 0)` within `0.001`, and contact point `(107.5, 100)` within `0.001`.
   - Dot-zero orientation block (added): polygon A with local points `(-20, -20), (20, -20), (-20, 20)` at `(100, 100)`, and a half-size-5 square polygon at `(100 - 20/3, 100 - 20/3)`, so both outline centers coincide and the center-delta dot is 0 on every axis. Assert one contact with depth within `0.05` of `16.5` and `normal.x > 0.7` and `normal.y > 0.7`, proving the normal flipped to the smaller escape direction instead of keeping the edge-normal sign `(-0.707, -0.707)`.
-  - Circle-boundary block (added): a `squarePoints` polygon at `(100, 100)` and a circle of radius 10 at `(118, 103)`, whose closest boundary point is the edge-interior point `(110, 103)`. Assert one contact with depth within `0.001` of `2`, normal `(1, 0)` within `0.001`, and contact point `(109, 103)` within `0.001`.
+  - Circle-boundary block (added): a `squarePoints` polygon at `(100, 100)` and a circle of radius 10 at `(118, 103)`, whose closest boundary point is the edge-interior point `(110, 103)`. Assert one contact with depth within `0.001` of `2`, normal `(1, 0)` within `0.001`, and contact point `(109, 101.5)` within `0.001` (the polygon face-midpoint support `(110, 100)` averaged with the circle support `(108, 103)`).
   - Circle impulse block (adapted): before calling `solveContacts`, assert the pre-solve `findContacts([impulseA, impulseB])` contact for the circles at `(100, 100)` and `(115, 100)` has depth within `0.001` of `5`, normal `(1, 0)` within `0.001`, and point `(107.5, 100)` within `0.001`. Replace the weak tangential assertion (magnitude below the initial 50) with the directed magnitude: `impulseB.velocity.y - impulseA.velocity.y` within `1` of `26.47`.
   - Wake-on-contact block (added): a radius-10 circle at `(100, 100)` set `sleeping = true` with zero velocity, and a radius-10 circle at `(115, 100)` with velocity `(-120, 0)`. After one `solveContacts(world, FIXED_DT / SUBSTEPS)` call, assert the sleeping body has `sleeping === false` and `velocity.x < -1`.
   - Unknown-material block (added): record `nextId` and body count, then assert `makeFallingCircle(world, { x: 100, y: 100 }, 10, 1, "toString")` throws and `makePolygon(world, { x: 200, y: 100 }, squarePoints, 1, "constructor")` throws, and that `nextId` and the body count are unchanged afterward.
   - Right-wall block (added): mirror the existing left-wall block on `width - radius - 1` with velocity `(300, 0)`, one `stepWorld`, then assert `position.x <= world.width - radius` and `velocity.x < 0`.
   - Multi-pair ordering block (added): three radius-10 circles made in order A `(100, 100)`, B `(110, 100)`, C `(105, 100)`, all pairwise overlapping. Call `findContacts([C, A, B])` and assert the three contacts are exactly A-B, A-C, B-C in that order by body identity.
-- Fast gate: `node check.mjs` prints `ok`; `node --check` on every `js/` file (`js/main.js`, `js/app.js`, `js/render.js`, `js/world.js`, `js/cloth.js`, `js/bodies.js`, `js/events.js`, `js/vec2.js`, `js/rng.js`, `js/scenarios.js`, `js/collision.js`); `python3 -m py_compile serve.py`; `git diff --check`. The receipt reports test functions added (0) and deleted (0).
+- Fast gate: `node check.mjs` prints `ok`; `node --check` on every `js/` file on this branch (`js/main.js`, `js/app.js`, `js/render.js`, `js/world.js`, `js/cloth.js`, `js/bodies.js`, `js/vec2.js`, `js/rng.js`, `js/collision.js`); `python3 -m py_compile serve.py`; `git diff --check`. The receipt reports test functions added (0) and deleted (0).
 - Conditional gates: browser load, because `js/` modules change - serve the root with `python3 serve.py --port <port from AGENT-INSTRUCTIONS/LOCAL/user-test.json>` under the `toy-physics-serve` lock, confirm the counters move, confirm zero console errors, and look at a screenshot at desktop width and at phone width. No agent-generation gate: no subagent, model or generator file changes.
 - Slow gate (>2 minutes): none. `node check.mjs` runs the existing 600-tick replay and the stack and held-body blocks once, owned by the implementer.
 
@@ -97,7 +98,7 @@
 - [ ] `support` returns the midpoint of the tied extreme points for polygon faces; the square SAT block asserts `point.y`.
 - [ ] `testAxes` scores escape penetration; the containment block asserts depth 25 where overlap reporting gave 20.
 - [ ] The dot-zero branch orients the normal by the smaller escape; the coincident-center triangle block asserts the flipped normal and depth near 16.5.
-- [ ] The circle-polygon extra axis comes from the closest boundary point; the edge-interior block asserts depth 2, normal `(1, 0)` and point `(109, 103)`.
+- [ ] The circle-polygon extra axis comes from the closest boundary point; the edge-interior block asserts depth 2, normal `(1, 0)` and point `(109, 101.5)`.
 - [ ] Both makers reject inherited material names before consuming an `id`; the unknown-material block asserts both throws and the unchanged `nextId`.
 - [ ] `stepRigidBodies` calls `wakeBody(body)` for the grab target with no duplicated assignments left in that function.
 - [ ] Wake-on-contact, right-wall and multi-pair ordering blocks pass; the off-center block asserts signed angular velocities and the impulse block asserts the directed tangential magnitude.

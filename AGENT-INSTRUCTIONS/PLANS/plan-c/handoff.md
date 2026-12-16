@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn resolution advancer for pair plan-c-coding-done+plan-d-D3 extension, then acceptance-check C2r5 and D3r6 and close the channel. C3 is detailed/active on disk but must wait until C2r5 lands.
+Await C2r5 implementer receipt, then REVIEW AND ADVANCE. C3 was detailed before the hold; after C2r5 it returns to active for acceptance check before its implementer.
 
 ## Current state
 
