@@ -107,6 +107,7 @@ export function zoomCamera(camera, factor, center) {
 export function createPointerTools(canvas, getWorld, getCamera) {
   let tool = "drag";
   let dragging = false;
+  let draggingPointerId = null;
   function pointerPoint(event) {
     const rect = canvas.getBoundingClientRect();
     return screenToWorld(getCamera(), { x: event.clientX - rect.left, y: event.clientY - rect.top });
@@ -114,6 +115,7 @@ export function createPointerTools(canvas, getWorld, getCamera) {
   function endDrag() {
     if (!dragging) return;
     dragging = false;
+    draggingPointerId = null;
     recordEvent(getWorld(), { type: "release" });
   }
   function dispatch(point, pointerId) {
@@ -125,6 +127,7 @@ export function createPointerTools(canvas, getWorld, getCamera) {
       const target = nearestGrabbable(getWorld(), point);
       if (!target) return;
       dragging = true;
+      draggingPointerId = pointerId;
       if (pointerId !== undefined) canvas.setPointerCapture?.(pointerId);
       recordEvent(getWorld(), { type: "grab", targetId: target.id, point });
     } else if (tool === "body") {
@@ -142,12 +145,24 @@ export function createPointerTools(canvas, getWorld, getCamera) {
     dispatch(pointerPoint(event), event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
+    if (!dragging || event.pointerId !== draggingPointerId) return;
     recordEvent(getWorld(), { type: "move", point: pointerPoint(event) });
   });
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== draggingPointerId) return;
+    endDrag();
+  });
+  canvas.addEventListener("pointercancel", (event) => {
+    if (event.pointerId !== draggingPointerId) return;
+    endDrag();
+  });
   return {
+    /** Clear a drag without recording an event. */
+    cancelDrag() {
+      if (!dragging) return;
+      dragging = false;
+      draggingPointerId = null;
+    },
     setTool(nextTool) {
       tool = nextTool;
       if (tool !== "drag") endDrag();

@@ -144,6 +144,10 @@ export function resizeWorld(world, width, height) {
     particle.previous.x = Math.min(Math.max(particle.previous.x, 0), width);
     particle.previous.y = Math.min(Math.max(particle.previous.y, 0), height);
   }
+  if (world.grab) {
+    world.grab.point.x = Math.min(Math.max(world.grab.point.x, 0), width);
+    world.grab.point.y = Math.min(Math.max(world.grab.point.y, 0), height);
+  }
 }
 
 /** Advance the world by exactly one fixed tick. */

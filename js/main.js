@@ -24,11 +24,14 @@ let paused = false;
 const camera = createCamera();
 const view = { trailsOn: false, shapesOn: false, trails: createTrails() };
 const pointerTools = createPointerTools(canvas, () => world, () => camera);
+let accumulator = 0;
 const update = mountApp(document, {
   onReset() {
+    pointerTools.cancelDrag();
     sizeCanvas();
     world = createWorld(SEED, box.width, box.height);
     view.trails = createTrails();
+    accumulator = 0;
     const reset = createCamera();
     camera.scale = reset.scale;
     camera.x = reset.x;
@@ -66,12 +69,14 @@ document.getElementById("zoom-out-button").addEventListener("click", () => {
 });
 
 addEventListener("resize", () => {
+  const previousWidth = world.width;
+  const previousHeight = world.height;
   sizeCanvas();
   resizeWorld(world, box.width, box.height);
+  if (box.width !== previousWidth || box.height !== previousHeight) view.trails = createTrails();
 });
 
 let lastTime = null;
-let accumulator = 0;
 
 function frame() {
   const time = performance.now();

@@ -59,9 +59,10 @@ export function mountApp(document, hooks) {
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target;
-    const interactive = target && typeof target.closest === "function" &&
-      (target.closest("button, input, textarea, select") || target.isContentEditable);
-    if (interactive && (event.code === "Space" || event.code === "Enter")) return;
+    const typing = target && ((typeof target.closest === "function" && target.closest("input, textarea, select")) || target.isContentEditable);
+    if (typing) return;
+    const onButton = target && typeof target.closest === "function" && target.closest("button");
+    if (onButton && (event.code === "Space" || event.code === "Enter")) return;
     switch (event.code) {
       case "Space":
         event.preventDefault();

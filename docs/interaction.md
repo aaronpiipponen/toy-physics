@@ -15,14 +15,14 @@ The selected tool carries a pressed state in the panel.
 
 ## Camera
 
-- **Pan left**, **Pan right**, **Pan up** and **Pan down** move the view one step in that direction.
-- **Zoom in** and **Zoom out** change the view scale around the center of the canvas.
+- **Pan left**, **Pan right**, **Pan up** and **Pan down** move the view by 48px in that direction.
+- **Zoom in** multiplies the view scale by 1.25 and **Zoom out** multiplies it by 0.8, around the center of the canvas.
 
 Camera changes move the view only. The world and its contents stay in place.
 
 ## View toggles
 
-- **Trails** shows a path through the recent positions of every body and particle. Select the toggle again to hide the paths.
+- **Trails** shows a path through the recent positions of every body and particle. A path holds at most the 24 most recent positions of the item. Select the toggle again to hide the paths.
 - **Collision shapes** strokes the outline of every body beyond its fill. Select the toggle again to hide the strokes.
 - **Stats** hides the four counters in the panel. Select the toggle again to show the counters with current values. The simulation keeps advancing while the counters are hidden.
 
@@ -35,7 +35,7 @@ Each toggle carries a pressed state while its view is on.
 
 The keyboard runs the same controls.
 
-- **Space** toggles pause through the **Pause** and **Play** button state.
+- **Space** toggles pause through the **Pause** and **Play** button state unless focus is on a button or a form field, where Space activates the focused control instead. The keyboard shortcuts do not act while typing in a text field.
 - **Period** advances the world by one tick while paused.
 - **R** resets the world through **Reset**.
 
@@ -45,5 +45,4 @@ The keyboard runs the same controls.
 - **2** selects **Add body**.
 - **3** selects **Add cloth**.
 - **4** selects **Erase**.
-- **Enter** applies the selected tool at the center of the canvas.
-- **Enter** again releases a drag started with the keyboard.
+- **Enter** applies the selected tool at the center of the canvas. When that press starts a Drag grab because the center point holds a grabbable target, pressing Enter again releases the drag.

@@ -71,20 +71,24 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   const body = world.bodies[0];
   const point = { x: body.position.x + 100, y: body.position.y + 60 };
   const grabDistance = distance(body.position, point);
+  const grabTick = world.tick;
   recordEvent(world, { type: "grab", targetId: body.id, point });
+  const moveTick = world.tick;
   recordEvent(world, { type: "move", point });
   for (let tick = 0; tick < 60; tick += 1) stepWorld(world);
   if (!(distance(body.position, point) < grabDistance)) throw new Error("grabbed body does not move toward the point");
   if (body.position.x === point.x && body.position.y === point.y) throw new Error("grabbed body lands on the point");
   if (!world.grab) throw new Error("grab is missing after move");
+  const releaseTick = world.tick;
   recordEvent(world, { type: "release" });
   if (world.grab) throw new Error("grab survives release");
   if (world.recordedEvents.length !== 3) throw new Error("recorded events do not hold the grab sequence");
   if (world.recordedEvents.map((event) => event.type).join(",") !== "grab,move,release") {
     throw new Error("recorded events are out of order");
   }
-  if (world.recordedEvents.some((event) => typeof event.tick !== "number")) {
-    throw new Error("a recorded event carries no tick");
+  const expectedTicks = [grabTick, moveTick, releaseTick];
+  if (world.recordedEvents.some((event, index) => event.tick !== expectedTicks[index])) {
+    throw new Error("a recorded event tick differs from the world tick at recording");
   }
   let rejected = false;
   try {
@@ -110,6 +114,9 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   const world = createWorld(SEED, 960, 540);
   const ids = world.bodies.map((body) => body.id);
   if (new Set(ids).size !== ids.length) throw new Error(`opening body ids are not distinct: ${ids.join(", ")}`);
+  if (new Set(world.particles.map((particle) => particle.id)).size !== world.particles.length) {
+    throw new Error("opening particle ids are not distinct");
+  }
   for (let index = 1; index < ids.length; index += 1) {
     if (!(ids[index] > ids[index - 1])) throw new Error(`opening body ids do not increase: ${ids.join(", ")}`);
   }
@@ -214,8 +221,14 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   const world = createWorld(SEED, 960, 540);
   makeFallingCircle(world, { x: 940, y: 520 }, 30);
   world.bodies[world.bodies.length - 1].velocity = { x: 5, y: 5 };
+  world.grab = { target: world.bodies[0], point: { x: 900, y: 500 } };
   resizeWorld(world, 480, 270);
   if (world.width !== 480 || world.height !== 270) throw new Error("resizeWorld does not set the world size");
+  const shiftedVelocity = world.bodies[world.bodies.length - 1].velocity;
+  if (shiftedVelocity.x !== 0 || shiftedVelocity.y !== 0) throw new Error("resizeWorld does not zero velocity on both shifted axes");
+  if (!world.grab || world.grab.point.x < 0 || world.grab.point.x > 480 || world.grab.point.y < 0 || world.grab.point.y > 270) {
+    throw new Error("resizeWorld leaves the grab point outside the new bounds");
+  }
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
     if (outline.center.x - outline.radius < -0.001 || outline.center.x + outline.radius > 480.001) {
@@ -283,8 +296,9 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 // Keyboard activation applies the selected tool at a world point through a recorded event.
 {
   const world = createWorld(SEED, 960, 540);
+  const handlers = {};
   const canvas = {
-    addEventListener() {},
+    addEventListener(type, handler) { (handlers[type] ??= []).push(handler); },
     setPointerCapture() {},
     getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
   };
@@ -301,6 +315,24 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   tools.setTool("erase");
   tools.activate({ x: addedBody.position.x, y: addedBody.position.y });
   if (world.bodies.length !== bodyCount) throw new Error("keyboard erase does not remove the added body");
+  tools.setTool("drag");
+  const grabPoint = { ...world.bodies[0].position };
+  const eventCountBeforeDrag = world.recordedEvents.length;
+  for (const handler of handlers.pointerdown) handler({ pointerId: 7, clientX: grabPoint.x, clientY: grabPoint.y });
+  if (!world.grab) throw new Error("pointerdown with pointer 7 does not start a grab");
+  const grabbedPoint = { ...world.grab.point };
+  for (const handler of handlers.pointermove) handler({ pointerId: 9, clientX: grabPoint.x + 120, clientY: grabPoint.y + 80 });
+  if (world.grab.point.x !== grabbedPoint.x || world.grab.point.y !== grabbedPoint.y) {
+    throw new Error("pointermove from another pointer steers the drag");
+  }
+  for (const handler of handlers.pointerup) handler({ pointerId: 9 });
+  if (!world.grab) throw new Error("pointerup from another pointer releases the drag");
+  tools.cancelDrag();
+  for (const handler of handlers.pointermove) handler({ pointerId: 7, clientX: grabPoint.x + 120, clientY: grabPoint.y + 80 });
+  for (const handler of handlers.pointerup) handler({ pointerId: 7 });
+  if (world.recordedEvents.length !== eventCountBeforeDrag + 1) {
+    throw new Error("cancelDrag records an event or a later pointer records an event");
+  }
 }
 
 console.log("ok");
