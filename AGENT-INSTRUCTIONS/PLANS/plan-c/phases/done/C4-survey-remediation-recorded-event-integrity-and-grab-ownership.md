@@ -1,0 +1,13 @@
+## Phase C4 - Survey remediation: recorded-event integrity and grab ownership (done)
+
+**Status:** done.
+
+**Frozen contracts later phases depend on:**
+- `js/events.js` `recordEvent(world, event)` stamps the event with `world.tick`, calls `applyEvent`, and appends to `world.recordedEvents` only after apply succeeds. A throwing event propagates unchanged and is never recorded. Applied events are recorded once with the same stamped object.
+- `world.grab` remains null or `{ target, point }`, written only by the `grab`, `move` and `release` cases. The step and pull path are unchanged.
+- `createPointerTools(canvas, getWorld, screenToWorldPoint)` owns a grab by the grabbed target object and one `pointerId`. It ignores `pointerdown` when `isPrimary === false` or `button !== 0` for every tool. The drag tool records no grab when `world.grab` is set or the controller already holds one. `pointermove`, `pointerup` and `pointercancel` act only for the held pointer. A move or release records nothing when the world changed, the grab is null, or the grab target is not the held target. `setTool` leaving drag releases only under the same ownership check.
+- `createKeyboardTools(getWorld)` owns a grab by the held target object. Arrows drop stale held state and record no move when the world changed, the grab is null, or the grab target differs. `KeyG` keydown holds a still-valid grab, drops stale held state and falls through to a fresh grab, and records no grab while `world.grab` is set by another controller. `handleKeyUp` checks `KeyG` before modifiers and releases regardless of held modifiers, recording `release` only when the current world still holds the grabbed target.
+- `js/app.js` zoom listeners pass the imported `ZOOM_FACTOR` from `js/interaction.js` and `1 / ZOOM_FACTOR`.
+- `js/render.js` exports `GRAB_MARK_COLOR` = `"#ff2ea6"`, pairwise distinct in `check.mjs` from kind, trail, shape and material colors and the page background. `drawWorld` clears `ctx.canvas.width` by `ctx.canvas.height` under the identity transform.
+- `check.mjs` proves throwing events stay unrecorded, a right press and a second pointer record nothing during a drag, the owning pointer moves and releases, a keyboard grab during a pointer drag records no second grab, an erase through the other controller leaves no move recorded and nothing throws, and a modifier-held `KeyG` keyup records exactly one release. Zero new test functions.
+- `docs/interaction.md` states the zoom scale clamp (0.25 to 4) and that the keyboard cursor appears on the first handled arrow or tool key, starting at the world centre at that press.
