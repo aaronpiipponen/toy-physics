@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, makeSoftBodyLoop, makeRope, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -133,32 +133,15 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
-function collideBodies(world) {
-  for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
-      body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
-      body.velocity.x = -Math.abs(body.velocity.x);
-    }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
-    }
-  }
-}
-
 /** Advance the world by exactly one fixed tick. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
-    collideBodies(world);
   }
   world.tick += 1;
 }

@@ -2,7 +2,8 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, gravityForKind, dampingForKind } from "./js/world.js";
 import { makeClothPatch } from "./js/cloth.js";
-import { bodyOutline } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle, makePolygon, MATERIALS } from "./js/bodies.js";
+import { buildSpatialHash, candidatePairs } from "./js/collision.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
@@ -112,4 +113,76 @@ for (let index = 0; index < clothPatch.length; index += 1) {
     throw new Error("zero gravity override did not stop the cloth particle from falling");
   }
 }
+
+function emptyWorld() {
+  const world = createWorld(SEED, 960, 540);
+  world.particles = [];
+  world.constraints = [];
+  world.bodies = [];
+  return world;
+}
+
+const dropped = emptyWorld();
+const droppedBody = makeFallingCircle(dropped, { x: 480, y: 100 }, 20);
+for (let tick = 0; tick < 600; tick += 1) stepWorld(dropped);
+if (Math.abs(droppedBody.position.y - (540 - 20)) > 0.5 || !droppedBody.sleeping) {
+  throw new Error("dropped body did not settle on the floor");
+}
+if (Math.hypot(droppedBody.velocity.x, droppedBody.velocity.y) > 1e-6) {
+  throw new Error("settled dropped body kept its velocity");
+}
+
+const stacked = emptyWorld();
+const halfExtent = 22 * Math.cos(Math.PI / 4);
+const stackBodies = [];
+for (let index = 0; index < 5; index += 1) {
+  stackBodies.push(makePolygon(stacked, { x: 480, y: 540 - halfExtent - index * (halfExtent * 2) }, 22, 4));
+}
+const stackStart = stackBodies.map((body) => ({ ...body.position }));
+for (let tick = 0; tick < 1200; tick += 1) stepWorld(stacked);
+for (let index = 0; index < stackBodies.length; index += 1) {
+  const body = stackBodies[index];
+  if (!body.sleeping) throw new Error(`stack body ${index} did not sleep`);
+  if (Math.abs(body.position.y - stackStart[index].y) > 1 || Math.abs(body.position.x - stackStart[index].x) > 3) {
+    throw new Error(`stack body ${index} did not hold its resting position`);
+  }
+  if (Math.abs(body.angle) > 0.05) throw new Error(`stack body ${index} tipped`);
+}
+
+const heldWorld = emptyWorld();
+const heldBody = makeFallingCircle(heldWorld, { x: 300, y: 500 }, 20);
+const blocker = makeFallingCircle(heldWorld, { x: 400, y: 500 }, 20);
+const heldStart = heldBody.position.x;
+heldWorld.grab = { target: heldBody, point: { x: 500, y: 500 } };
+for (let tick = 0; tick < 300; tick += 1) {
+  stepWorld(heldWorld);
+  const gap = Math.hypot(heldBody.position.x - blocker.position.x, heldBody.position.y - blocker.position.y);
+  if (gap < 40 - 0.05) throw new Error(`held body overlapped the body it was pulled into: ${gap}`);
+}
+if (!(heldBody.position.x > heldStart + 100)) throw new Error("held body was not pulled past the blocker");
+
+function pairCountFor(count, seed) {
+  const spread = createRng(seed);
+  const columns = Math.ceil(Math.sqrt(count * 2));
+  const spacing = 24;
+  const bodies = [];
+  for (let index = 0; index < count; index += 1) {
+    bodies.push({
+      id: index,
+      kind: "circle",
+      radius: 8,
+      position: {
+        x: (index % columns) * spacing + spread.next() * 4,
+        y: Math.floor(index / columns) * spacing + spread.next() * 4,
+      },
+    });
+  }
+  return candidatePairs(buildSpatialHash(bodies, 64)).length;
+}
+const pairsSmall = pairCountFor(200, 42);
+const pairsLarge = pairCountFor(800, 42);
+if (!(pairsLarge > pairsSmall && pairsLarge < pairsSmall * 8)) {
+  throw new Error(`spatial hash candidate pairs did not grow linearly: ${pairsSmall} to ${pairsLarge}`);
+}
+if (Object.keys(MATERIALS).length < 2) throw new Error("material table is too small");
 console.log("ok");
