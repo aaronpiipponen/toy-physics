@@ -68,8 +68,8 @@ const pinnedRopeParticles = ropeParticles.filter((particle) => particle.pinned);
 if (pinnedRopeParticles.length !== 1) {
   throw new Error(`pinned rope particle count ${pinnedRopeParticles.length} differs from expected count 1`);
 }
-if (first.constraints.length !== 188) {
-  throw new Error(`opening constraint count ${first.constraints.length} differs from expected count 188`);
+if (first.constraints.length !== 193) {
+  throw new Error(`opening constraint count ${first.constraints.length} differs from expected count 193`);
 }
 if (first.particles.length !== 118) {
   throw new Error(`opening particle count ${first.particles.length} differs from expected count 118`);
@@ -190,6 +190,66 @@ for (let index = 0; index < overridden.particles.length; index += 1) {
   stepWorld(pinWorld);
   if (pinParticleTarget.position.y === pinY) {
     throw new Error(`unpinned particle position.y equals the recorded value ${pinY}`);
+  }
+}
+{
+  const ropeSwingWorld = createWorld(SEED, 960, 540);
+  const ropeSwingParticles = ropeSwingWorld.particles.filter((particle) => particle.kind === "rope");
+  const ropeSwingPinned = ropeSwingParticles.find((particle) => particle.pinned);
+  const ropeSwingPinnedX = ropeSwingPinned.position.x;
+  const ropeSwingPinnedY = ropeSwingPinned.position.y;
+  const ropeSwingFree = ropeSwingParticles[ropeSwingParticles.length - 1];
+  let ropeSwingMinX = ropeSwingFree.position.x;
+  let ropeSwingMaxX = ropeSwingFree.position.x;
+  for (let tick = 0; tick < 1200; tick += 1) {
+    stepWorld(ropeSwingWorld);
+    if (ropeSwingWorld.tick > 600) {
+      ropeSwingMinX = Math.min(ropeSwingMinX, ropeSwingFree.position.x);
+      ropeSwingMaxX = Math.max(ropeSwingMaxX, ropeSwingFree.position.x);
+    }
+  }
+  const ropeSwingRange = ropeSwingMaxX - ropeSwingMinX;
+  if (!(ropeSwingRange > 20)) {
+    throw new Error(`rope free end x range ${ropeSwingRange} over ticks 600 to 1200 does not pass 20 pixels`);
+  }
+  if (ropeSwingPinned.position.x !== ropeSwingPinnedX || ropeSwingPinned.position.y !== ropeSwingPinnedY) {
+    throw new Error(`pinned rope particle moved from ${ropeSwingPinnedX}, ${ropeSwingPinnedY} to ${ropeSwingPinned.position.x}, ${ropeSwingPinned.position.y}`);
+  }
+  for (let index = 0; index + 1 < ropeSwingParticles.length; index += 1) {
+    const a = ropeSwingParticles[index];
+    const b = ropeSwingParticles[index + 1];
+    const present = ropeSwingWorld.constraints.some(
+      (constraint) => (constraint.a === a && constraint.b === b) || (constraint.a === b && constraint.b === a),
+    );
+    if (!present) throw new Error(`rope constraint between particles ${index} and ${index + 1} is missing at tick ${ropeSwingWorld.tick}`);
+  }
+}
+{
+  const softShapeWorld = createWorld(SEED, 960, 540);
+  const softShapeParticles = softShapeWorld.particles.filter((particle) => particle.kind === "soft");
+  for (let tick = 0; tick < 1200; tick += 1) stepWorld(softShapeWorld);
+  let softMinY = Infinity;
+  let softMaxY = -Infinity;
+  for (const particle of softShapeParticles) {
+    softMinY = Math.min(softMinY, particle.position.y);
+    softMaxY = Math.max(softMaxY, particle.position.y);
+  }
+  const softHeight = softMaxY - softMinY;
+  if (!(softHeight > 60)) {
+    throw new Error(`soft loop height ${softHeight} pixels at tick 1200 does not pass 60 pixels`);
+  }
+  let softAreaSum = 0;
+  for (let index = 0; index < softShapeParticles.length; index += 1) {
+    const a = softShapeParticles[index];
+    const b = softShapeParticles[(index + 1) % softShapeParticles.length];
+    softAreaSum += a.position.x * b.position.y - b.position.x * a.position.y;
+  }
+  const softArea = Math.abs(softAreaSum) / 2;
+  if (!(softArea > 3000)) {
+    throw new Error(`soft loop polygon area ${softArea} pixels at tick 1200 does not pass 3000 pixels`);
+  }
+  if (!(softMinY < 500)) {
+    throw new Error(`soft loop minimum y ${softMinY} pixels at tick 1200 does not stay below 500 pixels`);
   }
 }
 console.log("ok");

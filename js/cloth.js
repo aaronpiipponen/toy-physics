@@ -50,6 +50,13 @@ export function makeSoftBody(world, center, radius, segments) {
     const b = particles[(index + 1) % segments];
     world.constraints.push({ a, b, rest: distance(a.position, b.position) });
   }
+  if (segments % 2 === 0) {
+    for (let index = 0; index < segments / 2; index += 1) {
+      const a = particles[index];
+      const b = particles[index + segments / 2];
+      world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+    }
+  }
   return particles;
 }
 

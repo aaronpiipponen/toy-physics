@@ -20,7 +20,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, windX: 120, stretchLimit: 2 },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: { rope: { damping: 0.999 } }, windX: 120, stretchLimit: 2 },
     particles: [],
     constraints: [],
     bodies: [],

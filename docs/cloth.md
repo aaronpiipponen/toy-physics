@@ -28,7 +28,7 @@ World settings carry the values in the table below.
 | `windX` | 120 pixels per second squared | Horizontal acceleration for particles |
 | `stretchLimit` | 2 | Unitless tearing ratio applied to each rest length |
 
-The `kinds` setting maps a particle kind to optional `gravityY` and `damping` overrides. Integration reads the override for the particle kind when present and reads the world value otherwise. The `kinds` setting is an empty object by default, so integration reads the world gravity and damping values until an override entry is present for a kind.
+The `kinds` setting maps a particle kind to optional `gravityY` and `damping` overrides. Integration reads the override for the particle kind when present and reads the world value otherwise. The `kinds` setting carries a `rope` entry with `damping` 0.999 by default, so rope particles carry more of their verlet velocity between substeps than the world damping of 0.99 gives.
 
 ## Cloth patches
 
@@ -36,7 +36,7 @@ The `kinds` setting maps a particle kind to optional `gravityY` and `damping` ov
 
 ## Soft bodies
 
-`makeSoftBody` places particles evenly on a circle. Perimeter constraints join consecutive particles, and a closing constraint joins the last particle to the first particle. The rest length of each perimeter constraint comes from the placed positions.
+`makeSoftBody` places particles evenly on a circle. Perimeter constraints join consecutive particles, and a closing constraint joins the last particle to the first particle. The rest length of each perimeter constraint comes from the placed positions. For an even segment count, diametral constraints join each particle to the particle opposite it across the circle, with rest length from the placed positions, in addition to the perimeter and closing constraints.
 
 ## Ropes
 
