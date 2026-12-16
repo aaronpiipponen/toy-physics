@@ -1,0 +1,8 @@
+## Phase B5 - User-test remediation: phone layout and opening drop (done)
+
+**Frozen contract:**
+
+- `createOpeningState(world)` in `js/world.js` clamps every opening x placement to `world.width`: the cloth origin x is `Math.min(120, Math.max(0, world.width - 9 * 28))`, and the three circle x positions are `Math.min(200, Math.max(18, world.width - 18))`, `Math.min(320, Math.max(14, world.width - 14))` and `Math.min(420, Math.max(22, world.width - 22))`. Y placements, radii, densities, materials and the cloth patch shape (10 columns, 6 rows, spacing 28) hold their prior values, and width 960 and 540 placements equal the literals the clamp replaces.
+- At a 390 by 844 world every opening body outline and every cloth particle starts inside the world at tick 0, and every body falls below its tick 0 y position within 30 ticks while reaching no floor. `check.mjs` asserts both facts in a phone-world block beside the opening replay block, with zero added test functions.
+- The page frame loop, the 34 millisecond timer fallback, `stepWorld` order and all solver behaviour hold their prior values. `style.css` holds its wrapped `.hud` row unchanged, with no overflow clipping rule and no font size change, and the phone viewport shows no horizontal scroll with every HUD child inside 390px and no sibling overlap.
+- Verified at `07192b1`: `node check.mjs` prints `ok` including the phone-world block, `node --check` passes on every `js/` file, `python3 -m py_compile serve.py` and `git diff --check` pass, and the browser load passes at desktop 1280 by 720 and phone 390 by 844 with zero console errors, early-frame captures at tick 22 and tick 13 showing the circles in the air, and Pause, Reset and Play working at phone width.
