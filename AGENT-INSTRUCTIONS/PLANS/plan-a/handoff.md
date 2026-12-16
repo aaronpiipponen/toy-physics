@@ -2,7 +2,7 @@
 
 ## Next action
 
-REVIEW AND ADVANCE A5 via a fresh phase advancer. When A5 accepted, UT row flips done; then stop at REL milestone. Never start release.
+REL milestone reached: all implementation phases, SV survey + A4 remediation, and UT + A5 remediation are done. Stop here; the release is a separate session started by the driver. UT server stopped and serve lock released by orchestrator.
 
 ## Current state
 
