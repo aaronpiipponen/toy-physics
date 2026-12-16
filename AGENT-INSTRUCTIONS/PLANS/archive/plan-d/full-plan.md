@@ -27,7 +27,7 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | done | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | D5 | User-test remediation | done | standard | D3 | `phases/done/D5-user-test-remediation.md` | user-test problems P1–P4 fixed: Rope Drop ropes move when played, Stack Corner builds a recognisable stack, re-choosing the selected preset rebuilds it, loading a slot makes the Preset menu (and Reset) follow the loaded scene | gates green, browser load proves each story |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
