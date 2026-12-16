@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C4 (receipt `8167f59..d918dba`, all gates pass incl. browser desktop+phone, review pass 1 clean). After C4 advances: mark SV done, then UT milestone (`user-story-writer`, then stop for the user's `/user-test`).
+UT milestone: `user-story-writer` running to write the suite under `user-stories/`; when it completes, report the suite ready and stop for the user's `/user-test` run. On the approved merged report, add remediation phases for approved non-interactive problems; REL is a separate later session, never started by this orchestrator.
 
 ## Current state
 
