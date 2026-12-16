@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for D2 with the implementer's receipt. On advancement, acceptance-check D3's detailing before its implementer.
+Start D3 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode; then run the closing survey (SV).
 
 ## Current state
 
