@@ -2,7 +2,7 @@
 
 ## Next action
 
-A fresh phase-advancer reviews and advances E4. When it returns, run the acceptance check on the next active phase before starting its implementer.
+E5 implementer is running. When it returns a finished receipt, spawn a fresh phase-advancer in REVIEW AND ADVANCE mode for E5.
 
 ## Current state
 
