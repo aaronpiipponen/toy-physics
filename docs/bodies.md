@@ -48,7 +48,7 @@ Resizing sets the world width and height and then clamps every body by the exten
 
 The clamp shifts `body.position` so the extents sit inside the resized world. When a body is wider or taller than the resized world on an axis, the midpoint of the extents on that axis sits at the midpoint of the world on that axis. A velocity component is zeroed when a clamp pushes the body against that wall.
 
-A resize shift is positional only and wakes no sleeping body. The wall and floor clamps in the body step shift position only as well.
+A resize shift is positional only and wakes no sleeping body. The wall and floor clamps in the body step wake no sleeping body either.
 
 Erasing a body removes the body. Erase removes every constraint that references an erased particle and clears a grab on the erased item. Beside the removal, erase calls `wakeBody` on every remaining body. `wakeBody` clears the sleeping state and the rest timer.
 
