@@ -17,11 +17,14 @@
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
+  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
   <section class="panel-group" data-group="controls" aria-label="Simulation controls">
     <h2 class="panel-group-label">Simulation</h2>
-    <button id="pause-button" type="button">Pause</button>
+    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
     <button id="reset-button" type="button">Reset</button>
   </section>
+  <section class="panel-group" data-group="scenarios" aria-label="Scenarios"></section>
+  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>

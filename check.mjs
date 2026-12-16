@@ -1,10 +1,12 @@
-// Headless deterministic check for the opening world state.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the clock and the accessible names.
+// The clock and accessible-name blocks are independent of the opening-state blocks.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./js/world.js";
 import { MAX_CATCHUP_TICKS, advanceClock, recordStepMs } from "./js/clock.js";
 import "./js/cloth.js";
-import "./js/bodies.js";
+import { bodyOutline } from "./js/bodies.js";
+import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
   return {
@@ -15,6 +17,9 @@ function snapshot(world) {
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
+const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
+if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
+if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
@@ -103,4 +108,31 @@ for (const match of html.matchAll(/<(button|select|input)\b([^>]*)>/g)) {
 if (controlCount === 0) {
   throw new Error("accessible name check found no control");
 }
+const outline = bodyOutline(first.bodies[0]);
+if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
+const grabbed = createWorld(SEED, 960, 540);
+const body = grabbed.bodies[0];
+const point = { x: body.position.x + 200, y: body.position.y };
+body.sleeping = true;
+grabbed.grab = { target: body, point };
+const constraintCount = grabbed.constraints.length;
+stepWorld(grabbed);
+if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
+if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
+const pinned = createWorld(SEED, 960, 540);
+const loose = pinned.particles.find((particle) => !particle.pinned);
+recordEvent(pinned, { type: "pin", targetId: loose.id });
+if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents[0].tick !== 0) {
+  throw new Error("pin event did not apply by id or was not recorded at its tick");
+}
+applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
+if (loose.pinned) throw new Error("unpin event did not apply by id");
+let unknownThrew = false;
+try {
+  applyEvent(pinned, { tick: 0, type: "unknown" });
+} catch (error) {
+  unknownThrew = error.message.startsWith("unknown event type");
+}
+if (!unknownThrew) throw new Error("an unknown event type did not throw");
 console.log("ok");

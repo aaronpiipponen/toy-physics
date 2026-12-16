@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
+import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -12,7 +12,19 @@ export const SUBSTEPS = 2;
 /** Return the fixed seed of the opening scene. */
 export const SEED = 1234;
 
-/** Create a world and populate it with the seeded opening scene. */
+/** Return the share of the remaining gap a grab closes in one substep, from 0 to 1. */
+export const GRAB_EASE = 0.25;
+
+/** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
+export const GRAB_PULL_RATE = 12;
+
+/**
+ * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
+ * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
+ * is the grabbed particle or body object; it is transient input state, never part of a saved
+ * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
+ * as `js/events.js` describes.
+ */
 export function createWorld(seed, width, height) {
   const world = {
     seed,
@@ -20,6 +32,9 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
+    nextId: 0,
+    grab: null,
+    recordedEvents: [],
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],
@@ -50,6 +65,28 @@ function integrateParticles(world, dt) {
     particle.position.x += vx;
     particle.position.y += vy + gravityStep;
   }
+}
+
+/**
+ * Pull the grabbed target toward the grab point for one substep. A particle moves part of the way
+ * with no velocity left over. A body is woken and its velocity eases toward the point; its position
+ * is never set, so it stays a live body.
+ */
+function pullGrab(world) {
+  if (world.grab === null) return;
+  const { target, point } = world.grab;
+  if ("velocity" in target) {
+    wakeBody(target);
+    const wantX = (point.x - target.position.x) * GRAB_PULL_RATE;
+    const wantY = (point.y - target.position.y) * GRAB_PULL_RATE;
+    target.velocity.x += (wantX - target.velocity.x) * GRAB_EASE;
+    target.velocity.y += (wantY - target.velocity.y) * GRAB_EASE;
+    return;
+  }
+  target.position.x += (point.x - target.position.x) * GRAB_EASE;
+  target.position.y += (point.y - target.position.y) * GRAB_EASE;
+  target.previous.x = target.position.x;
+  target.previous.y = target.position.y;
 }
 
 /** Clamp particles inside the world walls and floor. */
@@ -91,6 +128,7 @@ export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
+    pullGrab(world);
     stepFallingBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);

@@ -1,14 +1,14 @@
 // Cloth patches and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
-/** Append a pinned grid of particles to the world and return its particles. */
+/** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
 export function makeClothPatch(world, origin, columns, rows, spacing) {
   const grid = [];
   for (let row = 0; row < rows; row += 1) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId++, position, previous: { ...position }, pinned: row === 0 };
       world.particles.push(particle);
       grid[row].push(particle);
     }
@@ -28,6 +28,16 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     }
   }
   return grid.flat();
+}
+
+/** Pin a particle in place so the step stops integrating it. The world is the seam runtime tools pass. */
+export function pinParticle(world, particle) {
+  particle.pinned = true;
+}
+
+/** Unpin a particle so the step integrates it again. The world is the seam runtime tools pass. */
+export function unpinParticle(world, particle) {
+  particle.pinned = false;
 }
 
 /** Satisfy every distance constraint in the world the given number of times. */
