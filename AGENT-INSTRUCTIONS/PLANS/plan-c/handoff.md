@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C3 REVIEW AND ADVANCE verdict. Afterwards the closing survey (SV) stage begins; load the cleanup skill then.
+Run the closing survey (SV active): parallel area scouts, then one cross-check scout, then write the dated survey note under findings/. Then present survey results for user acceptance (autonomous driver approval covers it); remediation phases if findings need them, then UT.
 
 ## Current state
 

@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start B5's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode. When B5 is done, mark UT done and stop — REL is a separate session, never run it here. Release the serve lock and stop the leftover server (PID 5114, started for the user test) when B5's browser gate has its own server or at UT completion.
+B5 REVIEW AND ADVANCE advancer is running. When B5 is done, mark UT done, stop the leftover UT server (PID 5114) and release the `toy-physics-serve` lock if still held, then stop — REL is a separate session, never run it here.
 
 ## Current state
 
