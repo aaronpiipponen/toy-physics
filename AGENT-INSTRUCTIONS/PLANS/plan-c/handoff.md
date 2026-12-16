@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r4 implementer receipt, then REVIEW AND ADVANCE. C2 follows, re-detailed fresh after C2r4 against the shared outline/erase contracts.
+Await C2r4 REVIEW AND ADVANCE verdict and the fresh C2 detail it produces; acceptance-check C2 before its implementer.
 
 ## Current state
 
