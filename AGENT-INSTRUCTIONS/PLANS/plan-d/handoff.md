@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start D3 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode; then run the closing survey (SV).
+Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for D3 with the implementer's receipt. On advancement, run the closing survey (SV) per the `cleanup` skill.
 
 ## Current state
 
