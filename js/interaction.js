@@ -4,7 +4,7 @@ import { bodyOutline } from "./bodies.js";
 import { recordEvent } from "./events.js";
 import { distance } from "./vec2.js";
 
-/** Return the greatest distance in pixels from a pointer to a particle that still grabs it. */
+/** Return the greatest distance in world units from a pointer to a particle that still grabs or erases it. */
 export const GRAB_RADIUS = 24;
 
 /** Return the smallest zoom factor a camera holds. */
@@ -50,7 +50,7 @@ function outlineCenter(outline) {
 
 /**
  * Return the nearest grabbable target for a point in world coordinates. The nearest unpinned
- * particle within GRAB_RADIUS pixels wins. Otherwise the nearest body whose outline contains
+ * particle within GRAB_RADIUS world units wins. Otherwise the nearest body whose outline contains
  * the point wins, with distance measured to the outline centre. Returns null when neither matches.
  */
 export function nearestGrabbable(world, point) {
@@ -81,7 +81,7 @@ export function nearestGrabbable(world, point) {
 
 /**
  * Return the nearest erasable target for a point in world coordinates. The nearest particle of
- * any pinned state within GRAB_RADIUS pixels wins. Otherwise the nearest body whose outline
+ * any pinned state within GRAB_RADIUS world units wins. Otherwise the nearest body whose outline
  * contains the point wins, with distance measured to the outline centre. Returns null when
  * neither matches.
  */
