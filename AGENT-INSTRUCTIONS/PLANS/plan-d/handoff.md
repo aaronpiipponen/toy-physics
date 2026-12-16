@@ -2,7 +2,7 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D5 on receipt ea02ba3..297e419. Then mark UT done and report ready, stop. Never start release.
+Plan complete through UT: D5 done, UT marked done. Next is REL only, run by the driver as a separate release session — orchestrator never starts it. Report ready and stop.
 
 ## Current state
 
