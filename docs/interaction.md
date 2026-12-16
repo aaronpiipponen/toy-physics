@@ -11,7 +11,7 @@ Select a tool, then act on the canvas with a pointer or a touch.
 - **Add cloth** adds a cloth patch at the point.
 - **Erase** removes the nearest particle or body at the point, together with its constraints.
 
-The selected tool carries a pressed state in the panel.
+The selected tool carries a pressed state in the panel. A pressed button has a filled accent background, and an unpressed button has the default background.
 
 ## Camera
 
@@ -22,11 +22,11 @@ Camera changes move the view only. The world and its contents stay in place.
 
 ## View toggles
 
-- **Trails** shows a path through the recent positions of every body and particle. A path holds at most the 24 most recent positions of the item. Select the toggle again to hide the paths.
+- **Trails** shows a path through the recent positions of every body and particle. A path holds at most the 48 most recent positions of the item. Trails stroke in the accent color at width 2. Select the toggle again to hide the paths.
 - **Collision shapes** strokes the outline of every body beyond its fill. Select the toggle again to hide the strokes.
 - **Stats** hides the four counters in the panel. Select the toggle again to show the counters with current values. The simulation keeps advancing while the counters are hidden.
 
-Each toggle carries a pressed state while its view is on.
+Each toggle carries a pressed state while its view is on. A pressed toggle has a filled accent background.
 
 ## Pause, step and reset
 
@@ -35,7 +35,7 @@ Each toggle carries a pressed state while its view is on.
 
 The keyboard runs the same controls.
 
-- **Space** toggles pause through the **Pause** and **Play** button state unless focus is on a button or a form field, where Space activates the focused control instead. The keyboard shortcuts do not act while typing in a text field.
+- **Space** toggles pause through the **Pause** and **Play** button state, even when a button has focus. The keyboard shortcuts do not act while typing in a form field.
 - **Period** advances the world by one tick while paused.
 - **R** resets the world through **Reset**.
 

@@ -75,7 +75,9 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   recordEvent(world, { type: "grab", targetId: body.id, point });
   const moveTick = world.tick;
   recordEvent(world, { type: "move", point });
-  for (let tick = 0; tick < 60; tick += 1) stepWorld(world);
+  for (let tick = 0; tick < 10; tick += 1) stepWorld(world);
+  if (!(distance(body.position, point) < grabDistance * 0.5)) throw new Error("grabbed body does not close half the gap within 10 ticks");
+  for (let tick = 0; tick < 50; tick += 1) stepWorld(world);
   if (!(distance(body.position, point) < grabDistance)) throw new Error("grabbed body does not move toward the point");
   if (body.position.x === point.x && body.position.y === point.y) throw new Error("grabbed body lands on the point");
   if (!world.grab) throw new Error("grab is missing after move");
@@ -262,7 +264,7 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   }
 }
 
-// Trail recording holds at most 24 recent points per item and drops erased ids.
+// Trail recording holds at most 48 recent points per item and drops erased ids.
 {
   const world = createWorld(SEED, 960, 540);
   const trails = createTrails();
@@ -274,7 +276,7 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   const itemCount = world.particles.length + world.bodies.length;
   if (trails.byId.size !== itemCount) throw new Error("trail store does not hold one entry per particle and body");
   for (const points of trails.byId.values()) {
-    if (points.length > 24) throw new Error("trail entry holds more than 24 points");
+    if (points.length > 48) throw new Error("trail entry holds more than 48 points");
   }
   const body = world.bodies[0];
   const newest = trails.byId.get(body.id).at(-1);
@@ -286,7 +288,7 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     recordTrails(trails, world);
   }
   for (const points of trails.byId.values()) {
-    if (points.length > 24) throw new Error("trail entry passes 24 points after further recording");
+    if (points.length > 48) throw new Error("trail entry passes 48 points after further recording");
   }
   recordEvent(world, { type: "erase", targetId: body.id });
   recordTrails(trails, world);

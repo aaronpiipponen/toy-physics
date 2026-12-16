@@ -9,7 +9,7 @@ export function createTrails() {
   return { byId: new Map() };
 }
 
-/** Append a copy of every particle and body position to the trail store, retaining at most 24 points per id. */
+/** Append a copy of every particle and body position to the trail store, retaining at most 48 points per id. */
 export function recordTrails(trails, world) {
   const live = new Set();
   for (const item of [...world.particles, ...world.bodies]) {
@@ -20,7 +20,7 @@ export function recordTrails(trails, world) {
       trails.byId.set(item.id, points);
     }
     points.push({ x: item.position.x, y: item.position.y });
-    while (points.length > 24) points.shift();
+    while (points.length > 48) points.shift();
   }
   for (const id of [...trails.byId.keys()]) {
     if (!live.has(id)) trails.byId.delete(id);
@@ -47,8 +47,8 @@ export function drawWorld(ctx, world, width, height, camera, view) {
   }
   ctx.stroke();
   if (view.trailsOn) {
-    ctx.strokeStyle = KIND_COLORS.constraint;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#a98ae0";
+    ctx.lineWidth = 2;
     for (const points of view.trails.byId.values()) {
       if (points.length < 2) continue;
       ctx.beginPath();

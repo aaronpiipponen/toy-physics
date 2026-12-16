@@ -99,8 +99,8 @@ function pullGrab(world) {
     target.position.y += (point.y - target.position.y) * 0.25;
     target.previous = { x: target.position.x, y: target.position.y };
   } else {
-    target.velocity.x = (point.x - target.position.x) * 4;
-    target.velocity.y = (point.y - target.position.y) * 4;
+    target.velocity.x = (point.x - target.position.x) * 12;
+    target.velocity.y = (point.y - target.position.y) * 12;
   }
 }
 

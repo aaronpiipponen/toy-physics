@@ -62,7 +62,7 @@ export function mountApp(document, hooks) {
     const typing = target && ((typeof target.closest === "function" && target.closest("input, textarea, select")) || target.isContentEditable);
     if (typing) return;
     const onButton = target && typeof target.closest === "function" && target.closest("button");
-    if (onButton && (event.code === "Space" || event.code === "Enter")) return;
+    if (onButton && event.code === "Enter") return;
     switch (event.code) {
       case "Space":
         event.preventDefault();
@@ -99,6 +99,14 @@ export function mountApp(document, hooks) {
       default:
         break;
     }
+  });
+  // A focused button generates its click from the Space keyup, so canceling that keyup cancels the click.
+  document.addEventListener("keyup", (event) => {
+    if (event.code !== "Space") return;
+    const target = event.target;
+    const typing = target && ((typeof target.closest === "function" && target.closest("input, textarea, select")) || target.isContentEditable);
+    if (typing) return;
+    if (target && typeof target.closest === "function" && target.closest("button")) event.preventDefault();
   });
   return function update(world) {
     tick.textContent = String(world.tick);
