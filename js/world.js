@@ -22,7 +22,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 300, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],
     bodies: [],

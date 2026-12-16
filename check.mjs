@@ -49,6 +49,18 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+const fallWorld = createWorld(SEED, 960, 540);
+const fallStarts = fallWorld.bodies.map((body) => body.position.y);
+for (let tick = 0; tick < 240; tick += 1) stepWorld(fallWorld);
+for (let index = 0; index < fallWorld.bodies.length; index += 1) {
+  const body = fallWorld.bodies[index];
+  if (!(body.position.y > fallStarts[index] + 20)) {
+    throw new Error(`opening circle ${index} has moved 20 units or fewer from its start at tick 240`);
+  }
+  if (!(body.position.y + body.radius < fallWorld.height)) {
+    throw new Error(`opening circle ${index} has reached the floor at tick 240`);
+  }
+}
 const makerWorld = createWorld(SEED, 960, 540);
 const makerBody = makeFallingCircle(makerWorld, { x: 100, y: 100 }, 20, 2);
 const expectedMass = 2 * Math.PI * 400;
