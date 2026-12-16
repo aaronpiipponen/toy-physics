@@ -18,7 +18,7 @@
 | SV | Closing survey | done | - | - | `findings/survey-2026-12-16.md` | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | D5 | User-test remediation: preset visibility, paused state on load/switch, replay-after-import story | done | standard | D4 | `phases/done/D5-user-test-remediation-preset-visibility-and-paused-state.md` | Stack Corner and Stress visibly fill the scene as built, Load restores the expected paused state, switching preset from a paused scene runs the new scene, and the replay-after-import story is checkable | gates green, browser load at desktop and phone widths |
 | UT | User test | done | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
