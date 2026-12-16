@@ -4,8 +4,31 @@ import { bodyOutline } from "./bodies.js";
 /** Distinct colors for pinned particles, free particles and constraints. */
 export const KIND_COLORS = { pinnedParticle: "#ffd166", freeParticle: "#6ee7a0", constraint: "#a3a4b8" };
 
-/** Draw the floor, constraints, particles and bodies under the camera transform, and mark the grabbed target. */
-export function drawWorld(ctx, world, width, height, camera) {
+/** Create an empty trail store keyed by particle and body id. */
+export function createTrails() {
+  return { byId: new Map() };
+}
+
+/** Append a copy of every particle and body position to the trail store, retaining at most 24 points per id. */
+export function recordTrails(trails, world) {
+  const live = new Set();
+  for (const item of [...world.particles, ...world.bodies]) {
+    live.add(item.id);
+    let points = trails.byId.get(item.id);
+    if (!points) {
+      points = [];
+      trails.byId.set(item.id, points);
+    }
+    points.push({ x: item.position.x, y: item.position.y });
+    while (points.length > 24) points.shift();
+  }
+  for (const id of [...trails.byId.keys()]) {
+    if (!live.has(id)) trails.byId.delete(id);
+  }
+}
+
+/** Draw the floor, constraints, trails, particles and bodies under the camera transform, stroke collision shapes when enabled, and mark the grabbed target. */
+export function drawWorld(ctx, world, width, height, camera, view) {
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   ctx.transform(camera.scale, 0, 0, camera.scale, camera.x, camera.y);
@@ -23,6 +46,19 @@ export function drawWorld(ctx, world, width, height, camera) {
     ctx.lineTo(constraint.b.position.x, constraint.b.position.y);
   }
   ctx.stroke();
+  if (view.trailsOn) {
+    ctx.strokeStyle = KIND_COLORS.constraint;
+    ctx.lineWidth = 1;
+    for (const points of view.trails.byId.values()) {
+      if (points.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let index = 1; index < points.length; index += 1) {
+        ctx.lineTo(points[index].x, points[index].y);
+      }
+      ctx.stroke();
+    }
+  }
   for (const pinned of [true, false]) {
     ctx.fillStyle = pinned ? KIND_COLORS.pinnedParticle : KIND_COLORS.freeParticle;
     for (const particle of world.particles) {
@@ -38,6 +74,13 @@ export function drawWorld(ctx, world, width, height, camera) {
     ctx.beginPath();
     ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
     ctx.fill();
+    if (view.shapesOn) {
+      ctx.strokeStyle = "#ff8a7a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
   if (world.grab) {
     ctx.strokeStyle = "#ff8a7a";

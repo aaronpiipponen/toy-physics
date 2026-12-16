@@ -3,9 +3,9 @@ import { createRng } from "./js/rng.js";
 import { createWorld, resizeWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, makeFallingCircle } from "./js/bodies.js";
-import { createCamera, nearestGrabbable, outlineContains, panCamera, screenToWorld, zoomCamera } from "./js/interaction.js";
+import { createCamera, createPointerTools, nearestGrabbable, outlineContains, panCamera, screenToWorld, zoomCamera } from "./js/interaction.js";
 import { recordEvent } from "./js/events.js";
-import { KIND_COLORS } from "./js/render.js";
+import { KIND_COLORS, createTrails, recordTrails } from "./js/render.js";
 import { distance } from "./js/vec2.js";
 
 function snapshot(world) {
@@ -247,6 +247,60 @@ for (let index = 0; index < a.bodies.length; index += 1) {
       throw new Error("resizeWorld moves a particle inside an unchanged world");
     }
   }
+}
+
+// Trail recording holds at most 24 recent points per item and drops erased ids.
+{
+  const world = createWorld(SEED, 960, 540);
+  const trails = createTrails();
+  recordTrails(trails, world);
+  for (let tick = 0; tick < 10; tick += 1) {
+    stepWorld(world);
+    recordTrails(trails, world);
+  }
+  const itemCount = world.particles.length + world.bodies.length;
+  if (trails.byId.size !== itemCount) throw new Error("trail store does not hold one entry per particle and body");
+  for (const points of trails.byId.values()) {
+    if (points.length > 24) throw new Error("trail entry holds more than 24 points");
+  }
+  const body = world.bodies[0];
+  const newest = trails.byId.get(body.id).at(-1);
+  if (newest.x !== body.position.x || newest.y !== body.position.y) {
+    throw new Error("newest trail point differs from the body position");
+  }
+  for (let tick = 0; tick < 30; tick += 1) {
+    stepWorld(world);
+    recordTrails(trails, world);
+  }
+  for (const points of trails.byId.values()) {
+    if (points.length > 24) throw new Error("trail entry passes 24 points after further recording");
+  }
+  recordEvent(world, { type: "erase", targetId: body.id });
+  recordTrails(trails, world);
+  if (trails.byId.has(body.id)) throw new Error("trail store holds an erased body id");
+}
+
+// Keyboard activation applies the selected tool at a world point through a recorded event.
+{
+  const world = createWorld(SEED, 960, 540);
+  const canvas = {
+    addEventListener() {},
+    setPointerCapture() {},
+    getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
+  };
+  const tools = createPointerTools(canvas, () => world, () => createCamera());
+  const bodyCount = world.bodies.length;
+  tools.setTool("body");
+  tools.activate({ x: 700, y: 200 });
+  if (world.bodies.length !== bodyCount + 1) throw new Error("keyboard activation does not append one body");
+  const event = world.recordedEvents.at(-1);
+  if (event.type !== "addBody" || event.point.x !== 700 || event.point.y !== 200 || event.radius !== 18) {
+    throw new Error("keyboard activation records the wrong addBody event");
+  }
+  const addedBody = world.bodies.at(-1);
+  tools.setTool("erase");
+  tools.activate({ x: addedBody.position.x, y: addedBody.position.y });
+  if (world.bodies.length !== bodyCount) throw new Error("keyboard erase does not remove the added body");
 }
 
 console.log("ok");

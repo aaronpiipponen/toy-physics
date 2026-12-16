@@ -1,8 +1,8 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, resizeWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
-import { drawWorld } from "./render.js";
+import { createTrails, drawWorld, recordTrails } from "./render.js";
 import { mountApp } from "./app.js";
-import { createCamera, createPointerTools, panCamera, zoomCamera } from "./interaction.js";
+import { createCamera, createPointerTools, panCamera, screenToWorld, zoomCamera } from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -22,15 +22,29 @@ sizeCanvas();
 let world = createWorld(SEED, box.width, box.height);
 let paused = false;
 const camera = createCamera();
+const view = { trailsOn: false, shapesOn: false, trails: createTrails() };
 const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = createWorld(SEED, box.width, box.height);
+    view.trails = createTrails();
     const reset = createCamera();
     camera.scale = reset.scale;
     camera.x = reset.x;
     camera.y = reset.y;
+  },
+  onToggleView(name, on) {
+    if (name === "trails") view.trailsOn = on;
+    else if (name === "shapes") view.shapesOn = on;
+  },
+  onStepOnce() {
+    if (!paused) return;
+    stepWorld(world);
+    recordTrails(view.trails, world);
+  },
+  onActivateTool() {
+    pointerTools.activate(screenToWorld(camera, { x: box.width / 2, y: box.height / 2 }));
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -64,6 +78,7 @@ function frame() {
   if (lastTime === null) lastTime = time;
   const elapsed = Math.min(0.25, (time - lastTime) / 1000);
   lastTime = time;
+  let stepped = false;
   if (!paused) {
     accumulator += elapsed;
     let ticks = 0;
@@ -72,11 +87,13 @@ function frame() {
       accumulator -= FIXED_DT;
       ticks += 1;
     }
+    stepped = ticks > 0;
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
+  if (stepped) recordTrails(view.trails, world);
   const pixelRatio = window.devicePixelRatio || 1;
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-  drawWorld(ctx, world, box.width, box.height, camera);
+  drawWorld(ctx, world, box.width, box.height, camera, view);
   update(world);
 }
 

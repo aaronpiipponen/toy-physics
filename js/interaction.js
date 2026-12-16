@@ -116,14 +116,16 @@ export function createPointerTools(canvas, getWorld, getCamera) {
     dragging = false;
     recordEvent(getWorld(), { type: "release" });
   }
-  canvas.addEventListener("pointerdown", (event) => {
-    if (dragging) return;
-    const point = pointerPoint(event);
+  function dispatch(point, pointerId) {
     if (tool === "drag") {
+      if (dragging) {
+        endDrag();
+        return;
+      }
       const target = nearestGrabbable(getWorld(), point);
       if (!target) return;
       dragging = true;
-      canvas.setPointerCapture?.(event.pointerId);
+      if (pointerId !== undefined) canvas.setPointerCapture?.(pointerId);
       recordEvent(getWorld(), { type: "grab", targetId: target.id, point });
     } else if (tool === "body") {
       recordEvent(getWorld(), { type: "addBody", point, radius: 18 });
@@ -134,6 +136,10 @@ export function createPointerTools(canvas, getWorld, getCamera) {
       if (!target) return;
       recordEvent(getWorld(), { type: "erase", targetId: target.id });
     }
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (dragging) return;
+    dispatch(pointerPoint(event), event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
     if (!dragging) return;
@@ -145,6 +151,10 @@ export function createPointerTools(canvas, getWorld, getCamera) {
     setTool(nextTool) {
       tool = nextTool;
       if (tool !== "drag") endDrag();
+    },
+    /** Apply the selected tool at a world point through a recorded event. */
+    activate(point) {
+      dispatch(point, undefined);
     },
   };
 }
