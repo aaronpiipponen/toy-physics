@@ -2,7 +2,7 @@
 
 ## Next action
 
-E6 detailed and acceptance-checked; root cause proven: port 8911 served the sibling plan-d tree (orphaned pid 147903, stopped by the orchestrator 2026-12-16, decision in autonomous-decisions.md). E6 implementer is running. When it returns a finished receipt, spawn REVIEW AND ADVANCE for E6; when E6 is done mark UT done. REL is never started by this session.
+A fresh phase-advancer reviews and advances E6. When E6 is done, mark UT done; the E6 phase text leaves a UT retest to the orchestrator only if the user asks for one. REL is never started by this session.
 
 ## Current state
 

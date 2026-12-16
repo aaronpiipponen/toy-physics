@@ -19,7 +19,7 @@
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| E6 | User-test remediation: counters visible and phone width verifiable | active | standard | UT | `phases/E6-user-test-remediation-counters-visible-and-phone-width-verifiable.md` | the fps and step counters are visible in the header at the configured base_url, and the phone-width layout is verifiable in the tester browser | gates green and the UT stories' failed expectations hold in the browser |
+| E6 | User-test remediation: counters visible and phone width verifiable | done | standard | UT | `phases/done/E6-user-test-remediation-counters-visible-and-phone-width-verifiable.md` | the fps and step counters are visible in the header at the configured base_url, and the phone-width layout is verifiable in the tester browser | gates green and the UT stories' failed expectations hold in the browser |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
