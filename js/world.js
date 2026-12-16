@@ -33,10 +33,10 @@ export function createWorld(seed, width, height) {
 
 /** Populate a world with the seeded opening cloth patch and rigid circles. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  makeClothPatch(world, { x: Math.min(120, Math.max(0, world.width - 9 * 28)), y: 60 }, 10, 6, 28);
+  makeFallingCircle(world, { x: Math.min(200, Math.max(18, world.width - 18)), y: 80 }, 18);
+  makeFallingCircle(world, { x: Math.min(320, Math.max(14, world.width - 14)), y: 40 }, 14);
+  makeFallingCircle(world, { x: Math.min(420, Math.max(22, world.width - 22)), y: 120 }, 22);
   return world;
 }
 

@@ -41,6 +41,31 @@ for (const body of first.bodies) {
     throw new Error(`body at y ${body.position.y} does not rest on the floor for radius ${body.radius}`);
   }
 }
+const phoneWorld = createWorld(SEED, 390, 844);
+const phoneStartY = phoneWorld.bodies.map((body) => body.position.y);
+for (let index = 0; index < phoneWorld.bodies.length; index += 1) {
+  const body = phoneWorld.bodies[index];
+  if (body.position.x - body.radius < 0 || body.position.x + body.radius > 390
+    || body.position.y - body.radius < 0 || body.position.y + body.radius > 844) {
+    throw new Error(`phone body ${index} outline ${body.position.x - body.radius},${body.position.y - body.radius} to ${body.position.x + body.radius},${body.position.y + body.radius} lies outside the 390 by 844 world`);
+  }
+}
+for (let index = 0; index < phoneWorld.particles.length; index += 1) {
+  const particle = phoneWorld.particles[index];
+  if (particle.position.x < 0 || particle.position.x > 390) {
+    throw new Error(`phone particle ${index} position.x ${particle.position.x} lies outside 0 to 390`);
+  }
+}
+for (let tick = 0; tick < 30; tick += 1) stepWorld(phoneWorld);
+for (let index = 0; index < phoneWorld.bodies.length; index += 1) {
+  const body = phoneWorld.bodies[index];
+  if (!(body.position.y > phoneStartY[index])) {
+    throw new Error(`phone body ${index} position.y ${body.position.y} is not below its tick 0 value ${phoneStartY[index]} after 30 ticks`);
+  }
+  if (!(body.position.y < 844 - body.radius)) {
+    throw new Error(`phone body ${index} position.y ${body.position.y} is at rest on the floor after 30 ticks`);
+  }
+}
 const firstBody = first.bodies[0];
 const expectedMass = Math.PI * firstBody.radius * firstBody.radius;
 if (firstBody.angle !== 0 || firstBody.angularVelocity !== 0) {
