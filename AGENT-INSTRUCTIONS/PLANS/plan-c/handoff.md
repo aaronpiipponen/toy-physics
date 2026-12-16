@@ -2,7 +2,7 @@
 
 ## Next action
 
-UT suite written (6 stories under user-stories/); reported ready and stopped for the driver's /user-test run. On report approval: merge results, add UT remediation phases for approved non-interactive problems, mark UT done, then REL is ready (separate release session; never run it here).
+User test run by driver: report at user-stories/report.md, problems P1 (drag does not move body), P2 (Space pause blocked by button focus), P3 (trails invisible, toggle state invisible). Driver directed: treat all as real non-interactive, one remediation phase, no shadow. C5 added active after UT (UT planned behind it); spawn DETAIL ACTIVE advancer for C5. UT server stopped; serve lock now held by a plan-d session.
 
 ## Current state
 
