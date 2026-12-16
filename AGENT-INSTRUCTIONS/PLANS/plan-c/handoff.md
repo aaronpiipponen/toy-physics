@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C4 implementer receipt, then REVIEW AND ADVANCE. Afterwards SV done and UT stage begins (user-story writer, then stop for /user-test).
+Await C4 REVIEW AND ADVANCE verdict. Afterwards mark SV done and start UT (user-story writer, then stop for /user-test).
 
 ## Current state
 
