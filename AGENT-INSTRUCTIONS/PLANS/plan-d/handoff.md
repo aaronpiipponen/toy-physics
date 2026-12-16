@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D4 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D4; then mark SV done (pending driver acceptance at UT milestone report), start user-story writer, wait, report suite ready and stop.
+Fresh advancer REVIEW AND ADVANCE D4 on receipt daff388..ea02ba3 (incl. disclosed #import-file CSS deviation). Then SV done, UT user-story writer, milestone stop.
 
 ## Current state
 
