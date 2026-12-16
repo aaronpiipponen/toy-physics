@@ -2,7 +2,7 @@
 
 ## Next action
 
-A fresh phase-advancer reviews and advances E2. When it returns, run the acceptance check on the next active phase before starting its implementer.
+A fresh phase-advancer reviews and advances E4. When it returns, run the acceptance check on the next active phase before starting its implementer.
 
 ## Current state
 
