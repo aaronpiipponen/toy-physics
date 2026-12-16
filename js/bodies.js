@@ -1,15 +1,27 @@
 // Rigid circle and polygon bodies with a floor contact for the world.
-import { add, dot, rotate } from "./vec2.js";
+import { add, dot, length, rotate } from "./vec2.js";
 
-const FLOOR_FRICTION = 0.4;
-const FLOOR_RESTITUTION = 0.2;
+/** Material properties by name, with friction, restitution and fill color per material. */
+export const MATERIALS = {
+  default: { friction: 0.4, restitution: 0.2, color: "#ececf2" },
+  rubber: { friction: 0.9, restitution: 0.6, color: "#c96a4a" },
+};
+
+const FLOOR_FRICTION = MATERIALS.default.friction;
+const FLOOR_RESTITUTION = MATERIALS.default.restitution;
+const SLEEP_SPEED = 10;
+const SLEEP_ANGULAR_SPEED = 0.1;
+const SLEEP_DELAY = 0.5;
 
 /** Append one rigid circle with zero velocity to the world and return it. */
-export function makeFallingCircle(world, position, radius, density = 1) {
+export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
+  const id = world.nextId;
+  world.nextId += 1;
   const mass = density * Math.PI * radius * radius;
   const inertia = 0.5 * mass * radius * radius;
   const body = {
     kind: "circle",
+    id,
     position: { x: position.x, y: position.y },
     velocity: { x: 0, y: 0 },
     angle: 0,
@@ -17,6 +29,9 @@ export function makeFallingCircle(world, position, radius, density = 1) {
     radius,
     boundingRadius: radius,
     density,
+    material,
+    sleeping: false,
+    sleepTimer: 0,
     mass,
     inertia,
   };
@@ -25,7 +40,9 @@ export function makeFallingCircle(world, position, radius, density = 1) {
 }
 
 /** Append one rigid polygon with zero velocity to the world and return it. Vertices are convex, around the centroid, in one consistent winding. */
-export function makePolygon(world, position, vertices, density = 1) {
+export function makePolygon(world, position, vertices, density = 1, material = "default") {
+  const id = world.nextId;
+  world.nextId += 1;
   const copied = vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
   let crossSum = 0;
   let inertiaSum = 0;
@@ -41,12 +58,16 @@ export function makePolygon(world, position, vertices, density = 1) {
   }
   const body = {
     kind: "polygon",
+    id,
     position: { x: position.x, y: position.y },
     velocity: { x: 0, y: 0 },
     angle: 0,
     angularVelocity: 0,
     vertices: copied,
     density,
+    material,
+    sleeping: false,
+    sleepTimer: 0,
     mass: density * Math.abs(crossSum) * 0.5,
     inertia: density * Math.abs(inertiaSum) / 12,
     boundingRadius,
@@ -61,9 +82,19 @@ export function bodyOutline(body) {
   return body.vertices.map((vertex) => add(body.position, rotate(vertex, body.angle)));
 }
 
+/** Wake one body and clear its sleep timer. */
+export function wakeBody(body) {
+  body.sleeping = false;
+  body.sleepTimer = 0;
+}
+
 /** Integrate rigid bodies for one step and resolve the floor contact. */
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
+    if (body.sleeping) {
+      if (world.grab === body) wakeBody(body);
+      if (body.sleeping) continue;
+    }
     body.velocity.y += world.settings.gravityY * dt;
     body.velocity.x *= world.settings.damping;
     body.velocity.y *= world.settings.damping;
@@ -84,9 +115,7 @@ export function stepRigidBodies(world, dt) {
         }
         if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
       }
-      continue;
-    }
-    if (body.position.y + body.radius > world.height) {
+    } else if (body.position.y + body.radius > world.height) {
       body.position.y = world.height - body.radius;
       const normalVelocity = body.velocity.y;
       let normalImpulse = 0;
@@ -104,6 +133,22 @@ export function stepRigidBodies(world, dt) {
       if (frictionImpulse < -frictionLimit) frictionImpulse = -frictionLimit;
       body.velocity.x += frictionImpulse / body.mass;
       body.angularVelocity += (-body.radius * frictionImpulse) / body.inertia;
+    }
+    if (world.grab === body) {
+      wakeBody(body);
+    } else if (
+      length(body.velocity) < SLEEP_SPEED &&
+      Math.abs(body.angularVelocity) < SLEEP_ANGULAR_SPEED
+    ) {
+      body.sleepTimer += dt;
+      if (body.sleepTimer >= SLEEP_DELAY) {
+        body.sleeping = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+      }
+    } else {
+      body.sleepTimer = 0;
     }
   }
 }

@@ -5,6 +5,7 @@ import "./js/cloth.js";
 import { bodyOutline, makeFallingCircle, makePolygon } from "./js/bodies.js";
 import { candidatePairs } from "./js/spatial-hash.js";
 import { findContacts } from "./js/narrowphase.js";
+import { resolveContacts } from "./js/solver.js";
 
 function snapshot(world) {
   return {
@@ -151,4 +152,87 @@ for (let index = 0; index < 100; index += 1) {
 if (candidatePairs(hashWorld).length !== 100) {
   throw new Error("candidate pair count differs from 100 at 200 clustered bodies");
 }
+const solverWorld = createWorld(SEED, 960, 540);
+solverWorld.bodies.length = 0;
+const solverSquareA = makePolygon(solverWorld, { x: 400, y: 200 }, squareVertices);
+const solverSquareB = makePolygon(solverWorld, { x: 412, y: 208 }, squareVertices);
+solverSquareB.velocity.x = -60;
+solverWorld.contacts = findContacts(solverWorld);
+resolveContacts(solverWorld);
+if (!(solverSquareA.angularVelocity < -1e-9)) {
+  throw new Error("off center impulse leaves the first square angular velocity at zero or above");
+}
+if (!(solverSquareB.angularVelocity > 1e-9)) {
+  throw new Error("off center impulse leaves the second square angular velocity at zero or below");
+}
+const defaultPairWorld = createWorld(SEED, 960, 540);
+defaultPairWorld.bodies.length = 0;
+const movingCircle = makeFallingCircle(defaultPairWorld, { x: 400, y: 200 }, 15);
+movingCircle.velocity = { x: 100, y: 0 };
+const targetCircle = makeFallingCircle(defaultPairWorld, { x: 425, y: 200 }, 15);
+defaultPairWorld.contacts = findContacts(defaultPairWorld);
+resolveContacts(defaultPairWorld);
+if (!(targetCircle.velocity.x - movingCircle.velocity.x < 40)) {
+  throw new Error("default material pair separation speed is 40 or above");
+}
+const rubberPairWorld = createWorld(SEED, 960, 540);
+rubberPairWorld.bodies.length = 0;
+const rubberMovingCircle = makeFallingCircle(rubberPairWorld, { x: 400, y: 200 }, 15, 1, "rubber");
+rubberMovingCircle.velocity = { x: 100, y: 0 };
+const rubberTargetCircle = makeFallingCircle(rubberPairWorld, { x: 425, y: 200 }, 15, 1, "rubber");
+rubberPairWorld.contacts = findContacts(rubberPairWorld);
+resolveContacts(rubberPairWorld);
+if (!(rubberTargetCircle.velocity.x - rubberMovingCircle.velocity.x > 40)) {
+  throw new Error("rubber material pair separation speed is 40 or below");
+}
+
+const stackWorld = createWorld(SEED, 960, 540);
+stackWorld.bodies.length = 0;
+const stackVertices = [
+  { x: -20, y: -20 },
+  { x: 20, y: -20 },
+  { x: 20, y: 20 },
+  { x: -20, y: 20 },
+];
+const stackSquares = [
+  makePolygon(stackWorld, { x: 480, y: 520 }, stackVertices),
+  makePolygon(stackWorld, { x: 480, y: 482 }, stackVertices),
+  makePolygon(stackWorld, { x: 480, y: 444 }, stackVertices),
+];
+const stackStarts = stackSquares.map((square) => ({ x: square.position.x, y: square.position.y }));
+for (let tick = 0; tick < 600; tick += 1) stepWorld(stackWorld);
+for (let index = 0; index < stackSquares.length; index += 1) {
+  const square = stackSquares[index];
+  const start = stackStarts[index];
+  if (Math.abs(square.position.x - start.x) > 5 || Math.abs(square.position.y - start.y) > 5) {
+    throw new Error(`stack square ${index} moves more than 5 units from its start`);
+  }
+  if (Math.abs(square.angle) >= 0.2) throw new Error(`stack square ${index} angle reaches 0.2`);
+  if (!square.sleeping) throw new Error(`stack square ${index} does not sleep`);
+}
+const wakeCircle = makeFallingCircle(stackWorld, { x: 480, y: 380 }, 15);
+wakeCircle.velocity.y = 300;
+for (let tick = 0; tick < 30; tick += 1) stepWorld(stackWorld);
+if (stackSquares[2].sleeping) throw new Error("fast circle contact leaves the top stack square sleeping");
+
+const heldWorld = createWorld(SEED, 960, 540);
+heldWorld.bodies.length = 0;
+const heldTarget = makeFallingCircle(heldWorld, { x: 520, y: 520 }, 20);
+const heldBody = makeFallingCircle(heldWorld, { x: 440, y: 520 }, 20);
+heldWorld.grab = heldBody;
+let maxDepth = 0;
+for (let tick = 0; tick < 180; tick += 1) {
+  heldBody.velocity = { x: 150, y: heldBody.velocity.y };
+  stepWorld(heldWorld);
+  const heldContact = findContacts(heldWorld).find(
+    (contact) =>
+      (contact.a === heldBody && contact.b === heldTarget) ||
+      (contact.a === heldTarget && contact.b === heldBody),
+  );
+  const depth = heldContact ? heldContact.depth : 0;
+  if (depth > maxDepth) maxDepth = depth;
+}
+if (!(maxDepth <= 2)) throw new Error("held body overlap depth passes 2 units");
+if (heldBody.sleeping) throw new Error("held body sleeps");
+
 console.log("ok");

@@ -3,6 +3,7 @@ import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
 import { bodyOutline, makeFallingCircle, stepRigidBodies } from "./bodies.js";
 import { findContacts } from "./narrowphase.js";
+import { resolveContacts } from "./solver.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -26,6 +27,8 @@ export function createWorld(seed, width, height) {
     constraints: [],
     bodies: [],
     contacts: [],
+    nextId: 1,
+    grab: null,
   };
   createOpeningState(world);
   return world;
@@ -113,6 +116,7 @@ export function stepWorld(world) {
     integrateParticles(world, dt);
     stepRigidBodies(world, dt);
     world.contacts = findContacts(world);
+    resolveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
