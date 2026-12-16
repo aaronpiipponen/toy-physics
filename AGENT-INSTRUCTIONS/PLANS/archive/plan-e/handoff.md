@@ -2,7 +2,7 @@
 
 ## Next action
 
-A fresh phase-advancer reviews and advances E6. When E6 is done, mark UT done; the E6 phase text leaves a UT retest to the orchestrator only if the user asks for one. REL is never started by this session.
+E6 advanced to done and UT marked done (user-directed, 2026-12-16). No implementation phase remains; the only row left is REL, which this session never starts. The plan is ready for the separate release session when the user starts it.
 
 ## Current state
 
