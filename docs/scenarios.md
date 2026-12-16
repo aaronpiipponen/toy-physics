@@ -25,7 +25,7 @@ Each preset builds from the world seed. Selecting a preset builds that preset. *
 
 ## Replay
 
-**Replay** rebuilds the run from its preset and seed. Replay applies the recorded pin and unpin events at their ticks, and the run reaches the same positions at its tick. Replay rebuilds the run at the size in place when that run was built, so a window resize after the build does not change the replayed run. After a load or an import, **Replay** shows `reset a preset before replay` in the status output.
+**Replay** rebuilds the run from its preset and seed. Replay applies each recorded event at its tick, and the run reaches the same positions at its tick. Replay rebuilds the run at the size in place when that run was built, so a window resize after the build does not change the replayed run. After a load or an import, **Replay** shows `reset a preset before replay` in the status output.
 
 ## Counters
 

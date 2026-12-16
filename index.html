@@ -8,12 +8,25 @@
 </head>
 <body>
 <header class="hud">
-  <span class="counter">tick <output id="counter-tick">0</output></span>
-  <span class="counter">bodies <output id="counter-bodies">0</output></span>
-  <span class="counter">particles <output id="counter-particles">0</output></span>
-  <span class="counter">constraints <output id="counter-constraints">0</output></span>
-  <button id="pause-button" type="button">Pause</button>
-  <section class="panel-group" data-group="scenarios">
+  <section class="readout" aria-label="Readout">
+    <span class="counter">tick <output id="counter-tick">0</output></span>
+    <span class="counter">bodies <output id="counter-bodies">0</output></span>
+    <span class="counter">particles <output id="counter-particles">0</output></span>
+    <span class="counter">constraints <output id="counter-constraints">0</output></span>
+  </section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <button id="drag-button" type="button" aria-pressed="false">Drag</button>
+    <button id="add-body-button" type="button" aria-pressed="false">Add body</button>
+    <button id="add-cloth-button" type="button" aria-pressed="false">Add cloth</button>
+    <button id="erase-button" type="button" aria-pressed="false">Erase</button>
+  </section>
+  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <button id="trails-button" type="button" aria-pressed="false">Trails</button>
+    <button id="shapes-button" type="button" aria-pressed="false">Collision shapes</button>
+    <button id="stats-button" type="button" aria-pressed="true">Stats</button>
+  </section>
+  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
     <label for="preset-select">Preset</label>
     <select id="preset-select">
       <option value="Opening" selected>Opening</option>
@@ -34,6 +47,16 @@
     <button id="replay-button" type="button">Replay</button>
     <output id="scenario-status" role="status"></output>
   </section>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <button id="pan-left-button" type="button">Pan left</button>
+    <button id="pan-right-button" type="button">Pan right</button>
+    <button id="pan-up-button" type="button">Pan up</button>
+    <button id="pan-down-button" type="button">Pan down</button>
+    <button id="zoom-in-button" type="button">Zoom in</button>
+    <button id="zoom-out-button" type="button">Zoom out</button>
+    <button id="reset-view-button" type="button">Reset view</button>
+  </section>
+  <p class="shortcuts">Space/P pause, S step, R reset, arrows + G drag, B body, C cloth, E erase</p>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>

@@ -1,35 +1,83 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { clampBodiesInside, clearTrails, createWorld, stepWorld, worldHeightForView, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import { PRESETS, saveScenario, loadScenario, parseScenario, exportText, replayScenario } from "./scenarios.js";
+import {
+  clampCamera,
+  createCamera,
+  createKeyboardTools,
+  createPointerTools,
+  panCamera,
+  screenToWorld,
+  zoomCamera,
+} from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+let viewWidth = 1;
+let viewHeight = 1;
+let pixelRatio = 1;
+
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  pixelRatio = window.devicePixelRatio || 1;
+  viewWidth = Math.max(1, Math.floor(box.width));
+  viewHeight = Math.max(1, Math.floor(box.height));
+  canvas.width = Math.max(1, Math.round(box.width * pixelRatio));
+  canvas.height = Math.max(1, Math.round(box.height * pixelRatio));
+  return { width: viewWidth, height: viewHeight, pixelRatio };
 }
 
 sizeCanvas();
 let selectedPreset = PRESETS[0];
 let replayBase = null;
 let accumulator = 0;
+let world;
+
+const camera = createCamera();
 
 function buildSelectedPreset() {
   sizeCanvas();
-  world = createWorld(SEED, canvas.width, canvas.height);
+  world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
   selectedPreset.build(world);
   replayBase = { seed: SEED, preset: selectedPreset.name, width: world.width, height: world.height };
   accumulator = 0;
+  camera.x = 0;
+  camera.y = 0;
+  camera.zoom = 1;
 }
 
-let world;
 buildSelectedPreset();
 let paused = false;
+let showTrails = false;
+let showShapes = false;
+const tools = createPointerTools(canvas, () => world, (point) => screenToWorld(camera, point));
+const keyboard = createKeyboardTools(() => world);
+window.addEventListener("keydown", (event) => {
+  if (keyboard.handleKeyDown(event)) event.preventDefault();
+});
+window.addEventListener("keyup", (event) => {
+  if (keyboard.handleKeyUp(event)) event.preventDefault();
+});
 const update = mountApp(document, {
+  onSelectTool(tool) {
+    tools.setTool(tool);
+  },
+  onPanCamera(dx, dy) {
+    panCamera(camera, dx, dy);
+    clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
+  },
+  onZoomCamera(factor) {
+    zoomCamera(camera, factor, viewWidth, viewHeight);
+    clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
+  },
+  onResetCamera() {
+    camera.x = 0;
+    camera.y = 0;
+    camera.zoom = 1;
+  },
   onReset() {
     buildSelectedPreset();
     update.setPaused(false);
@@ -77,12 +125,24 @@ const update = mountApp(document, {
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
+  onToggleTrails(on) {
+    showTrails = on;
+    clearTrails(world);
+  },
+  onToggleShapes(on) {
+    showShapes = on;
+  },
+  onSingleStep() {
+    if (paused) stepWorld(world);
+  },
 });
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  world.width = viewWidth;
+  world.height = worldHeightForView(viewHeight);
+  clampBodiesInside(world);
+  clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
 });
 
 let lastTime = null;
@@ -102,7 +162,7 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  drawWorld(ctx, world, viewWidth, viewHeight, camera, pixelRatio, showTrails, showShapes, keyboard.getCursor());
   update(world);
 }
 

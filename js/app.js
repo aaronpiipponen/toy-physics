@@ -1,4 +1,5 @@
-// HUD counters, preset selection, scenario controls and Pause and Reset button wiring.
+// HUD counters, preset and scenario controls, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
+import { ZOOM_FACTOR } from "./interaction.js";
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {
@@ -16,7 +17,33 @@ export function mountApp(document, hooks) {
   const importFile = document.getElementById("import-file");
   const replayButton = document.getElementById("replay-button");
   const scenarioStatus = document.getElementById("scenario-status");
+  const toolButtons = [
+    ["drag", document.getElementById("drag-button")],
+    ["addBody", document.getElementById("add-body-button")],
+    ["addCloth", document.getElementById("add-cloth-button")],
+    ["erase", document.getElementById("erase-button")],
+  ];
   let paused = false;
+  let selectedTool = null;
+  let showTrails = false;
+  let showShapes = false;
+  let showStats = true;
+  for (const [tool, button] of toolButtons) {
+    button.addEventListener("click", () => {
+      selectedTool = selectedTool === tool ? null : tool;
+      for (const [candidate, candidateButton] of toolButtons) {
+        candidateButton.setAttribute("aria-pressed", String(selectedTool === candidate));
+      }
+      hooks.onSelectTool(selectedTool);
+    });
+  }
+  document.getElementById("pan-left-button").addEventListener("click", () => hooks.onPanCamera(-48, 0));
+  document.getElementById("pan-right-button").addEventListener("click", () => hooks.onPanCamera(48, 0));
+  document.getElementById("pan-up-button").addEventListener("click", () => hooks.onPanCamera(0, -48));
+  document.getElementById("pan-down-button").addEventListener("click", () => hooks.onPanCamera(0, 48));
+  document.getElementById("zoom-in-button").addEventListener("click", () => hooks.onZoomCamera(ZOOM_FACTOR));
+  document.getElementById("zoom-out-button").addEventListener("click", () => hooks.onZoomCamera(1 / ZOOM_FACTOR));
+  document.getElementById("reset-view-button").addEventListener("click", () => hooks.onResetCamera());
   function showStatus(message) {
     scenarioStatus.textContent = message;
   }
@@ -29,10 +56,34 @@ export function mountApp(document, hooks) {
   update.setPaused = (next) => {
     paused = next;
     pauseButton.textContent = paused ? "Play" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(paused));
     hooks.onTogglePause(next);
   };
-  pauseButton.addEventListener("click", () => {
+  function togglePause() {
     update.setPaused(!paused);
+  }
+  pauseButton.addEventListener("click", togglePause);
+  document.getElementById("trails-button").addEventListener("click", (event) => {
+    showTrails = !showTrails;
+    event.currentTarget.setAttribute("aria-pressed", String(showTrails));
+    hooks.onToggleTrails(showTrails);
+  });
+  document.getElementById("shapes-button").addEventListener("click", (event) => {
+    showShapes = !showShapes;
+    event.currentTarget.setAttribute("aria-pressed", String(showShapes));
+    hooks.onToggleShapes(showShapes);
+  });
+  document.getElementById("stats-button").addEventListener("click", (event) => {
+    showStats = !showStats;
+    event.currentTarget.setAttribute("aria-pressed", String(showStats));
+    document.querySelector("section.readout").style.display = showStats ? "" : "none";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.code === "Space") { togglePause(); event.preventDefault(); }
+    else if (event.code === "KeyP") togglePause();
+    else if (event.code === "KeyS") hooks.onSingleStep();
+    else if (event.code === "KeyR") hooks.onReset();
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();

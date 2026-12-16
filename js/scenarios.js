@@ -88,7 +88,7 @@ function buildStress(world) {
   let prevY = world.height;
   let row = 0;
   while (placed < 2000) {
-    const r = seededRange(world, 6, 10);
+    const r = seededRange(world, 8, 12);
     const y = row === 0 ? world.height - r : prevY - (r + prevR) * 0.95;
     for (let x = r; x <= world.width - r && placed < 2000; x += r * 2) {
       makeFallingCircle(world, { x, y }, r);

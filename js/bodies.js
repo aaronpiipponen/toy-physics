@@ -1,87 +1,188 @@
-// Falling circle bodies with a floor bounce for the world.
+// Rigid circle and polygon bodies with a floor contact for the world.
+import { add, dot, length, rotate, sub } from "./vec2.js";
 
-/** Append one falling circle with zero velocity to the world and return it. */
-export function makeFallingCircle(world, position, radius) {
-  const body = { kind: "circle", position: { x: position.x, y: position.y }, velocity: { x: 0, y: 0 }, radius };
+/** Material properties by name, with friction, restitution and fill color per material. */
+export const MATERIALS = {
+  default: { friction: 0.4, restitution: 0.2, color: "#ececf2" },
+  rubber: { friction: 0.9, restitution: 0.6, color: "#c96a4a" },
+};
+
+const FLOOR_FRICTION = MATERIALS.default.friction;
+const FLOOR_RESTITUTION = MATERIALS.default.restitution;
+const SLEEP_SPEED = 10;
+const SLEEP_ANGULAR_SPEED = 0.1;
+const SLEEP_DELAY = 0.5;
+
+/** Append one rigid circle with zero velocity to the world and return it. */
+export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
+  const id = world.nextId;
+  world.nextId += 1;
+  const mass = density * Math.PI * radius * radius;
+  const inertia = 0.5 * mass * radius * radius;
+  const body = {
+    kind: "circle",
+    id,
+    position: { x: position.x, y: position.y },
+    velocity: { x: 0, y: 0 },
+    angle: 0,
+    angularVelocity: 0,
+    radius,
+    boundingRadius: radius,
+    density,
+    material,
+    sleeping: false,
+    sleepTimer: 0,
+    mass,
+    inertia,
+  };
   world.bodies.push(body);
   return body;
 }
 
-/** Resolve overlapping circle pairs by equal positional separation and approach velocity removal. */
-function resolveCirclePairs(world) {
-  if (world.bodies.length < 2) return;
-  // Pairs share the separation equally because a body carries no mass.
-  let maxRadius = 0;
-  for (const body of world.bodies) {
-    if (body.radius > maxRadius) maxRadius = body.radius;
+/** Append one rigid polygon with zero velocity to the world and return it. Vertices are convex, around the centroid, in one consistent winding. */
+export function makePolygon(world, position, vertices, density = 1, material = "default") {
+  const id = world.nextId;
+  world.nextId += 1;
+  const copied = vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
+  let crossSum = 0;
+  let inertiaSum = 0;
+  let boundingRadius = 0;
+  for (let index = 0; index < copied.length; index += 1) {
+    const vertex = copied[index];
+    const next = copied[(index + 1) % copied.length];
+    const cross = vertex.x * next.y - next.x * vertex.y;
+    crossSum += cross;
+    inertiaSum += cross * (dot(vertex, vertex) + dot(vertex, next) + dot(next, next));
+    const vertexRadius = Math.sqrt(dot(vertex, vertex));
+    if (vertexRadius > boundingRadius) boundingRadius = vertexRadius;
   }
-  const cellSize = maxRadius * 2;
-  const cells = new Map();
-  for (let index = 0; index < world.bodies.length; index += 1) {
-    const body = world.bodies[index];
-    const cellX = Math.floor(body.position.x / cellSize);
-    const cellY = Math.floor(body.position.y / cellSize);
-    const key = `${cellX},${cellY}`;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(index);
-  }
-  for (let i = 0; i < world.bodies.length; i += 1) {
-    const bi = world.bodies[i];
-    const cellX = Math.floor(bi.position.x / cellSize);
-    const cellY = Math.floor(bi.position.y / cellSize);
-    for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
-      for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
-        const cell = cells.get(`${cellX + offsetX},${cellY + offsetY}`);
-        if (!cell) continue;
-        for (const j of cell) {
-          if (j <= i) continue;
-          const bj = world.bodies[j];
-          const dx = bj.position.x - bi.position.x;
-          const dy = bj.position.y - bi.position.y;
-          const minDist = bi.radius + bj.radius;
-          const distSq = dx * dx + dy * dy;
-          if (distSq >= minDist * minDist) continue;
-          let nx;
-          let ny;
-          let dist;
-          if (distSq === 0) {
-            nx = 1;
-            ny = 0;
-            dist = 0;
-          } else {
-            dist = Math.sqrt(distSq);
-            nx = dx / dist;
-            ny = dy / dist;
-          }
-          const overlap = minDist - dist;
-          bi.position.x -= (nx * overlap) / 2;
-          bi.position.y -= (ny * overlap) / 2;
-          bj.position.x += (nx * overlap) / 2;
-          bj.position.y += (ny * overlap) / 2;
-          const approach = (bj.velocity.x - bi.velocity.x) * nx + (bj.velocity.y - bi.velocity.y) * ny;
-          if (approach < 0) {
-            bi.velocity.x += (nx * approach) / 2;
-            bi.velocity.y += (ny * approach) / 2;
-            bj.velocity.x -= (nx * approach) / 2;
-            bj.velocity.y -= (ny * approach) / 2;
-          }
-        }
-      }
-    }
-  }
+  const body = {
+    kind: "polygon",
+    id,
+    position: { x: position.x, y: position.y },
+    velocity: { x: 0, y: 0 },
+    angle: 0,
+    angularVelocity: 0,
+    vertices: copied,
+    density,
+    material,
+    sleeping: false,
+    sleepTimer: 0,
+    mass: density * Math.abs(crossSum) * 0.5,
+    inertia: density * Math.abs(inertiaSum) / 12,
+    boundingRadius,
+  };
+  world.bodies.push(body);
+  return body;
 }
 
-/** Apply gravity to falling circles for one step, resolve circle pairs, and bounce them on the floor. */
-export function stepFallingBodies(world, dt) {
+/** Return the world space outline vertices of a polygon body, or null for a circle. */
+export function bodyOutline(body) {
+  if (body.kind === "circle") return null;
+  return body.vertices.map((vertex) => add(body.position, rotate(vertex, body.angle)));
+}
+
+/** Wake one body and clear its sleep timer. */
+export function wakeBody(body) {
+  body.sleeping = false;
+  body.sleepTimer = 0;
+}
+
+/** Integrate rigid bodies for one step and resolve the floor contact. */
+export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
+    if (body.sleeping) {
+      if (world.grab?.target === body) wakeBody(body);
+      if (body.sleeping) continue;
+    }
     body.velocity.y += world.settings.gravityY * dt;
+    body.velocity.x *= world.settings.damping;
+    body.velocity.y *= world.settings.damping;
+    body.angularVelocity *= world.settings.damping;
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
-    if (body.position.y + body.radius > world.height) {
+    body.angle += body.angularVelocity * dt;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      let lowestY = outline[0].y;
+      for (const point of outline) {
+        if (point.y > lowestY) lowestY = point.y;
+      }
+      if (lowestY > world.height) {
+        let contactX = 0;
+        let contactY = 0;
+        let contactCount = 0;
+        for (const point of outline) {
+          if (point.y === lowestY) {
+            contactX += point.x;
+            contactY += point.y;
+            contactCount += 1;
+          }
+        }
+        const correction = lowestY - world.height;
+        body.position.y -= correction;
+        const contactPoint = {
+          x: contactX / contactCount,
+          y: contactY / contactCount - correction,
+        };
+        const radius = sub(contactPoint, body.position);
+        const pointVelocity = {
+          x: body.velocity.x - radius.y * body.angularVelocity,
+          y: body.velocity.y + radius.x * body.angularVelocity,
+        };
+        let normalImpulse = 0;
+        if (pointVelocity.y > 0) {
+          const crossRN = -radius.x;
+          const normalDenominator = 1 / body.mass + (crossRN * crossRN) / body.inertia;
+          normalImpulse = ((1 + FLOOR_RESTITUTION) * pointVelocity.y) / normalDenominator;
+          body.velocity.y -= normalImpulse / body.mass;
+          body.angularVelocity += (-radius.x * normalImpulse) / body.inertia;
+        }
+        if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
+        const slipVelocity = body.velocity.x - radius.y * body.angularVelocity;
+        const tangentDenominator = 1 / body.mass + (radius.y * radius.y) / body.inertia;
+        const desiredImpulse = -slipVelocity / tangentDenominator;
+        const frictionLimit = FLOOR_FRICTION * normalImpulse;
+        let frictionImpulse = desiredImpulse;
+        if (frictionImpulse > frictionLimit) frictionImpulse = frictionLimit;
+        if (frictionImpulse < -frictionLimit) frictionImpulse = -frictionLimit;
+        body.velocity.x += frictionImpulse / body.mass;
+        body.angularVelocity += (-radius.y * frictionImpulse) / body.inertia;
+      }
+    } else if (body.position.y + body.radius > world.height) {
       body.position.y = world.height - body.radius;
-      body.velocity.y = -body.velocity.y * 0.5;
+      const normalVelocity = body.velocity.y;
+      let normalImpulse = 0;
+      if (normalVelocity > 0) {
+        body.velocity.y = -FLOOR_RESTITUTION * normalVelocity;
+        normalImpulse = (1 + FLOOR_RESTITUTION) * normalVelocity * body.mass;
+      }
       if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
+      const slipVelocity = body.velocity.x - body.angularVelocity * body.radius;
+      const desiredImpulse =
+        -slipVelocity / (1 / body.mass + (body.radius * body.radius) / body.inertia);
+      const frictionLimit = FLOOR_FRICTION * normalImpulse;
+      let frictionImpulse = desiredImpulse;
+      if (frictionImpulse > frictionLimit) frictionImpulse = frictionLimit;
+      if (frictionImpulse < -frictionLimit) frictionImpulse = -frictionLimit;
+      body.velocity.x += frictionImpulse / body.mass;
+      body.angularVelocity += (-body.radius * frictionImpulse) / body.inertia;
+    }
+    if (world.grab?.target === body) {
+      wakeBody(body);
+    } else if (
+      length(body.velocity) < SLEEP_SPEED &&
+      Math.abs(body.angularVelocity) < SLEEP_ANGULAR_SPEED
+    ) {
+      body.sleepTimer += dt;
+      if (body.sleepTimer >= SLEEP_DELAY) {
+        body.sleeping = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+      }
+    } else {
+      body.sleepTimer = 0;
     }
   }
-  for (let pass = 0; pass < 4; pass += 1) resolveCirclePairs(world);
 }
