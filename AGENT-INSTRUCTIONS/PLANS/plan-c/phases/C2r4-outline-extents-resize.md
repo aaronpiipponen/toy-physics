@@ -12,7 +12,7 @@
 - `phases/C2-tools-camera-and-touch.md:35` - build step 4 specifies `resizeWorld` clamping every body center to `[radius, width - radius]` by `x` and `[radius, height - radius]` by `y`, with the world-midpoint rule on an inverted bound pair and a zeroed velocity component against a pushed wall.
 - `phases/C2-tools-camera-and-touch.md:79` - the Rules section forbids adding `wakeBody` or a `sleeping` field, premised on their absence in this branch.
 - `phases/C2-tools-camera-and-touch.md:45` - the `check.mjs` step (c) block checks that `resizeWorld` shrinking a world from 960 by 540 moves every body and particle inside the new bounds.
-- `full-plan.md:42` - the seams bullet states that `js/bodies.js` in this branch holds no `wakeBody` or `sleeping` state, so the `erase` case adds no wake machinery.
+- `full-plan.md:43` - the seams bullet states that `js/bodies.js` in this branch holds no `wakeBody` or `sleeping` state, so the `erase` case adds no wake machinery. Line 42 is the separate `world.grab` bullet and stays untouched.
 - `../plan-c/js/bodies.js:12` - on this branch `bodyOutline(body)` returns the circle outline `{ kind: "circle", center, radius }` only. The merged polygon outline arrives from plan-b at the release merge.
 - `../plan-c/js/world.js` - no `resizeWorld` exists yet. C2 build step 4 creates it.
 - `../plan-c/js/events.js:12` - `applyEvent` handles `grab`, `move` and `release` only. C2 build step 1 adds `addBody`, `addCloth` and `erase`.
@@ -20,7 +20,7 @@
 **Read first (do not invent):**
 - `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-c-C2.md` - the merged contracts, lines 40 to 60, and the resolution-phase scope, lines 76 to 88. These amendments copy those contracts and no others.
 - `phases/C2-tools-camera-and-touch.md` - the held detail being amended, in full. Every edit below names its section and current line.
-- `full-plan.md` line 42 - the seams bullet amended by step 6 below.
+- `full-plan.md` line 43 - the seams bullet amended by step 6 below.
 - `../plan-c/js/bodies.js` (`bodyOutline` line 12) and `../plan-c/js/world.js` - the branch-local outline read C2 codes against, and the file `resizeWorld` joins in C2.
 - `../plan-b/js/world.js` line 76 (`collideBodies`) and `../plan-b/js/collision.js` line 6 (`outlineBounds`) - the merged extent computation C2's `resizeWorld` must match: circle `center ± radius`, polygon minimum and maximum of the outline points.
 
@@ -36,7 +36,7 @@
    - No reading of `body.radius` remains anywhere in the step.
 4. `phases/C2-tools-camera-and-touch.md`, Rules / MUST NOT (current line 79) - delete the blanket prohibition on adding `wakeBody` and a `sleeping` field. Replace it with two rules: MUST NOT clamp `resizeWorld` by `body.radius` or by any field other than the `bodyOutline(body)` extents; MUST NOT write the erase wake-all-remaining line, a `wakeBody` import, or any resize wake handling on this branch, because wake-all-remaining is merge-supplied under step 2. The fluid and cloth self-collision prohibition in the same bullet stays.
 5. `phases/C2-tools-camera-and-touch.md`, build step 8(c) (current line 45) and Completion checklist (current lines 104 and 106) - amend the resize wording to match step 3: the check moves every body inside the new bounds by its outline extents and leaves an already-inside world untouched; the checklist resize item names outline-extent clamping and positional-only shifts. Amend the checklist erase item to record that wake-all-remaining is merge-supplied, not branch behaviour. No check block, command or budget line changes.
-6. `full-plan.md`, seams bullet (current line 42) - replace the sentence stating that erase adds no wake machinery with the merged rule: the merged `erase` case calls `wakeBody` on every remaining body beside the removal, and that line is release-merge work because `wakeBody` and `sleeping` land with plan-b. Keep the rest of the bullet (grab cases write `world.grab`, `pullGrab` pulls the target) unchanged.
+6. `full-plan.md`, seams bullet (current line 43, the grabbing bullet) - replace the sentence stating that erase adds no wake machinery with the merged rule: the merged `erase` case calls `wakeBody` on every remaining body beside the removal, and that line is release-merge work because `wakeBody` and `sleeping` land with plan-b. Keep the rest of that bullet (grabbing goes through `pullGrab` in `js/world.js`, which pulls the target toward the grab point) unchanged in substance, with the wake sentence replaced. Do not edit the `world.grab` bullet at line 42.
 7. `phases/C2-tools-camera-and-touch.md`, Current state - add one bullet citing the shared design file and the merged extent computation, so the re-detail after this phase starts from the amended premise. No other section of the held detail changes.
 
 **Callers / wiring to update:**

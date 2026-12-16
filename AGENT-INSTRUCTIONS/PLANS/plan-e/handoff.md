@@ -2,10 +2,10 @@
 
 ## Next action
 
-Survey note written (findings/survey-2026-12-16.md); E6 survey-remediation advancer spawning to detail E6. SV planned while E6 runs.
+Pair plan-e-coding-done+plan-d-D3 resolved and closed; E6r implementer starting. After E6r, E6 re-detailed fresh.
 
 ## Current state
 
-Survey done: all items pass except three one-line wording defects going to E6; item 71 line arrives from main at merge. E6 active.
+Survey remediation pending: E6r active and accepted (declaration-only); E6 planned.
 
 ## Learned rules

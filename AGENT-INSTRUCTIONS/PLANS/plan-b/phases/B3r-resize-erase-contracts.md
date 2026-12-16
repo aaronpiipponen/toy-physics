@@ -27,7 +27,6 @@
    - The clamp shifts `body.position` so the extents sit inside the resized world. When a body is wider or taller than the resized world on an axis, the extents midpoint on that axis sits at the world midpoint on that axis.
    - A velocity component is zeroed when a clamp pushed the body against that wall.
    - A resize shift is positional only. It does not wake a sleeping body, matching the wall and floor clamps in the body step.
-   - Particles are clamped into the resized world rectangle. State this in one sentence without expanding the page into cloth behaviour.
 3. Erase paragraph - state all of the following facts in present tense:
    - Erasing a body removes the body, removes every constraint that references an erased particle, and clears a grab on the erased item.
    - Beside the removal, erase calls `wakeBody` on every remaining body. `wakeBody` clears the sleeping state and the rest timer.
@@ -68,6 +67,7 @@
 - [ ] `docs/bodies.md` states the outline-extent resize clamp: circle `center ± radius`, polygon point minimum and maximum, position shift, midpoint rule for an oversized body, velocity component zeroed against a pushed wall.
 - [ ] `docs/bodies.md` states that a resize shift is positional only and does not wake a sleeping body.
 - [ ] `docs/bodies.md` states that erase removes the item, its referencing constraints and a grab on it, and calls `wakeBody` on every remaining body, with the resting-on-erased-body reason stated as a present fact.
+- [ ] `docs/bodies.md` states in one sentence that adding a body needs no wake rule because the added body starts awake.
 - [ ] Only `docs/bodies.md` changed. No code, test, configuration or other docs page changed.
 - [ ] Named tests pass. (None added or changed; documentation gate only.)
 - [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted (zero and zero). Any line counts are observations, not gates.
