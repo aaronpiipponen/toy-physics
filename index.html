@@ -7,17 +7,29 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <span class="counter">tick <output id="counter-tick">0</output></span>
-  <span class="counter">bodies <output id="counter-bodies">0</output></span>
-  <span class="counter">particles <output id="counter-particles">0</output></span>
-  <span class="counter">constraints <output id="counter-constraints">0</output></span>
+<header class="hud" aria-label="Playground controls">
+  <section class="panel-group" data-group="readout" aria-label="Counters">
+    <h2 class="panel-group-label">Counters</h2>
+    <span class="counter">tick <output id="counter-tick">0</output></span>
+    <span class="counter">step <output id="counter-step">0</output> ms</span>
+    <span class="counter"><output id="counter-fps">0</output> fps</span>
+    <span class="counter">bodies <output id="counter-bodies">0</output></span>
+    <span class="counter">particles <output id="counter-particles">0</output></span>
+    <span class="counter">constraints <output id="counter-constraints">0</output></span>
+  </section>
+  <output id="scenario-message" aria-live="polite"></output>
   <section class="panel-group" data-group="tools" aria-label="Tools">
     <h2 class="panel-group-label">Tools</h2>
     <button id="drag-tool-button" type="button" data-tool="drag" aria-pressed="true">Drag</button>
     <button id="body-tool-button" type="button" data-tool="body" aria-pressed="false">Add body</button>
     <button id="cloth-tool-button" type="button" data-tool="cloth" aria-pressed="false">Add cloth</button>
     <button id="erase-tool-button" type="button" data-tool="erase" aria-pressed="false">Erase</button>
+  </section>
+  <section class="panel-group" data-group="controls" aria-label="Simulation controls">
+    <h2 class="panel-group-label">Simulation</h2>
+    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <button id="reset-button" type="button">Reset</button>
+    <button id="replay-button" type="button">Replay</button>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera">
     <h2 class="panel-group-label">Camera</h2>
@@ -34,8 +46,29 @@
     <button id="shapes-toggle-button" type="button" data-toggle="shapes" aria-pressed="false">Collision shapes</button>
     <button id="stats-toggle-button" type="button" data-toggle="stats" aria-pressed="true">Stats</button>
   </section>
-  <button id="pause-button" type="button">Pause</button>
-  <button id="reset-button" type="button">Reset</button>
+  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+    <h2 class="panel-group-label">Scenarios</h2>
+    <label for="preset-select">Preset</label>
+    <select id="preset-select">
+      <option value="Opening" selected>Opening</option>
+      <option value="Cloth Drape">Cloth Drape</option>
+      <option value="Rope Drop">Rope Drop</option>
+      <option value="Ball Rain">Ball Rain</option>
+      <option value="Stack Corner">Stack Corner</option>
+      <option value="Stress">Stress</option>
+    </select>
+    <label for="slot-name">Slot name</label>
+    <input id="slot-name" type="text">
+    <button id="save-slot" type="button">Save</button>
+    <label for="slot-select">Saved slot</label>
+    <select id="slot-select">
+      <option value="" selected></option>
+    </select>
+    <button id="load-slot" type="button">Load</button>
+    <button id="export-scenario" type="button">Export</button>
+    <label for="import-file">Import</label>
+    <input id="import-file" type="file" accept=".json,application/json">
+  </section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>

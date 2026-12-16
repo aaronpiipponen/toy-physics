@@ -1,5 +1,5 @@
 // Canvas drawing of the world state.
-import { bodyOutline } from "./bodies.js";
+import { bodyOutline, MATERIALS } from "./bodies.js";
 
 /** Distinct colors for pinned particles, free particles and constraints. */
 export const KIND_COLORS = { pinnedParticle: "#ffd166", freeParticle: "#6ee7a0", constraint: "#a3a4b8" };
@@ -68,9 +68,9 @@ export function drawWorld(ctx, world, width, height, camera, view) {
       ctx.fill();
     }
   }
-  ctx.fillStyle = "#ececf2";
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
+    ctx.fillStyle = MATERIALS[body.material].color;
     ctx.beginPath();
     ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
     ctx.fill();
