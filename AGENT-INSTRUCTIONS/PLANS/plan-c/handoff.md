@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r4 REVIEW AND ADVANCE verdict and the fresh C2 detail it produces; acceptance-check C2 before its implementer.
+Await C2 implementer receipt, then REVIEW AND ADVANCE. C3 follows.
 
 ## Current state
 
