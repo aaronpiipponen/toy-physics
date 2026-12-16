@@ -16,9 +16,9 @@
 | B3 | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | B4 | Survey remediation | done | standard | B3 | `phases/done/B4-survey-remediation.md` | polygon floor friction, sleeping guard and prune, doc corrections and stronger checks land; survey accepted with floor-as-default, wake threshold 20 and elastic walls kept | gates green and the survey note's remediation list is done |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | done | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | B5 | User-test remediation | done | standard | B4 | `phases/done/B5-opening-fall-and-floor-space.md` | the opening fall is observable on load and resting circles render complete on the floor | gates green and browser screenshots show the fall in progress on load and complete circles at rest |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
