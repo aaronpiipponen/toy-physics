@@ -2,7 +2,7 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D4 on receipt daff388..ea02ba3 (incl. disclosed #import-file CSS deviation). Then SV done, UT user-story writer, milestone stop.
+UT milestone: user-story-writer running. On its completion, report suite ready and STOP (driver runs /user-test; never start release).
 
 ## Current state
 
