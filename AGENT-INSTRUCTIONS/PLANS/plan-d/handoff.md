@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D3r6 (detail-only resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r6, promoting and re-detailing D3 fresh.
+Fresh advancer REVIEW AND ADVANCE D3r6 (doc-only receipt at ef1da47), re-detailing D3. Then acceptance-check D3 and attempt its phase_subagent start (plan-c C3 hold expected).
 
 ## Current state
 
