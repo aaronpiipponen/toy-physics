@@ -2,10 +2,10 @@
 
 ## Next action
 
-B4 REVIEW AND ADVANCE advancer is running. On B4 completion: mark SV done, then start the user-story writer for UT and wait for its completion message.
+User-story writer for UT is running. When it completes, tell the driver the suite is ready and `/user-test` is theirs to run, then stop at the UT milestone.
 
 ## Current state
 
-Survey accepted by the driver (2026-12-16) as recommended. B4 added as the sole active row; SV `planned` while B4 runs. Survey note: `findings/closing-survey-2026-12-16.md`.
+B4 done and compressed; survey accepted and its remediation complete, so SV is `done`. UT row is `ready` (no phase file): the browser stories pass when the opening circles fall and rest, counters move, under the `toy-physics-serve` lock at the configured `base_url`. Known leftover outside-scope item: `js/collision.js` solveContacts grab wake still duplicates wakeBody assignments (excluded by B4 step 6).
 
 ## Learned rules

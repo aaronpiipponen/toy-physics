@@ -25,7 +25,7 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | E7 | User-test phone-width proof | done | standard | E3 | `phases/done/E7-user-test-phone-width-proof.md` | phone-width layout and presentation are measured and screenshot-proven at 390 by 844 and 960 by 540 with viewport-capable browser tooling, fixing any defect found in the rule that owns it | gates green |
 | UT | User test | done | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 

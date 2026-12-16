@@ -20,7 +20,7 @@
 | B3r | Resize erase contracts | done | minimal | B3 | `phases/done/B3r-resize-erase-contracts.md` | `docs/bodies.md` states outline-extent resize clamps with no wake on resize, and erase waking every remaining body, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
 | B3r2 | Saved body shape | done | minimal | B3 | `phases/done/B3r2-saved-body-shape.md` | `docs/bodies.md` states the kind-branched saved-body rules (`radius` vs `points`) and verbatim `sleeping`/`restTimer` persistence, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
 | B4 | Survey remediation: contact geometry | done | standard | B3 | `phases/done/B4-survey-remediation-contact-geometry.md` | face contacts report the face centre point, contained overlaps report escape depth, circle-polygon uses the closest boundary point, normals orient a->b, inherited material names throw, and the wake/throw/wall/ordering clauses are asserted | gates green, browser load |
-| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 
 ### B4 - Survey remediation: contact geometry
 
