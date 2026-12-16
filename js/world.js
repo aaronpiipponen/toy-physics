@@ -19,7 +19,15 @@ export const GRAB_EASE = 0.25;
 export const GRAB_PULL_RATE = 12;
 
 /** Return the number of recent positions a trail holds for each particle and body. */
-export const TRAIL_LENGTH = 20;
+export const TRAIL_LENGTH = 120;
+
+/** Return the height in CSS pixels reserved below the world floor in the view. */
+export const VIEW_FLOOR_MARGIN = 48;
+
+/** Return the world height for a view height, leaving the view floor margin below the floor. */
+export function worldHeightForView(viewHeight) {
+  return Math.max(1, viewHeight - VIEW_FLOOR_MARGIN);
+}
 
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
@@ -153,6 +161,11 @@ function recordTrails(world) {
     trail.push({ x: item.position.x, y: item.position.y });
     while (trail.length > TRAIL_LENGTH) trail.shift();
   }
+}
+
+/** Empty every trail recorded on the world. */
+export function clearTrails(world) {
+  world.trails.clear();
 }
 
 /** Advance the world by exactly one fixed tick. */

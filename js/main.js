@@ -1,5 +1,5 @@
 // Fixed step frame loop and entry point for the playground page.
-import { clampBodiesInside, createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { clampBodiesInside, clearTrails, createWorld, stepWorld, worldHeightForView, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import {
@@ -30,7 +30,7 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, viewWidth, viewHeight);
+let world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
 let paused = false;
 let showTrails = false;
 let showShapes = false;
@@ -62,7 +62,7 @@ const update = mountApp(document, {
   },
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, viewWidth, viewHeight);
+    world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
     camera.x = 0;
     camera.y = 0;
     camera.zoom = 1;
@@ -72,6 +72,7 @@ const update = mountApp(document, {
   },
   onToggleTrails(on) {
     showTrails = on;
+    clearTrails(world);
   },
   onToggleShapes(on) {
     showShapes = on;
@@ -84,7 +85,7 @@ const update = mountApp(document, {
 addEventListener("resize", () => {
   sizeCanvas();
   world.width = viewWidth;
-  world.height = viewHeight;
+  world.height = worldHeightForView(viewHeight);
   clampBodiesInside(world);
   clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
 });

@@ -63,7 +63,7 @@ export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTra
   ctx.stroke();
   if (showTrails) {
     ctx.strokeStyle = TRAIL_COLOR;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 2;
     for (const trail of world.trails.values()) {
       if (trail.length < 2) continue;
       ctx.beginPath();

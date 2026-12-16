@@ -60,7 +60,8 @@ export function mountApp(document, hooks) {
   });
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-    if (event.code === "KeyP") togglePause();
+    if (event.code === "Space") { togglePause(); event.preventDefault(); }
+    else if (event.code === "KeyP") togglePause();
     else if (event.code === "KeyS") hooks.onSingleStep();
     else if (event.code === "KeyR") hooks.onReset();
   });

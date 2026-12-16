@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
-import { clampBodiesInside, createWorld, stepWorld, SEED, TRAIL_LENGTH } from "./js/world.js";
+import { clampBodiesInside, clearTrails, createWorld, stepWorld, SEED, TRAIL_LENGTH, VIEW_FLOOR_MARGIN, worldHeightForView } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, MATERIALS } from "./js/bodies.js";
 import {
@@ -253,6 +253,20 @@ if (trailLast.x !== trailBody.position.x || trailLast.y !== trailBody.position.y
 }
 for (let tick = 3; tick < TRAIL_LENGTH + 5; tick += 1) stepWorld(trailWorld);
 if (trailWorld.trails.get(trailBody.id).length !== TRAIL_LENGTH) throw new Error("trail did not stay at TRAIL_LENGTH points");
+clearTrails(trailWorld);
+if (trailWorld.trails.size !== 0) throw new Error("clearTrails did not empty the trail map");
+stepWorld(trailWorld);
+if (!trailWorld.trails.size || [...trailWorld.trails.values()].some((trail) => trail.length !== 1)) {
+  throw new Error("one tick after clearTrails did not repopulate only current trail entries");
+}
+const openingViewWorld = createWorld(SEED, 960, worldHeightForView(540));
+if (worldHeightForView(540) !== 492) throw new Error("worldHeightForView(540) is not 492");
+if (worldHeightForView(10) !== 1) throw new Error("worldHeightForView(10) is not 1");
+if (VIEW_FLOOR_MARGIN !== 48) throw new Error("VIEW_FLOOR_MARGIN is not 48");
+for (let tick = 0; tick < 600; tick += 1) stepWorld(openingViewWorld);
+if (openingViewWorld.bodies.some((candidate) => candidate.position.y + candidate.radius > openingViewWorld.height)) {
+  throw new Error("a settled body bottom lies below the opening view world height");
+}
 recordEvent(trailWorld, { type: "erase", targetId: trailBody.id });
 if (trailWorld.trails.has(trailBody.id)) throw new Error("erase did not remove the trail entry");
 
@@ -397,6 +411,11 @@ if (recordedStrokes.includes(TRAIL_COLOR)) throw new Error("drawWorld with trail
 if (recordedStrokes.includes(SHAPE_COLOR)) throw new Error("drawWorld with shapes off stroked body outlines");
 
 const stylesheet = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+if (!stylesheet.includes('[aria-pressed="true"]')) throw new Error("style.css has no aria-pressed pressed rule");
+const pageHtml = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+if (!pageHtml.includes("Space")) throw new Error("index.html has no Space shortcut text");
+const appSource = readFileSync(new URL("./js/app.js", import.meta.url), "utf8");
+if (!appSource.includes('"Space"')) throw new Error('js/app.js has no "Space" case');
 const background = stylesheet.match(/background:\s*(#[0-9a-fA-F]{6})/)?.[1];
 if (!background) throw new Error("page background color not found in style.css");
 const colors = [...Object.values(KIND_COLORS), TRAIL_COLOR, SHAPE_COLOR, GRAB_MARK_COLOR, ...Object.values(MATERIALS).map((material) => material.color), background];

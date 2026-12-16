@@ -25,10 +25,12 @@ The **Camera** group holds the camera moves.
 
 The **Toggles** group holds the display toggles beside **Pause**.
 
-- **Trails** shows the recent positions of bodies and particles on the canvas.
+- **Trails** shows the recent positions of bodies and particles on the canvas. Switching **Trails** off clears the drawn trace at once.
 - **Collision shapes** strokes the outline of every body on the canvas.
 - **Stats** shows the counters readout. Turning **Stats** off hides the readout, and turning **Stats** on shows the readout again.
 - **Pause** pauses the simulation and changes to **Play**. Select **Play** to resume the simulation.
+
+A selected tool and an on toggle show a pressed state on the button.
 
 ## Keyboard controls
 
@@ -38,6 +40,6 @@ Arrow keys move the keyboard cursor on the canvas. The cursor appears on the fir
 - Press `B` to add a body at the cursor.
 - Press `C` to add cloth at the cursor.
 - Press `E` to erase the item at the cursor.
-- Press `P` to pause the simulation or resume the simulation.
+- Press `Space` or `P` to pause the simulation or resume the simulation. The header lists the shortcuts.
 - Press `S` while paused to advance the simulation by one tick.
 - Press `R` to reset the world.
