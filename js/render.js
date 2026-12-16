@@ -57,7 +57,7 @@ function drawTrails(ctx, world) {
   ctx.globalAlpha = 1;
 }
 
-function traceBody(ctx, body, outline, zoom) {
+function traceBody(ctx, outline) {
   if (outline.kind === "circle") {
     ctx.beginPath();
     ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
@@ -125,34 +125,47 @@ export function drawWorld(ctx, world, width, height, options = {}) {
 
   if (showTrails) drawTrails(ctx, world);
 
+  const bodiesByMaterial = new Map();
   for (const body of world.bodies) {
-    const outline = bodyOutline(body);
-    ctx.fillStyle = MATERIALS[body.material].color;
-    traceBody(ctx, body, outline, camera.zoom);
+    let group = bodiesByMaterial.get(body.material);
+    if (group === undefined) {
+      group = [];
+      bodiesByMaterial.set(body.material, group);
+    }
+    group.push(body);
+  }
+  for (const [material, group] of bodiesByMaterial) {
+    ctx.fillStyle = MATERIALS[material].color;
+    ctx.beginPath();
+    for (const body of group) traceBody(ctx, bodyOutline(body));
     ctx.fill();
     ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    if (body.kind === "circle") {
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.5)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(body.position.x, body.position.y);
-      ctx.lineTo(
-        body.position.x + Math.cos(body.angle) * body.radius,
-        body.position.y + Math.sin(body.angle) * body.radius,
-      );
-      ctx.stroke();
-    }
-    if (showShapes) {
-      ctx.save();
-      ctx.strokeStyle = SHAPE_COLOR;
-      ctx.lineWidth = 1.5 / camera.zoom;
-      ctx.setLineDash([4 / camera.zoom, 3 / camera.zoom]);
-      traceBody(ctx, body, outline, camera.zoom);
-      ctx.stroke();
-      ctx.restore();
-    }
+  }
+
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.5)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (const body of world.bodies) {
+    if (body.kind !== "circle") continue;
+    ctx.moveTo(body.position.x, body.position.y);
+    ctx.lineTo(
+      body.position.x + Math.cos(body.angle) * body.radius,
+      body.position.y + Math.sin(body.angle) * body.radius,
+    );
+  }
+  ctx.stroke();
+
+  if (showShapes) {
+    ctx.save();
+    ctx.strokeStyle = SHAPE_COLOR;
+    ctx.lineWidth = 1.5 / camera.zoom;
+    ctx.setLineDash([4 / camera.zoom, 3 / camera.zoom]);
+    ctx.beginPath();
+    for (const body of world.bodies) traceBody(ctx, bodyOutline(body));
+    ctx.stroke();
+    ctx.restore();
   }
 
   for (const particle of world.particles) {

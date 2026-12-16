@@ -13,13 +13,13 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 5. A cloth grid places particles at a spacing with structural constraints between neighbors, and pinned rows hold their particles in place.
 6. A soft-body loop holds particles in a closed loop with internal constraints between its particles.
 7. A rope holds particles in a chain, and a rope carries pinned or free ends.
-8. A constraint breaks when its stretch passes a stated stretch limit.
+8. A constraint breaks when its stretch passes its stretch limit of four times the rest length (`BREAK_STRETCH`).
 9. A runtime action pins a particle at its current position and a runtime action unpins a particle.
 10. A wind force applies to particles in the direction and strength set in world settings.
 11. Particles collide with the floor and with the side walls of the world.
-12. Seeded placement puts particles and bodies at positions from the world seed.
+12. Seeded placement puts particles and bodies at positions from the world seed through the seeded generator in `js/rng.js`.
 13. A saved scenario carries the state of every constraint, including its endpoints and rest length.
-14. A headless check drapes a cloth patch and verifies the patch settles with constraint lengths at their rest lengths within a stated tolerance.
+14. A headless check drapes a cloth patch and verifies the patch settles with constraint lengths at their rest lengths within a 5% tolerance.
 
 ## Rigid bodies and collision
 
@@ -44,7 +44,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 30. A pointer drag holds the grabbed target toward the pointer for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held.
 31. Touch pointers add bodies, drag targets and operate the controls at phone size.
 32. Tools add a body, add a cloth patch and erase the body or particle under the pointer. Erasing an item wakes every sleeping body in the world.
-33. Camera controls pan the view and zoom the view by a stated factor.
+33. Camera controls pan the view by `PAN_STEP` (60 CSS pixels) and zoom the view by `ZOOM_FACTOR` (1.25), clamped between `MIN_ZOOM` and `MAX_ZOOM`.
 34. Keyboard controls pause the simulation, advance a single tick and reset the world.
 35. Toggles show and hide trails, collision shapes and the stats readout. The selected tool and each toggle's on/off state are visibly indicated on the control itself.
 36. Trails draw the recent positions of bodies and particles.
@@ -77,7 +77,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 57. A thousands-body stress preset runs at an interactive frame rate in a desktop browser.
 58. Step cost grows near-linearly with body count through the spatial hash and sleeping bodies.
 59. Simulation speed follows elapsed time in fixed ticks and ignores the display frame rate.
-60. A frame-rate counter shows the current rate, and catch-up ticks per frame stay capped at a stated maximum.
+60. A frame-rate counter shows the current rate, a step-time counter shows the rolling mean of the last 60 steps, and catch-up ticks per frame stay capped at `MAX_CATCHUP_TICKS` (five).
 61. Keyboard equivalents operate every pointer tool.
 62. Every control carries an accessible name and shows a visible focus indicator.
 63. A `prefers-reduced-motion` setting starts the simulation in the paused state.
@@ -89,3 +89,10 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 69. The page loads with zero console errors in a desktop browser and in a phone-size browser viewport.
 70. A final browser check at desktop width and at phone width verifies load, animation and control operation.
 71. The interface looks finished for the kind of tool it is: a coherent layout with consistent spacing and color, controls that visibly respond, and a scene that reads clearly at a glance. A bare-minimum assemblage of working controls on a blank page does not satisfy this item, however correct its features are.
+
+## Documentation
+
+- [Simulation](/docs/simulation.md)
+- [Rigid bodies](/docs/rigid-bodies.md)
+- [Interaction](/docs/interaction.md)
+- [Scenarios](/docs/scenarios.md)

@@ -43,3 +43,10 @@ A pointer grab is not a constraint and never breaks.
 `pinParticle(world, particle)` pins a particle at its current position and `unpinParticle(world,
 particle)` lets it move again. Pin and unpin actions enter the world as recorded events through
 `js/events.js`.
+
+## See also
+
+- [Rigid bodies](/docs/rigid-bodies.md)
+- [Interaction](/docs/interaction.md)
+- [Scenarios](/docs/scenarios.md)
+- [Requirements](/docs/requirements.md)

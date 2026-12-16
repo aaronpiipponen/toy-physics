@@ -1,15 +1,18 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import {
   createWorld,
   stepWorld,
   SEED,
+  FIXED_DT,
   gravityForKind,
   dampingForKind,
   serializeWorld,
   deserializeWorld,
   SERIALIZATION_VERSION,
 } from "./js/world.js";
+import { advanceClock, createClock, resetClock, MAX_CATCHUP_TICKS } from "./js/clock.js";
 import { makeClothPatch } from "./js/cloth.js";
 import { PRESETS, DEFAULT_PRESET } from "./js/scenarios.js";
 import { createReplayRecord, replayWorld } from "./js/replay.js";
@@ -410,5 +413,64 @@ if (JSON.stringify(serializeWorld(replayA)) !== JSON.stringify(serializeWorld(re
 if (JSON.stringify(serializeWorld(replayA)) !== JSON.stringify(serializeWorld(liveWorld))) {
   throw new Error("replay did not reproduce the live run at the checked tick");
 }
+
+function runBatches(preset, batches) {
+  const world = createWorld(SEED, 960, 540, preset);
+  const clock = createClock();
+  let steps = 0;
+  for (const count of batches) {
+    const ran = advanceClock(clock, count * FIXED_DT, () => {
+      stepWorld(world);
+      steps += 1;
+    });
+    if (ran !== count) throw new Error(`clock ran ${ran} steps for a ${count}-tick batch`);
+  }
+  return { world, steps };
+}
+const batchedA = runBatches("ball-rain", [4, 4, 4, 4, 4]);
+const batchedB = runBatches("ball-rain", [1, 2, 3, 4, 5, 1, 2, 1, 1]);
+const directWorld = createWorld(SEED, 960, 540, "ball-rain");
+for (let tick = 0; tick < 20; tick += 1) stepWorld(directWorld);
+if (batchedA.steps !== 20 || batchedB.steps !== 20) throw new Error("batched elapsed time produced the wrong tick count");
+if (JSON.stringify(serializeWorld(batchedA.world)) !== JSON.stringify(serializeWorld(batchedB.world))) {
+  throw new Error("different frame batches produced different positions at the same tick count");
+}
+if (JSON.stringify(serializeWorld(batchedA.world)) !== JSON.stringify(serializeWorld(directWorld))) {
+  throw new Error("clock stepping differed from direct fixed ticks");
+}
+const capWorld = createWorld(SEED, 960, 540, "opening");
+const capClock = createClock();
+const firstCatchUp = advanceClock(capClock, 1, () => stepWorld(capWorld));
+if (firstCatchUp !== MAX_CATCHUP_TICKS || capWorld.tick !== MAX_CATCHUP_TICKS) {
+  throw new Error(`catch-up cap did not hold at ${MAX_CATCHUP_TICKS} ticks`);
+}
+const secondCatchUp = advanceClock(capClock, 1, () => stepWorld(capWorld));
+if (secondCatchUp !== MAX_CATCHUP_TICKS) throw new Error("catch-up cap did not hold on a second large frame");
+resetClock(capClock);
+if (capClock.accumulator !== 0) throw new Error("clock reset did not clear accumulated time");
+if (advanceClock(capClock, 0, () => stepWorld(capWorld)) !== 0) throw new Error("zero elapsed time advanced ticks");
+
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+function attrText(attributes, name) {
+  const match = attributes.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`, "i"));
+  return match === null ? "" : match[1].trim();
+}
+const buttonPattern = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
+let controlCount = 0;
+for (const match of html.matchAll(buttonPattern)) {
+  controlCount += 1;
+  const name = attrText(match[1], "aria-label") || match[2].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  if (name.length === 0) throw new Error(`button control ${controlCount} has no accessible name`);
+}
+for (const tag of ["select", "input"]) {
+  const pattern = new RegExp(`<${tag}\\b([^>]*)>`, "gi");
+  for (const match of html.matchAll(pattern)) {
+    controlCount += 1;
+    const attributes = match[1];
+    const name = attrText(attributes, "aria-label") || attrText(attributes, "title");
+    if (name.length === 0) throw new Error(`${tag} control ${controlCount} has no accessible name`);
+  }
+}
+if (controlCount < 10) throw new Error("index.html controls were not found");
 
 console.log("ok");

@@ -121,7 +121,7 @@ export function mountApp(document, hooks) {
     if (names.length === 0) {
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "No saves yet";
+      option.textContent = "No saves";
       slotSelect.append(option);
       return;
     }

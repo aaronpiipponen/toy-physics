@@ -373,9 +373,11 @@ function positionalCorrection(contacts) {
   }
 }
 
-function contactSortKey(contact) {
-  if (contact.b === null) return contact.a.id * 1000000;
-  return contact.a.id * 1000000 + contact.b.id;
+function contactOrder(left, right) {
+  if (left.a.id !== right.a.id) return left.a.id - right.a.id;
+  const leftId = left.b === null ? -1 : left.b.id;
+  const rightId = right.b === null ? -1 : right.b.id;
+  return leftId - rightId;
 }
 
 function integrateBodies(world, dt) {
@@ -418,7 +420,7 @@ export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
     if (!body.sleeping) boundaryContacts(body, world, contacts);
   }
-  contacts.sort((left, right) => contactSortKey(left) - contactSortKey(right));
+  contacts.sort(contactOrder);
   for (const contact of contacts) prepareContact(contact);
   solveContacts(contacts, SOLVER_ITERATIONS);
   positionalCorrection(contacts);
