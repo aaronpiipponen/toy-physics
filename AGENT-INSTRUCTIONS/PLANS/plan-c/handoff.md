@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C3 (receipt `52554f0..acdc2d3`, all gates pass incl. scripted browser toggles/keyboard pass, review pass 1 clean); then run the closing survey (SV) per the `cleanup` skill, then the UT milestone.
+Closing survey running: parallel read-only scouts per area, then one cross-check scout, then I write the dated survey note. After survey acceptance (and any remediation), start the `user-story-writer` for UT and stop at that milestone.
 
 ## Current state
 
