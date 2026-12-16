@@ -19,7 +19,12 @@
 | B3 | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | B3r | Resize erase contracts | done | minimal | B3 | `phases/done/B3r-resize-erase-contracts.md` | `docs/bodies.md` states outline-extent resize clamps with no wake on resize, and erase waking every remaining body, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
 | B3r2 | Saved body shape | done | minimal | B3 | `phases/done/B3r2-saved-body-shape.md` | `docs/bodies.md` states the kind-branched saved-body rules (`radius` vs `points`) and verbatim `sleeping`/`restTimer` persistence, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| B4 | Survey remediation: contact geometry | active | standard | B3 | - | face contacts report the face centre point, contained overlaps report escape depth, circle-polygon uses the closest boundary point, normals orient a->b, inherited material names throw, and the wake/throw/wall/ordering clauses are asserted | gates green, browser load |
+| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+
+### B4 - Survey remediation: contact geometry
+
+From `findings/closing-survey-2026-12-16.md` (accepted): face contact points at the face midpoint instead of the first corner; containment depth as escape penetration; circle-polygon axis from the closest point on the polygon boundary; normal orientation when the centre-delta dot is 0; own-property material validation in both makers; `wakeBody` called instead of duplicated assignments; assertions for wake-on-contact, unknown-material throw, right-wall contact and multi-pair ordering; the wording fixes listed in the survey note. No new seam, settings key or storage.
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
