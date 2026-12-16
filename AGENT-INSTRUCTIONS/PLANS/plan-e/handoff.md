@@ -2,10 +2,10 @@
 
 ## Next action
 
-SV closing survey running: four area scouts dispatched in parallel; then one cross-check scout; then orchestrator writes the dated survey note. Then UT.
+Survey note written (findings/survey-2026-12-16.md); E6 survey-remediation advancer spawning to detail E6. SV planned while E6 runs.
 
 ## Current state
 
-All implementation phases done (E3 advancer fixed one word, 92d3809). SV active.
+Survey done: all items pass except three one-line wording defects going to E6; item 71 line arrives from main at merge. E6 active.
 
 ## Learned rules
