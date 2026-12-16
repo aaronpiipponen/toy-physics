@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D3r4 (detail-only resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r4, promoting and re-detailing D3.
+Implement D3r5 (detail-only resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r5, promoting and re-detailing D3 fresh.
 
 ## Current state
 
