@@ -1,9 +1,11 @@
 // HUD counters, preset and scenario controls, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
 import { ZOOM_FACTOR } from "./interaction.js";
 
-/** Mount the HUD and buttons and return the world counter update function. */
+/** Mount the HUD and buttons and return the world counter update function. The update function takes the world, the step time mean in milliseconds and the frame rate. The pause state starts paused when `hooks.startPaused` is true. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
+  const step = document.getElementById("counter-step");
+  const fps = document.getElementById("counter-fps");
   const bodies = document.getElementById("counter-bodies");
   const particles = document.getElementById("counter-particles");
   const constraints = document.getElementById("counter-constraints");
@@ -23,7 +25,7 @@ export function mountApp(document, hooks) {
     ["addCloth", document.getElementById("add-cloth-button")],
     ["erase", document.getElementById("erase-button")],
   ];
-  let paused = false;
+  let paused = hooks.startPaused === true;
   let selectedTool = null;
   let showTrails = false;
   let showShapes = false;
@@ -47,8 +49,10 @@ export function mountApp(document, hooks) {
   function showStatus(message) {
     scenarioStatus.textContent = message;
   }
-  function update(world) {
+  function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
+    step.textContent = stepMs.toFixed(2);
+    fps.textContent = String(Math.round(frameRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
@@ -145,5 +149,7 @@ export function mountApp(document, hooks) {
       showStatus(error.message);
     }
   });
+  pauseButton.textContent = paused ? "Play" : "Pause";
+  pauseButton.setAttribute("aria-pressed", String(paused));
   return update;
 }

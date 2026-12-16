@@ -7,28 +7,34 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <section class="readout" aria-label="Readout">
+<header class="hud" aria-label="Playground controls">
+  <section class="readout panel-group" data-group="readout" aria-label="Counters">
+    <h2 class="panel-group-label">Counters</h2>
     <span class="counter">tick <output id="counter-tick">0</output></span>
+    <span class="counter">step <output id="counter-step">0.00</output> ms</span>
+    <span class="counter">fps <output id="counter-fps">0</output></span>
     <span class="counter">bodies <output id="counter-bodies">0</output></span>
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
   <section class="panel-group" data-group="tools" aria-label="Tools">
+    <h2 class="panel-group-label">Tools</h2>
     <button id="drag-button" type="button" aria-pressed="false">Drag</button>
     <button id="add-body-button" type="button" aria-pressed="false">Add body</button>
     <button id="add-cloth-button" type="button" aria-pressed="false">Add cloth</button>
     <button id="erase-button" type="button" aria-pressed="false">Erase</button>
   </section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
+    <h2 class="panel-group-label">Toggles</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
     <button id="trails-button" type="button" aria-pressed="false">Trails</button>
     <button id="shapes-button" type="button" aria-pressed="false">Collision shapes</button>
     <button id="stats-button" type="button" aria-pressed="true">Stats</button>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+    <h2 class="panel-group-label">Scenarios</h2>
     <label for="preset-select">Preset</label>
-    <select id="preset-select">
+    <select id="preset-select" aria-label="Preset">
       <option value="Opening" selected>Opening</option>
       <option value="Cloth Drape">Cloth Drape</option>
       <option value="Rope Drop">Rope Drop</option>
@@ -38,16 +44,17 @@
     </select>
     <button id="reset-button" type="button">Reset</button>
     <label for="slot-name">Scenario name</label>
-    <input id="slot-name" type="text">
+    <input id="slot-name" type="text" aria-label="Scenario name">
     <button id="save-button" type="button">Save</button>
     <button id="load-button" type="button">Load</button>
     <button id="export-button" type="button">Export</button>
     <label for="import-file">Import</label>
-    <input id="import-file" type="file" accept=".json,application/json">
+    <input id="import-file" type="file" accept=".json,application/json" aria-label="Import">
     <button id="replay-button" type="button">Replay</button>
     <output id="scenario-status" role="status"></output>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera">
+    <h2 class="panel-group-label">Camera</h2>
     <button id="pan-left-button" type="button">Pan left</button>
     <button id="pan-right-button" type="button">Pan right</button>
     <button id="pan-up-button" type="button">Pan up</button>

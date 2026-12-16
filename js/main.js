@@ -1,6 +1,7 @@
 // Fixed step frame loop and entry point for the playground page.
-import { clampBodiesInside, clearTrails, createWorld, stepWorld, worldHeightForView, FIXED_DT, SEED } from "./world.js";
+import { clampBodiesInside, clearTrails, createWorld, stepWorld, worldHeightForView, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
+import { advanceClock, recordStepMs } from "./clock.js";
 import { mountApp } from "./app.js";
 import { PRESETS, saveScenario, loadScenario, parseScenario, exportText, replayScenario } from "./scenarios.js";
 import {
@@ -33,7 +34,9 @@ function sizeCanvas() {
 sizeCanvas();
 let selectedPreset = PRESETS[0];
 let replayBase = null;
-let accumulator = 0;
+const clock = { accumulator: 0 };
+const stepStats = { stepMs: 0, samples: [] };
+let frameRate = 0;
 let world;
 
 const camera = createCamera();
@@ -43,14 +46,15 @@ function buildSelectedPreset() {
   world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
   selectedPreset.build(world);
   replayBase = { seed: SEED, preset: selectedPreset.name, width: world.width, height: world.height };
-  accumulator = 0;
+  clock.accumulator = 0;
   camera.x = 0;
   camera.y = 0;
   camera.zoom = 1;
 }
 
 buildSelectedPreset();
-let paused = false;
+const startPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = startPaused;
 let showTrails = false;
 let showShapes = false;
 const tools = createPointerTools(canvas, () => world, (point) => screenToWorld(camera, point));
@@ -62,6 +66,7 @@ window.addEventListener("keyup", (event) => {
   if (keyboard.handleKeyUp(event)) event.preventDefault();
 });
 const update = mountApp(document, {
+  startPaused,
   onSelectTool(tool) {
     tools.setTool(tool);
   },
@@ -96,7 +101,7 @@ const update = mountApp(document, {
     const { world: loadedWorld } = loadScenario(localStorage, name);
     world = loadedWorld;
     replayBase = null;
-    accumulator = 0;
+    clock.accumulator = 0;
     update.setPaused(true);
   },
   onExportScenario() {
@@ -106,7 +111,7 @@ const update = mountApp(document, {
     const { world: loadedWorld } = parseScenario(text);
     world = loadedWorld;
     replayBase = null;
-    accumulator = 0;
+    clock.accumulator = 0;
     update.setPaused(true);
   },
   onReplayScenario() {
@@ -120,7 +125,7 @@ const update = mountApp(document, {
     const replayed = replayScenario(record, replayBase.width, replayBase.height);
     replayed.recordedEvents = record.events.map((event) => ({ ...event }));
     world = replayed;
-    accumulator = 0;
+    clock.accumulator = 0;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -150,20 +155,19 @@ let lastTime = null;
 function frame() {
   const time = performance.now();
   if (lastTime === null) lastTime = time;
-  const elapsed = Math.min(0.25, (time - lastTime) / 1000);
+  const deltaSeconds = (time - lastTime) / 1000;
+  if (deltaSeconds > 0) frameRate = 1 / deltaSeconds;
+  const elapsed = Math.min(0.25, deltaSeconds);
   lastTime = time;
   if (!paused) {
-    accumulator += elapsed;
-    let ticks = 0;
-    while (accumulator >= FIXED_DT && ticks < 5) {
+    advanceClock(clock, elapsed, () => {
+      const stepStart = performance.now();
       stepWorld(world);
-      accumulator -= FIXED_DT;
-      ticks += 1;
-    }
-    if (accumulator >= FIXED_DT) accumulator = 0;
+      recordStepMs(stepStats, performance.now() - stepStart);
+    });
   }
   drawWorld(ctx, world, viewWidth, viewHeight, camera, pixelRatio, showTrails, showShapes, keyboard.getCursor());
-  update(world);
+  update(world, stepStats.stepMs, frameRate);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.

@@ -32,6 +32,7 @@ import {
   zoomCamera,
 } from "./js/interaction.js";
 import { drawWorld, GRAB_MARK_COLOR, KIND_COLORS, SHAPE_COLOR, TRAIL_COLOR } from "./js/render.js";
+import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
 
 function snapshot(world) {
   return {
@@ -81,6 +82,54 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+// The same tick count reached through different elapsed batches gives identical positions.
+const batchedSingle = createWorld(SEED, 960, 540);
+const batchedWide = createWorld(SEED, 960, 540);
+const clockSingle = { accumulator: 0 };
+const clockWide = { accumulator: 0 };
+for (let frame = 0; frame < 120; frame += 1) {
+  advanceClock(clockSingle, FIXED_DT, () => stepWorld(batchedSingle));
+}
+for (let frame = 0; frame < 30; frame += 1) {
+  advanceClock(clockWide, 4 * FIXED_DT, () => stepWorld(batchedWide));
+}
+if (batchedSingle.tick !== 120 || batchedWide.tick !== 120) {
+  throw new Error(`batched clocks ran ${batchedSingle.tick} and ${batchedWide.tick} ticks`);
+}
+const singleSnapshot = snapshot(batchedSingle);
+const wideSnapshot = snapshot(batchedWide);
+for (let index = 0; index < singleSnapshot.particles.length; index += 1) {
+  if (JSON.stringify(singleSnapshot.particles[index]) !== JSON.stringify(wideSnapshot.particles[index])) {
+    throw new Error(`batched particle ${index} differs`);
+  }
+}
+for (let index = 0; index < singleSnapshot.bodies.length; index += 1) {
+  if (JSON.stringify(singleSnapshot.bodies[index]) !== JSON.stringify(wideSnapshot.bodies[index])) {
+    throw new Error(`batched body ${index} differs`);
+  }
+}
+
+// One long elapsed span runs exactly the catch-up cap and drops the leftover.
+const cappedClock = { accumulator: 0 };
+const cappedTicks = advanceClock(cappedClock, 0.25, () => {});
+if (cappedTicks !== MAX_CATCHUP_TICKS) {
+  throw new Error(`elapsed 0.25 seconds ran ${cappedTicks} ticks past the cap`);
+}
+if (cappedClock.accumulator !== 0) {
+  throw new Error("the capped clock carries leftover time");
+}
+
+// The rolling mean covers the last 60 samples.
+const stepStats = { stepMs: 0, samples: [] };
+for (let sample = 0; sample < 60; sample += 1) recordStepMs(stepStats, 10);
+if (stepStats.stepMs !== 10 || stepStats.samples.length !== 60) {
+  throw new Error(`rolling mean over 60 samples reported ${stepStats.stepMs}`);
+}
+recordStepMs(stepStats, 70);
+if (stepStats.samples.length !== 60 || Math.abs(stepStats.stepMs - 11) > 1e-9) {
+  throw new Error(`rolling mean past 60 samples reported ${stepStats.stepMs}`);
+}
+
 const fallWorld = createWorld(SEED, 960, 540);
 const fallStarts = fallWorld.bodies.map((body) => body.position.y);
 for (let tick = 0; tick < 240; tick += 1) stepWorld(fallWorld);
@@ -1069,5 +1118,63 @@ expectThrow(() => recordEvent(replayWorld, { type: "pin", targetId: 999999 }), "
 if (replayWorld.recordedEvents.length !== 2) throw new Error("invalid recorded event was recorded");
 expectThrow(() => applyEvent(replayWorld, { type: "jump", targetId: 0 }), "unknown event type did not throw");
 if (deserializeWorld(serialized).recordedEvents.length !== 0) throw new Error("loaded world holds recorded events");
+
+
+// Every button, select and input in index.html has text or an aria-label.
+for (const match of pageHtml.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi)) {
+  const openingTag = match[0].slice(0, match[0].indexOf(">") + 1);
+  const text = match[1].replace(/<[^>]*>/g, "").trim();
+  const labelMatch = openingTag.match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!text && !label) {
+    throw new Error(`button has no accessible name: ${openingTag}`);
+  }
+}
+for (const match of pageHtml.matchAll(/<select\b[^>]*>/gi)) {
+  const labelMatch = match[0].match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!label) {
+    throw new Error(`select has no accessible name: ${match[0]}`);
+  }
+}
+for (const match of pageHtml.matchAll(/<input\b[^>]*>/gi)) {
+  const labelMatch = match[0].match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!label) {
+    throw new Error(`input has no accessible name: ${match[0]}`);
+  }
+}
+
+// Every panel group section in index.html has an aria-label, a data-group and a visible label.
+for (const match of pageHtml.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/gi)) {
+  const openingTag = match[0].slice(0, match[0].indexOf(">") + 1);
+  if (!/\bclass\s*=\s*(?:"[^"]*\bpanel-group\b[^"]*"|'[^']*\bpanel-group\b[^']*')/i.test(openingTag)) continue;
+  const ariaLabelMatch = openingTag.match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const ariaLabel = ariaLabelMatch ? (ariaLabelMatch[1] ?? ariaLabelMatch[2] ?? "").trim() : "";
+  if (!ariaLabel) {
+    throw new Error(`panel group has no aria-label: ${openingTag}`);
+  }
+  const dataGroupMatch = openingTag.match(/\bdata-group\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const dataGroup = dataGroupMatch ? (dataGroupMatch[1] ?? dataGroupMatch[2] ?? "").trim() : "";
+  if (!dataGroup) {
+    throw new Error(`panel group has no data-group: ${openingTag}`);
+  }
+  const labelMatch = match[1].match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+  const labelText = labelMatch ? labelMatch[1].replace(/<[^>]*>/g, "").trim() : "";
+  if (!labelText) {
+    throw new Error(`panel group has no visible label: ${openingTag}`);
+  }
+}
+
+// Every counter id exists in index.html and is read in js/app.js.
+const counterIds = ["counter-tick", "counter-step", "counter-fps", "counter-bodies", "counter-particles", "counter-constraints"];
+for (const id of counterIds) {
+  if (!pageHtml.includes(`id="${id}"`)) {
+    throw new Error(`index.html lacks counter id ${id}`);
+  }
+  if (!appSource.includes(`getElementById("${id}")`)) {
+    throw new Error(`js/app.js lacks getElementById("${id}")`);
+  }
+}
 
 console.log("ok");
