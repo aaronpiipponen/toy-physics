@@ -5,6 +5,7 @@ import { mountApp } from "./app.js";
 import {
   clampCamera,
   createCamera,
+  createKeyboardTools,
   createPointerTools,
   panCamera,
   screenToWorld,
@@ -31,8 +32,17 @@ function sizeCanvas() {
 sizeCanvas();
 let world = createWorld(SEED, viewWidth, viewHeight);
 let paused = false;
+let showTrails = false;
+let showShapes = false;
 const camera = createCamera();
 const tools = createPointerTools(canvas, () => world, (point) => screenToWorld(camera, point));
+const keyboard = createKeyboardTools(() => world);
+window.addEventListener("keydown", (event) => {
+  if (keyboard.handleKeyDown(event)) event.preventDefault();
+});
+window.addEventListener("keyup", (event) => {
+  if (keyboard.handleKeyUp(event)) event.preventDefault();
+});
 const update = mountApp(document, {
   onSelectTool(tool) {
     tools.setTool(tool);
@@ -59,6 +69,15 @@ const update = mountApp(document, {
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+  },
+  onToggleTrails(on) {
+    showTrails = on;
+  },
+  onToggleShapes(on) {
+    showShapes = on;
+  },
+  onSingleStep() {
+    if (paused) stepWorld(world);
   },
 });
 
@@ -88,7 +107,7 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, viewWidth, viewHeight, camera, pixelRatio);
+  drawWorld(ctx, world, viewWidth, viewHeight, camera, pixelRatio, showTrails, showShapes, keyboard.getCursor());
   update(world);
 }
 

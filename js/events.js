@@ -66,6 +66,7 @@ export function applyEvent(world, event) {
       } else {
         world.bodies.splice(world.bodies.indexOf(target), 1);
       }
+      world.trails.delete(target.id);
       for (const body of world.bodies) wakeBody(body);
       return;
     }

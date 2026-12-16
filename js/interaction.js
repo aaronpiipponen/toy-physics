@@ -16,6 +16,9 @@ export const ZOOM_MAX = 4;
 /** Return the factor one zoom step in or out multiplies the zoom by. */
 export const ZOOM_FACTOR = 1.25;
 
+/** Return the distance in world units one arrow key press moves the keyboard cursor. */
+export const CURSOR_STEP = 24;
+
 /** Return true when point lies inside a circle outline or a convex polygon outline. Throws on an outline kind it does not know. */
 export function outlineContains(outline, point) {
   if (outline.kind === "circle") {
@@ -230,6 +233,117 @@ export function createPointerDrag(canvas, getWorld) {
     /** Enable or disable the drag. Disabling mid-drag records a release on the current world. */
     setEnabled(nextEnabled) {
       tools.setTool(nextEnabled ? "drag" : null);
+    },
+  };
+}
+
+/**
+ * Return keyboard tool handlers for the world that `getWorld` returns. The cursor is a world
+ * point that starts at the centre of the current world and is clamped inside the world on every
+ * move. Arrow keys move the cursor and pull a held keyboard grab. `KeyG` grabs at the cursor
+ * and releases on keyup, `KeyB` adds a body at the cursor, `KeyC` adds cloth at the cursor and
+ * `KeyE` erases at the cursor, each through `recordEvent`. A grab held on a world that
+ * `getWorld` no longer returns is dropped with nothing recorded on the current world.
+ */
+export function createKeyboardTools(getWorld) {
+  let cursor = null;
+  let heldWorld = null;
+
+  function copyCursor() {
+    return { x: cursor.x, y: cursor.y };
+  }
+
+  function ensureCursor(world) {
+    if (cursor === null) cursor = { x: world.width / 2, y: world.height / 2 };
+  }
+
+  function clampCursor(world) {
+    cursor.x = Math.min(Math.max(cursor.x, 0), world.width);
+    cursor.y = Math.min(Math.max(cursor.y, 0), world.height);
+  }
+
+  function hasModifier(event) {
+    return Boolean(event.ctrlKey || event.metaKey || event.altKey);
+  }
+
+  return {
+    /** Return a copy of the keyboard cursor, or null before the first handled key. */
+    getCursor() {
+      return cursor === null ? null : copyCursor();
+    },
+    /** Handle one keydown event and return true when the key is recognised and handled. */
+    handleKeyDown(event) {
+      if (hasModifier(event)) return false;
+      const world = getWorld();
+      if (
+        event.code === "ArrowLeft" ||
+        event.code === "ArrowRight" ||
+        event.code === "ArrowUp" ||
+        event.code === "ArrowDown"
+      ) {
+        ensureCursor(world);
+        if (event.code === "ArrowLeft") cursor.x -= CURSOR_STEP;
+        if (event.code === "ArrowRight") cursor.x += CURSOR_STEP;
+        if (event.code === "ArrowUp") cursor.y -= CURSOR_STEP;
+        if (event.code === "ArrowDown") cursor.y += CURSOR_STEP;
+        clampCursor(world);
+        if (heldWorld !== null) {
+          if (getWorld() !== heldWorld) {
+            heldWorld = null;
+          } else {
+            recordEvent(heldWorld, { type: "move", point: copyCursor() });
+          }
+        }
+        return true;
+      }
+      if (event.code === "KeyG") {
+        ensureCursor(world);
+        clampCursor(world);
+        if (event.repeat) return true;
+        if (heldWorld !== null) {
+          if (getWorld() !== heldWorld) heldWorld = null;
+          else return true;
+        }
+        const target = nearestGrabbable(world, cursor);
+        if (target !== null) {
+          heldWorld = world;
+          recordEvent(world, { type: "grab", targetId: target.id, point: copyCursor() });
+        }
+        return true;
+      }
+      if (event.code === "KeyB") {
+        ensureCursor(world);
+        clampCursor(world);
+        if (!event.repeat) recordEvent(world, { type: "addBody", point: copyCursor() });
+        return true;
+      }
+      if (event.code === "KeyC") {
+        ensureCursor(world);
+        clampCursor(world);
+        if (!event.repeat) recordEvent(world, { type: "addCloth", point: copyCursor() });
+        return true;
+      }
+      if (event.code === "KeyE") {
+        ensureCursor(world);
+        clampCursor(world);
+        if (!event.repeat) {
+          const target = nearestErasable(world, cursor);
+          if (target !== null) recordEvent(world, { type: "erase", targetId: target.id });
+        }
+        return true;
+      }
+      return false;
+    },
+    /** Handle one keyup event and return true when the key is recognised and handled. */
+    handleKeyUp(event) {
+      if (hasModifier(event)) return false;
+      if (event.code !== "KeyG") return false;
+      if (heldWorld !== null) {
+        const held = heldWorld;
+        heldWorld = null;
+        if (getWorld() === held) recordEvent(held, { type: "release" });
+      }
+      return true;
     },
   };
 }

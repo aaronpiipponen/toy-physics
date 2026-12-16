@@ -1,4 +1,4 @@
-// HUD counters, the Pause and Reset buttons, the tool selection buttons and the camera buttons. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {
@@ -16,6 +16,9 @@ export function mountApp(document, hooks) {
   ];
   let paused = false;
   let selectedTool = null;
+  let showTrails = false;
+  let showShapes = false;
+  let showStats = true;
   for (const [tool, button] of toolButtons) {
     button.addEventListener("click", () => {
       selectedTool = selectedTool === tool ? null : tool;
@@ -32,11 +35,33 @@ export function mountApp(document, hooks) {
   document.getElementById("zoom-in-button").addEventListener("click", () => hooks.onZoomCamera(1.25));
   document.getElementById("zoom-out-button").addEventListener("click", () => hooks.onZoomCamera(1 / 1.25));
   document.getElementById("reset-view-button").addEventListener("click", () => hooks.onResetCamera());
-  pauseButton.addEventListener("click", () => {
+  function togglePause() {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(paused));
     hooks.onTogglePause(paused);
+  }
+  pauseButton.addEventListener("click", togglePause);
+  document.getElementById("trails-button").addEventListener("click", (event) => {
+    showTrails = !showTrails;
+    event.currentTarget.setAttribute("aria-pressed", String(showTrails));
+    hooks.onToggleTrails(showTrails);
+  });
+  document.getElementById("shapes-button").addEventListener("click", (event) => {
+    showShapes = !showShapes;
+    event.currentTarget.setAttribute("aria-pressed", String(showShapes));
+    hooks.onToggleShapes(showShapes);
+  });
+  document.getElementById("stats-button").addEventListener("click", (event) => {
+    showStats = !showStats;
+    event.currentTarget.setAttribute("aria-pressed", String(showStats));
+    document.querySelector("section.readout").style.display = showStats ? "" : "none";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.code === "KeyP") togglePause();
+    else if (event.code === "KeyS") hooks.onSingleStep();
+    else if (event.code === "KeyR") hooks.onReset();
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();

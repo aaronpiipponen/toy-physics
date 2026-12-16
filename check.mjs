@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
-import { clampBodiesInside, createWorld, stepWorld, SEED } from "./js/world.js";
+import { clampBodiesInside, createWorld, stepWorld, SEED, TRAIL_LENGTH } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, MATERIALS } from "./js/bodies.js";
 import {
@@ -14,6 +14,8 @@ import {
 import {
   clampCamera,
   createCamera,
+  createKeyboardTools,
+  CURSOR_STEP,
   nearestErasable,
   nearestGrabbable,
   outlineContains,
@@ -23,7 +25,7 @@ import {
   ZOOM_MAX,
   zoomCamera,
 } from "./js/interaction.js";
-import { drawWorld, KIND_COLORS } from "./js/render.js";
+import { drawWorld, KIND_COLORS, SHAPE_COLOR, TRAIL_COLOR } from "./js/render.js";
 
 function snapshot(world) {
   return {
@@ -222,15 +224,82 @@ if (
   throw new Error("clampBodiesInside did not land a body outside a shrunken world inside it");
 }
 
+const trailWorld = createWorld(SEED, 960, 540);
+const trailBody = trailWorld.bodies[0];
+for (let tick = 0; tick < 3; tick += 1) stepWorld(trailWorld);
+const trailAfterThree = trailWorld.trails.get(trailBody.id);
+if (!trailAfterThree || trailAfterThree.length !== 3) throw new Error("trail did not hold three points after three ticks");
+const trailLast = trailAfterThree[trailAfterThree.length - 1];
+if (trailLast.x !== trailBody.position.x || trailLast.y !== trailBody.position.y) {
+  throw new Error("trail did not end at the body position");
+}
+for (let tick = 3; tick < TRAIL_LENGTH + 5; tick += 1) stepWorld(trailWorld);
+if (trailWorld.trails.get(trailBody.id).length !== TRAIL_LENGTH) throw new Error("trail did not stay at TRAIL_LENGTH points");
+recordEvent(trailWorld, { type: "erase", targetId: trailBody.id });
+if (trailWorld.trails.has(trailBody.id)) throw new Error("erase did not remove the trail entry");
+
+let keyboardWorld = createWorld(SEED, 960, 540);
+const keyboardTools = createKeyboardTools(() => keyboardWorld);
+const keyEvent = (code, extra = {}) => ({ code, repeat: false, ctrlKey: false, metaKey: false, altKey: false, ...extra });
+if (keyboardTools.getCursor() !== null) throw new Error("keyboard cursor started present");
+if (!keyboardTools.handleKeyDown(keyEvent("ArrowRight"))) throw new Error("ArrowRight was not handled");
+const cursorAfterArrow = keyboardTools.getCursor();
+if (cursorAfterArrow.x !== 480 + CURSOR_STEP || cursorAfterArrow.y !== 270) {
+  throw new Error("ArrowRight did not move the cursor from the centre by CURSOR_STEP");
+}
+const bodiesBeforeKeyAdd = keyboardWorld.bodies.length;
+if (!keyboardTools.handleKeyDown(keyEvent("KeyB"))) throw new Error("KeyB was not handled");
+if (keyboardWorld.bodies.length !== bodiesBeforeKeyAdd + 1) throw new Error("KeyB did not add a body at the cursor");
+const keyAddedBody = keyboardWorld.bodies[keyboardWorld.bodies.length - 1];
+if (keyAddedBody.position.x !== cursorAfterArrow.x || keyAddedBody.position.y !== cursorAfterArrow.y) {
+  throw new Error("KeyB body was not placed at the cursor");
+}
+if (!keyboardTools.handleKeyDown(keyEvent("KeyB", { repeat: true }))) throw new Error("repeated KeyB was not handled");
+if (keyboardWorld.bodies.length !== bodiesBeforeKeyAdd + 1) throw new Error("repeated KeyB added a body");
+if (!keyboardTools.handleKeyDown(keyEvent("KeyG"))) throw new Error("KeyG was not handled");
+if (!keyboardWorld.grab || keyboardWorld.grab.target !== keyAddedBody) throw new Error("KeyG did not grab the body at the cursor");
+keyboardTools.handleKeyDown(keyEvent("ArrowRight"));
+const cursorAfterGrabArrow = keyboardTools.getCursor();
+if (keyboardWorld.grab.point.x !== cursorAfterGrabArrow.x || keyboardWorld.grab.point.y !== cursorAfterGrabArrow.y) {
+  throw new Error("an arrow during a keyboard grab did not move the grab point to the cursor");
+}
+keyboardTools.handleKeyDown(keyEvent("KeyG", { repeat: true }));
+if (keyboardWorld.recordedEvents.filter((event) => event.type === "grab").length !== 1) {
+  throw new Error("repeated KeyG recorded a second grab");
+}
+if (!keyboardTools.handleKeyUp(keyEvent("KeyG"))) throw new Error("KeyG keyup was not handled");
+if (keyboardWorld.grab !== null) throw new Error("KeyG keyup did not release the keyboard grab");
+keyboardTools.handleKeyDown(keyEvent("ArrowLeft"));
+keyboardTools.handleKeyDown(keyEvent("KeyG"));
+if (!keyboardWorld.grab) throw new Error("second KeyG did not grab for the world swap case");
+const replacementWorld = createWorld(SEED, 960, 540);
+const replacementEventsBefore = replacementWorld.recordedEvents.length;
+keyboardWorld = replacementWorld;
+keyboardTools.handleKeyDown(keyEvent("ArrowRight"));
+if (replacementWorld.recordedEvents.length !== replacementEventsBefore) {
+  throw new Error("a held keyboard grab recorded a move on the replacement world");
+}
+keyboardTools.handleKeyUp(keyEvent("KeyG"));
+if (replacementWorld.recordedEvents.length !== replacementEventsBefore) {
+  throw new Error("a held keyboard grab recorded a release on the replacement world");
+}
+const eventsBeforeIgnoredKeys = keyboardWorld.recordedEvents.length;
+if (keyboardTools.handleKeyDown(keyEvent("KeyB", { ctrlKey: true }))) throw new Error("ctrl KeyB was handled");
+if (keyboardWorld.recordedEvents.length !== eventsBeforeIgnoredKeys) throw new Error("ctrl KeyB recorded an event");
+if (keyboardTools.handleKeyDown(keyEvent("KeyZ"))) throw new Error("KeyZ was handled");
+if (keyboardWorld.recordedEvents.length !== eventsBeforeIgnoredKeys) throw new Error("KeyZ recorded an event");
+
 const recordedTransforms = [];
 const recordedClears = [];
+const recordedStrokes = [];
 const fakeContext = {
+  strokeStyle: "",
   setTransform(...args) { recordedTransforms.push(args); },
   clearRect(...args) { recordedClears.push(args); },
   beginPath() {},
   moveTo() {},
   lineTo() {},
-  stroke() {},
+  stroke() { recordedStrokes.push(this.strokeStyle); },
   arc() {},
   fill() {},
   closePath() {},
@@ -248,9 +317,20 @@ if (recordedClears[0][2] !== 1600 || recordedClears[0][3] !== 1200) {
   throw new Error("drawWorld clear did not cover the backing size");
 }
 
+const renderWorld = createWorld(SEED, 960, 540);
+for (let tick = 0; tick < 3; tick += 1) stepWorld(renderWorld);
+recordedStrokes.length = 0;
+drawWorld(fakeContext, renderWorld, 800, 600, renderCamera, 2, true, true, { x: 100, y: 100 });
+if (!recordedStrokes.includes(TRAIL_COLOR)) throw new Error("drawWorld with trails on did not stroke trails");
+if (!recordedStrokes.includes(SHAPE_COLOR)) throw new Error("drawWorld with shapes on did not stroke body outlines");
+recordedStrokes.length = 0;
+drawWorld(fakeContext, renderWorld, 800, 600, renderCamera, 2, false, false, null);
+if (recordedStrokes.includes(TRAIL_COLOR)) throw new Error("drawWorld with trails off stroked trails");
+if (recordedStrokes.includes(SHAPE_COLOR)) throw new Error("drawWorld with shapes off stroked body outlines");
+
 const stylesheet = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 const background = stylesheet.match(/background:\s*(#[0-9a-fA-F]{6})/)?.[1];
 if (!background) throw new Error("page background color not found in style.css");
-const colors = [...Object.values(KIND_COLORS), ...Object.values(MATERIALS).map((material) => material.color), background];
+const colors = [...Object.values(KIND_COLORS), TRAIL_COLOR, SHAPE_COLOR, ...Object.values(MATERIALS).map((material) => material.color), background];
 if (new Set(colors.map((color) => color.toLowerCase())).size !== colors.length) throw new Error("kind, material and background colors are not pairwise different");
 console.log("ok");
