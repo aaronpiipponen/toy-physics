@@ -21,11 +21,11 @@ Each preset builds from the world seed. Selecting a preset builds that preset. *
 
 ## Export and import
 
-**Export** downloads the scenario as a JSON file. **Import** reads a JSON scenario file. A file with a bad shape or a bad version shows an error in the status output and leaves the displayed scene in place.
+**Export** downloads the scenario as a JSON file. **Import** reads a JSON scenario file. A file with a bad shape, a bad version or a bad number shows an error in the status output and leaves the displayed scene in place.
 
 ## Replay
 
-**Replay** rebuilds the run from its preset and seed. Replay applies the recorded pin and unpin events at their ticks, and the run reaches the same positions at its tick. After a load or an import, **Replay** shows `reset a preset before replay` in the status output.
+**Replay** rebuilds the run from its preset and seed. Replay applies the recorded pin and unpin events at their ticks, and the run reaches the same positions at its tick. Replay rebuilds the run at the size in place when that run was built, so a window resize after the build does not change the replayed run. After a load or an import, **Replay** shows `reset a preset before replay` in the status output.
 
 ## Counters
 

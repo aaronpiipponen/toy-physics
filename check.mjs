@@ -131,6 +131,30 @@ const badIndex = {
   constraints: serialized.constraints.map((constraint, index) => (index === 0 ? { ...constraint, a: serialized.particles.length } : constraint)),
 };
 expectThrow(() => deserializeWorld(badIndex), "out of range constraint index did not throw");
+const badNumberCases = [
+  ["tick Infinity", (clone) => { clone.tick = Infinity; }],
+  ["tick 1.5", (clone) => { clone.tick = 1.5; }],
+  ["tick -1", (clone) => { clone.tick = -1; }],
+  ["width -1", (clone) => { clone.width = -1; }],
+  ["width 1.5", (clone) => { clone.width = 1.5; }],
+  ["height NaN", (clone) => { clone.height = NaN; }],
+  ["settings.constraintIterations -1", (clone) => { clone.settings.constraintIterations = -1; }],
+  ["settings.constraintIterations 2.5", (clone) => { clone.settings.constraintIterations = 2.5; }],
+  ["particles.position Infinity", (clone) => { clone.particles[0].position.x = Infinity; }],
+  ["bodies.velocity NaN", (clone) => { clone.bodies[0].velocity.y = NaN; }],
+  ["bodies.radius 0", (clone) => { clone.bodies[0].radius = 0; }],
+  ["bodies.radius -2", (clone) => { clone.bodies[0].radius = -2; }],
+  ["constraints.rest -1", (clone) => { clone.constraints[0].rest = -1; }],
+];
+for (const [label, mutate] of badNumberCases) {
+  const clone = structuredClone(serialized);
+  mutate(clone);
+  expectThrow(() => deserializeWorld(clone), `${label} did not throw`);
+}
+const zeroRest = structuredClone(serialized);
+zeroRest.constraints[0].rest = 0;
+const zeroRestWorld = deserializeWorld(zeroRest);
+if (zeroRestWorld.constraints[0].rest !== 0) throw new Error("zero constraint rest did not load as 0");
 
 const replayWorld = buildPreset(drapePreset);
 if (replayWorld.recordedEvents.length !== 0) throw new Error("fresh replay world holds recorded events");
@@ -155,6 +179,11 @@ if (JSON.stringify(serializeWorld(replayed)) !== JSON.stringify(serializeWorld(r
   throw new Error("replayed world differs at the checked tick");
 }
 if (replayed.recordedEvents.length !== 0) throw new Error("replayed world holds recorded events");
+const smallerReplay = replayScenario(replayRecord, 480, 270);
+if (smallerReplay.width !== 480) throw new Error("smaller replay width differs from the requested width");
+if (JSON.stringify(serializeWorld(smallerReplay)) === JSON.stringify(serializeWorld(replayed))) {
+  throw new Error("smaller replay matches the 960 by 540 replay");
+}
 const ballRainPreset = PRESETS.find((preset) => preset.name === "Ball Rain");
 const emptyReplay = replayScenario({ seed: SEED, preset: "Ball Rain", events: [], tick: 0 }, 960, 540);
 if (JSON.stringify(serializeWorld(emptyReplay)) !== JSON.stringify(serializeWorld(buildPreset(ballRainPreset)))) {

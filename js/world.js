@@ -48,17 +48,21 @@ export function serializeWorld(world) {
 export function deserializeWorld(data) {
   const fail = (field) => { throw new Error(`invalid scenario field: ${field}`); };
   const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-  const isNumber = (value) => typeof value === "number";
+  const isNumber = (value) => Number.isFinite(value);
   if (!isObject(data)) fail("data");
   if (data.version !== SCENARIO_VERSION) throw new Error(`unsupported scenario version: ${data.version} (expected ${SCENARIO_VERSION})`);
   if (!isNumber(data.seed)) fail("seed");
   if (!isNumber(data.tick)) fail("tick");
+  if (!Number.isInteger(data.tick) || data.tick < 0) fail("tick");
   if (!isNumber(data.width)) fail("width");
+  if (!Number.isInteger(data.width) || data.width < 0) fail("width");
   if (!isNumber(data.height)) fail("height");
+  if (!Number.isInteger(data.height) || data.height < 0) fail("height");
   if (!isObject(data.settings)) fail("settings");
   if (!isNumber(data.settings.gravityY)) fail("settings.gravityY");
   if (!isNumber(data.settings.damping)) fail("settings.damping");
   if (!isNumber(data.settings.constraintIterations)) fail("settings.constraintIterations");
+  if (!Number.isInteger(data.settings.constraintIterations) || data.settings.constraintIterations < 0) fail("settings.constraintIterations");
   if (!Array.isArray(data.particles)) fail("particles");
   if (!Array.isArray(data.constraints)) fail("constraints");
   if (!Array.isArray(data.bodies)) fail("bodies");
@@ -72,12 +76,14 @@ export function deserializeWorld(data) {
     if (!isObject(body.position) || !isNumber(body.position.x) || !isNumber(body.position.y)) fail("bodies.position");
     if (!isObject(body.velocity) || !isNumber(body.velocity.x) || !isNumber(body.velocity.y)) fail("bodies.velocity");
     if (!isNumber(body.radius)) fail("bodies.radius");
+    if (body.radius <= 0) fail("bodies.radius");
   }
   for (const constraint of data.constraints) {
     if (!isObject(constraint)) fail("constraints");
     if (!Number.isInteger(constraint.a) || constraint.a < 0 || constraint.a >= data.particles.length) fail("constraints.a");
     if (!Number.isInteger(constraint.b) || constraint.b < 0 || constraint.b >= data.particles.length) fail("constraints.b");
     if (!isNumber(constraint.rest)) fail("constraints.rest");
+    if (constraint.rest < 0) fail("constraints.rest");
   }
   const world = createWorld(data.seed, data.width, data.height);
   world.tick = data.tick;

@@ -16,12 +16,14 @@ function sizeCanvas() {
 sizeCanvas();
 let selectedPreset = PRESETS[0];
 let replayBase = null;
+let accumulator = 0;
 
 function buildSelectedPreset() {
   sizeCanvas();
   world = createWorld(SEED, canvas.width, canvas.height);
   selectedPreset.build(world);
-  replayBase = { seed: SEED, preset: selectedPreset.name };
+  replayBase = { seed: SEED, preset: selectedPreset.name, width: world.width, height: world.height };
+  accumulator = 0;
 }
 
 let world;
@@ -65,7 +67,7 @@ const update = mountApp(document, {
       events: world.recordedEvents.map((event) => ({ ...event })),
       tick: world.tick,
     };
-    const replayed = replayScenario(record, world.width, world.height);
+    const replayed = replayScenario(record, replayBase.width, replayBase.height);
     replayed.recordedEvents = record.events.map((event) => ({ ...event }));
     world = replayed;
     accumulator = 0;
@@ -82,7 +84,6 @@ addEventListener("resize", () => {
 });
 
 let lastTime = null;
-let accumulator = 0;
 
 function frame() {
   const time = performance.now();
