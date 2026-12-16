@@ -21,7 +21,7 @@ A static soft-body, cloth and rigid-body physics playground that runs as plain f
 Requirements: Python 3 for the local server, and a browser that loads ES modules from a local server.
 
 1. Run `python3 serve.py` from the repository root. The server prints a URL on `127.0.0.1` port `8911`, and `--port PORT` selects another port.
-2. Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel, and the counters in the panel start counting.
+2. Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel. The counters start counting, unless the browser preference `prefers-reduced-motion: reduce` loads the page stopped, where the tick counter holds at 0 until the Play button starts the simulation.
 
 The server uses only the Python standard library and serves the files at the repository root. The page loads its stylesheet and its scripts by relative paths, so the same files run from a local folder and from a hosted sub-path.
 
@@ -29,7 +29,7 @@ The server uses only the Python standard library and serves the files at the rep
 
 Requirements: Node.js.
 
-Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, and every control in `index.html` carries an accessible name.
+Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, the catch-up cap runs at most five ticks in one frame and clears leftover time at or above one tick, the rolling mean of step times covers the last 60 samples, and every control in `index.html` carries an accessible name.
 
 ## What the page shows
 
