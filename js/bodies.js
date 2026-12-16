@@ -1,7 +1,7 @@
 // Rigid bodies with a floor contact for the world.
 
 /** Friction and restitution values by material name. */
-export const MATERIALS = { default: { friction: 0.4, restitution: 0.2 } };
+export const MATERIALS = { default: { friction: 0.4, restitution: 0.2, color: "#ececf2" } };
 
 /** Append one rigid circle with zero velocity to the world and return it. */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
