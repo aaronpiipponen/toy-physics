@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C4 REVIEW AND ADVANCE verdict. Afterwards mark SV done and start UT (user-story writer, then stop for /user-test).
+Await user-story-writer completion, then report the UT suite ready and stop for the driver's /user-test run.
 
 ## Current state
 
