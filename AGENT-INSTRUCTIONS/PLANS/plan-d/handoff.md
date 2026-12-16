@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for D3 with the implementer's receipt. On advancement, run the closing survey (SV) per the `cleanup` skill.
+Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode to detail D4 (survey remediation). On `DETAIL READY`, acceptance-check D4, then start its implementer. After D4, SV returns to done-pending-acceptance and UT (user-story writer) follows.
 
 ## Current state
 
