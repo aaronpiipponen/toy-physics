@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2 REVIEW AND ADVANCE verdict (or coordinator stop for pair plan-c-coding-done+plan-d-D3, plan-c leads). C3 follows after C2 advances.
+Spawn resolution advancer for pair plan-c-coding-done+plan-d-D3 extension, then acceptance-check C2r5 and D3r6 and close the channel. C3 is detailed/active on disk but must wait until C2r5 lands.
 
 ## Current state
 

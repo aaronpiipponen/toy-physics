@@ -76,3 +76,44 @@ plans' earlier shared designs already assign:
 - The release merge unions the eight `applyEvent` cases into one switch,
   lands the version 2 identity rules above, and resolves `js/cloth.js` so the
   pin helpers sit beside the merged makers. No commits move between branches.
+
+## Extension: world size and replay invalidation (second settlement, same pair)
+
+Added by the follow-up settlement between plan-c's landed C2 and plan-d's
+held D3. The events contract above stands verbatim; this section extends it.
+
+- World size is CSS pixels everywhere. Every width/height handed to
+  `createWorld`, `deserializeWorld` or `replayScenario` is the CSS box from
+  `sizeCanvas()`, never a backing-store dimension (`canvas.width`/`height`
+  are CSS × devicePixelRatio after plan-c C2). On plan-d's branch today the
+  canvas dimensions equal the CSS box, so its landed call sites already pass
+  CSS sizes; at the merge they take `box.width`/`box.height`.
+- Replay-base capture: `replayBase` stores `{seed, preset, width, height}`
+  with the exact width/height local arguments passed to `createWorld` in
+  that `buildPreset` call — not canvas values re-read later. Replay rebuilds
+  the preset at the size the recorded run was built at, on any DPR.
+- Resize invalidation: a window resize that changes the CSS size clears
+  `replayBase`, beside the resize handling itself — on the merged tree that
+  is `resizeWorld` (outline-extent clamps and velocity zeroing no recorded
+  event captures, so replaying across one would silently diverge); on
+  plan-d's branch pre-merge the same rule applies in miniature, because a
+  size-changing resize rewrites `world.width`/`height` and later wall clamps
+  diverge from a replay at build size. The handler clears exactly when the
+  new size differs from the world's current size before the rewrite. A
+  same-size resize clears nothing. Camera pan/zoom is view state in
+  `main.js` and never invalidates a replay base.
+- Resolution phases for this extension:
+  - **Plan-c `C2r5`**: planning text only (like `C2r4`) — record this
+    world-size/replay-invalidation rule as a binding bullet in plan-c's
+    `full-plan.md`. No product code: C2 as landed already implements the
+    CSS-pixel contract, and plan-c's branch has no `replayBase`.
+  - **Plan-d `D3r6`** (`D3r4` and `D3r5` already exist done on plan-d):
+    amend held D3's detail to points above — captured-argument `replayBase`,
+    CSS-size `deserializeWorld` sites, and the resize handler clearing
+    `replayBase` on a size change (the handler line itself is implemented
+    by the re-detailed D3, not by `D3r6`). Serializer shape, the eight-case
+    events contract and whole-event replay copies are untouched.
+- At the release merge, plan-d's `buildPreset`/`deserializeWorld` sites take
+  the CSS box from plan-c's landed `sizeCanvas()`, the resize handler clears
+  `replayBase` beside `resizeWorld`, and `replayScenario` rebuilds at the
+  captured CSS build size.
