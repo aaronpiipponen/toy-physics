@@ -205,26 +205,39 @@ export function deserializeWorld(data, width, height) {
     });
   }
   for (const body of data.bodies) {
-    const restored = {
-      id: body.id,
-      kind: body.kind,
-      position: { ...body.position },
-      velocity: { ...body.velocity },
-      angle: body.angle,
-      angularVelocity: body.angularVelocity,
-      density: body.density,
-      material: body.material,
-      sleeping: body.sleeping,
-      restTimer: body.restTimer,
-      mass: body.mass,
-      inertia: body.inertia,
-    };
     if (body.kind === "polygon") {
-      restored.points = body.points.map((point) => ({ ...point }));
+      world.bodies.push({
+        id: body.id,
+        kind: body.kind,
+        position: { ...body.position },
+        velocity: { ...body.velocity },
+        angle: body.angle,
+        angularVelocity: body.angularVelocity,
+        points: body.points.map((point) => ({ ...point })),
+        density: body.density,
+        material: body.material,
+        sleeping: body.sleeping,
+        restTimer: body.restTimer,
+        mass: body.mass,
+        inertia: body.inertia,
+      });
     } else {
-      restored.radius = body.radius;
+      world.bodies.push({
+        id: body.id,
+        kind: body.kind,
+        position: { ...body.position },
+        velocity: { ...body.velocity },
+        angle: body.angle,
+        angularVelocity: body.angularVelocity,
+        radius: body.radius,
+        density: body.density,
+        material: body.material,
+        sleeping: body.sleeping,
+        restTimer: body.restTimer,
+        mass: body.mass,
+        inertia: body.inertia,
+      });
     }
-    world.bodies.push(restored);
   }
   return world;
 }

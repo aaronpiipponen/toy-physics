@@ -18,7 +18,7 @@ Select a name in the **Saved slot** control and select **Load** to restore the s
 
 A saved scenario carries the format version, the seed, the tick, the world settings, the paused or playing state, the preset name the scenario was saved from, the particles, the constraints and the bodies.
 
-Each particle carries an id, a kind, a position, a previous position and a pinned state. Each constraint carries two particle ids and a rest length. Each body carries an id, a kind, a position, a velocity and a radius.
+Each particle carries an id, a kind, a position, a previous position and a pinned state. Each constraint carries two particle ids and a rest length. Each body carries an id, a kind, a position, a velocity, an angle, an angular velocity, a density, a material, a mass, an inertia, a sleeping state and a rest timer. A circle body also carries a radius. A polygon body also carries its local points.
 
 The world settings carry the gravity value, the damping value and the constraint iteration count. Loading restores every field of the saved settings object.
 

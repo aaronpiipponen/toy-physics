@@ -51,7 +51,8 @@ An unpressed control lightens on hover, and a pressed Pause button keeps its pre
 - `js/world.js` holds the DOM free fixed step world and step loop.
 - `js/clock.js` holds fixed tick advancement and step timing statistics.
 - `js/cloth.js` holds cloth patches and constraint solving.
-- `js/bodies.js` holds falling circle bodies and the floor bounce.
+- `js/bodies.js` holds rigid circle and polygon bodies, the materials table and the body step.
+- `js/collision.js` holds the spatial hash, the contact tests and the impulse solver.
 - `js/rng.js` holds the one seeded generator for the simulation.
 - `js/vec2.js` holds pure two dimensional vector helpers.
 - `docs/requirements.md` states what the finished playground does.
