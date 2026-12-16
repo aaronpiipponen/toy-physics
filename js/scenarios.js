@@ -1,7 +1,8 @@
 // Named preset builds for the seeded opening scene.
-import { createOpeningState } from "./world.js";
+import { createOpeningState, createWorld, stepWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
+import { applyEvent } from "./events.js";
 
 function clearWorld(world) {
   world.particles.length = 0;
@@ -72,3 +73,40 @@ export const PRESETS = [
     },
   },
 ];
+
+/** Rebuild a run from a record and step to a tick, applying each event before the step of its tick. */
+export function replayScenario(record, targetTick) {
+  if (record === null || typeof record !== "object" || Array.isArray(record)) {
+    throw new Error("replay record must be an object");
+  }
+  if (typeof record.seed !== "number" || !Number.isFinite(record.seed)) {
+    throw new Error("replay record seed must be a finite number");
+  }
+  if (typeof record.width !== "number" || !Number.isFinite(record.width) || record.width <= 0) {
+    throw new Error("replay record width must be a positive finite number");
+  }
+  if (typeof record.height !== "number" || !Number.isFinite(record.height) || record.height <= 0) {
+    throw new Error("replay record height must be a positive finite number");
+  }
+  if (!Array.isArray(record.events)) {
+    throw new Error("replay record events must be an array");
+  }
+  if (!Number.isInteger(targetTick) || targetTick < 0) {
+    throw new Error("replay target tick must be a non-negative integer");
+  }
+  const preset = PRESETS.find((entry) => entry.name === record.preset);
+  if (!preset) throw new Error(`Unknown preset: ${record.preset}`);
+  const world = createWorld(record.seed, record.width, record.height);
+  preset.build(world);
+  world.recordedEvents.length = 0;
+  for (let tick = 0; tick < targetTick; tick += 1) {
+    for (const event of record.events) {
+      if (event !== null && typeof event === "object" && event.tick === tick) {
+        applyEvent(world, event);
+        world.recordedEvents.push({ ...event });
+      }
+    }
+    stepWorld(world);
+  }
+  return world;
+}

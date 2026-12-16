@@ -2,7 +2,7 @@
 import { createWorld, deserializeWorld, serializeWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS } from "./scenarios.js";
+import { PRESETS, replayScenario } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -15,13 +15,18 @@ function sizeCanvas() {
 
 let world;
 let presetName = PRESETS[0].name;
+let replayBase = null;
 
 function buildPreset(name) {
   const preset = PRESETS.find((entry) => entry.name === name);
   if (!preset) throw new Error(`Unknown preset: ${name}`);
   sizeCanvas();
-  world = createWorld(SEED, canvas.width, canvas.height);
+  const width = canvas.width;
+  const height = canvas.height;
+  world = createWorld(SEED, width, height);
   preset.build(world);
+  world.recordedEvents.length = 0;
+  replayBase = { seed: SEED, preset: name, width, height };
 }
 
 buildPreset(presetName);
@@ -32,6 +37,7 @@ const SLOT_PREFIX = "toy-physics-scenario:";
 /** Replace the active world and paused state with a loaded scenario. */
 function applyLoadedWorld(loadedWorld, pausedState) {
   world = loadedWorld;
+  replayBase = null;
   paused = pausedState;
   setPaused(pausedState);
   accumulator = 0;
@@ -56,6 +62,13 @@ const { update, setPaused } = mountApp(document, {
   },
   onReset() {
     buildPreset(presetName);
+  },
+  onReplay() {
+    if (replayBase === null) {
+      throw new Error("Replay needs a preset build. Reset or choose a preset first.");
+    }
+    world = replayScenario({ ...replayBase, events: world.recordedEvents }, world.tick);
+    accumulator = 0;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -92,6 +105,9 @@ const { update, setPaused } = mountApp(document, {
 
 addEventListener("resize", () => {
   sizeCanvas();
+  if (canvas.width !== world.width || canvas.height !== world.height) {
+    replayBase = null;
+  }
   world.width = canvas.width;
   world.height = canvas.height;
 });

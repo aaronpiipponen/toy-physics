@@ -14,6 +14,10 @@ export function mountApp(document, hooks) {
   const loadSlotButton = document.getElementById("load-slot");
   const exportButton = document.getElementById("export-scenario");
   const importFileInput = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
+  const statsBodies = document.getElementById("stats-bodies");
+  const statsParticles = document.getElementById("stats-particles");
+  const statsTicks = document.getElementById("stats-ticks");
   const scenarioMessage = document.getElementById("scenario-message");
   presetSelect.addEventListener("change", () => {
     hooks.onPresetChange?.(presetSelect.value);
@@ -94,11 +98,22 @@ export function mountApp(document, hooks) {
       importFileInput.value = "";
     }
   });
+  replayButton.addEventListener("click", () => {
+    try {
+      hooks.onReplay();
+      scenarioMessage.textContent = "Replayed scenario.";
+    } catch (error) {
+      scenarioMessage.textContent = `Could not replay scenario: ${error.message}`;
+    }
+  });
   function update(world) {
     tick.textContent = String(world.tick);
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
+    statsBodies.textContent = String(world.bodies.length);
+    statsParticles.textContent = String(world.particles.length);
+    statsTicks.textContent = String(world.tick);
   }
   function setPaused(nextPaused) {
     applyPaused(nextPaused);

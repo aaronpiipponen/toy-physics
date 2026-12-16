@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
 import { createWorld, deserializeWorld, serializeWorld, stepWorld, SEED } from "./js/world.js";
-import { PRESETS } from "./js/scenarios.js";
+import { PRESETS, replayScenario } from "./js/scenarios.js";
 import { pinParticle, unpinParticle } from "./js/cloth.js";
 import { applyEvent, recordEvent } from "./js/events.js";
 import "./js/bodies.js";
@@ -229,4 +229,42 @@ try {
   badTickThrew = true;
 }
 if (!badTickThrew) throw new Error("applyEvent accepts a bad tick");
+const replayWorld = createWorld(SEED, 960, 540);
+clothDrape.build(replayWorld);
+const replayTarget = replayWorld.particles.find((particle) => particle.pinned === true);
+const replayTargetId = replayTarget.id;
+for (let tick = 0; tick < 5; tick += 1) stepWorld(replayWorld);
+recordEvent(replayWorld, { type: "unpin", targetId: replayTargetId });
+for (let tick = 5; tick < 20; tick += 1) stepWorld(replayWorld);
+recordEvent(replayWorld, { type: "pin", targetId: replayTargetId });
+for (let tick = 20; tick < 60; tick += 1) stepWorld(replayWorld);
+const recordEvents = [...replayWorld.recordedEvents];
+const expected = snapshot(replayWorld);
+const replayed = replayScenario(
+  { seed: SEED, preset: "Cloth Drape", width: 960, height: 540, events: recordEvents },
+  60,
+);
+if (
+  replayed.tick !== 60 ||
+  JSON.stringify(snapshot(replayed)) !== JSON.stringify(expected) ||
+  replayed.recordedEvents.length !== recordEvents.length ||
+  recordEvents[0].targetId !== replayTargetId ||
+  recordEvents[0].tick !== 5
+) {
+  throw new Error("replay does not reproduce positions at the checked tick");
+}
+let unknownPresetThrew = false;
+try {
+  replayScenario({ seed: SEED, preset: "No Such Preset", width: 960, height: 540, events: [] }, 60);
+} catch {
+  unknownPresetThrew = true;
+}
+if (!unknownPresetThrew) throw new Error("replayScenario accepts an unknown preset");
+let unknownReplayTargetThrew = false;
+try {
+  applyEvent(replayed, { type: "pin", tick: 60, targetId: -1 });
+} catch {
+  unknownReplayTargetThrew = true;
+}
+if (!unknownReplayTargetThrew) throw new Error("applyEvent accepts an unknown replay targetId");
 console.log("ok");

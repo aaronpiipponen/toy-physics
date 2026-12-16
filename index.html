@@ -33,6 +33,12 @@
     <button id="export-scenario" type="button">Export</button>
     <label for="import-file">Import</label>
     <input id="import-file" type="file" accept=".json,application/json">
+    <button id="replay-button" type="button">Replay</button>
+  </section>
+  <section class="readout" aria-label="Scenario stats">
+    <span class="counter">bodies <output id="stats-bodies">0</output></span>
+    <span class="counter">particles <output id="stats-particles">0</output></span>
+    <span class="counter">ticks <output id="stats-ticks">0</output></span>
   </section>
   <output id="scenario-message" aria-live="polite"></output>
   <button id="pause-button" type="button">Pause</button>
