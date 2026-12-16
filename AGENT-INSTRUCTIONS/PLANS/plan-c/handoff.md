@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2 implementer receipt, then REVIEW AND ADVANCE. C3 follows.
+Await C2 REVIEW AND ADVANCE verdict (or coordinator stop for pair plan-c-coding-done+plan-d-D3, plan-c leads). C3 follows after C2 advances.
 
 ## Current state
 
