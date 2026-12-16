@@ -18,7 +18,7 @@ Select the active tool again to clear the tool selection.
 The **Camera** group holds the camera moves.
 
 - **Pan left**, **Pan right**, **Pan up** and **Pan down** move the view.
-- **Zoom in** multiplies the view scale by 1.25. **Zoom out** divides the view scale by 1.25.
+- **Zoom in** multiplies the view scale by 1.25. **Zoom out** divides the view scale by 1.25. The view scale stays between 0.25 and 4.
 - **Reset view** returns the view to the world origin at zoom one.
 
 ## Toggles
@@ -32,7 +32,7 @@ The **Toggles** group holds the display toggles beside **Pause**.
 
 ## Keyboard controls
 
-Arrow keys move the keyboard cursor on the canvas. The cursor starts at the center of the world and stays inside the world extent.
+Arrow keys move the keyboard cursor on the canvas. The cursor appears on the first handled arrow or tool key and starts at the center of the world at that press. The cursor stays inside the world extent.
 
 - Hold `G` to grab the target at the cursor. Arrow keys pull the grabbed target while `G` is held, and releasing `G` releases the target.
 - Press `B` to add a body at the cursor.

@@ -153,16 +153,23 @@ export function clampCamera(camera, viewWidth, viewHeight, worldWidth, worldHeig
 export function createPointerTools(canvas, getWorld, screenToWorldPoint) {
   let tool = null;
   let heldWorld = null;
+  let heldTarget = null;
+  let heldPointerId = null;
 
   function dropHeld() {
     heldWorld = null;
+    heldTarget = null;
+    heldPointerId = null;
   }
 
   function releaseHeld() {
     if (heldWorld === null) return;
     const world = heldWorld;
-    heldWorld = null;
-    if (getWorld() === world) recordEvent(world, { type: "release" });
+    const target = heldTarget;
+    dropHeld();
+    if (getWorld() === world && world.grab !== null && world.grab.target === target) {
+      recordEvent(world, { type: "release" });
+    }
   }
 
   function worldPoint(event) {
@@ -171,13 +178,17 @@ export function createPointerTools(canvas, getWorld, screenToWorldPoint) {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false || event.button !== 0) return;
     if (tool === null) return;
     const world = getWorld();
     const point = worldPoint(event);
     if (tool === "drag") {
+      if (world.grab !== null || heldWorld !== null) return;
       const target = nearestGrabbable(world, point);
       if (target === null) return;
       heldWorld = world;
+      heldTarget = target;
+      heldPointerId = event.pointerId;
       if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
       recordEvent(world, { type: "grab", targetId: target.id, point });
     } else if (tool === "addBody") {
@@ -190,19 +201,19 @@ export function createPointerTools(canvas, getWorld, screenToWorldPoint) {
     }
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (tool !== "drag" || heldWorld === null) return;
-    if (getWorld() !== heldWorld) {
+    if (tool !== "drag" || heldWorld === null || event.pointerId !== heldPointerId) return;
+    if (getWorld() !== heldWorld || heldWorld.grab === null || heldWorld.grab.target !== heldTarget) {
       dropHeld();
       return;
     }
     recordEvent(heldWorld, { type: "move", point: worldPoint(event) });
   });
-  canvas.addEventListener("pointerup", () => {
-    if (tool !== "drag") return;
+  canvas.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== heldPointerId) return;
     releaseHeld();
   });
-  canvas.addEventListener("pointercancel", () => {
-    if (tool !== "drag") return;
+  canvas.addEventListener("pointercancel", (event) => {
+    if (event.pointerId !== heldPointerId) return;
     releaseHeld();
   });
 
@@ -248,6 +259,7 @@ export function createPointerDrag(canvas, getWorld) {
 export function createKeyboardTools(getWorld) {
   let cursor = null;
   let heldWorld = null;
+  let heldTarget = null;
 
   function copyCursor() {
     return { x: cursor.x, y: cursor.y };
@@ -288,8 +300,13 @@ export function createKeyboardTools(getWorld) {
         if (event.code === "ArrowDown") cursor.y += CURSOR_STEP;
         clampCursor(world);
         if (heldWorld !== null) {
-          if (getWorld() !== heldWorld) {
+          if (
+            getWorld() !== heldWorld ||
+            heldWorld.grab === null ||
+            heldWorld.grab.target !== heldTarget
+          ) {
             heldWorld = null;
+            heldTarget = null;
           } else {
             recordEvent(heldWorld, { type: "move", point: copyCursor() });
           }
@@ -301,12 +318,21 @@ export function createKeyboardTools(getWorld) {
         clampCursor(world);
         if (event.repeat) return true;
         if (heldWorld !== null) {
-          if (getWorld() !== heldWorld) heldWorld = null;
-          else return true;
+          if (
+            getWorld() === heldWorld &&
+            heldWorld.grab !== null &&
+            heldWorld.grab.target === heldTarget
+          ) {
+            return true;
+          }
+          heldWorld = null;
+          heldTarget = null;
         }
+        if (world.grab !== null) return true;
         const target = nearestGrabbable(world, cursor);
         if (target !== null) {
           heldWorld = world;
+          heldTarget = target;
           recordEvent(world, { type: "grab", targetId: target.id, point: copyCursor() });
         }
         return true;
@@ -336,12 +362,15 @@ export function createKeyboardTools(getWorld) {
     },
     /** Handle one keyup event and return true when the key is recognised and handled. */
     handleKeyUp(event) {
-      if (hasModifier(event)) return false;
       if (event.code !== "KeyG") return false;
       if (heldWorld !== null) {
         const held = heldWorld;
+        const target = heldTarget;
         heldWorld = null;
-        if (getWorld() === held) recordEvent(held, { type: "release" });
+        heldTarget = null;
+        if (getWorld() === held && held.grab !== null && held.grab.target === target) {
+          recordEvent(held, { type: "release" });
+        }
       }
       return true;
     },

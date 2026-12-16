@@ -20,11 +20,11 @@ export const ADD_CLOTH_ROWS = 4;
 /** Return the spacing in world units between particles of a cloth patch an addCloth event adds. */
 export const ADD_CLOTH_SPACING = 24;
 
-/** Stamp an input event with the current tick, append it to `world.recordedEvents`, apply it and return it. */
+/** Stamp an input event with the current tick, apply it, append it to `world.recordedEvents` and return it. A throwing event is not recorded. */
 export function recordEvent(world, event) {
   const stamped = { ...event, tick: world.tick };
-  world.recordedEvents.push(stamped);
   applyEvent(world, stamped);
+  world.recordedEvents.push(stamped);
   return stamped;
 }
 

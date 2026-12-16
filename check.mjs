@@ -15,6 +15,7 @@ import {
   clampCamera,
   createCamera,
   createKeyboardTools,
+  createPointerTools,
   CURSOR_STEP,
   nearestErasable,
   nearestGrabbable,
@@ -25,7 +26,7 @@ import {
   ZOOM_MAX,
   zoomCamera,
 } from "./js/interaction.js";
-import { drawWorld, KIND_COLORS, SHAPE_COLOR, TRAIL_COLOR } from "./js/render.js";
+import { drawWorld, GRAB_MARK_COLOR, KIND_COLORS, SHAPE_COLOR, TRAIL_COLOR } from "./js/render.js";
 
 function snapshot(world) {
   return {
@@ -87,6 +88,23 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+const eventsBeforeThrowingRecord = pinned.recordedEvents.length;
+let unknownRecordThrew = false;
+try {
+  recordEvent(pinned, { type: "unknown" });
+} catch (error) {
+  unknownRecordThrew = error.message.startsWith("unknown event type");
+}
+if (!unknownRecordThrew) throw new Error("recording an unknown event type did not throw");
+if (pinned.recordedEvents.length !== eventsBeforeThrowingRecord) throw new Error("a throwing unknown event was recorded");
+let grabFreeMoveThrew = false;
+try {
+  recordEvent(pinned, { type: "move", point: { x: 0, y: 0 } });
+} catch (error) {
+  grabFreeMoveThrew = error.message === "move event with no grab";
+}
+if (!grabFreeMoveThrew) throw new Error("recording a move with no grab did not throw");
+if (pinned.recordedEvents.length !== eventsBeforeThrowingRecord) throw new Error("a throwing move event was recorded");
 
 const lookupWorld = {
   particles: [
@@ -272,6 +290,14 @@ if (keyboardWorld.grab !== null) throw new Error("KeyG keyup did not release the
 keyboardTools.handleKeyDown(keyEvent("ArrowLeft"));
 keyboardTools.handleKeyDown(keyEvent("KeyG"));
 if (!keyboardWorld.grab) throw new Error("second KeyG did not grab for the world swap case");
+const releasesBeforeModifierKeyUp = keyboardWorld.recordedEvents.filter((event) => event.type === "release").length;
+if (!keyboardTools.handleKeyUp(keyEvent("KeyG", { ctrlKey: true }))) throw new Error("a modifier-held KeyG keyup was not handled");
+if (keyboardWorld.grab !== null) throw new Error("a modifier-held KeyG keyup did not release the keyboard grab");
+if (keyboardWorld.recordedEvents.filter((event) => event.type === "release").length !== releasesBeforeModifierKeyUp + 1) {
+  throw new Error("a modifier-held KeyG keyup did not record exactly one release");
+}
+keyboardTools.handleKeyDown(keyEvent("KeyG"));
+if (!keyboardWorld.grab) throw new Error("third KeyG did not grab for the world swap case");
 const replacementWorld = createWorld(SEED, 960, 540);
 const replacementEventsBefore = replacementWorld.recordedEvents.length;
 keyboardWorld = replacementWorld;
@@ -289,10 +315,52 @@ if (keyboardWorld.recordedEvents.length !== eventsBeforeIgnoredKeys) throw new E
 if (keyboardTools.handleKeyDown(keyEvent("KeyZ"))) throw new Error("KeyZ was handled");
 if (keyboardWorld.recordedEvents.length !== eventsBeforeIgnoredKeys) throw new Error("KeyZ recorded an event");
 
+const pointerHandlers = {};
+const fakeCanvas = {
+  addEventListener(type, handler) { pointerHandlers[type] = handler; },
+  getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
+  setPointerCapture() {},
+};
+const pointerWorld = createWorld(SEED, 960, 540);
+const pointerBody = pointerWorld.bodies[0];
+pointerBody.position = { x: 480, y: 270 };
+const pointerTools = createPointerTools(fakeCanvas, () => pointerWorld, (point) => point);
+pointerTools.setTool("drag");
+const pointerEvent = (extra = {}) => ({ pointerId: 1, isPrimary: true, button: 0, clientX: 480, clientY: 270, ...extra });
+pointerHandlers.pointerdown(pointerEvent({ button: 2 }));
+if (pointerWorld.recordedEvents.length !== 0 || pointerWorld.grab !== null) throw new Error("a right-button press recorded a grab");
+pointerHandlers.pointerdown(pointerEvent());
+if (pointerWorld.grab?.target !== pointerBody) throw new Error("a primary press did not grab the body under the pointer");
+const eventsAfterPointerGrab = pointerWorld.recordedEvents.length;
+pointerHandlers.pointerdown(pointerEvent({ pointerId: 2, isPrimary: false, clientX: 500, clientY: 300 }));
+pointerHandlers.pointermove(pointerEvent({ pointerId: 2, isPrimary: false, clientX: 520, clientY: 310 }));
+pointerHandlers.pointerup(pointerEvent({ pointerId: 2, isPrimary: false, clientX: 520, clientY: 310 }));
+if (pointerWorld.recordedEvents.length !== eventsAfterPointerGrab) throw new Error("a second pointer recorded an event during a drag");
+if (pointerWorld.grab?.target !== pointerBody) throw new Error("a second pointer changed the grabbed target");
+pointerHandlers.pointermove(pointerEvent({ clientX: 500, clientY: 300 }));
+if (pointerWorld.grab.point.x !== 500 || pointerWorld.grab.point.y !== 300) throw new Error("the owning pointer move did not update the grab point");
+pointerHandlers.pointerup(pointerEvent({ clientX: 500, clientY: 300 }));
+if (pointerWorld.grab !== null) throw new Error("the owning pointer up did not clear the grab");
+if (pointerWorld.recordedEvents.filter((event) => event.type === "release").length !== 1) throw new Error("the owning pointer up did not record exactly one release");
+
+pointerHandlers.pointerdown(pointerEvent());
+if (pointerWorld.grab?.target !== pointerBody) throw new Error("the interleave pointer press did not grab the body");
+const interleaveKeys = createKeyboardTools(() => pointerWorld);
+const eventsBeforeInterleaveKeyGrab = pointerWorld.recordedEvents.length;
+if (!interleaveKeys.handleKeyDown(keyEvent("KeyG"))) throw new Error("KeyG during a pointer drag was not handled");
+if (pointerWorld.recordedEvents.length !== eventsBeforeInterleaveKeyGrab) throw new Error("KeyG recorded a second grab during a pointer drag");
+if (pointerWorld.grab?.target !== pointerBody) throw new Error("KeyG during a pointer drag changed the grabbed target");
+if (!interleaveKeys.handleKeyDown(keyEvent("KeyE"))) throw new Error("KeyE during a pointer drag was not handled");
+if (pointerWorld.grab !== null) throw new Error("KeyE did not clear the grab on the erased body");
+const eventsBeforeMoveAfterErase = pointerWorld.recordedEvents.length;
+pointerHandlers.pointermove(pointerEvent({ clientX: 520, clientY: 300 }));
+if (pointerWorld.recordedEvents.length !== eventsBeforeMoveAfterErase) throw new Error("the owning pointer recorded a move after its grab was erased");
+
 const recordedTransforms = [];
 const recordedClears = [];
 const recordedStrokes = [];
 const fakeContext = {
+  canvas: { width: 1600, height: 1200 },
   strokeStyle: "",
   setTransform(...args) { recordedTransforms.push(args); },
   clearRect(...args) { recordedClears.push(args); },
@@ -331,6 +399,6 @@ if (recordedStrokes.includes(SHAPE_COLOR)) throw new Error("drawWorld with shape
 const stylesheet = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 const background = stylesheet.match(/background:\s*(#[0-9a-fA-F]{6})/)?.[1];
 if (!background) throw new Error("page background color not found in style.css");
-const colors = [...Object.values(KIND_COLORS), TRAIL_COLOR, SHAPE_COLOR, ...Object.values(MATERIALS).map((material) => material.color), background];
+const colors = [...Object.values(KIND_COLORS), TRAIL_COLOR, SHAPE_COLOR, GRAB_MARK_COLOR, ...Object.values(MATERIALS).map((material) => material.color), background];
 if (new Set(colors.map((color) => color.toLowerCase())).size !== colors.length) throw new Error("kind, material and background colors are not pairwise different");
 console.log("ok");

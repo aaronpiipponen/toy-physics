@@ -9,7 +9,7 @@ export const KIND_COLORS = {
 };
 
 /** Return the color of the ring that marks the grabbed target. */
-export const GRAB_MARK_COLOR = "#ffffff";
+export const GRAB_MARK_COLOR = "#ff2ea6";
 
 /** Return the color of a trail path through recent positions. */
 export const TRAIL_COLOR = "#b388ff";
@@ -38,7 +38,7 @@ function traceOutline(ctx, outline, grow) {
  */
 export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTrails, showShapes, cursor) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, width * pixelRatio, height * pixelRatio);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(
     pixelRatio * camera.zoom,
     0,

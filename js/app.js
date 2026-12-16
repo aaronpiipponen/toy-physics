@@ -1,4 +1,5 @@
 // HUD counters, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
+import { ZOOM_FACTOR } from "./interaction.js";
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {
@@ -32,8 +33,8 @@ export function mountApp(document, hooks) {
   document.getElementById("pan-right-button").addEventListener("click", () => hooks.onPanCamera(48, 0));
   document.getElementById("pan-up-button").addEventListener("click", () => hooks.onPanCamera(0, -48));
   document.getElementById("pan-down-button").addEventListener("click", () => hooks.onPanCamera(0, 48));
-  document.getElementById("zoom-in-button").addEventListener("click", () => hooks.onZoomCamera(1.25));
-  document.getElementById("zoom-out-button").addEventListener("click", () => hooks.onZoomCamera(1 / 1.25));
+  document.getElementById("zoom-in-button").addEventListener("click", () => hooks.onZoomCamera(ZOOM_FACTOR));
+  document.getElementById("zoom-out-button").addEventListener("click", () => hooks.onZoomCamera(1 / ZOOM_FACTOR));
   document.getElementById("reset-view-button").addEventListener("click", () => hooks.onResetCamera());
   function togglePause() {
     paused = !paused;
