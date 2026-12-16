@@ -25,7 +25,12 @@
 ### B4 - Survey remediation: contact geometry
 
 From `findings/closing-survey-2026-12-16.md` (accepted): face contact points at the face midpoint instead of the first corner; containment depth as escape penetration; circle-polygon axis from the closest point on the polygon boundary; normal orientation when the centre-delta dot is 0; own-property material validation in both makers; `wakeBody` called instead of duplicated assignments; assertions for wake-on-contact, unknown-material throw, right-wall contact and multi-pair ordering; the wording fixes listed in the survey note. No new seam, settings key or storage.
+| B5 | User-test remediation: phone layout and opening drop | active | standard | B4 | - | at ~390px width the page fits without horizontal scroll, counters and Pause/Reset stay readable and reachable, opening bodies stay inside the phone-size world, and a reload observably shows the circles falling before they rest | gates green, browser load at desktop and phone widths including an early-frame capture after reload |
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+
+### B5 - User-test remediation: phone layout and opening drop
+
+From the merged user-test report (`user-stories/report.md`, accepted with every problem treated as real and non-interactive): P1/P2 phone-width layout could not be verified and desktop geometry projects past 390px; P3 the initial circle drop was not observable before settling. Make the page hold at ~390px width (no horizontal scroll, counters and Pause/Reset readable and reachable, opening bodies inside a phone-size world) and prove the opening drop observable with an early-frame capture after reload, at desktop and phone widths. No simulation behaviour change beyond what the layout fit requires.
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
