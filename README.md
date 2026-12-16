@@ -29,11 +29,11 @@ The server uses only the Python standard library and serves the files at the rep
 
 Requirements: Node.js.
 
-Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, the catch-up cap runs at most five ticks in one frame and clears leftover time at or above one tick, the rolling mean of step times covers the last 60 samples, and every control in `index.html` carries an accessible name.
+Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, the catch-up cap runs at most five ticks in one frame and clears leftover time at or above one tick, the rolling mean of step times covers the last 60 samples, a saved scenario round trips through serialization, a replay from recorded events reproduces positions at the checked tick, and every control in `index.html` carries an accessible name.
 
 ## What the page shows
 
-The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout and the simulation controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, and Reset rebuilds the opening scene. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
+The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout, the simulation controls and the scenario controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, Reset rebuilds the selected preset, and Replay rebuilds the current run from its recorded events. The scenario controls select a preset and save, load, export and import scenarios. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
 
 An unpressed control lightens on hover, and a pressed Pause button keeps its pressed background while hovered. Counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
 
@@ -43,8 +43,10 @@ An unpressed control lightens on hover, and a pressed Pause button keeps its pre
 - `style.css` holds the page layout and the control styling.
 - `serve.py` serves the repository root from a local static server.
 - `check.mjs` runs the headless deterministic check in Node.js.
-- `js/main.js` holds the fixed step frame loop and the page entry point.
-- `js/app.js` holds the counter updates and the Pause and Reset wiring.
+- `js/main.js` holds the fixed step frame loop, the preset and slot wiring and the page entry point.
+- `js/app.js` holds the counter updates, the Pause and Reset wiring and the scenario controls.
+- `js/scenarios.js` holds the seeded presets, scenario saving and loading, and replay.
+- `js/events.js` holds recorded input events and their application to the world.
 - `js/render.js` draws the world state on the canvas.
 - `js/world.js` holds the DOM free fixed step world and step loop.
 - `js/clock.js` holds fixed tick advancement and step timing statistics.
@@ -53,7 +55,8 @@ An unpressed control lightens on hover, and a pressed Pause button keeps its pre
 - `js/rng.js` holds the one seeded generator for the simulation.
 - `js/vec2.js` holds pure two dimensional vector helpers.
 - `docs/requirements.md` states what the finished playground does.
+- `docs/scenarios.md` describes presets, saving, loading, export, import and replay.
 
 ## Documentation
 
-[Requirements](/docs/requirements.md) states the behavior of the finished playground, item by item.
+[Requirements](/docs/requirements.md) states the behavior of the finished playground, item by item. [Scenarios](/docs/scenarios.md) describes presets, saving, loading, export, import and replay.

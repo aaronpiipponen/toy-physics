@@ -30,16 +30,6 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
   return grid.flat();
 }
 
-/** Pin a particle in place so the step stops integrating it. The world is the seam runtime tools pass. */
-export function pinParticle(world, particle) {
-  particle.pinned = true;
-}
-
-/** Unpin a particle so the step integrates it again. The world is the seam runtime tools pass. */
-export function unpinParticle(world, particle) {
-  particle.pinned = false;
-}
-
 /** Satisfy every distance constraint in the world the given number of times. */
 export function solveClothConstraints(world, iterations) {
   for (let iteration = 0; iteration < iterations; iteration += 1) {
@@ -65,4 +55,16 @@ export function solveClothConstraints(world, iterations) {
       }
     }
   }
+}
+
+/** Pin a particle at its current position. */
+export function pinParticle(world, particle) {
+  particle.pinned = true;
+  particle.previous.x = particle.position.x;
+  particle.previous.y = particle.position.y;
+}
+
+/** Release a particle from its pin. */
+export function unpinParticle(world, particle) {
+  particle.pinned = false;
 }
