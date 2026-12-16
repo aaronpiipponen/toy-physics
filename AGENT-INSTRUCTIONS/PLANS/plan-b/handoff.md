@@ -2,10 +2,10 @@
 
 ## Next action
 
-B3r2 REVIEW AND ADVANCE advancer is running. On its handoff, mark SV active again, present the survey note (`findings/closing-survey-2026-12-16.md`) for acceptance, add remediation phase B4 if accepted.
+Awaiting driver acceptance of the closing survey note. On approval: add remediation phase B4 (SV back to planned while it runs), detail and implement it, then mark SV done and start the user-story writer for UT.
 
 ## Current state
 
-B3r done and compressed (revision `9a1fda6`). Pair plan-b-coding-done+plan-d-coding-done settled (plan-b led): kind-branched version-2 body entries, sleeping/restTimer persist verbatim, nextId guard over body+particle ids; serializer extension is release-merge work. Acceptance checks on B3r2 and D3r5 passed. Closing survey fieldwork complete (4 area scouts + cross-check; note written); SV `ready` behind B3r2 pending its reactivation.
+B3r2 done and compressed (revision `e0806dc`). All B phases and resolutions done. Closing survey complete: 4 area scouts + cross-check (27 claims: 23 confirmed, 4 partly true); note at `findings/closing-survey-2026-12-16.md` recommending one remediation phase B4 (contact geometry: face contact point, containment depth, circle-polygon closest point, normal orientation; material-validation bypass; missing wake/throw/ordering assertions; wording fixes) plus a user-review list of frozen-design limitations. SV active awaiting acceptance.
 
 ## Learned rules
