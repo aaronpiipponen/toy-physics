@@ -199,8 +199,8 @@ for (let index = 0; index < overridden.particles.length; index += 1) {
   const ropeSwingPinnedX = ropeSwingPinned.position.x;
   const ropeSwingPinnedY = ropeSwingPinned.position.y;
   const ropeSwingFree = ropeSwingParticles[ropeSwingParticles.length - 1];
-  let ropeSwingMinX = ropeSwingFree.position.x;
-  let ropeSwingMaxX = ropeSwingFree.position.x;
+  let ropeSwingMinX = Infinity;
+  let ropeSwingMaxX = -Infinity;
   for (let tick = 0; tick < 1200; tick += 1) {
     stepWorld(ropeSwingWorld);
     if (ropeSwingWorld.tick > 600) {
