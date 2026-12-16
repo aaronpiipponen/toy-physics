@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C3 implementer receipt, then REVIEW AND ADVANCE. Afterwards the closing survey (SV) stage begins.
+Await C3 REVIEW AND ADVANCE verdict. Afterwards the closing survey (SV) stage begins; load the cleanup skill then.
 
 ## Current state
 
