@@ -25,16 +25,15 @@
 - `check.mjs:69-89` - the two blocks the completed line 32 sentence names.
 
 **Build plan:**
-1. `check.mjs`, the comment at lines 39 to 42 - replace the four lines with exactly these three lines, and change nothing else in the file:
+1. `check.mjs`, the comment at lines 39 to 42 - replace the four lines with exactly these two lines, and change nothing else in the file:
    ```js
-   // The clock batching, catch-up cap and rolling mean blocks below, and the
-   // accessible-name block after them, each read only the imports, the snapshot
-   // helper above, and the worlds, clocks and values the block creates for itself.
+   // The blocks below check clock batching, the catch-up cap, the rolling mean
+   // and the accessible names of the controls in index.html.
    ```
-   The replacement drops "are independent and merge-ready" and keeps the descriptive second part as the sentence content. No assertion, import, statement or ordering change. The word "merge-ready" and the phrase "independent and" must not remain anywhere in the file.
+   The replacement drops the merge-state assertion and the second sentence, whose claim that every block reads only the listed inputs does not hold for the accessible-name block, which reads `index.html`. No assertion, import, statement or ordering change. The word "merge-ready" and the phrase "independent and" must not remain anywhere in the file.
 2. `README.md:24` - replace "Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel, and the counters in the panel start counting." with exactly:
-   "Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel, and the counters in the panel start counting. A browser with `prefers-reduced-motion: reduce` loads the page stopped, so the tick counter holds at 0 until the Play button starts the simulation."
-   The third sentence carries the qualification in the same terms as `README.md:36`. No other sentence in the section changes.
+   "Open the printed URL in a browser. The playground loads the opening scene on the canvas beside the control panel. The counters start counting, unless the browser preference `prefers-reduced-motion: reduce` loads the page stopped, where the tick counter holds at 0 until the Play button starts the simulation."
+   The qualification sits in the counting sentence itself, in the same terms as `README.md:36`. No other sentence in the section changes.
 3. `README.md:32` - replace "Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, and every control in `index.html` carries an accessible name." with exactly:
    "Run `node check.mjs` from the repository root. The check prints `ok` and exits with status 0 when the opening world replays to identical positions, the fixed tick clock gives identical ticks under two elapsed time batchings, the catch-up cap runs at most five ticks in one frame and clears leftover time at or above one tick, the rolling mean of step times covers the last 60 samples, and every control in `index.html` carries an accessible name."
    The two added clauses name the blocks at `check.mjs:69-79` and `check.mjs:81-89` in the list the sentence already carries. No other sentence in the section changes.
@@ -75,7 +74,7 @@
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a for `minimal` are satisfied: changed files re-read for accuracy, and the links and paths in the changed prose checked.
-- [ ] `check.mjs` lines 39 to 41 match the replacement in step 1 exactly, the phrases "merge-ready" and "independent and" appear nowhere in `check.mjs`, and the `check.mjs` diff contains no non-comment line.
+- [ ] `check.mjs` lines 39 to 40 match the replacement in step 1 exactly, the phrases "merge-ready" and "independent and" appear nowhere in `check.mjs`, and the `check.mjs` diff contains no non-comment line.
 - [ ] `README.md:24` matches the replacement in step 2 exactly, and `README.md:32` matches the replacement in step 3 exactly.
 - [ ] Named tests pass: `node check.mjs` prints `ok`, `node --check check.mjs` passes, and `git diff --check` passes.
 - [ ] Test budget respected (REPO-RULES §3a): zero test functions added, changed or deleted. The receipt reports functions added and deleted as 0 and 0.
