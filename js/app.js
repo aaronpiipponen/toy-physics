@@ -1,4 +1,4 @@
-// HUD counters, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters, preset and scenario controls, the Pause and Reset buttons, the tool, camera and display toggle buttons, and the keyboard controls. An on toggle or a selected tool carries aria-pressed="true".
 import { ZOOM_FACTOR } from "./interaction.js";
 
 /** Mount the HUD and buttons and return the world counter update function. */
@@ -9,6 +9,14 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const presetSelect = document.getElementById("preset-select");
+  const slotName = document.getElementById("slot-name");
+  const saveButton = document.getElementById("save-button");
+  const loadButton = document.getElementById("load-button");
+  const exportButton = document.getElementById("export-button");
+  const importFile = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
+  const scenarioStatus = document.getElementById("scenario-status");
   const toolButtons = [
     ["drag", document.getElementById("drag-button")],
     ["addBody", document.getElementById("add-body-button")],
@@ -36,11 +44,23 @@ export function mountApp(document, hooks) {
   document.getElementById("zoom-in-button").addEventListener("click", () => hooks.onZoomCamera(ZOOM_FACTOR));
   document.getElementById("zoom-out-button").addEventListener("click", () => hooks.onZoomCamera(1 / ZOOM_FACTOR));
   document.getElementById("reset-view-button").addEventListener("click", () => hooks.onResetCamera());
-  function togglePause() {
-    paused = !paused;
+  function showStatus(message) {
+    scenarioStatus.textContent = message;
+  }
+  function update(world) {
+    tick.textContent = String(world.tick);
+    bodies.textContent = String(world.bodies.length);
+    particles.textContent = String(world.particles.length);
+    constraints.textContent = String(world.constraints.length);
+  }
+  update.setPaused = (next) => {
+    paused = next;
     pauseButton.textContent = paused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(paused));
-    hooks.onTogglePause(paused);
+    hooks.onTogglePause(next);
+  };
+  function togglePause() {
+    update.setPaused(!paused);
   }
   pauseButton.addEventListener("click", togglePause);
   document.getElementById("trails-button").addEventListener("click", (event) => {
@@ -68,10 +88,62 @@ export function mountApp(document, hooks) {
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
-  return function update(world) {
-    tick.textContent = String(world.tick);
-    bodies.textContent = String(world.bodies.length);
-    particles.textContent = String(world.particles.length);
-    constraints.textContent = String(world.constraints.length);
-  };
+  presetSelect.addEventListener("change", () => {
+    hooks.onPresetChange(presetSelect.value);
+  });
+  saveButton.addEventListener("click", () => {
+    const name = slotName.value.trim();
+    try {
+      hooks.onSaveScenario(name);
+      showStatus(`saved scenario "${name}"`);
+    } catch (error) {
+      showStatus(error.message);
+    }
+  });
+  loadButton.addEventListener("click", () => {
+    const name = slotName.value.trim();
+    try {
+      hooks.onLoadScenario(name);
+      showStatus(`loaded scenario "${name}"`);
+    } catch (error) {
+      showStatus(error.message);
+    }
+  });
+  exportButton.addEventListener("click", () => {
+    try {
+      const result = hooks.onExportScenario();
+      const blob = new Blob([result.text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.download = result.filename;
+      anchor.href = url;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      showStatus("exported scenario");
+    } catch (error) {
+      showStatus(error.message);
+    }
+  });
+  importFile.addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await hooks.onImportScenario(text);
+      showStatus("imported scenario");
+    } catch (error) {
+      showStatus(error.message);
+    } finally {
+      importFile.value = "";
+    }
+  });
+  replayButton.addEventListener("click", () => {
+    try {
+      hooks.onReplayScenario();
+      showStatus("replayed scenario");
+    } catch (error) {
+      showStatus(error.message);
+    }
+  });
+  return update;
 }

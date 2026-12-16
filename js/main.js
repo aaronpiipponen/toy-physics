@@ -2,6 +2,7 @@
 import { clampBodiesInside, clearTrails, createWorld, stepWorld, worldHeightForView, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { PRESETS, saveScenario, loadScenario, parseScenario, exportText, replayScenario } from "./scenarios.js";
 import {
   clampCamera,
   createCamera,
@@ -30,11 +31,28 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
+let selectedPreset = PRESETS[0];
+let replayBase = null;
+let accumulator = 0;
+let world;
+
+const camera = createCamera();
+
+function buildSelectedPreset() {
+  sizeCanvas();
+  world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
+  selectedPreset.build(world);
+  replayBase = { seed: SEED, preset: selectedPreset.name, width: world.width, height: world.height };
+  accumulator = 0;
+  camera.x = 0;
+  camera.y = 0;
+  camera.zoom = 1;
+}
+
+buildSelectedPreset();
 let paused = false;
 let showTrails = false;
 let showShapes = false;
-const camera = createCamera();
 const tools = createPointerTools(canvas, () => world, (point) => screenToWorld(camera, point));
 const keyboard = createKeyboardTools(() => world);
 window.addEventListener("keydown", (event) => {
@@ -61,11 +79,48 @@ const update = mountApp(document, {
     camera.zoom = 1;
   },
   onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, viewWidth, worldHeightForView(viewHeight));
-    camera.x = 0;
-    camera.y = 0;
-    camera.zoom = 1;
+    buildSelectedPreset();
+    update.setPaused(false);
+  },
+  onPresetChange(name) {
+    const preset = PRESETS.find((candidate) => candidate.name === name);
+    if (!preset) throw new Error(`unknown preset "${name}"`);
+    selectedPreset = preset;
+    buildSelectedPreset();
+    update.setPaused(false);
+  },
+  onSaveScenario(name) {
+    saveScenario(localStorage, name, world, paused);
+  },
+  onLoadScenario(name) {
+    const { world: loadedWorld } = loadScenario(localStorage, name);
+    world = loadedWorld;
+    replayBase = null;
+    accumulator = 0;
+    update.setPaused(true);
+  },
+  onExportScenario() {
+    return { text: exportText(world, paused), filename: "scenario.json" };
+  },
+  async onImportScenario(text) {
+    const { world: loadedWorld } = parseScenario(text);
+    world = loadedWorld;
+    replayBase = null;
+    accumulator = 0;
+    update.setPaused(true);
+  },
+  onReplayScenario() {
+    if (replayBase === null) throw new Error("reset a preset before replay");
+    const record = {
+      seed: replayBase.seed,
+      preset: replayBase.preset,
+      events: world.recordedEvents.map((event) => ({ ...event })),
+      tick: world.tick,
+    };
+    const replayed = replayScenario(record, replayBase.width, replayBase.height);
+    replayed.recordedEvents = record.events.map((event) => ({ ...event }));
+    world = replayed;
+    accumulator = 0;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -91,7 +146,6 @@ addEventListener("resize", () => {
 });
 
 let lastTime = null;
-let accumulator = 0;
 
 function frame() {
   const time = performance.now();

@@ -27,7 +27,25 @@
     <button id="stats-button" type="button" aria-pressed="true">Stats</button>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+    <label for="preset-select">Preset</label>
+    <select id="preset-select">
+      <option value="Opening" selected>Opening</option>
+      <option value="Cloth Drape">Cloth Drape</option>
+      <option value="Rope Drop">Rope Drop</option>
+      <option value="Ball Rain">Ball Rain</option>
+      <option value="Stack Corner">Stack Corner</option>
+      <option value="Stress">Stress</option>
+    </select>
     <button id="reset-button" type="button">Reset</button>
+    <label for="slot-name">Scenario name</label>
+    <input id="slot-name" type="text">
+    <button id="save-button" type="button">Save</button>
+    <button id="load-button" type="button">Load</button>
+    <button id="export-button" type="button">Export</button>
+    <label for="import-file">Import</label>
+    <input id="import-file" type="file" accept=".json,application/json">
+    <button id="replay-button" type="button">Replay</button>
+    <output id="scenario-status" role="status"></output>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera">
     <button id="pan-left-button" type="button">Pan left</button>

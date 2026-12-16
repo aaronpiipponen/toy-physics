@@ -31,6 +31,167 @@ export function worldHeightForView(viewHeight) {
   return Math.max(1, viewHeight - VIEW_FLOOR_MARGIN);
 }
 
+/** Return the scenario format version written by serializeWorld. */
+export const SCENARIO_VERSION = 1;
+
+/** Copy one body into plain data, with polygon vertices for a polygon body. */
+function serializeBody(body) {
+  const data = {
+    kind: body.kind,
+    id: body.id,
+    position: { x: body.position.x, y: body.position.y },
+    velocity: { x: body.velocity.x, y: body.velocity.y },
+    angle: body.angle,
+    angularVelocity: body.angularVelocity,
+    density: body.density,
+    material: body.material,
+    sleeping: body.sleeping,
+    sleepTimer: body.sleepTimer,
+    mass: body.mass,
+    inertia: body.inertia,
+    boundingRadius: body.boundingRadius,
+  };
+  if (body.kind === "polygon") {
+    data.vertices = body.vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
+  } else {
+    data.radius = body.radius;
+  }
+  return data;
+}
+
+/** Copy a world into a plain object with constraint endpoints as particle indices. */
+export function serializeWorld(world) {
+  return {
+    version: SCENARIO_VERSION,
+    seed: world.seed,
+    tick: world.tick,
+    width: world.width,
+    height: world.height,
+    settings: structuredClone(world.settings),
+    particles: world.particles.map((particle) => ({
+      id: particle.id,
+      kind: particle.kind,
+      position: { x: particle.position.x, y: particle.position.y },
+      previous: { x: particle.previous.x, y: particle.previous.y },
+      pinned: particle.pinned,
+    })),
+    constraints: world.constraints.map((constraint) => {
+      const a = world.particles.indexOf(constraint.a);
+      const b = world.particles.indexOf(constraint.b);
+      if (a === -1 || b === -1) throw new Error("constraint endpoint is not a world particle");
+      return { a, b, rest: constraint.rest };
+    }),
+    bodies: world.bodies.map(serializeBody),
+  };
+}
+
+/** Build a world from serialized data, throwing an error that names an offending field. */
+export function deserializeWorld(data) {
+  const fail = (field) => { throw new Error(`invalid scenario field: ${field}`); };
+  const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const isNumber = (value) => Number.isFinite(value);
+  const isPoint = (value) => isObject(value) && isNumber(value.x) && isNumber(value.y);
+  const isId = (value) => Number.isInteger(value) && value >= 0;
+  if (!isObject(data)) fail("data");
+  if (data.version !== SCENARIO_VERSION) throw new Error(`unsupported scenario version: ${data.version} (expected ${SCENARIO_VERSION})`);
+  if (!isNumber(data.seed)) fail("seed");
+  if (!isNumber(data.tick) || !Number.isInteger(data.tick) || data.tick < 0) fail("tick");
+  if (!isNumber(data.width) || !Number.isInteger(data.width) || data.width < 0) fail("width");
+  if (!isNumber(data.height) || !Number.isInteger(data.height) || data.height < 0) fail("height");
+  if (!isObject(data.settings)) fail("settings");
+  if (!isNumber(data.settings.gravityY)) fail("settings.gravityY");
+  if (!isNumber(data.settings.damping)) fail("settings.damping");
+  if (!isNumber(data.settings.constraintIterations) || !Number.isInteger(data.settings.constraintIterations) || data.settings.constraintIterations < 0) fail("settings.constraintIterations");
+  if (!isNumber(data.settings.stretchLimit)) fail("settings.stretchLimit");
+  if (!isPoint(data.settings.wind)) fail("settings.wind");
+  if (!isObject(data.settings.kinds)) fail("settings.kinds");
+  for (const entry of Object.values(data.settings.kinds)) {
+    if (!isObject(entry)) fail("settings.kinds");
+    if (entry.gravityY !== undefined && !isNumber(entry.gravityY)) fail("settings.kinds.gravityY");
+    if (entry.damping !== undefined && !isNumber(entry.damping)) fail("settings.kinds.damping");
+  }
+  if (!Array.isArray(data.particles)) fail("particles");
+  if (!Array.isArray(data.constraints)) fail("constraints");
+  if (!Array.isArray(data.bodies)) fail("bodies");
+  for (const particle of data.particles) {
+    if (!isObject(particle) || !isId(particle.id)) fail("particles.id");
+    if (typeof particle.kind !== "string") fail("particles.kind");
+    if (!isPoint(particle.position)) fail("particles.position");
+    if (!isPoint(particle.previous)) fail("particles.previous");
+    if (typeof particle.pinned !== "boolean") fail("particles.pinned");
+  }
+  for (const body of data.bodies) {
+    if (!isObject(body) || (body.kind !== "circle" && body.kind !== "polygon")) fail("bodies.kind");
+    if (!isId(body.id)) fail("bodies.id");
+    if (!isPoint(body.position)) fail("bodies.position");
+    if (!isPoint(body.velocity)) fail("bodies.velocity");
+    if (!isNumber(body.angle)) fail("bodies.angle");
+    if (!isNumber(body.angularVelocity)) fail("bodies.angularVelocity");
+    if (!isNumber(body.density)) fail("bodies.density");
+    if (typeof body.material !== "string") fail("bodies.material");
+    if (typeof body.sleeping !== "boolean") fail("bodies.sleeping");
+    if (!isNumber(body.sleepTimer)) fail("bodies.sleepTimer");
+    if (!isNumber(body.mass)) fail("bodies.mass");
+    if (!isNumber(body.inertia)) fail("bodies.inertia");
+    if (!isNumber(body.boundingRadius)) fail("bodies.boundingRadius");
+    if (body.kind === "circle") {
+      if (!isNumber(body.radius) || body.radius <= 0) fail("bodies.radius");
+    } else if (!Array.isArray(body.vertices) || body.vertices.length === 0 || body.vertices.some((vertex) => !isPoint(vertex))) {
+      fail("bodies.vertices");
+    }
+  }
+  for (const constraint of data.constraints) {
+    if (!isObject(constraint)) fail("constraints");
+    if (!Number.isInteger(constraint.a) || constraint.a < 0 || constraint.a >= data.particles.length) fail("constraints.a");
+    if (!Number.isInteger(constraint.b) || constraint.b < 0 || constraint.b >= data.particles.length) fail("constraints.b");
+    if (!isNumber(constraint.rest) || constraint.rest < 0) fail("constraints.rest");
+  }
+  const world = createWorld(data.seed, data.width, data.height);
+  world.tick = data.tick;
+  world.settings = structuredClone(data.settings);
+  world.particles = data.particles.map((particle) => ({
+    id: particle.id,
+    kind: particle.kind,
+    position: { x: particle.position.x, y: particle.position.y },
+    previous: { x: particle.previous.x, y: particle.previous.y },
+    pinned: particle.pinned,
+  }));
+  world.bodies = data.bodies.map((body) => {
+    const restored = {
+      kind: body.kind,
+      id: body.id,
+      position: { x: body.position.x, y: body.position.y },
+      velocity: { x: body.velocity.x, y: body.velocity.y },
+      angle: body.angle,
+      angularVelocity: body.angularVelocity,
+      density: body.density,
+      material: body.material,
+      sleeping: body.sleeping,
+      sleepTimer: body.sleepTimer,
+      mass: body.mass,
+      inertia: body.inertia,
+      boundingRadius: body.boundingRadius,
+    };
+    if (body.kind === "polygon") {
+      restored.vertices = body.vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
+    } else {
+      restored.radius = body.radius;
+    }
+    return restored;
+  });
+  world.constraints = data.constraints.map((constraint) => ({
+    a: world.particles[constraint.a],
+    b: world.particles[constraint.b],
+    rest: constraint.rest,
+  }));
+  let maxId = -1;
+  for (const item of [...world.particles, ...world.bodies]) {
+    if (item.id > maxId) maxId = item.id;
+  }
+  world.nextId = maxId + 1;
+  return world;
+}
+
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
