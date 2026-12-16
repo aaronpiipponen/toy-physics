@@ -2,7 +2,7 @@
 
 ## Next action
 
-Run the closing survey (SV active): parallel area scouts, then one cross-check scout, then write the dated survey note under findings/. Then present survey results for user acceptance (autonomous driver approval covers it); remediation phases if findings need them, then UT.
+Survey approved by driver (2026-12-16). C4 (SV remediation) added active after SV; spawn its DETAIL ACTIVE advancer, acceptance-check, implement, review/advance, mark SV done, then UT.
 
 ## Current state
 
