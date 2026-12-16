@@ -1,5 +1,5 @@
 // Seeded preset scenes for the playground.
-import { createOpeningState } from "./world.js";
+import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -93,6 +93,60 @@ function buildStress(world) {
       radius,
     );
   }
+}
+
+/** Serialize a world with its paused state into a scenario record. */
+export function serializeScenario(world, paused) {
+  return { paused: Boolean(paused), world: serializeWorld(world) };
+}
+
+/** Return the storage key for a named scenario slot. */
+export function scenarioKey(name) {
+  return `toy-physics-scenario:${name}`;
+}
+
+/** Save a scenario under a trimmed name in storage. */
+export function saveScenario(storage, name, world, paused) {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("scenario name is empty");
+  storage.setItem(scenarioKey(trimmed), JSON.stringify(serializeScenario(world, paused)));
+}
+
+/** Load a named scenario from storage and return its world and paused state. */
+export function loadScenario(storage, name) {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("scenario name is empty");
+  const text = storage.getItem(scenarioKey(trimmed));
+  if (text === null) throw new Error(`no saved scenario named "${trimmed}"`);
+  let record;
+  try {
+    record = JSON.parse(text);
+  } catch {
+    throw new Error(`saved scenario "${trimmed}" is not valid JSON`);
+  }
+  if (record === null || typeof record !== "object" || Array.isArray(record) || typeof record.paused !== "boolean") {
+    throw new Error(`saved scenario "${trimmed}" has a bad shape`);
+  }
+  return { world: deserializeWorld(record.world), paused: record.paused };
+}
+
+/** Parse imported scenario text and return its world and paused state. */
+export function parseScenario(text) {
+  let record;
+  try {
+    record = JSON.parse(text);
+  } catch {
+    throw new Error("imported scenario is not valid JSON");
+  }
+  if (record === null || typeof record !== "object" || Array.isArray(record) || typeof record.paused !== "boolean") {
+    throw new Error("imported scenario has a bad shape");
+  }
+  return { world: deserializeWorld(record.world), paused: record.paused };
+}
+
+/** Return the JSON text of a scenario record for export. */
+export function exportText(world, paused) {
+  return JSON.stringify(serializeScenario(world, paused), null, 2);
 }
 
 /** The built-in preset scenes, in panel order. */

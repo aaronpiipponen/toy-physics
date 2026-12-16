@@ -2,7 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS } from "./scenarios.js";
+import { PRESETS, saveScenario, loadScenario, parseScenario, exportText } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -31,9 +31,27 @@ const update = mountApp(document, {
   },
   onPresetChange(name) {
     const preset = PRESETS.find((candidate) => candidate.name === name);
-    if (!preset) return;
+    if (!preset) throw new Error(`unknown preset "${name}"`);
     selectedPreset = preset;
     buildSelectedPreset();
+  },
+  onSaveScenario(name) {
+    saveScenario(localStorage, name, world, paused);
+  },
+  onLoadScenario(name) {
+    const { world: loadedWorld, paused: loadedPaused } = loadScenario(localStorage, name);
+    world = loadedWorld;
+    accumulator = 0;
+    update.setPaused(loadedPaused);
+  },
+  onExportScenario() {
+    return { text: exportText(world, paused), filename: "scenario.json" };
+  },
+  async onImportScenario(text) {
+    const { world: loadedWorld, paused: loadedPaused } = parseScenario(text);
+    world = loadedWorld;
+    accumulator = 0;
+    update.setPaused(loadedPaused);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;

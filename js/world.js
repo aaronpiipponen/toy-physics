@@ -12,6 +12,95 @@ export const SUBSTEPS = 2;
 /** Return the fixed seed of the opening scene. */
 export const SEED = 1234;
 
+/** Return the scenario format version written by serializeWorld. */
+export const SCENARIO_VERSION = 1;
+
+/** Copy a world into a plain object with constraint endpoints as particle indices. */
+export function serializeWorld(world) {
+  return {
+    version: SCENARIO_VERSION,
+    seed: world.seed,
+    tick: world.tick,
+    width: world.width,
+    height: world.height,
+    settings: { ...world.settings },
+    particles: world.particles.map((particle) => ({
+      position: { x: particle.position.x, y: particle.position.y },
+      previous: { x: particle.previous.x, y: particle.previous.y },
+      pinned: particle.pinned,
+    })),
+    constraints: world.constraints.map((constraint) => {
+      const a = world.particles.indexOf(constraint.a);
+      const b = world.particles.indexOf(constraint.b);
+      if (a === -1 || b === -1) throw new Error("constraint endpoint is not a world particle");
+      return { a, b, rest: constraint.rest };
+    }),
+    bodies: world.bodies.map((body) => ({
+      kind: body.kind,
+      position: { x: body.position.x, y: body.position.y },
+      velocity: { x: body.velocity.x, y: body.velocity.y },
+      radius: body.radius,
+    })),
+  };
+}
+
+/** Build a world from serialized data, throwing an error that names an offending field. */
+export function deserializeWorld(data) {
+  const fail = (field) => { throw new Error(`invalid scenario field: ${field}`); };
+  const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const isNumber = (value) => typeof value === "number";
+  if (!isObject(data)) fail("data");
+  if (data.version !== SCENARIO_VERSION) throw new Error(`unsupported scenario version: ${data.version} (expected ${SCENARIO_VERSION})`);
+  if (!isNumber(data.seed)) fail("seed");
+  if (!isNumber(data.tick)) fail("tick");
+  if (!isNumber(data.width)) fail("width");
+  if (!isNumber(data.height)) fail("height");
+  if (!isObject(data.settings)) fail("settings");
+  if (!isNumber(data.settings.gravityY)) fail("settings.gravityY");
+  if (!isNumber(data.settings.damping)) fail("settings.damping");
+  if (!isNumber(data.settings.constraintIterations)) fail("settings.constraintIterations");
+  if (!Array.isArray(data.particles)) fail("particles");
+  if (!Array.isArray(data.constraints)) fail("constraints");
+  if (!Array.isArray(data.bodies)) fail("bodies");
+  for (const particle of data.particles) {
+    if (!isObject(particle) || !isObject(particle.position) || !isNumber(particle.position.x) || !isNumber(particle.position.y)) fail("particles.position");
+    if (!isObject(particle.previous) || !isNumber(particle.previous.x) || !isNumber(particle.previous.y)) fail("particles.previous");
+    if (typeof particle.pinned !== "boolean") fail("particles.pinned");
+  }
+  for (const body of data.bodies) {
+    if (!isObject(body) || body.kind !== "circle") fail("bodies.kind");
+    if (!isObject(body.position) || !isNumber(body.position.x) || !isNumber(body.position.y)) fail("bodies.position");
+    if (!isObject(body.velocity) || !isNumber(body.velocity.x) || !isNumber(body.velocity.y)) fail("bodies.velocity");
+    if (!isNumber(body.radius)) fail("bodies.radius");
+  }
+  for (const constraint of data.constraints) {
+    if (!isObject(constraint)) fail("constraints");
+    if (!Number.isInteger(constraint.a) || constraint.a < 0 || constraint.a >= data.particles.length) fail("constraints.a");
+    if (!Number.isInteger(constraint.b) || constraint.b < 0 || constraint.b >= data.particles.length) fail("constraints.b");
+    if (!isNumber(constraint.rest)) fail("constraints.rest");
+  }
+  const world = createWorld(data.seed, data.width, data.height);
+  world.tick = data.tick;
+  world.settings = { ...data.settings };
+  world.particles = data.particles.map((particle) => ({
+    position: { x: particle.position.x, y: particle.position.y },
+    previous: { x: particle.previous.x, y: particle.previous.y },
+    pinned: particle.pinned,
+  }));
+  world.bodies = data.bodies.map((body) => ({
+    kind: body.kind,
+    position: { x: body.position.x, y: body.position.y },
+    velocity: { x: body.velocity.x, y: body.velocity.y },
+    radius: body.radius,
+  }));
+  world.constraints = data.constraints.map((constraint) => ({
+    a: world.particles[constraint.a],
+    b: world.particles[constraint.b],
+    rest: constraint.rest,
+  }));
+  return world;
+}
+
 /** Create a world and populate it with the seeded opening scene. */
 export function createWorld(seed, width, height) {
   const world = {
