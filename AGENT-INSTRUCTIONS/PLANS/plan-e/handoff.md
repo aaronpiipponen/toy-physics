@@ -2,10 +2,10 @@
 
 ## Next action
 
-E7 acceptance passed; implementer starting. After E7 receipt+advancer, mark UT done.
+E7 advancer REVIEW AND ADVANCE spawned. After it: mark UT done, stop server+release lock, report plan ready for separate release session.
 
 ## Current state
 
-E7 active and accepted. Orchestrator's 8912 server (PID 4170606) still running under held lock for implementer read-only use.
+E7 implemented (proof only, revision unchanged e7f7e91); receipt passed. Advancer judging.
 
 ## Learned rules

@@ -1,0 +1,6 @@
+## Phase E7 - User-test phone-width proof
+
+**Status:** done.
+**Depends on:** E3 (`phases/done/E3-documentation-and-release-polish.md`), E4 (`phases/done/E4-grouped-panel-and-visible-control-states.md`) and E5 (`phases/done/E5-finished-presentation-at-desktop-and-phone-width.md`).
+
+At 390 by 844 and at 960 by 540, the page holds its layout with no horizontal scroll, no element past the right viewport edge, zero pairwise overlap among the group labels, counters and buttons, and no clipped counter text. The panel sits at or under one third of the viewport width at phone width and one quarter at desktop width, the scene carries the wider area at both widths, every counter and group label reads at 12px or above, both buttons stand at least 40px tall with at least 8px gaps, and counters advance between samples. Pause toggles `aria-pressed` and its label with pressed background `rgb(90, 30, 156)`, hover on an unpressed control gives `rgb(58, 61, 92)`, hover on the pressed control keeps `rgb(90, 30, 156)`, and each width records zero console or page errors. No stylesheet rule carries a measured defect, so `style.css` carries no edit from this phase. Acceptance screenshots live in the plan folder `findings/E7-phone-390x844.png` and `findings/E7-desktop-960x540.png`.
