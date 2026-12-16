@@ -2,7 +2,7 @@
 
 ## Next action
 
-C1 implementer resumed after the branch was fast-forwarded to `76186fe` (see `autonomous-decisions.md`); on its receipt, spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C1.
+Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C1 (receipt `76186fe..52f2993`, all gates pass, browser drag gate passed, review pass 2 clean); then acceptance-check C2's detailing before its implementer.
 
 ## Current state
 
