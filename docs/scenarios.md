@@ -8,7 +8,7 @@ The **Preset** control selects one of six seeded presets: Opening, Cloth Drape, 
 
 Opening is the selected preset at page load.
 
-Selecting a preset builds that preset at once. **Reset** rebuilds the selected preset at tick zero and reproduces the tick zero positions of the selected preset exactly.
+Selecting a preset builds that preset at once. Selecting the already selected preset builds that preset again at tick zero. **Reset** rebuilds the selected preset at tick zero and reproduces the tick zero positions of the selected preset exactly.
 
 ## Saving and loading
 
@@ -16,7 +16,7 @@ Enter a name in the **Slot name** control and select **Save** to store the activ
 
 Select a name in the **Saved slot** control and select **Load** to restore the scenario held in that slot.
 
-A saved scenario carries the format version, the seed, the tick, the world settings, the paused or playing state, the particles, the constraints and the bodies.
+A saved scenario carries the format version, the seed, the tick, the world settings, the paused or playing state, the preset name the scenario was saved from, the particles, the constraints and the bodies.
 
 Each particle carries a position, a previous position and a pinned state. Each constraint carries two particle indexes and a rest length. Each body carries a kind, a position, a velocity and a radius.
 
@@ -24,9 +24,7 @@ The world settings carry the gravity value, the damping value and the constraint
 
 Live particle and body ids, the shared id counter and recorded events are not part of the saved shape.
 
-Loading does not change the selected preset.
-
-**Reset** after a load rebuilds the selected preset.
+Loading a scenario with a preset name that matches a preset selects that preset in the **Preset** control. A saved scenario without a preset name, or with a preset name outside the preset list, leaves the selected preset in place. **Reset** after a load rebuilds the preset the **Preset** control shows.
 
 The paused or playing state round trips through a save and a load. A scenario saved in the paused state loads paused. A scenario saved in the playing state loads playing.
 
@@ -40,7 +38,7 @@ The **Import** control reads a JSON scenario file.
 
 Import reports a loud error on data with a bad shape or with a format version other than the written format version.
 
-Import restores the paused or playing state held in the file, and import does not change the selected preset.
+Import restores the paused or playing state held in the file, and import selects the preset named in the file when the name matches a preset in the list.
 
 ## Replay
 

@@ -42,6 +42,41 @@ for (const preset of PRESETS) {
     throw new Error("stress preset does not hold exactly 2000 bodies");
   }
 }
+const ropeDrop = PRESETS.find((preset) => preset.name === "Rope Drop");
+const ropeWorld = createWorld(SEED, 960, 540);
+ropeDrop.build(ropeWorld);
+const ropeStart = snapshot(ropeWorld);
+for (let tick = 0; tick < 120; tick += 1) stepWorld(ropeWorld);
+const ropeAfter = snapshot(ropeWorld);
+let ropeMaxXDisplacement = 0;
+for (let index = 0; index < ropeStart.particles.length; index += 1) {
+  ropeMaxXDisplacement = Math.max(
+    ropeMaxXDisplacement,
+    Math.abs(ropeAfter.particles[index].x - ropeStart.particles[index].x),
+  );
+}
+if (!(ropeMaxXDisplacement > 40)) {
+  throw new Error(`rope drop particles move at most ${ropeMaxXDisplacement} px in x over 120 ticks`);
+}
+const stackCorner = PRESETS.find((preset) => preset.name === "Stack Corner");
+const stackWorld = createWorld(SEED, 960, 540);
+stackCorner.build(stackWorld);
+for (let tick = 0; tick < 400; tick += 1) stepWorld(stackWorld);
+const stackSnapshot = snapshot(stackWorld);
+const stackDistinct = new Set(
+  stackSnapshot.bodies.map((body) => `${Math.round(body.x)},${Math.round(body.y)}`),
+);
+const stackYs = stackSnapshot.bodies.map((body) => body.y);
+const stackVerticalSpan = Math.max(...stackYs) - Math.min(...stackYs);
+if (
+  stackWorld.bodies.length !== 16 ||
+  stackDistinct.size < 14 ||
+  stackVerticalSpan < 70
+) {
+  throw new Error(
+    `stack corner holds ${stackWorld.bodies.length} bodies at ${stackDistinct.size} positions over a ${stackVerticalSpan} px vertical span at tick 400`,
+  );
+}
 const clothDrape = PRESETS.find((preset) => preset.name === "Cloth Drape");
 const drapeWorld = createWorld(SEED, 960, 540);
 clothDrape.build(drapeWorld);
@@ -140,6 +175,20 @@ if (JSON.stringify(restoredWorld.settings) !== JSON.stringify(roundTripWorld.set
 if (savedData.paused !== true) throw new Error("paused state does not survive the JSON round trip that feeds the load");
 if (restoredWorld.particles.length !== roundTripWorld.particles.length) {
   throw new Error("restored particle count differs from saved particle count");
+}
+const withKnownPreset = deserializeWorld({ ...savedData, preset: "Stack Corner" }, 960, 540);
+if (
+  withKnownPreset.tick !== savedData.tick ||
+  withKnownPreset.particles.length !== savedData.particles.length
+) {
+  throw new Error("a saved scenario with a known preset field restores a different tick or particle count");
+}
+const withUnknownPreset = deserializeWorld({ ...savedData, preset: "No Such Preset" }, 960, 540);
+if (
+  withUnknownPreset.tick !== savedData.tick ||
+  withUnknownPreset.particles.length !== savedData.particles.length
+) {
+  throw new Error("a saved scenario with an unknown preset field restores a different tick or particle count");
 }
 for (let index = 0; index < roundTripWorld.particles.length; index += 1) {
   const savedParticle = roundTripWorld.particles[index];

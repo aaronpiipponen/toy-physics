@@ -63,7 +63,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 46. Loading a named slot rebuilds the scenario held in that slot.
 47. Export writes the active scenario to a JSON download.
 48. Import reads a JSON scenario file and reports a loud error on data with a bad shape or version.
-49. A saved scenario carries the seed, bodies, particles, constraints, settings and a format version.
+49. A saved scenario carries the seed, bodies, particles, constraints, settings, a format version and the name of the preset it was saved from.
 50. Replay rebuilds a world from its seed and applies the recorded events at their ticks.
 51. Replay reproduces identical positions at a given tick on every run from the same seed and events.
 52. The stats readout shows per-scenario body and particle counts and elapsed ticks.

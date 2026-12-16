@@ -1,5 +1,5 @@
 // HUD counters, Pause and Reset button wiring, preset selection reporting and scenario controls.
-/** Mount the HUD and buttons and return the counter update and paused state setter. */
+/** Mount the HUD and buttons and return the counter update, the paused state setter and the preset setter. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
   const bodies = document.getElementById("counter-bodies");
@@ -19,9 +19,27 @@ export function mountApp(document, hooks) {
   const statsParticles = document.getElementById("stats-particles");
   const statsTicks = document.getElementById("stats-ticks");
   const scenarioMessage = document.getElementById("scenario-message");
+  let appliedPreset = presetSelect.value;
+  let presetMenuOpen = false;
   presetSelect.addEventListener("change", () => {
+    appliedPreset = presetSelect.value;
+    presetMenuOpen = false;
     scenarioMessage.textContent = "";
     hooks.onPresetChange?.(presetSelect.value);
+  });
+  presetSelect.addEventListener("click", () => {
+    if (!presetMenuOpen) {
+      presetMenuOpen = true;
+      return;
+    }
+    presetMenuOpen = false;
+    if (presetSelect.value === appliedPreset) {
+      scenarioMessage.textContent = "";
+      hooks.onPresetChange?.(presetSelect.value);
+    }
+  });
+  presetSelect.addEventListener("focusout", () => {
+    presetMenuOpen = false;
   });
   let paused = false;
   function applyPaused(nextPaused) {
@@ -122,5 +140,9 @@ export function mountApp(document, hooks) {
   function setPaused(nextPaused) {
     applyPaused(nextPaused);
   }
-  return { update, setPaused };
+  function setPreset(name) {
+    presetSelect.value = name;
+    appliedPreset = name;
+  }
+  return { update, setPaused, setPreset };
 }

@@ -34,12 +34,21 @@ let paused = false;
 let accumulator = 0;
 const SLOT_PREFIX = "toy-physics-scenario:";
 
+/** Return the saved scenario shape for the active world with the selected preset name. */
+function serializeActive() {
+  return { ...serializeWorld(world, paused), preset: presetName };
+}
+
 /** Replace the active world and paused state with a loaded scenario. */
-function applyLoadedWorld(loadedWorld, pausedState) {
+function applyLoadedWorld(loadedWorld, pausedState, data) {
   world = loadedWorld;
   replayBase = null;
   paused = pausedState;
   setPaused(pausedState);
+  if (PRESETS.some((entry) => entry.name === data.preset)) {
+    presetName = data.preset;
+    setPreset(data.preset);
+  }
   accumulator = 0;
 }
 
@@ -55,7 +64,7 @@ function listSlotNames() {
   return names.sort();
 }
 
-const { update, setPaused } = mountApp(document, {
+const { update, setPaused, setPreset } = mountApp(document, {
   onPresetChange(name) {
     buildPreset(name);
     presetName = name;
@@ -75,16 +84,16 @@ const { update, setPaused } = mountApp(document, {
   },
   listSlotNames,
   onSaveSlot(name) {
-    localStorage.setItem(SLOT_PREFIX + name, JSON.stringify(serializeWorld(world, paused)));
+    localStorage.setItem(SLOT_PREFIX + name, JSON.stringify(serializeActive()));
   },
   onLoadSlot(name) {
     const text = localStorage.getItem(SLOT_PREFIX + name);
     if (text === null) throw new Error(`No saved scenario named ${name}`);
     const data = JSON.parse(text);
-    applyLoadedWorld(deserializeWorld(data, canvas.width, canvas.height), data.paused);
+    applyLoadedWorld(deserializeWorld(data, canvas.width, canvas.height), data.paused, data);
   },
   onExport() {
-    const blob = new Blob([JSON.stringify(serializeWorld(world, paused), null, 2)], {
+    const blob = new Blob([JSON.stringify(serializeActive(), null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -99,7 +108,7 @@ const { update, setPaused } = mountApp(document, {
   async onImportFile(file) {
     const text = await file.text();
     const data = JSON.parse(text);
-    applyLoadedWorld(deserializeWorld(data, canvas.width, canvas.height), data.paused);
+    applyLoadedWorld(deserializeWorld(data, canvas.width, canvas.height), data.paused, data);
   },
 });
 

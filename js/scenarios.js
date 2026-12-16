@@ -32,8 +32,18 @@ export const PRESETS = [
     name: "Rope Drop",
     build(world) {
       clearWorld(world);
-      makeClothPatch(world, { x: 320, y: 40 }, 1, 14, 26);
-      makeClothPatch(world, { x: 560, y: 40 }, 1, 10, 26);
+      const leftRope = makeClothPatch(world, { x: 320, y: 40 }, 1, 14, 26);
+      leftRope.forEach((particle, index) => {
+        particle.position.x -= index * 10;
+        particle.previous.x = particle.position.x;
+        particle.previous.y = particle.position.y;
+      });
+      const rightRope = makeClothPatch(world, { x: 560, y: 40 }, 1, 10, 26);
+      rightRope.forEach((particle, index) => {
+        particle.position.x -= index * 10;
+        particle.previous.x = particle.position.x;
+        particle.previous.y = particle.position.y;
+      });
       makeFallingCircle(world, { x: 440, y: 90 }, 18);
     },
   },
@@ -55,7 +65,7 @@ export const PRESETS = [
       clearWorld(world);
       for (let row = 0; row < 4; row += 1) {
         for (let column = 0; column < 4; column += 1) {
-          makeFallingCircle(world, { x: world.width - 60 - column * 37, y: world.height - 18 - row * 37 }, 18);
+          makeFallingCircle(world, { x: world.width - 60 - column * 36, y: world.height - 18 - row * 36 }, 18);
         }
       }
     },
