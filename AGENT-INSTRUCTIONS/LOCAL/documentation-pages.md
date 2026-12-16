@@ -1,1 +1,1 @@
-The documentation is `README.md` and `docs/requirements.md`, plus the docs pages the product plans add.
+The documentation is `README.md`, `docs/requirements.md`, `docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md`, `docs/scenarios.md` and `docs/simulation.md`, with the diagram `docs/diagrams/simulation-loop.svg` and the logo `docs/assets/brand/logo.svg`.
