@@ -2,7 +2,7 @@
 
 ## Next action
 
-User test ran; report at user-stories/report.md with problems P1-P4, all treated real+non-interactive per driver. Spawn fresh advancer DETAIL ACTIVE for D5 (sole remediation phase). On D5 advance, mark UT done and report ready, stop. Never start release.
+Implement D5 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D5; then mark UT done and report ready, stop. Never start release.
 
 ## Current state
 

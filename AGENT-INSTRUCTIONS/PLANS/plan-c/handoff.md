@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await user-story-writer completion, then report the UT suite ready and stop for the driver's /user-test run.
+UT suite written (6 stories under user-stories/); reported ready and stopped for the driver's /user-test run. On report approval: merge results, add UT remediation phases for approved non-interactive problems, mark UT done, then REL is ready (separate release session; never run it here).
 
 ## Current state
 
