@@ -20,7 +20,8 @@
 | SVr | Rename the opening snapshot in check.mjs | done | minimal | A3 | `phases/done/SVr-rename-the-opening-snapshot-in-check-mjs.md` | `check.mjs` declares `openingTickZero` and uses it in the pinned-particle comparison, with every assertion unchanged | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | A4 | Survey remediation: wording and check coverage | done | minimal | A3 | `phases/done/A4-survey-remediation-wording-and-check-coverage.md` | the cloth.js header wording, the cloth.md kinds default line, and the four missing check assertions are in, with no behaviour change | gates green |
-| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | planned | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| A5 | User-test remediation: counters expectation, rope swing, soft loop shape | active | standard | A3 | - | the three approved user-test problems are fixed and the affected stories pass on retest | gates green, browser retest of the three stories passes |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan

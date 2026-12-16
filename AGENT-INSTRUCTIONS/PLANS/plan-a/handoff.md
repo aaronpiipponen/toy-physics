@@ -2,7 +2,7 @@
 
 ## Next action
 
-UT milestone reached: user-story suite written under user-stories/opening-scene/ (4 stories). Driver runs /user-test; on approved report, add remediation phases and mark UT done when its remediation is done. Never start release.
+Detail A5 (UT remediation) via a fresh phase advancer in DETAIL ACTIVE mode. Driver approved report problems P1-P3 as real non-interactive; one remediation phase, no shadow session. When A5 is accepted, mark UT done and stop at REL milestone. Never start release.
 
 ## Current state
 
