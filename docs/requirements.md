@@ -50,7 +50,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 36. Trails draw the recent positions of bodies and particles.
 37. The HUD shows tick, body count, particle count and frame rate counters.
 38. A labelled control panel groups the tools, toggles and counters with a label on each control. The panel is a distinct region from the canvas, grouped into labelled sections (tools, toggles, scenarios, camera) with visible separation between groups, and the canvas is the largest visible area at desktop and phone widths.
-39. Each kind and material renders in a distinct color. The canvas background is distinct from bodies, particles and constraints, and every kind and material color is distinguishable from the background and from each other at a glance in the running scene.
+39. Pinned particles, free particles and each body material render in distinct colors. The canvas background is distinct from bodies, particles and constraints, and every particle state color and material color is distinguishable from the background and from each other at a glance in the running scene.
 40. A canvas resize keeps the world scale and keeps every body inside the resized world.
 41. The canvas backing store uses the device pixel ratio and draws in CSS pixels.
 42. Pointer input enters a replay as a recorded event and in no other form. The recorded pointer events are grab, move, release, add body, add cloth and erase.
