@@ -1,4 +1,4 @@
-// Pointer drag hit testing and the canvas pointer handlers.
+// Pointer hit testing, the canvas pointer handlers and the camera transform.
 import { distance } from "./vec2.js";
 import { recordEvent } from "./events.js";
 import { bodyOutline } from "./bodies.js";
