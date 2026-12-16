@@ -2,10 +2,10 @@
 
 ## Next action
 
-User test run by driver: report at user-stories/report.md, problems P1 (drag does not move body), P2 (Space pause blocked by button focus), P3 (trails invisible, toggle state invisible). Driver directed: treat all as real non-interactive, one remediation phase, no shadow. C5 added active after UT (UT planned behind it); spawn DETAIL ACTIVE advancer for C5. UT server stopped; serve lock now held by a plan-d session.
+Await C5 implementer receipt, then REVIEW AND ADVANCE. When C5 is done, mark UT done; REL remains ready for a separate release session (never run it here).
 
 ## Current state
 
-Done: C1r, C1, C1r2, C2r, C2r2, C2r3, C2, C2r4, C2r5, C3, C3r. Survey approved (findings/survey-2026-12-16.md). C4 detailed and acceptance-checked; its implementer is starting. SV is planned behind C4.
+Done: C1r, C1, C1r2, C2r, C2r2, C2r3, C2, C2r4, C2r5, C3, C3r, C4. SV done (survey approved, C4 remediation complete). UT ran by driver: P1 drag, P2 Space-on-button, P3 invisible trails/state — all treated real/non-interactive per driver. C5 detailed and acceptance-checked; its implementer is starting. UT is planned behind C5.
 
 ## Learned rules
