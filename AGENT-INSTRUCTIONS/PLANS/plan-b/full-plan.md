@@ -21,17 +21,17 @@
 | B3r2 | Saved body shape | done | minimal | B3 | `phases/done/B3r2-saved-body-shape.md` | `docs/bodies.md` states the kind-branched saved-body rules (`radius` vs `points`) and verbatim `sleeping`/`restTimer` persistence, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
 | B4 | Survey remediation: contact geometry | done | standard | B3 | `phases/done/B4-survey-remediation-contact-geometry.md` | face contacts report the face centre point, contained overlaps report escape depth, circle-polygon uses the closest boundary point, normals orient a->b, inherited material names throw, and the wake/throw/wall/ordering clauses are asserted | gates green, browser load |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| B5 | User-test remediation: phone layout and opening drop | active | standard | B4 | `phases/B5-user-test-remediation-phone-layout-and-opening-drop.md` | at ~390px width the page fits without horizontal scroll, counters and Pause/Reset stay readable and reachable, opening bodies stay inside the phone-size world, and a reload observably shows the circles falling before they rest | gates green, browser load at desktop and phone widths including an early-frame capture after reload |
+| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ### B4 - Survey remediation: contact geometry
 
 From `findings/closing-survey-2026-12-16.md` (accepted): face contact points at the face midpoint instead of the first corner; containment depth as escape penetration; circle-polygon axis from the closest point on the polygon boundary; normal orientation when the centre-delta dot is 0; own-property material validation in both makers; `wakeBody` called instead of duplicated assignments; assertions for wake-on-contact, unknown-material throw, right-wall contact and multi-pair ordering; the wording fixes listed in the survey note. No new seam, settings key or storage.
-| B5 | User-test remediation: phone layout and opening drop | active | standard | B4 | `phases/B5-user-test-remediation-phone-layout-and-opening-drop.md` | at ~390px width the page fits without horizontal scroll, counters and Pause/Reset stay readable and reachable, opening bodies stay inside the phone-size world, and a reload observably shows the circles falling before they rest | gates green, browser load at desktop and phone widths including an early-frame capture after reload |
-| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 
 ### B5 - User-test remediation: phone layout and opening drop
 
 From the merged user-test report (`user-stories/report.md`, accepted with every problem treated as real and non-interactive): P1/P2 phone-width layout could not be verified and desktop geometry projects past 390px; P3 the initial circle drop was not observable before settling. Make the page hold at ~390px width (no horizontal scroll, counters and Pause/Reset readable and reachable, opening bodies inside a phone-size world) and prove the opening drop observable with an early-frame capture after reload, at desktop and phone widths. No simulation behaviour change beyond what the layout fit requires.
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 

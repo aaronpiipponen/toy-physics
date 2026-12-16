@@ -2,10 +2,10 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D3 on receipt 4b90f38..daff388. Then cleanup stage: SV survey (orchestrator work), then UT user-story writer per autonomous brief.
+Closing survey in progress: four area ops-scouts running (scenarios/events, serialization, panel wiring, tests/docs). Then ONE cross-check scout over all findings, then orchestrator writes dated survey note. Then UT: start user-story-writer, wait for completion, report suite ready and stop (user milestone).
 
 ## Current state
 
-D1, D2, D2r, D3r-D3r6 done/compressed. Pairs with plan-e, plan-b (x2), plan-a, plan-c (events, world-size) settled. Pair plan-c-C3+plan-d-D3 settled (amended choice extends plan-e readout collapse). D3r7 active detail-only; D3 planned behind it, re-detail fresh after.
+All coding phases done (D1, D2, D3 + resolutions D1r, D2r, D3r-D3r7 compressed). SV marked active. Autonomous mode: routine decisions recorded in autonomous-decisions.md if needed; never start release.
 
 ## Learned rules
