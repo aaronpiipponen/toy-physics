@@ -7,15 +7,21 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
+<header class="hud" aria-label="Playground controls">
+  <section class="panel-group" data-group="readout" aria-label="Counters">
+  <h2 class="panel-group-label">Counters</h2>
   <span class="counter">tick <output id="counter-tick">0</output></span>
   <span class="counter">step <output id="counter-step">0.00</output> ms</span>
   <span class="counter">fps <output id="counter-fps">0</output></span>
   <span class="counter">bodies <output id="counter-bodies">0</output></span>
   <span class="counter">particles <output id="counter-particles">0</output></span>
   <span class="counter">constraints <output id="counter-constraints">0</output></span>
+  </section>
+  <section class="panel-group" data-group="toggles" aria-label="Playback">
+  <h2 class="panel-group-label">Playback</h2>
   <button id="pause-button" type="button">Pause</button>
   <button id="reset-button" type="button">Reset</button>
+  </section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>

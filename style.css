@@ -23,10 +23,32 @@ body {
   align-items: center;
   gap: 8px 16px;
   padding: 10px 14px;
+  background: #2e3045;
+  border-bottom: 1px solid #4a4c6b;
+}
+
+.panel-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-group + .panel-group {
+  border-left: 1px solid #4a4c6b;
+  padding-left: 16px;
+}
+
+.panel-group-label {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
 }
 
 .counter {
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .counter output {
@@ -35,12 +57,19 @@ body {
 
 button {
   font: inherit;
+  min-height: 40px;
   padding: 6px 14px;
   border: 1px solid #4a4c6b;
   border-radius: 6px;
   color: #ececf2;
   background: #2e3045;
   cursor: pointer;
+}
+
+button[aria-pressed="true"], select[aria-pressed="true"], input[aria-pressed="true"] {
+  background: #a98ae0;
+  border-color: #a98ae0;
+  color: #232434;
 }
 
 button:focus-visible, select:focus-visible, input:focus-visible {

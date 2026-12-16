@@ -17,12 +17,14 @@ export function mountApp(document, hooks) {
   pauseButton.addEventListener("click", () => {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(paused));
     hooks.onTogglePause(paused);
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
   pauseButton.textContent = paused ? "Play" : "Pause";
+  pauseButton.setAttribute("aria-pressed", String(paused));
   return function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
     step.textContent = stepMs.toFixed(2);

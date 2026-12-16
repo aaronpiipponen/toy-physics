@@ -110,4 +110,25 @@ for (const match of html.matchAll(/<input\b[^>]*>/gi)) {
   }
 }
 
+// Every panel group section in index.html has an aria-label, a data-group and a visible label.
+for (const match of html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/gi)) {
+  const openingTag = match[0].slice(0, match[0].indexOf(">") + 1);
+  if (!/\bclass\s*=\s*(?:"[^"]*\bpanel-group\b[^"]*"|'[^']*\bpanel-group\b[^']*')/i.test(openingTag)) continue;
+  const ariaLabelMatch = openingTag.match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const ariaLabel = ariaLabelMatch ? (ariaLabelMatch[1] ?? ariaLabelMatch[2] ?? "").trim() : "";
+  if (!ariaLabel) {
+    throw new Error(`panel group has no aria-label: ${openingTag}`);
+  }
+  const dataGroupMatch = openingTag.match(/\bdata-group\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const dataGroup = dataGroupMatch ? (dataGroupMatch[1] ?? dataGroupMatch[2] ?? "").trim() : "";
+  if (!dataGroup) {
+    throw new Error(`panel group has no data-group: ${openingTag}`);
+  }
+  const labelMatch = match[1].match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+  const labelText = labelMatch ? labelMatch[1].replace(/<[^>]*>/g, "").trim() : "";
+  if (!labelText) {
+    throw new Error(`panel group has no visible label: ${openingTag}`);
+  }
+}
+
 console.log("ok");
