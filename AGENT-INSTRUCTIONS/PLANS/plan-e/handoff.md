@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/E1-performance-counts-and-the-stress-preset.md`, then start E1's implementer.
+A fresh phase-advancer reviews and advances E1. When it returns, run the acceptance check on the next active phase before starting its implementer.
 
 ## Current state
 
-The plan is scoped, and the initial active phase E1 is detailed in `phases/E1-performance-counts-and-the-stress-preset.md`. No code is implemented yet.
+Acceptance check on E1 passed (2026-12-16): matches full-plan E1 and requirements items 37/59/60; no pre-merge dependency; no later scope pulled forward. Filename mentions a stress preset but the phase body and full plan explicitly build no preset — implementer follows the body. E1 implemented and committed at `cb9fee5`; receipt passed to the advancer. Outside-scope note for later: pre-existing constant doc comments in `js/world.js` say "Return" rather than naming constants.
 
 ## Learned rules
