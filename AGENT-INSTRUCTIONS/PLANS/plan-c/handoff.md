@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C2 (receipt `52f2993..52554f0`, all gates pass incl. browser at desktop and phone widths, review pass 1 clean, wording-only fix after); then acceptance-check C3's detailing before its implementer.
+Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C3 (receipt `52554f0..acdc2d3`, all gates pass incl. scripted browser toggles/keyboard pass, review pass 1 clean); then run the closing survey (SV) per the `cleanup` skill, then the UT milestone.
 
 ## Current state
 
