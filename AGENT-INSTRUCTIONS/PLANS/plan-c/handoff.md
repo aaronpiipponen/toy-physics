@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C3r REVIEW AND ADVANCE verdict and the fresh C3 detail; acceptance-check C3 before its implementer.
+Await C3 implementer receipt, then REVIEW AND ADVANCE. Afterwards the closing survey (SV) stage begins.
 
 ## Current state
 
