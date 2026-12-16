@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r5 REVIEW AND ADVANCE verdict. Held C3 (plan-d pair, plan-c leads): after C2r5, acceptance-check C3 detail then make its phase_subagent call so the refusal records the stop.
+Spawn resolution advancer for pair plan-c-C3+plan-d-D3, then acceptance-check C3r and D3r7 and close the channel.
 
 ## Current state
 
