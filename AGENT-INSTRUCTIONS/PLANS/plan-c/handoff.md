@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C5 implementer receipt, then REVIEW AND ADVANCE. When C5 is done, mark UT done; REL remains ready for a separate release session (never run it here).
+All implementation, survey, UT and remediations are done. Stop here: REL is ready for a separate release session; never run release from this session.
 
 ## Current state
 
