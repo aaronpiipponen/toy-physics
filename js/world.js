@@ -1,7 +1,8 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { MATERIALS, bodyOutline, makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { MATERIALS, bodyOutline, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { solveContacts } from "./collision.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -93,10 +94,17 @@ export function serializeWorld(world, paused) {
       kind: body.kind,
       position: { ...body.position },
       velocity: { ...body.velocity },
-      radius: body.radius,
+      angle: body.angle,
+      angularVelocity: body.angularVelocity,
       density: body.density,
       material: body.material,
+      mass: body.mass,
+      inertia: body.inertia,
       sleeping: body.sleeping,
+      restTimer: body.restTimer,
+      ...(body.kind === "polygon"
+        ? { points: body.points.map((point) => ({ ...point })) }
+        : { radius: body.radius }),
     })),
   };
 }
@@ -142,13 +150,24 @@ export function deserializeWorld(data, width, height) {
     }
     if (!Number.isInteger(body.id) || body.id < 0) invalidScenario(`bodies[${index}].id must be a non-negative integer`);
     if (data.nextId <= body.id) invalidScenario("nextId must be greater than every body id");
-    if (body.kind !== "circle") invalidScenario(`bodies[${index}].kind must be circle`);
+    if (body.kind !== "circle" && body.kind !== "polygon") invalidScenario(`bodies[${index}].kind must be circle or polygon`);
     if (!isPoint(body.position)) invalidScenario(`bodies[${index}].position must have finite numeric x and y`);
     if (!isPoint(body.velocity)) invalidScenario(`bodies[${index}].velocity must have finite numeric x and y`);
-    if (!isFiniteNumber(body.radius)) invalidScenario(`bodies[${index}].radius must be a finite number`);
+    if (!isFiniteNumber(body.angle)) invalidScenario(`bodies[${index}].angle must be a finite number`);
+    if (!isFiniteNumber(body.angularVelocity)) invalidScenario(`bodies[${index}].angularVelocity must be a finite number`);
+    if (body.kind === "circle") {
+      if (!isFiniteNumber(body.radius)) invalidScenario(`bodies[${index}].radius must be a finite number`);
+    } else {
+      if (!Array.isArray(body.points) || body.points.length < 3 || !body.points.every(isPoint)) {
+        invalidScenario(`bodies[${index}].points must be an array of at least three finite points`);
+      }
+    }
     if (!isFiniteNumber(body.density)) invalidScenario(`bodies[${index}].density must be a finite number`);
-    if (!(body.material in MATERIALS)) invalidScenario(`bodies[${index}].material must name a known material`);
+    if (!Object.hasOwnProperty.call(MATERIALS, body.material)) invalidScenario(`bodies[${index}].material must name a known material`);
+    if (!isFiniteNumber(body.mass)) invalidScenario(`bodies[${index}].mass must be a finite number`);
+    if (!isFiniteNumber(body.inertia)) invalidScenario(`bodies[${index}].inertia must be a finite number`);
     if (typeof body.sleeping !== "boolean") invalidScenario(`bodies[${index}].sleeping must be a boolean`);
+    if (!isFiniteNumber(body.restTimer) || body.restTimer < 0) invalidScenario(`bodies[${index}].restTimer must be a finite number at least 0`);
   });
   data.constraints.forEach((constraint, index) => {
     if (constraint === null || typeof constraint !== "object" || Array.isArray(constraint)) {
@@ -186,26 +205,36 @@ export function deserializeWorld(data, width, height) {
     });
   }
   for (const body of data.bodies) {
-    world.bodies.push({
+    const restored = {
       id: body.id,
       kind: body.kind,
       position: { ...body.position },
       velocity: { ...body.velocity },
-      radius: body.radius,
+      angle: body.angle,
+      angularVelocity: body.angularVelocity,
       density: body.density,
       material: body.material,
       sleeping: body.sleeping,
-    });
+      restTimer: body.restTimer,
+      mass: body.mass,
+      inertia: body.inertia,
+    };
+    if (body.kind === "polygon") {
+      restored.points = body.points.map((point) => ({ ...point }));
+    } else {
+      restored.radius = body.radius;
+    }
+    world.bodies.push(restored);
   }
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the seeded opening cloth patch and rigid circles. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  makeClothPatch(world, { x: Math.min(120, Math.max(0, world.width - 9 * 28)), y: 60 }, 10, 6, 28);
+  makeFallingCircle(world, { x: Math.min(200, Math.max(18, world.width - 18)), y: 80 }, 18);
+  makeFallingCircle(world, { x: Math.min(320, Math.max(14, world.width - 14)), y: 40 }, 14);
+  makeFallingCircle(world, { x: Math.min(420, Math.max(22, world.width - 22)), y: 120 }, 22);
   return world;
 }
 
@@ -267,15 +296,28 @@ function collideParticles(world) {
 /** Clamp bodies inside the world walls. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    const outline = bodyOutline(body);
+    let minX;
+    let maxX;
+    let lowest;
+    if (outline.kind === "circle") {
+      minX = outline.center.x - outline.radius;
+      maxX = outline.center.x + outline.radius;
+      lowest = outline.center.y + outline.radius;
+    } else {
+      minX = Math.min(...outline.points.map((point) => point.x));
+      maxX = Math.max(...outline.points.map((point) => point.x));
+      lowest = Math.max(...outline.points.map((point) => point.y));
+    }
+    if (minX < 0) {
+      body.position.x -= minX;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (maxX > world.width) {
+      body.position.x -= maxX - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (lowest > world.height) {
+      body.position.y -= lowest - world.height;
     }
   }
 }
@@ -332,7 +374,8 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     pullGrab(world);
     integrateParticles(world, dt);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
+    solveContacts(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

@@ -43,7 +43,7 @@ export function nearestGrabbable(world, point) {
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
     if (!outlineContains(outline, point)) continue;
-    const d = distance(outline.center, point);
+    const d = outline.kind === "circle" ? distance(outline.center, point) : distance(body.position, point);
     if (d < bestBodyDistance || (d === bestBodyDistance && body.id < bestBody.id)) {
       bestBody = body;
       bestBodyDistance = d;
@@ -69,7 +69,7 @@ export function nearestErasable(world, point) {
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
     if (!outlineContains(outline, point)) continue;
-    const d = distance(outline.center, point);
+    const d = outline.kind === "circle" ? distance(outline.center, point) : distance(body.position, point);
     if (d < bestBodyDistance || (d === bestBodyDistance && body.id < bestBody.id)) {
       bestBody = body;
       bestBodyDistance = d;

@@ -72,13 +72,29 @@ export function drawWorld(ctx, world, width, height, camera, view) {
     const outline = bodyOutline(body);
     ctx.fillStyle = MATERIALS[body.material].color;
     ctx.beginPath();
-    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    if (outline.kind === "circle") {
+      ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    } else {
+      ctx.moveTo(outline.points[0].x, outline.points[0].y);
+      for (let index = 1; index < outline.points.length; index += 1) {
+        ctx.lineTo(outline.points[index].x, outline.points[index].y);
+      }
+      ctx.closePath();
+    }
     ctx.fill();
     if (view.shapesOn) {
       ctx.strokeStyle = "#ff8a7a";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+      if (outline.kind === "circle") {
+        ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(outline.points[0].x, outline.points[0].y);
+        for (let index = 1; index < outline.points.length; index += 1) {
+          ctx.lineTo(outline.points[index].x, outline.points[index].y);
+        }
+        ctx.closePath();
+      }
       ctx.stroke();
     }
   }
@@ -90,7 +106,15 @@ export function drawWorld(ctx, world, width, height, camera, view) {
       ctx.arc(world.grab.target.position.x, world.grab.target.position.y, 10, 0, Math.PI * 2);
     } else {
       const outline = bodyOutline(world.grab.target);
-      ctx.arc(outline.center.x, outline.center.y, outline.radius + 6, 0, Math.PI * 2);
+      if (outline.kind === "circle") {
+        ctx.arc(outline.center.x, outline.center.y, outline.radius + 6, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(outline.points[0].x, outline.points[0].y);
+        for (let index = 1; index < outline.points.length; index += 1) {
+          ctx.lineTo(outline.points[index].x, outline.points[index].y);
+        }
+        ctx.closePath();
+      }
     }
     ctx.stroke();
   }
