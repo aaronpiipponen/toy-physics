@@ -18,7 +18,7 @@
 | C4 | Survey remediation: recorded-event integrity and grab ownership | done | standard | SV | `phases/done/C4-survey-remediation-recorded-event-integrity-and-grab-ownership.md` | throwing events are never recorded, one grab has one owner across pointer and keyboard, and a second pointer cannot steal a drag; gates green | gates green, browser pass over the fixed interleavings |
 | UT | User test | done | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | C5 | User-test remediation: pause key, trails, pressed state and opening view | done | standard | UT | `phases/done/C5-user-test-remediation-pause-key-trails-pressed-state-and-opening-view.md` | Space pauses, shortcuts are shown on the page, trails draw and clear with the toggle, tools and toggles show visible state, and resting bodies are fully visible in the opening view; gates green | gates green, browser pass over every story outcome |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
