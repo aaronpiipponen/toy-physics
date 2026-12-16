@@ -18,11 +18,11 @@ Select a name in the **Saved slot** control and select **Load** to restore the s
 
 A saved scenario carries the format version, the seed, the tick, the world settings, the paused or playing state, the preset name the scenario was saved from, the particles, the constraints and the bodies.
 
-Each particle carries a position, a previous position and a pinned state. Each constraint carries two particle indexes and a rest length. Each body carries a kind, a position, a velocity and a radius.
+Each particle carries an id, a kind, a position, a previous position and a pinned state. Each constraint carries two particle ids and a rest length. Each body carries an id, a kind, a position, a velocity and a radius.
 
 The world settings carry the gravity value, the damping value and the constraint iteration count. Loading restores every field of the saved settings object.
 
-Live particle and body ids, the shared id counter and recorded events are not part of the saved shape.
+The saved shape carries the shared id counter. Recorded events are not part of the saved shape.
 
 Loading a scenario with a preset name that matches a preset selects that preset in the **Preset** control. A saved scenario without a preset name, or with a preset name outside the preset list, leaves the selected preset in place. **Reset** after a load rebuilds the preset the **Preset** control shows.
 
@@ -42,7 +42,7 @@ Import restores the paused or playing state held in the file, and import selects
 
 ## Replay
 
-**Replay** rebuilds the run from the seed, the preset name and the build size of the run, and applies the recorded pin and unpin events by particle identity.
+**Replay** rebuilds the run from the seed, the preset name and the build size of the run, and applies the recorded events by particle identity.
 
 An event applies before the step of its tick, in recorded order.
 

@@ -24,14 +24,14 @@ Camera changes move the view only. The world and its contents stay in place.
 
 - **Trails** shows a path through the recent positions of every body and particle. A path holds at most the 48 most recent positions of the item. Trails stroke in the accent color at width 2. Select the toggle again to hide the paths.
 - **Collision shapes** strokes the outline of every body beyond its fill. Select the toggle again to hide the strokes.
-- **Stats** hides the four counters in the panel. Select the toggle again to show the counters with current values. The simulation keeps advancing while the counters are hidden.
+- **Stats** hides the counters in the panel. Select the toggle again to show the counters with current values. The simulation keeps advancing while the counters are hidden.
 
 Each toggle carries a pressed state while its view is on. A pressed toggle has a filled accent background.
 
 ## Pause, step and reset
 
 - **Pause** stops the simulation and reads **Play** while paused. Select **Play** to resume.
-- **Reset** rebuilds the opening world and returns the camera to the opening framing.
+- **Reset** rebuilds the selected preset and returns the camera to the opening framing.
 
 The keyboard runs the same controls.
 
