@@ -1,4 +1,4 @@
-// HUD counters, preset selection and Pause and Reset button wiring.
+// HUD counters, preset selection, scenario controls and Pause and Reset button wiring.
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {

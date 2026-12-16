@@ -1,4 +1,4 @@
-// Seeded preset scenes for the playground.
+// Seeded preset scenes and scenario persistence for the playground.
 import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
