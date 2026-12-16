@@ -1,7 +1,10 @@
 // HUD counters, Pause and Reset button wiring, preset selection reporting and scenario controls.
+
 /** Mount the HUD and buttons and return the counter update, the paused state setter and the preset setter. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
+  const step = document.getElementById("counter-step");
+  const fps = document.getElementById("counter-fps");
   const bodies = document.getElementById("counter-bodies");
   const particles = document.getElementById("counter-particles");
   const constraints = document.getElementById("counter-constraints");
@@ -15,9 +18,6 @@ export function mountApp(document, hooks) {
   const exportButton = document.getElementById("export-scenario");
   const importFileInput = document.getElementById("import-file");
   const replayButton = document.getElementById("replay-button");
-  const statsBodies = document.getElementById("stats-bodies");
-  const statsParticles = document.getElementById("stats-particles");
-  const statsTicks = document.getElementById("stats-ticks");
   const scenarioMessage = document.getElementById("scenario-message");
   let appliedPreset = presetSelect.value;
   let presetMenuOpen = false;
@@ -41,6 +41,7 @@ export function mountApp(document, hooks) {
   presetSelect.addEventListener("focusout", () => {
     presetMenuOpen = false;
   });
+  // The paused flag, the Pause button label and its aria-pressed value change together on this one path.
   let paused = false;
   function applyPaused(nextPaused) {
     paused = nextPaused;
@@ -128,14 +129,14 @@ export function mountApp(document, hooks) {
       scenarioMessage.textContent = `Could not replay scenario: ${error.message}`;
     }
   });
-  function update(world) {
+  // The readout group holds the single set of counter outputs, and update writes each counter quantity once.
+  function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
+    step.textContent = stepMs.toFixed(2);
+    fps.textContent = String(Math.round(frameRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
-    statsBodies.textContent = String(world.bodies.length);
-    statsParticles.textContent = String(world.particles.length);
-    statsTicks.textContent = String(world.tick);
   }
   function setPaused(nextPaused) {
     applyPaused(nextPaused);

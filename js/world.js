@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
+import { MATERIALS, makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -12,7 +12,19 @@ export const SUBSTEPS = 2;
 /** Return the fixed seed of the opening scene. */
 export const SEED = 1234;
 
-/** Create a world and populate it with the seeded opening scene. */
+/** Return the share of the remaining gap a grab closes in one substep, from 0 to 1. */
+export const GRAB_EASE = 0.25;
+
+/** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
+export const GRAB_PULL_RATE = 12;
+
+/**
+ * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
+ * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
+ * is the grabbed particle or body object; it is transient input state, never part of a saved
+ * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
+ * as `js/events.js` describes.
+ */
 export function createWorld(seed, width, height) {
   const world = {
     seed,
@@ -20,19 +32,20 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
+    nextId: 0,
+    grab: null,
+    recordedEvents: [],
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],
     bodies: [],
-    recordedEvents: [],
-    nextId: 1,
   };
   createOpeningState(world);
   return world;
 }
 
 /** Return the version of the saved scenario format written by serializeWorld. */
-const SCENARIO_VERSION = 1;
+const SCENARIO_VERSION = 2;
 
 /** Return true when value is a finite number. */
 function isFiniteNumber(value) {
@@ -62,7 +75,9 @@ export function serializeWorld(world, paused) {
     tick: world.tick,
     settings: { ...world.settings },
     paused: Boolean(paused),
+    nextId: world.nextId,
     particles: world.particles.map((particle) => ({
+      id: particle.id,
       position: { ...particle.position },
       previous: { ...particle.previous },
       pinned: particle.pinned,
@@ -73,10 +88,14 @@ export function serializeWorld(world, paused) {
       rest: constraint.rest,
     })),
     bodies: world.bodies.map((body) => ({
+      id: body.id,
       kind: body.kind,
       position: { ...body.position },
       velocity: { ...body.velocity },
       radius: body.radius,
+      density: body.density,
+      material: body.material,
+      sleeping: body.sleeping,
     })),
   };
 }
@@ -105,10 +124,13 @@ export function deserializeWorld(data, width, height) {
   if (!Array.isArray(data.particles)) invalidScenario("particles must be an array");
   if (!Array.isArray(data.constraints)) invalidScenario("constraints must be an array");
   if (!Array.isArray(data.bodies)) invalidScenario("bodies must be an array");
+  if (!Number.isInteger(data.nextId) || data.nextId < 0) invalidScenario("nextId must be a non-negative integer");
   data.particles.forEach((particle, index) => {
     if (particle === null || typeof particle !== "object" || Array.isArray(particle)) {
       invalidScenario(`particles[${index}] must be an object`);
     }
+    if (!Number.isInteger(particle.id) || particle.id < 0) invalidScenario(`particles[${index}].id must be a non-negative integer`);
+    if (data.nextId <= particle.id) invalidScenario("nextId must be greater than every particle id");
     if (!isPoint(particle.position)) invalidScenario(`particles[${index}].position must have finite numeric x and y`);
     if (!isPoint(particle.previous)) invalidScenario(`particles[${index}].previous must have finite numeric x and y`);
     if (typeof particle.pinned !== "boolean") invalidScenario(`particles[${index}].pinned must be a boolean`);
@@ -117,10 +139,15 @@ export function deserializeWorld(data, width, height) {
     if (body === null || typeof body !== "object" || Array.isArray(body)) {
       invalidScenario(`bodies[${index}] must be an object`);
     }
-    if (typeof body.kind !== "string") invalidScenario(`bodies[${index}].kind must be a string`);
+    if (!Number.isInteger(body.id) || body.id < 0) invalidScenario(`bodies[${index}].id must be a non-negative integer`);
+    if (data.nextId <= body.id) invalidScenario("nextId must be greater than every body id");
+    if (body.kind !== "circle") invalidScenario(`bodies[${index}].kind must be circle`);
     if (!isPoint(body.position)) invalidScenario(`bodies[${index}].position must have finite numeric x and y`);
     if (!isPoint(body.velocity)) invalidScenario(`bodies[${index}].velocity must have finite numeric x and y`);
     if (!isFiniteNumber(body.radius)) invalidScenario(`bodies[${index}].radius must be a finite number`);
+    if (!isFiniteNumber(body.density)) invalidScenario(`bodies[${index}].density must be a finite number`);
+    if (!(body.material in MATERIALS)) invalidScenario(`bodies[${index}].material must name a known material`);
+    if (typeof body.sleeping !== "boolean") invalidScenario(`bodies[${index}].sleeping must be a boolean`);
   });
   data.constraints.forEach((constraint, index) => {
     if (constraint === null || typeof constraint !== "object" || Array.isArray(constraint)) {
@@ -140,8 +167,10 @@ export function deserializeWorld(data, width, height) {
   world.bodies.length = 0;
   world.settings = { ...data.settings };
   world.tick = data.tick;
+  world.nextId = data.nextId;
   for (const particle of data.particles) {
     world.particles.push({
+      id: particle.id,
       position: { ...particle.position },
       previous: { ...particle.previous },
       pinned: particle.pinned,
@@ -156,10 +185,14 @@ export function deserializeWorld(data, width, height) {
   }
   for (const body of data.bodies) {
     world.bodies.push({
+      id: body.id,
       kind: body.kind,
       position: { ...body.position },
       velocity: { ...body.velocity },
       radius: body.radius,
+      density: body.density,
+      material: body.material,
+      sleeping: body.sleeping,
     });
   }
   return world;
@@ -186,6 +219,28 @@ function integrateParticles(world, dt) {
     particle.position.x += vx;
     particle.position.y += vy + gravityStep;
   }
+}
+
+/**
+ * Pull the grabbed target toward the grab point for one substep. A particle moves part of the way
+ * with no velocity left over. A body is woken and its velocity eases toward the point; its position
+ * is never set, so it stays a live body.
+ */
+function pullGrab(world) {
+  if (world.grab === null) return;
+  const { target, point } = world.grab;
+  if ("velocity" in target) {
+    wakeBody(target);
+    const wantX = (point.x - target.position.x) * GRAB_PULL_RATE;
+    const wantY = (point.y - target.position.y) * GRAB_PULL_RATE;
+    target.velocity.x += (wantX - target.velocity.x) * GRAB_EASE;
+    target.velocity.y += (wantY - target.velocity.y) * GRAB_EASE;
+    return;
+  }
+  target.position.x += (point.x - target.position.x) * GRAB_EASE;
+  target.position.y += (point.y - target.position.y) * GRAB_EASE;
+  target.previous.x = target.position.x;
+  target.previous.y = target.position.y;
 }
 
 /** Clamp particles inside the world walls and floor. */
@@ -227,6 +282,7 @@ export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
+    pullGrab(world);
     stepFallingBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);

@@ -1,8 +1,9 @@
 // Fixed step frame loop, preset and slot wiring, and entry point for the playground page.
-import { createWorld, deserializeWorld, serializeWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, deserializeWorld, serializeWorld, stepWorld, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import { PRESETS, replayScenario } from "./scenarios.js";
+import { advanceClock, recordStepMs } from "./clock.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -30,8 +31,10 @@ function buildPreset(name) {
 }
 
 buildPreset(presetName);
-let paused = false;
-let accumulator = 0;
+const startsPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = startsPaused;
+const clock = { accumulator: 0 };
+const stepStats = { stepMs: 0, samples: [] };
 const SLOT_PREFIX = "toy-physics-scenario:";
 
 /** Return the saved scenario shape for the active world with the selected preset name. */
@@ -49,7 +52,7 @@ function applyLoadedWorld(loadedWorld, pausedState, data) {
     presetName = data.preset;
     setPreset(data.preset);
   }
-  accumulator = 0;
+  clock.accumulator = 0;
 }
 
 /** Return sorted saved slot names with the storage prefix removed. */
@@ -65,6 +68,7 @@ function listSlotNames() {
 }
 
 const { update, setPaused, setPreset } = mountApp(document, {
+  initialPaused: startsPaused,
   onPresetChange(name) {
     buildPreset(name);
     presetName = name;
@@ -77,7 +81,7 @@ const { update, setPaused, setPreset } = mountApp(document, {
       throw new Error("Replay needs a preset build. Reset or choose a preset first.");
     }
     world = replayScenario({ ...replayBase, events: world.recordedEvents }, world.tick);
-    accumulator = 0;
+    clock.accumulator = 0;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -122,24 +126,33 @@ addEventListener("resize", () => {
 });
 
 let lastTime = null;
+const frameIntervals = [];
+
+function frameRate() {
+  if (frameIntervals.length === 0) return 0;
+  let total = 0;
+  for (const interval of frameIntervals) total += interval;
+  return 1000 / (total / frameIntervals.length);
+}
 
 function frame() {
   const time = performance.now();
+  if (lastTime !== null && time > lastTime) {
+    frameIntervals.push(time - lastTime);
+    if (frameIntervals.length > 60) frameIntervals.shift();
+  }
   if (lastTime === null) lastTime = time;
   const elapsed = Math.min(0.25, (time - lastTime) / 1000);
   lastTime = time;
   if (!paused) {
-    accumulator += elapsed;
-    let ticks = 0;
-    while (accumulator >= FIXED_DT && ticks < 5) {
+    advanceClock(clock, elapsed, () => {
+      const stepStart = performance.now();
       stepWorld(world);
-      accumulator -= FIXED_DT;
-      ticks += 1;
-    }
-    if (accumulator >= FIXED_DT) accumulator = 0;
+      recordStepMs(stepStats, performance.now() - stepStart);
+    });
   }
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world);
+  update(world, stepStats.stepMs, frameRate());
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.
