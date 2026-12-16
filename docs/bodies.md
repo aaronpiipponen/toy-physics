@@ -42,6 +42,20 @@ A contact wakes a sleeping body when exactly one body in the pair sleeps and the
 
 The grab target counts as immovable for impulses and positional correction. The solver sets the grab target awake with a zero rest timer in each step, so a held body interacts with contacts and moves other bodies.
 
+## Saved body shape
+
+Body entries in a saved scenario share the fields `id`, `kind`, `position`, `velocity`, `angle`, `angularVelocity`, `density`, `material`, `mass` and `inertia`. The `id` field holds an integer.
+
+A circle entry additionally carries `radius` as a finite number and carries no `points` field. A polygon entry additionally carries `points` and carries no `radius` field.
+
+`points` holds the body local points in maker order, copied by value with `{ ...point }` per point. Point order is outline and contact significant, and a restored polygon holds copies that alias no field of the saved data object.
+
+Validation is per kind. A circle entry requires a finite `radius`. A polygon entry requires `points` to be an array of at least three finite points. Any other `kind` value is invalid at load, matching the unknown kind error of `bodyOutline` in `js/bodies.js`.
+
+A load restores each body with exactly the maker literal for its kind, with the saved field values in place of the maker defaults. A circle restores with the literal of `makeFallingCircle`. A polygon restores with the literal of `makePolygon`.
+
+Each entry writes `sleeping` as a boolean and `restTimer` as a finite number of at least `0`. A load restores both values verbatim. A restored sleeping body skips integration in the body step until a contact or a grab wakes it. The restored rest timer carries the progress toward sleeping. Particle `previous` persistence gives a body the same exact continuation treatment on this point.
+
 ## Resizing and erasing
 
 Resizing sets the world width and height and then clamps every body by the extents of its `bodyOutline(body)`. Circle extents are `center ± radius`. Polygon extents are the minimum and maximum of the outline points on each axis.
