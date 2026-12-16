@@ -26,7 +26,6 @@ export function advanceClock(clock, elapsedSeconds, stepOnce) {
  * Set stepMs to the mean of the last 60 samples.
  */
 export function recordStepMs(stats, ms) {
-  if (!Array.isArray(stats.samples)) stats.samples = [];
   stats.samples.push(ms);
   while (stats.samples.length > 60) stats.samples.shift();
   let total = 0;
