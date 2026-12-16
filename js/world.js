@@ -123,6 +123,20 @@ function collideBodies(world) {
   }
 }
 
+/** Clamp every body position inside the world extent. A body wider than the world sits at its radius on that axis. */
+export function clampBodiesInside(world) {
+  for (const body of world.bodies) {
+    body.position.x = Math.min(
+      Math.max(body.position.x, body.radius),
+      Math.max(body.radius, world.width - body.radius),
+    );
+    body.position.y = Math.min(
+      Math.max(body.position.y, body.radius),
+      Math.max(body.radius, world.height - body.radius),
+    );
+  }
+}
+
 /** Advance the world by exactly one fixed tick. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;

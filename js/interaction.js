@@ -1,4 +1,4 @@
-// Pointer drag helpers and the canvas pointer drag.
+// Pointer tools, camera helpers and the canvas pointer controller.
 
 import { bodyOutline } from "./bodies.js";
 import { recordEvent } from "./events.js";
@@ -6,6 +6,15 @@ import { distance } from "./vec2.js";
 
 /** Return the greatest distance in pixels from a pointer to a particle that still grabs it. */
 export const GRAB_RADIUS = 24;
+
+/** Return the smallest zoom factor a camera holds. */
+export const ZOOM_MIN = 0.25;
+
+/** Return the greatest zoom factor a camera holds. */
+export const ZOOM_MAX = 4;
+
+/** Return the factor one zoom step in or out multiplies the zoom by. */
+export const ZOOM_FACTOR = 1.25;
 
 /** Return true when point lies inside a circle outline or a convex polygon outline. Throws on an outline kind it does not know. */
 export function outlineContains(outline, point) {
@@ -71,58 +80,156 @@ export function nearestGrabbable(world, point) {
 }
 
 /**
- * Register pointer handlers on the canvas and return the drag controller. Handlers run only
- * while enabled is true, and each one records a grab, move or release event on the world that
- * getWorld returns. Call setEnabled(false) mid-drag to record a release.
+ * Return the nearest erasable target for a point in world coordinates. The nearest particle of
+ * any pinned state within GRAB_RADIUS pixels wins. Otherwise the nearest body whose outline
+ * contains the point wins, with distance measured to the outline centre. Returns null when
+ * neither matches.
  */
-export function createPointerDrag(canvas, getWorld) {
-  let enabled = false;
-  let held = false;
+export function nearestErasable(world, point) {
+  let nearestParticle = null;
+  let nearestParticleDistance = GRAB_RADIUS;
+  for (const particle of world.particles) {
+    const particleDistance = distance(particle.position, point);
+    if (particleDistance <= nearestParticleDistance) {
+      nearestParticle = particle;
+      nearestParticleDistance = particleDistance;
+    }
+  }
+  if (nearestParticle !== null) return nearestParticle;
+  let nearestBody = null;
+  let nearestBodyDistance = Infinity;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    if (!outlineContains(outline, point)) continue;
+    const bodyDistance = distance(outlineCenter(outline), point);
+    if (bodyDistance < nearestBodyDistance) {
+      nearestBody = body;
+      nearestBodyDistance = bodyDistance;
+    }
+  }
+  return nearestBody;
+}
 
-  function pointerPoint(event) {
-    const box = canvas.getBoundingClientRect();
-    const scaleX = box.width === 0 ? 1 : canvas.width / box.width;
-    const scaleY = box.height === 0 ? 1 : canvas.height / box.height;
-    return {
-      x: (event.clientX - box.left) * scaleX,
-      y: (event.clientY - box.top) * scaleY,
-    };
+/** Return a camera at the world origin at zoom 1. `x` and `y` are the world coordinates at the top left of the view. */
+export function createCamera() {
+  return { x: 0, y: 0, zoom: 1 };
+}
+
+/** Return the world point for a CSS pixel point relative to the canvas box. */
+export function screenToWorld(camera, point) {
+  return { x: camera.x + point.x / camera.zoom, y: camera.y + point.y / camera.zoom };
+}
+
+/** Move the camera by a step in CSS pixels. */
+export function panCamera(camera, dxCss, dyCss) {
+  camera.x += dxCss / camera.zoom;
+  camera.y += dyCss / camera.zoom;
+}
+
+/** Multiply the zoom by factor, clamped to [ZOOM_MIN, ZOOM_MAX], holding the world point at the view centre fixed. `viewWidth` and `viewHeight` are CSS pixels. */
+export function zoomCamera(camera, factor, viewWidth, viewHeight) {
+  const centre = screenToWorld(camera, { x: viewWidth / 2, y: viewHeight / 2 });
+  camera.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, camera.zoom * factor));
+  camera.x = centre.x - viewWidth / 2 / camera.zoom;
+  camera.y = centre.y - viewHeight / 2 / camera.zoom;
+}
+
+/** Clamp the camera offsets so the view stays inside the world extent. View and world sizes are in CSS pixels and world units. */
+export function clampCamera(camera, viewWidth, viewHeight, worldWidth, worldHeight) {
+  camera.x = Math.min(Math.max(camera.x, 0), Math.max(0, worldWidth - viewWidth / camera.zoom));
+  camera.y = Math.min(Math.max(camera.y, 0), Math.max(0, worldHeight - viewHeight / camera.zoom));
+}
+
+/**
+ * Register pointer handlers on the canvas for every tool and return the tool controller.
+ * `screenToWorldPoint(cssPoint)` returns the world point for a CSS pixel point relative to the
+ * canvas box. Handlers only call `recordEvent`. Dragging a target records grab, move and release
+ * events. Leaving the drag tool mid-drag records a release. A grab recorded on a world that
+ * `getWorld` no longer returns is dropped with no event recorded on the current world.
+ */
+export function createPointerTools(canvas, getWorld, screenToWorldPoint) {
+  let tool = null;
+  let heldWorld = null;
+
+  function dropHeld() {
+    heldWorld = null;
   }
 
-  function release(world) {
-    if (!held) return;
-    held = false;
-    recordEvent(world, { type: "release" });
+  function releaseHeld() {
+    if (heldWorld === null) return;
+    const world = heldWorld;
+    heldWorld = null;
+    if (getWorld() === world) recordEvent(world, { type: "release" });
+  }
+
+  function worldPoint(event) {
+    const box = canvas.getBoundingClientRect();
+    return screenToWorldPoint({ x: event.clientX - box.left, y: event.clientY - box.top });
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (!enabled) return;
+    if (tool === null) return;
     const world = getWorld();
-    const point = pointerPoint(event);
-    const target = nearestGrabbable(world, point);
-    if (target === null) return;
-    held = true;
-    if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
-    recordEvent(world, { type: "grab", targetId: target.id, point });
+    const point = worldPoint(event);
+    if (tool === "drag") {
+      const target = nearestGrabbable(world, point);
+      if (target === null) return;
+      heldWorld = world;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+      recordEvent(world, { type: "grab", targetId: target.id, point });
+    } else if (tool === "addBody") {
+      recordEvent(world, { type: "addBody", point });
+    } else if (tool === "addCloth") {
+      recordEvent(world, { type: "addCloth", point });
+    } else if (tool === "erase") {
+      const target = nearestErasable(world, point);
+      if (target !== null) recordEvent(world, { type: "erase", targetId: target.id });
+    }
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (!enabled || !held) return;
-    recordEvent(getWorld(), { type: "move", point: pointerPoint(event) });
+    if (tool !== "drag" || heldWorld === null) return;
+    if (getWorld() !== heldWorld) {
+      dropHeld();
+      return;
+    }
+    recordEvent(heldWorld, { type: "move", point: worldPoint(event) });
   });
   canvas.addEventListener("pointerup", () => {
-    if (!enabled) return;
-    release(getWorld());
+    if (tool !== "drag") return;
+    releaseHeld();
   });
   canvas.addEventListener("pointercancel", () => {
-    if (!enabled) return;
-    release(getWorld());
+    if (tool !== "drag") return;
+    releaseHeld();
+  });
+
+  return {
+    /** Select the active tool, one of "drag", "addBody", "addCloth", "erase" or null. Leaving the drag tool mid-drag records a release. */
+    setTool(nextTool) {
+      if (tool === "drag" && nextTool !== "drag") releaseHeld();
+      tool = nextTool;
+    },
+  };
+}
+
+/**
+ * Register pointer handlers on the canvas and return the drag controller. The controller maps a
+ * pointer through the canvas box scaled by the backing store size, and records grab, move and
+ * release events on the world that `getWorld` returns. `setEnabled(false)` mid-drag records a
+ * release.
+ */
+export function createPointerDrag(canvas, getWorld) {
+  const tools = createPointerTools(canvas, getWorld, (point) => {
+    const box = canvas.getBoundingClientRect();
+    const scaleX = box.width === 0 ? 1 : canvas.width / box.width;
+    const scaleY = box.height === 0 ? 1 : canvas.height / box.height;
+    return { x: point.x * scaleX, y: point.y * scaleY };
   });
 
   return {
     /** Enable or disable the drag. Disabling mid-drag records a release on the current world. */
     setEnabled(nextEnabled) {
-      if (!nextEnabled) release(getWorld());
-      enabled = nextEnabled;
+      tools.setTool(nextEnabled ? "drag" : null);
     },
   };
 }

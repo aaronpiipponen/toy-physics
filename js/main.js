@@ -1,29 +1,61 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { clampBodiesInside, createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { createPointerDrag } from "./interaction.js";
+import {
+  clampCamera,
+  createCamera,
+  createPointerTools,
+  panCamera,
+  screenToWorld,
+  zoomCamera,
+} from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+let viewWidth = 1;
+let viewHeight = 1;
+let pixelRatio = 1;
+
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  pixelRatio = window.devicePixelRatio || 1;
+  viewWidth = Math.max(1, Math.floor(box.width));
+  viewHeight = Math.max(1, Math.floor(box.height));
+  canvas.width = Math.max(1, Math.round(box.width * pixelRatio));
+  canvas.height = Math.max(1, Math.round(box.height * pixelRatio));
+  return { width: viewWidth, height: viewHeight, pixelRatio };
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, viewWidth, viewHeight);
 let paused = false;
-const drag = createPointerDrag(canvas, () => world);
+const camera = createCamera();
+const tools = createPointerTools(canvas, () => world, (point) => screenToWorld(camera, point));
 const update = mountApp(document, {
   onSelectTool(tool) {
-    drag.setEnabled(tool === "drag");
+    tools.setTool(tool);
+  },
+  onPanCamera(dx, dy) {
+    panCamera(camera, dx, dy);
+    clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
+  },
+  onZoomCamera(factor) {
+    zoomCamera(camera, factor, viewWidth, viewHeight);
+    clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
+  },
+  onResetCamera() {
+    camera.x = 0;
+    camera.y = 0;
+    camera.zoom = 1;
   },
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, viewWidth, viewHeight);
+    camera.x = 0;
+    camera.y = 0;
+    camera.zoom = 1;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -32,8 +64,10 @@ const update = mountApp(document, {
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  world.width = viewWidth;
+  world.height = viewHeight;
+  clampBodiesInside(world);
+  clampCamera(camera, viewWidth, viewHeight, world.width, world.height);
 });
 
 let lastTime = null;
@@ -54,7 +88,7 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  drawWorld(ctx, world, viewWidth, viewHeight, camera, pixelRatio);
   update(world);
 }
 

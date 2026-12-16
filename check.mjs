@@ -1,12 +1,29 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { clampBodiesInside, createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, MATERIALS } from "./js/bodies.js";
-import { recordEvent, applyEvent } from "./js/events.js";
-import { nearestGrabbable, outlineContains } from "./js/interaction.js";
-import { KIND_COLORS } from "./js/render.js";
+import {
+  ADD_BODY_RADIUS,
+  ADD_CLOTH_COLUMNS,
+  ADD_CLOTH_ROWS,
+  recordEvent,
+  applyEvent,
+} from "./js/events.js";
+import {
+  clampCamera,
+  createCamera,
+  nearestErasable,
+  nearestGrabbable,
+  outlineContains,
+  panCamera,
+  screenToWorld,
+  ZOOM_FACTOR,
+  ZOOM_MAX,
+  zoomCamera,
+} from "./js/interaction.js";
+import { drawWorld, KIND_COLORS } from "./js/render.js";
 
 function snapshot(world) {
   return {
@@ -107,6 +124,129 @@ recordEvent(dragged, { type: "move", point: movePoint });
 if (dragged.grab.point.x !== movePoint.x || dragged.grab.point.y !== movePoint.y) throw new Error("move event did not update the grab point");
 recordEvent(dragged, { type: "release" });
 if (dragged.grab !== null) throw new Error("release event did not clear the grab");
+
+const addedBodyWorld = createWorld(SEED, 960, 540);
+const bodyCountBeforeAdd = addedBodyWorld.bodies.length;
+recordEvent(addedBodyWorld, { type: "addBody", point: { x: 500, y: 200 } });
+const addedBody = addedBodyWorld.bodies[addedBodyWorld.bodies.length - 1];
+if (addedBodyWorld.bodies.length !== bodyCountBeforeAdd + 1) throw new Error("addBody did not grow the body count by one");
+if (addedBody.position.x !== 500 || addedBody.position.y !== 200 || addedBody.radius !== ADD_BODY_RADIUS) {
+  throw new Error("addBody placed its body at the wrong point or radius");
+}
+if (!addedBodyWorld.recordedEvents.some((event) => event.type === "addBody")) throw new Error("addBody was not recorded");
+
+const addedClothWorld = createWorld(SEED, 960, 540);
+const particleCountBeforeCloth = addedClothWorld.particles.length;
+const constraintCountBeforeCloth = addedClothWorld.constraints.length;
+recordEvent(addedClothWorld, { type: "addCloth", point: { x: 600, y: 100 } });
+if (addedClothWorld.particles.length !== particleCountBeforeCloth + ADD_CLOTH_COLUMNS * ADD_CLOTH_ROWS) {
+  throw new Error("addCloth did not grow the particle count by 24");
+}
+if (addedClothWorld.constraints.length !== constraintCountBeforeCloth + 38) {
+  throw new Error("addCloth did not grow the constraint count by 38");
+}
+const patchParticles = addedClothWorld.particles.slice(particleCountBeforeCloth);
+if (!patchParticles.slice(0, ADD_CLOTH_COLUMNS).every((particle) => particle.pinned)) {
+  throw new Error("addCloth left its top row unpinned");
+}
+
+const eraseBodyWorld = createWorld(SEED, 960, 540);
+const erasedBody = eraseBodyWorld.bodies[0];
+for (const candidate of eraseBodyWorld.bodies) candidate.sleeping = true;
+recordEvent(eraseBodyWorld, { type: "grab", targetId: erasedBody.id, point: { ...erasedBody.position } });
+recordEvent(eraseBodyWorld, { type: "erase", targetId: erasedBody.id });
+if (eraseBodyWorld.bodies.includes(erasedBody)) throw new Error("erase did not remove the named body");
+if (!eraseBodyWorld.bodies.every((candidate) => !candidate.sleeping)) throw new Error("erase left a sleeping body asleep");
+if (eraseBodyWorld.grab !== null) throw new Error("erase did not clear a grab on the erased body");
+
+const eraseParticleWorld = createWorld(SEED, 960, 540);
+const constrained = eraseParticleWorld.constraints[0].a;
+const constraintTotalBeforeErase = eraseParticleWorld.constraints.length;
+const touchingBeforeErase = eraseParticleWorld.constraints.filter(
+  (constraint) => constraint.a === constrained || constraint.b === constrained,
+).length;
+recordEvent(eraseParticleWorld, { type: "erase", targetId: constrained.id });
+if (eraseParticleWorld.particles.includes(constrained)) throw new Error("erase did not remove the named particle");
+if (eraseParticleWorld.constraints.some((constraint) => constraint.a === constrained || constraint.b === constrained)) {
+  throw new Error("erase left a constraint touching the erased particle");
+}
+if (eraseParticleWorld.constraints.length !== constraintTotalBeforeErase - touchingBeforeErase) {
+  throw new Error("erase dropped the wrong constraints");
+}
+
+if (nearestErasable(lookupWorld, { x: 100, y: 100 })?.id !== 1) throw new Error("nearestErasable did not find a pinned particle inside its radius");
+if (nearestErasable(lookupWorld, { x: 500, y: 500 }) !== null) throw new Error("nearestErasable did not return null on empty space");
+
+const panCameraAtOne = createCamera();
+const panOrigin = screenToWorld(panCameraAtOne, { x: 0, y: 0 });
+panCamera(panCameraAtOne, 48, 0);
+const panMoved = screenToWorld(panCameraAtOne, { x: 0, y: 0 });
+if (panMoved.x !== panOrigin.x + 48 || panMoved.y !== panOrigin.y) {
+  throw new Error("panCamera moved the view by the wrong step at zoom 1");
+}
+const panCameraAtTwo = createCamera();
+panCameraAtTwo.zoom = 2;
+panCamera(panCameraAtTwo, 48, 0);
+if (screenToWorld(panCameraAtTwo, { x: 0, y: 0 }).x !== 24) {
+  throw new Error("panCamera did not divide its step by the zoom");
+}
+
+const zoomTestCamera = createCamera();
+zoomTestCamera.x = 10;
+zoomTestCamera.y = 20;
+const centreBeforeZoom = screenToWorld(zoomTestCamera, { x: 240, y: 180 });
+zoomCamera(zoomTestCamera, ZOOM_FACTOR, 480, 360);
+const centreAfterZoom = screenToWorld(zoomTestCamera, { x: 240, y: 180 });
+if (centreAfterZoom.x !== centreBeforeZoom.x || centreAfterZoom.y !== centreBeforeZoom.y) {
+  throw new Error("zoomCamera moved the world point at the view centre");
+}
+for (let step = 0; step < 20; step += 1) zoomCamera(zoomTestCamera, ZOOM_FACTOR, 480, 360);
+if (zoomTestCamera.zoom !== ZOOM_MAX) throw new Error("zoomCamera did not clamp at ZOOM_MAX");
+
+const clampTestCamera = createCamera();
+clampCamera(clampTestCamera, 480, 360, 400, 300);
+panCamera(clampTestCamera, 1000, 1000);
+clampCamera(clampTestCamera, 480, 360, 300, 200);
+if (clampTestCamera.x !== 0 || clampTestCamera.y !== 0) throw new Error("clampCamera did not pin a camera past the world edge inside");
+
+const clampWorld = createWorld(SEED, 200, 150);
+const outsideBody = clampWorld.bodies[0];
+outsideBody.position = { x: 500, y: 400 };
+clampBodiesInside(clampWorld);
+if (
+  outsideBody.position.x !== 200 - outsideBody.radius ||
+  outsideBody.position.y !== 150 - outsideBody.radius ||
+  outsideBody.position.x < outsideBody.radius ||
+  outsideBody.position.y < outsideBody.radius
+) {
+  throw new Error("clampBodiesInside did not land a body outside a shrunken world inside it");
+}
+
+const recordedTransforms = [];
+const recordedClears = [];
+const fakeContext = {
+  setTransform(...args) { recordedTransforms.push(args); },
+  clearRect(...args) { recordedClears.push(args); },
+  beginPath() {},
+  moveTo() {},
+  lineTo() {},
+  stroke() {},
+  arc() {},
+  fill() {},
+  closePath() {},
+};
+const renderCamera = { x: 10, y: 20, zoom: 2 };
+drawWorld(fakeContext, createWorld(SEED, 960, 540), 800, 600, renderCamera, 2);
+const drawingTransform = recordedTransforms[1];
+if (
+  drawingTransform[0] !== 4 || drawingTransform[1] !== 0 || drawingTransform[2] !== 0 ||
+  drawingTransform[3] !== 4 || drawingTransform[4] !== -40 || drawingTransform[5] !== -80
+) {
+  throw new Error("drawWorld built the wrong drawing transform");
+}
+if (recordedClears[0][2] !== 1600 || recordedClears[0][3] !== 1200) {
+  throw new Error("drawWorld clear did not cover the backing size");
+}
 
 const stylesheet = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 const background = stylesheet.match(/background:\s*(#[0-9a-fA-F]{6})/)?.[1];

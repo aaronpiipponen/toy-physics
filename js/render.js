@@ -25,14 +25,27 @@ function traceOutline(ctx, outline, grow) {
   }
 }
 
-/** Draw the floor, constraints, particles and bodies, plus a ring on the grabbed target when one is set. */
-export function drawWorld(ctx, world, width, height) {
-  ctx.clearRect(0, 0, width, height);
+/**
+ * Draw the floor, constraints, particles and bodies, plus a ring on the grabbed target when one
+ * is set. `width` and `height` are CSS pixels. The clear covers the backing store, and drawing
+ * runs in world coordinates through a transform built from `camera` and `pixelRatio`.
+ */
+export function drawWorld(ctx, world, width, height, camera, pixelRatio) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, width * pixelRatio, height * pixelRatio);
+  ctx.setTransform(
+    pixelRatio * camera.zoom,
+    0,
+    0,
+    pixelRatio * camera.zoom,
+    -camera.x * pixelRatio * camera.zoom,
+    -camera.y * pixelRatio * camera.zoom,
+  );
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(camera.x, world.height - 1);
+  ctx.lineTo(camera.x + width / camera.zoom, world.height - 1);
   ctx.stroke();
   ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
