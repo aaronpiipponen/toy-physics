@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D3r7 (detail-only resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r7, promoting and re-detailing D3 fresh.
+Fresh advancer REVIEW AND ADVANCE D3r7 (doc-only receipt at 4b90f38), promoting and re-detailing D3 fresh. Then acceptance-check D3 and start its implementer.
 
 ## Current state
 
