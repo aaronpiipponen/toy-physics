@@ -2,7 +2,7 @@
 
 ## Next action
 
-Survey complete (`findings/survey-2026-12-16.md`): 4 real defects + cheap minors go to remediation phase C4 (now active); contract-deferred polish items stay deferred. Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode for C4, acceptance-check its detail, then implement. After C4, survey acceptance, then the UT milestone (`user-story-writer`, then stop).
+Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C4 (receipt `8167f59..d918dba`, all gates pass incl. browser desktop+phone, review pass 1 clean). After C4 advances: mark SV done, then UT milestone (`user-story-writer`, then stop for the user's `/user-test`).
 
 ## Current state
 
