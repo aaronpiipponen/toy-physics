@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/C1-canvas-presentation-and-drag-interaction.md`, then start C1's implementer.
+C1 implementer resumed after the branch was fast-forwarded to `76186fe` (see `autonomous-decisions.md`); on its receipt, spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C1.
 
 ## Current state
 
-The plan is scoped, and the initial active phase C1 is detailed in `phases/C1-canvas-presentation-and-drag-interaction.md`. No code is implemented yet.
+Autonomous mode (user approval in run brief). Acceptance check on detailed C1 passed: matches full-plan clauses and requirements 29, 30, 39, 42; no receipts, no second pull path, tests limited to extending `check.mjs`. C1 implementation is the current unit on branch `plan-c`.
 
 ## Learned rules
