@@ -2,7 +2,7 @@
 
 ## Next action
 
-UT milestone: user-story-writer running. On its completion, report suite ready and STOP (driver runs /user-test; never start release).
+User test ran; report at user-stories/report.md with problems P1-P4, all treated real+non-interactive per driver. Spawn fresh advancer DETAIL ACTIVE for D5 (sole remediation phase). On D5 advance, mark UT done and report ready, stop. Never start release.
 
 ## Current state
 
