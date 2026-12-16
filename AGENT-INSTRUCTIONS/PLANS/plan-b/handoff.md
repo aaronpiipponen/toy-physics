@@ -2,7 +2,9 @@
 
 ## Next action
 
-Spawn a fresh advancer in DETAIL ACTIVE mode for B5 (user-test remediation). Require DETAIL READY, run the acceptance check, then implement. When B5 is done, mark UT `done` in full-plan.md and stop: REL is a separate user-started session — never run release myself, never start a shadow session.
+Spawn a fresh advancer in REVIEW AND ADVANCE mode for B5 with the receipt below. When B5 is done, mark UT `done` in full-plan.md and stop: REL is a separate user-started session — never run release myself, never start a shadow session.
+
+B5 implementer receipt: committed `f5c966d9b5c9b12a68518fbdba5065bd85fe9a9c` (base `df0bc82`); `node check.mjs` ok (all pre-existing blocks unedited at gravity 300 plus new tick-240 fall block); `node --check` main/render/world ok; `py_compile serve.py` ok; `git diff --check` ok; browser gate green desktop+phone (fall observable on load and Reset, complete circles at rest with space below floor line, zero console errors, HUD tick advancing); test budget 0/0; reviewer no real finding; user-specific test NOT REQUIRED. Note for advancer: at phone width the largest opening circle starts partly past the right canvas edge — pre-existing placement mandated unchanged by the phase, vertically complete at rest.
 
 User test finished; merged report at `user-stories/report.md`: counters story passed A+B; failures are P1 (fall completed before first capture, tick 391+) and P2 (resting circles clipped flat at floor/bottom edge). User directed: treat both as real non-interactive defects, one remediation phase B5 (row added, sole active). Server on 8911 was stopped and the serve lock is released.
 

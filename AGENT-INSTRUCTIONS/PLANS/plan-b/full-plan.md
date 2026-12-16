@@ -17,7 +17,7 @@
 | B4 | Survey remediation | done | standard | B3 | `phases/done/B4-survey-remediation.md` | polygon floor friction, sleeping guard and prune, doc corrections and stronger checks land; survey accepted with floor-as-default, wake threshold 20 and elastic walls kept | gates green and the survey note's remediation list is done |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| B5 | User-test remediation | active | standard | B4 | - | the opening fall is observable on load and resting circles render complete on the floor | gates green and browser screenshots show the fall in progress on load and complete circles at rest |
+| B5 | User-test remediation | active | standard | B4 | `phases/B5-opening-fall-and-floor-space.md` | the opening fall is observable on load and resting circles render complete on the floor | gates green and browser screenshots show the fall in progress on load and complete circles at rest |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
