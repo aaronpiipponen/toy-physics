@@ -2,10 +2,10 @@
 
 ## Next action
 
-Pair plan-e-coding-done+plan-d-D3 resolved and closed; E6r implementer starting. After E6r, E6 re-detailed fresh.
+E6r advancer REVIEW AND ADVANCE spawned; after it, E6 re-detailed fresh, then implemented; then SV done, then UT.
 
 ## Current state
 
-Survey remediation pending: E6r active and accepted (declaration-only); E6 planned.
+E6r implemented at 352d7f2; receipt passed. Advancer judging.
 
 ## Learned rules
