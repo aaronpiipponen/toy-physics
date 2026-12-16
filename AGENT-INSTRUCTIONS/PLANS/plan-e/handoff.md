@@ -2,10 +2,10 @@
 
 ## Next action
 
-UT milestone reached and reported; survey accepted by driver approval. Waiting for user to run /user-test; on merged report approval, remediate approved non-interactive problems, then mark UT done. Release is a separate session.
+User test finished: P1/P2 (phone width unexercisable in test browser) treated as real non-interactive; E7 remediation being detailed. After E7, mark UT done.
 
 ## Current state
 
-SV done (accepted, E6 remediation complete). UT ready; suite written, no tester reports yet.
+SV done. UT report: 2 stories pass, 2 fail on harness viewport only. E7 active.
 
 ## Learned rules
