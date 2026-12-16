@@ -20,7 +20,9 @@ A saved scenario carries the format version, the seed, the tick, the world setti
 
 Each particle carries a position, a previous position and a pinned state. Each constraint carries two particle indexes and a rest length. Each body carries a kind, a position, a velocity and a radius.
 
-The world settings carry the gravity value, the damping value and the constraint iteration count.
+The world settings carry the gravity value, the damping value and the constraint iteration count. Loading restores every field of the saved settings object.
+
+Live particle and body ids, the shared id counter and recorded events are not part of the saved shape.
 
 Loading does not change the selected preset.
 

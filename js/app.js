@@ -20,6 +20,7 @@ export function mountApp(document, hooks) {
   const statsTicks = document.getElementById("stats-ticks");
   const scenarioMessage = document.getElementById("scenario-message");
   presetSelect.addEventListener("change", () => {
+    scenarioMessage.textContent = "";
     hooks.onPresetChange?.(presetSelect.value);
   });
   let paused = false;
@@ -34,6 +35,7 @@ export function mountApp(document, hooks) {
     hooks.onTogglePause(paused);
   });
   resetButton.addEventListener("click", () => {
+    scenarioMessage.textContent = "";
     hooks.onReset();
   });
   function populateSlotOptions() {
@@ -60,6 +62,8 @@ export function mountApp(document, hooks) {
     try {
       hooks.onSaveSlot(name);
       populateSlotOptions();
+      slotSelect.value = name;
+      slotNameInput.value = "";
       scenarioMessage.textContent = `Saved scenario as ${name}.`;
     } catch (error) {
       scenarioMessage.textContent = `Could not save scenario: ${error.message}`;

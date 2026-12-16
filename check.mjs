@@ -46,10 +46,9 @@ const clothDrape = PRESETS.find((preset) => preset.name === "Cloth Drape");
 const drapeWorld = createWorld(SEED, 960, 540);
 clothDrape.build(drapeWorld);
 const drapeTickZero = snapshot(drapeWorld);
-for (let tick = 0; tick < 120; tick += 1) stepWorld(drapeWorld);
 const resetWorld = createWorld(SEED, 960, 540);
 clothDrape.build(resetWorld);
-if (JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(drapeTickZero)) {
+if (resetWorld.tick !== 0 || JSON.stringify(snapshot(resetWorld)) !== JSON.stringify(drapeTickZero)) {
   throw new Error("reset does not reproduce the Cloth Drape tick zero positions");
 }
 
@@ -84,13 +83,18 @@ if (
 ) {
   throw new Error("pinParticle does not pin and copy position values into previous");
 }
+pinTarget.previous.x = pinTarget.position.x + 25;
+pinTarget.previous.y = pinTarget.position.y + 25;
+const pinTargetPositionBeforeUnpin = { ...pinTarget.position };
 unpinParticle(idWorld, pinTarget);
 if (
   pinTarget.pinned !== false ||
-  pinTarget.previous.x !== pinTarget.position.x ||
-  pinTarget.previous.y !== pinTarget.position.y
+  pinTarget.previous.x !== pinTargetPositionBeforeUnpin.x + 25 ||
+  pinTarget.previous.y !== pinTargetPositionBeforeUnpin.y + 25 ||
+  pinTarget.position.x !== pinTargetPositionBeforeUnpin.x ||
+  pinTarget.position.y !== pinTargetPositionBeforeUnpin.y
 ) {
-  throw new Error("unpinParticle releases the pin and touches nothing else");
+  throw new Error("unpinParticle changes pinned and leaves the offset previous and position untouched");
 }
 
 const first = createWorld(SEED, 960, 540);
@@ -122,8 +126,10 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 const roundTripWorld = createWorld(SEED, 960, 540);
 clothDrape.build(roundTripWorld);
 for (let tick = 0; tick < 30; tick += 1) stepWorld(roundTripWorld);
+roundTripWorld.settings.windX = 7;
 const savedScenario = serializeWorld(roundTripWorld, true);
-const restoredWorld = deserializeWorld(JSON.parse(JSON.stringify(savedScenario)), 960, 540);
+const savedData = JSON.parse(JSON.stringify(savedScenario));
+const restoredWorld = deserializeWorld(savedData, 960, 540);
 if (!Array.isArray(restoredWorld.recordedEvents) || restoredWorld.recordedEvents.length !== 0) {
   throw new Error(`restored world recordedEvents is not an empty array: ${String(restoredWorld.recordedEvents)}`);
 }
@@ -131,7 +137,7 @@ if (restoredWorld.tick !== roundTripWorld.tick) throw new Error("restored tick d
 if (JSON.stringify(restoredWorld.settings) !== JSON.stringify(roundTripWorld.settings)) {
   throw new Error("restored settings differ from saved settings");
 }
-if (savedScenario.paused !== true) throw new Error("saved paused state is not true");
+if (savedData.paused !== true) throw new Error("paused state does not survive the JSON round trip that feeds the load");
 if (restoredWorld.particles.length !== roundTripWorld.particles.length) {
   throw new Error("restored particle count differs from saved particle count");
 }
@@ -229,6 +235,24 @@ try {
   badTickThrew = true;
 }
 if (!badTickThrew) throw new Error("applyEvent accepts a bad tick");
+let missingTargetThrew = false;
+try {
+  applyEvent(eventWorld, { type: "pin", tick: 20 });
+} catch {
+  missingTargetThrew = true;
+}
+if (!missingTargetThrew) throw new Error("applyEvent accepts a pin event without a targetId");
+const restoredParticleZeroPinned = restoredWorld.particles[0].pinned;
+let missingTargetRestoredThrew = false;
+try {
+  applyEvent(restoredWorld, { type: "pin", tick: 20 });
+} catch {
+  missingTargetRestoredThrew = true;
+}
+if (!missingTargetRestoredThrew) throw new Error("applyEvent accepts a pin event without a targetId on a restored world");
+if (restoredWorld.particles[0].pinned !== restoredParticleZeroPinned) {
+  throw new Error("applyEvent without a targetId pins particle 0 of a restored world");
+}
 const replayWorld = createWorld(SEED, 960, 540);
 clothDrape.build(replayWorld);
 const replayTarget = replayWorld.particles.find((particle) => particle.pinned === true);
@@ -248,11 +272,44 @@ if (
   replayed.tick !== 60 ||
   JSON.stringify(snapshot(replayed)) !== JSON.stringify(expected) ||
   replayed.recordedEvents.length !== recordEvents.length ||
-  recordEvents[0].targetId !== replayTargetId ||
-  recordEvents[0].tick !== 5
+  JSON.stringify(replayed.recordedEvents) !== JSON.stringify(recordEvents) ||
+  replayed.particles.find((particle) => particle.id === replayTargetId).pinned !== true
 ) {
-  throw new Error("replay does not reproduce positions at the checked tick");
+  throw new Error("replay does not reproduce positions at the checked tick, recorded events or end pin state");
 }
+recordEvent(replayWorld, { type: "unpin", targetId: replayTargetId });
+const expectedAtTarget = snapshot(replayWorld);
+const replayedAtTarget = replayScenario(
+  { seed: SEED, preset: "Cloth Drape", width: 960, height: 540, events: [...replayWorld.recordedEvents] },
+  60,
+);
+if (
+  JSON.stringify(replayedAtTarget.recordedEvents) !== JSON.stringify(replayWorld.recordedEvents) ||
+  replayedAtTarget.particles.find((particle) => particle.id === replayTargetId).pinned !== false ||
+  JSON.stringify(snapshot(replayedAtTarget)) !== JSON.stringify(expectedAtTarget)
+) {
+  throw new Error("replay does not apply an event stamped at the target tick");
+}
+let pastTargetThrew = false;
+try {
+  replayScenario(
+    { seed: SEED, preset: "Cloth Drape", width: 960, height: 540, events: [{ type: "unpin", tick: 61, targetId: replayTargetId }] },
+    60,
+  );
+} catch {
+  pastTargetThrew = true;
+}
+if (!pastTargetThrew) throw new Error("replayScenario accepts an event past the target tick");
+let malformedEntryThrew = false;
+try {
+  replayScenario(
+    { seed: SEED, preset: "Cloth Drape", width: 960, height: 540, events: [null] },
+    60,
+  );
+} catch {
+  malformedEntryThrew = true;
+}
+if (!malformedEntryThrew) throw new Error("replayScenario accepts a non-object event entry");
 let unknownPresetThrew = false;
 try {
   replayScenario({ seed: SEED, preset: "No Such Preset", width: 960, height: 540, events: [] }, 60);

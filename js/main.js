@@ -1,4 +1,4 @@
-// Fixed step frame loop and entry point for the playground page.
+// Fixed step frame loop, preset and slot wiring, and entry point for the playground page.
 import { createWorld, deserializeWorld, serializeWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
@@ -57,8 +57,8 @@ function listSlotNames() {
 
 const { update, setPaused } = mountApp(document, {
   onPresetChange(name) {
-    presetName = name;
     buildPreset(name);
+    presetName = name;
   },
   onReset() {
     buildPreset(presetName);

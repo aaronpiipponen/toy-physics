@@ -7,4 +7,4 @@ python3 serve.py
 node check.mjs
 ```
 
-Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does.
+Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does, and [docs/scenarios.md](docs/scenarios.md) describes presets, saving, loading, export, import and replay.

@@ -17,6 +17,9 @@ export function applyEvent(world, event) {
   if (!Number.isInteger(event.tick) || event.tick < 0) {
     throw new Error("event tick must be a non-negative integer");
   }
+  if (!Number.isInteger(event.targetId)) {
+    throw new Error("event targetId must be an integer");
+  }
   switch (event.type) {
     case "pin": {
       const particle = world.particles.find((item) => item.id === event.targetId);

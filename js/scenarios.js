@@ -1,4 +1,4 @@
-// Named preset builds for the seeded opening scene.
+// Named preset builds and deterministic replay for the seeded opening scene.
 import { createOpeningState, createWorld, stepWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
@@ -99,14 +99,34 @@ export function replayScenario(record, targetTick) {
   const world = createWorld(record.seed, record.width, record.height);
   preset.build(world);
   world.recordedEvents.length = 0;
+  for (const entry of record.events) {
+    if (
+      entry === null ||
+      typeof entry !== "object" ||
+      Array.isArray(entry) ||
+      !Number.isInteger(entry.tick) ||
+      entry.tick < 0
+    ) {
+      throw new Error("replay record event must be an object with a non-negative integer tick");
+    }
+    if (entry.tick > targetTick) {
+      throw new Error("replay record event tick is past the target tick");
+    }
+  }
   for (let tick = 0; tick < targetTick; tick += 1) {
     for (const event of record.events) {
-      if (event !== null && typeof event === "object" && event.tick === tick) {
+      if (event.tick === tick) {
         applyEvent(world, event);
         world.recordedEvents.push({ ...event });
       }
     }
     stepWorld(world);
+  }
+  for (const event of record.events) {
+    if (event.tick === targetTick) {
+      applyEvent(world, event);
+      world.recordedEvents.push({ ...event });
+    }
   }
   return world;
 }

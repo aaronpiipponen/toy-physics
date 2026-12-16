@@ -138,9 +138,7 @@ export function deserializeWorld(data, width, height) {
   world.particles.length = 0;
   world.constraints.length = 0;
   world.bodies.length = 0;
-  world.settings.gravityY = data.settings.gravityY;
-  world.settings.damping = data.settings.damping;
-  world.settings.constraintIterations = data.settings.constraintIterations;
+  world.settings = { ...data.settings };
   world.tick = data.tick;
   for (const particle of data.particles) {
     world.particles.push({
