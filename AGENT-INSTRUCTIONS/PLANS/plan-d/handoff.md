@@ -2,7 +2,7 @@
 
 ## Next action
 
-UT milestone reached: user-story suite is written at `user-stories/` (7 stories). Wait for the user to run `/user-test` and hand back the approved problem list; add remediation phases for approved non-interactive problems. SV is done (survey at `findings/survey-2026-12-16.md`, remediation D4 complete) pending the user's acceptance. Never start the release.
+User test finished (`user-stories/report.md`, P1–P5, all treated as real and non-interactive per the user). Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode to detail D5, the single user-test remediation phase. On `DETAIL READY`, acceptance-check D5, then start its implementer. When D5 is done, mark UT done (after the report is accepted) and report ready. Never start a shadow session and never start the release.
 
 ## Current state
 
