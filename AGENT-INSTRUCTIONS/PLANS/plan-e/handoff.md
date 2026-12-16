@@ -2,7 +2,7 @@
 
 ## Next action
 
-E3 implementer is running. When it returns a finished receipt, spawn a fresh phase-advancer in REVIEW AND ADVANCE mode for E3. After E3 advances, load the cleanup skill for the closing survey (SV), then the user test (UT).
+A fresh phase-advancer reviews and advances E3. When it returns, implementation phases are done: load the cleanup skill and run the closing survey (SV), then the user test (UT) via the user-story writer.
 
 ## Current state
 
