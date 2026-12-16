@@ -1,0 +1,56 @@
+{
+  "paused": true,
+  "world": {
+    "version": 1,
+    "seed": 1234,
+    "tick": 120,
+    "width": 960,
+    "height": 540,
+    "settings": {
+      "gravityY": 900,
+      "damping": 0.99,
+      "constraintIterations": 3
+    },
+    "particles": [
+      {
+        "position": { "x": 200, "y": 60 },
+        "previous": { "x": 200, "y": 60 },
+        "pinned": true
+      },
+      {
+        "position": { "x": 200, "y": 100 },
+        "previous": { "x": 200, "y": 100 },
+        "pinned": false
+      },
+      {
+        "position": { "x": 200, "y": 140 },
+        "previous": { "x": 200, "y": 140 },
+        "pinned": false
+      },
+      {
+        "position": { "x": 200, "y": 180 },
+        "previous": { "x": 200, "y": 180 },
+        "pinned": false
+      }
+    ],
+    "constraints": [
+      { "a": 0, "b": 1, "rest": 40 },
+      { "a": 1, "b": 2, "rest": 40 },
+      { "a": 2, "b": 3, "rest": 40 }
+    ],
+    "bodies": [
+      {
+        "kind": "circle",
+        "position": { "x": 420, "y": 120 },
+        "velocity": { "x": 0, "y": 0 },
+        "radius": 18
+      },
+      {
+        "kind": "circle",
+        "position": { "x": 540, "y": 160 },
+        "velocity": { "x": 0, "y": 0 },
+        "radius": 24
+      }
+    ]
+  }
+}

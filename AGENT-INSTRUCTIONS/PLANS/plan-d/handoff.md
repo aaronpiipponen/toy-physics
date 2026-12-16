@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start D4 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode. After D4, SV is done pending acceptance and UT (user-story writer) follows.
+UT milestone reached: user-story suite is written at `user-stories/` (7 stories). Wait for the user to run `/user-test` and hand back the approved problem list; add remediation phases for approved non-interactive problems. SV is done (survey at `findings/survey-2026-12-16.md`, remediation D4 complete) pending the user's acceptance. Never start the release.
 
 ## Current state
 
