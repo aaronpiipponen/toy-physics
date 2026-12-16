@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D3 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3; then cleanup stage (SV survey, then UT start per autonomous brief).
+Fresh advancer REVIEW AND ADVANCE D3 on receipt 4b90f38..daff388. Then cleanup stage: SV survey (orchestrator work), then UT user-story writer per autonomous brief.
 
 ## Current state
 
