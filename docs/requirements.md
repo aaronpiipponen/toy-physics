@@ -58,7 +58,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 ## Scenarios, persistence and replay
 
 43. At least five built-in presets build seeded scenes, and each preset uses only the world seed.
-44. Reset rebuilds the opening preset and reproduces its tick zero positions exactly.
+44. Reset rebuilds the selected preset and reproduces its tick zero positions exactly.
 45. Named save slots in localStorage store scenarios under names the user chooses.
 46. Loading a named slot rebuilds the scenario held in that slot.
 47. Export writes the active scenario to a JSON download.

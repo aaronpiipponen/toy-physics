@@ -13,16 +13,18 @@
   <span class="counter">particles <output id="counter-particles">0</output></span>
   <span class="counter">constraints <output id="counter-constraints">0</output></span>
   <button id="pause-button" type="button">Pause</button>
-  <label for="preset-select">Preset</label>
-  <select id="preset-select">
-    <option value="Opening" selected>Opening</option>
-    <option value="Cloth Drape">Cloth Drape</option>
-    <option value="Rope Drop">Rope Drop</option>
-    <option value="Ball Rain">Ball Rain</option>
-    <option value="Stack Corner">Stack Corner</option>
-    <option value="Stress">Stress</option>
-  </select>
-  <button id="reset-button" type="button">Reset</button>
+  <section class="panel-group" data-group="scenarios">
+    <label for="preset-select">Preset</label>
+    <select id="preset-select">
+      <option value="Opening" selected>Opening</option>
+      <option value="Cloth Drape">Cloth Drape</option>
+      <option value="Rope Drop">Rope Drop</option>
+      <option value="Ball Rain">Ball Rain</option>
+      <option value="Stack Corner">Stack Corner</option>
+      <option value="Stress">Stress</option>
+    </select>
+    <button id="reset-button" type="button">Reset</button>
+  </section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
