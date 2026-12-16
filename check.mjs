@@ -1,6 +1,7 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, SEED, FIXED_DT } from "./js/world.js";
+import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
 
@@ -34,4 +35,52 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+// The same tick count reached through different elapsed batches gives identical positions.
+const batchedSingle = createWorld(SEED, 960, 540);
+const batchedWide = createWorld(SEED, 960, 540);
+const clockSingle = { accumulator: 0 };
+const clockWide = { accumulator: 0 };
+for (let frame = 0; frame < 120; frame += 1) {
+  advanceClock(clockSingle, FIXED_DT, () => stepWorld(batchedSingle));
+}
+for (let frame = 0; frame < 30; frame += 1) {
+  advanceClock(clockWide, 4 * FIXED_DT, () => stepWorld(batchedWide));
+}
+if (batchedSingle.tick !== 120 || batchedWide.tick !== 120) {
+  throw new Error(`batched clocks ran ${batchedSingle.tick} and ${batchedWide.tick} ticks`);
+}
+const singleSnapshot = snapshot(batchedSingle);
+const wideSnapshot = snapshot(batchedWide);
+for (let index = 0; index < singleSnapshot.particles.length; index += 1) {
+  if (JSON.stringify(singleSnapshot.particles[index]) !== JSON.stringify(wideSnapshot.particles[index])) {
+    throw new Error(`batched particle ${index} differs`);
+  }
+}
+for (let index = 0; index < singleSnapshot.bodies.length; index += 1) {
+  if (JSON.stringify(singleSnapshot.bodies[index]) !== JSON.stringify(wideSnapshot.bodies[index])) {
+    throw new Error(`batched body ${index} differs`);
+  }
+}
+
+// One long elapsed span runs exactly the catch-up cap and drops the leftover.
+const cappedClock = { accumulator: 0 };
+const cappedTicks = advanceClock(cappedClock, 0.25, () => {});
+if (cappedTicks !== MAX_CATCHUP_TICKS) {
+  throw new Error(`elapsed 0.25 seconds ran ${cappedTicks} ticks past the cap`);
+}
+if (cappedClock.accumulator !== 0) {
+  throw new Error("the capped clock carries leftover time");
+}
+
+// The rolling mean covers the last 60 samples.
+const stepStats = { stepMs: 0, samples: [] };
+for (let sample = 0; sample < 60; sample += 1) recordStepMs(stepStats, 10);
+if (stepStats.stepMs !== 10 || stepStats.samples.length !== 60) {
+  throw new Error(`rolling mean over 60 samples reported ${stepStats.stepMs}`);
+}
+recordStepMs(stepStats, 70);
+if (stepStats.samples.length !== 60 || Math.abs(stepStats.stepMs - 11) > 1e-9) {
+  throw new Error(`rolling mean past 60 samples reported ${stepStats.stepMs}`);
+}
+
 console.log("ok");
