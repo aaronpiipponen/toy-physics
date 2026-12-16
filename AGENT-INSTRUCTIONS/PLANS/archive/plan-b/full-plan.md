@@ -23,7 +23,7 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | B5 | User-test remediation: phone layout and opening drop | done | standard | B4 | `phases/done/B5-user-test-remediation-phone-layout-and-opening-drop.md` | at ~390px width the page fits without horizontal scroll, counters and Pause/Reset stay readable and reachable, opening bodies stay inside the phone-size world, and a reload observably shows the circles falling before they rest | gates green, browser load at desktop and phone widths including an early-frame capture after reload |
 | UT | User test | done | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ### B4 - Survey remediation: contact geometry
 
