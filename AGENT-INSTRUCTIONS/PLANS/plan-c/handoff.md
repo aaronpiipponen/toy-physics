@@ -2,7 +2,7 @@
 
 ## Next action
 
-UT ran; the user directed that all seven report problems (P1-P7 in `user-stories/report.md`) be treated as real and non-interactive, remediated by one phase C5 (now active, UT back to `planned`), and UT marked `done` when C5 completes. Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode for C5. REL is a separate later session, never started by this orchestrator, and no shadow session is started.
+Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C5 (receipt `c4e880f..a1a6b53`, all gates pass incl. browser over P1-P7 outcomes, review pass 1 clean); per the user's direction, advancing C5 marks UT `done`. Then the plan's implementation work is complete; REL is a separate later session, never started by this orchestrator, and no shadow session is started.
 
 ## Current state
 
