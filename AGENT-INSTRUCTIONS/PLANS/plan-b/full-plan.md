@@ -18,7 +18,8 @@
 | B2 | Spatial hash and SAT contacts | done | standard | B1 | `phases/done/B2-spatial-hash-and-sat-contacts.md` | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | B3r | Resize erase contracts | done | minimal | B3 | `phases/done/B3r-resize-erase-contracts.md` | `docs/bodies.md` states outline-extent resize clamps with no wake on resize, and erase waking every remaining body, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| B3r2 | Saved body shape | active | minimal | B3 | `phases/B3r2-saved-body-shape.md` | `docs/bodies.md` states the kind-branched saved-body rules (`radius` vs `points`) and verbatim `sleeping`/`restTimer` persistence, with no code change | gates green (documentation gate: changed file re-read plus `git diff --check`) |
+| SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
