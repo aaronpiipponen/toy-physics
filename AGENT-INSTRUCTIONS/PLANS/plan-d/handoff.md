@@ -2,10 +2,10 @@
 
 ## Next action
 
-Fresh advancer REVIEW AND ADVANCE D3r6 (doc-only receipt at ef1da47), re-detailing D3. Then acceptance-check D3 and attempt its phase_subagent start (plan-c C3 hold expected).
+Implement D3r7 (detail-only resolution, acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D3r7, promoting and re-detailing D3 fresh.
 
 ## Current state
 
-D2 done/compressed. Pair plan-d-coding-done+plan-e-E4 settled and closed; D2r active (aria-pressed in applyPaused + mount initialPaused). D3 planned, file cleared pending re-detail after D2r.
+D1, D2, D2r, D3r-D3r6 done/compressed. Pairs with plan-e, plan-b (x2), plan-a, plan-c (events, world-size) settled. Pair plan-c-C3+plan-d-D3 settled (amended choice extends plan-e readout collapse). D3r7 active detail-only; D3 planned behind it, re-detail fresh after.
 
 ## Learned rules

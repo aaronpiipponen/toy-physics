@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn resolution advancer for pair plan-c-C3+plan-d-D3, then acceptance-check C3r and D3r7 and close the channel.
+Await C3r implementer receipt, then REVIEW AND ADVANCE. C3 follows, re-detailed fresh after C3r lands.
 
 ## Current state
 
