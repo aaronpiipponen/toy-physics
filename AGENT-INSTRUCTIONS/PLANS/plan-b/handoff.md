@@ -2,13 +2,11 @@
 
 ## Next action
 
-Spawn a fresh advancer in REVIEW AND ADVANCE mode for B2 with the receipt below. On its return, run the acceptance check on B3's detail before any implementer.
-
-B2 implementer receipt: committed `faff37a395281d8da89caef42f1ed30a68e8ce67` (base `87820951c7a2c00feb4d00378f473a391d26c756`); `node check.mjs` ok; `node --check` all js + check.mjs exit 0; `python3 -m py_compile serve.py` exit 0; `git diff --check` clean; browser load green at desktop and phone widths (tick advancing, bodies 3, circles at rest, zero console errors); reviewer pass NO PROBLEMS; test budget 0/0; user-specific test NOT REQUIRED; relevant comments NONE.
+Start B3's implementer (`phase_subagent` with B3). When it returns with a verification receipt, spawn a fresh advancer in REVIEW AND ADVANCE mode; then load the `cleanup` skill for the SV row.
 
 ## Current state
 
-B1 is done and compressed to `phases/done/B1-rigid-bodies-in-the-step-core.md` (receipt `e78b1e7..8782095`, gates green, browser load green at both widths). B2 is detailed at `phases/B2-spatial-hash-and-sat-contacts.md` (polygon maker + `bodyOutline`, new `js/spatial-hash.js` and `js/narrowphase.js`, contacts reported on `world.contacts` but never resolved) and passed the orchestrator acceptance check. No B2 code yet.
+B1 and B2 are done and compressed under `phases/done/` (B2 receipt `8782095..faff37a`, gates green, browser load green at both widths). B3 is detailed at `phases/B3-impulse-solver-friction-and-stacks.md` (id/material/sleeping on both makers, `MATERIALS` with default+rubber, new `js/solver.js`, sleeping skip/wake, held body via `world.grab`, material fill in render, new `docs/bodies.md`) and passed the orchestrator acceptance check. No B3 code yet. After B3: SV survey, then UT (plan has a UT row), then REL is a separate user-started session — never run release myself.
 
 ## Learned rules
 
