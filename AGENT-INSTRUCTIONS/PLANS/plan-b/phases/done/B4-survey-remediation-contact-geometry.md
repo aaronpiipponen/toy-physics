@@ -1,0 +1,11 @@
+## Phase B4 - Survey remediation: contact geometry (done)
+
+**Frozen contract:**
+
+- `support(outline, direction)` in `js/collision.js` returns the average of every polygon point whose dot product with `direction` is within `1e-9` of the maximum, so a face contact point is the face midpoint. The circle branch is unchanged.
+- `testAxes` in `js/collision.js` scores each axis by escape penetration, `Math.min(projA.max - projB.min, projB.max - projA.min)`, and reports that value as the contact depth. Partial overlaps report the same depth as projection-overlap length and contained pairs report the nearer exit distance. Touching pairs report depth 0.
+- `makeContact` orients the normal from `a` toward `b`: flipped on a negative center-delta dot, and on a zero dot flipped when the smaller escape direction is opposite the axis sign. Contacts stay transient `{ a, b, normal, depth, point }` values.
+- The circle-polygon branch of `pairContact` pushes the axis from the closest point on the polygon boundary (clamped per edge) to the circle center when that distance is above 0, and `axes[0]` when it is 0. Edge normals stay in the axis list.
+- Both makers in `js/bodies.js` throw `unknown material <name>` when `MATERIALS` holds no own entry for the name, before any `id` is consumed, so inherited names such as `toString` and `constructor` throw. `stepRigidBodies` wakes the grab target through `wakeBody(body)`.
+- `docs/bodies.md` states the polygon centered-origin precondition, the own-entry material rule, escape-penetration depth with face-midpoint contact points, the four-pass positional re-correction, the normal versus friction angular split, and the `collideBodies` clamp attribution. No signature, settings key, stored shape or step order changed, and no test function was added.
+- Verified at `3229d73`: `node check.mjs` prints `ok` with the adapted square SAT, off-center and circle-impulse blocks and the containment, dot-zero, circle-boundary, wake-on-contact, unknown-material, right-wall and multi-pair ordering blocks; `node --check` on every `js/` file, `python3 -m py_compile serve.py` and `git diff --check` pass; the browser load shows the opening circles at rest with zero console errors at desktop and phone widths.
