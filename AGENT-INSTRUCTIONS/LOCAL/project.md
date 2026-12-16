@@ -8,7 +8,7 @@
 
 - Domain rules: `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md`.
 - Gates: `AGENT-INSTRUCTIONS/LOCAL/gates.md`.
-- Documentation: none beyond `README.md` and `docs/requirements.md`.
+- Documentation: `README.md` plus the pages under `docs/` named in `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md` (`requirements.md`, `interaction.md`, `scenarios.md`, `bodies.md`, `cloth.md`, `simulation.md`), the diagram `docs/diagrams/simulation-loop.svg`, and the brand logo `docs/assets/brand/logo.svg`.
 
 The shared workflow instructions under `AGENT-INSTRUCTIONS/BUILDING`, `AGENT-INSTRUCTIONS/PLANNING`, `AGENT-INSTRUCTIONS/SUBAGENTS`, `AGENT-INSTRUCTIONS/TOOLS` and `AGENT-INSTRUCTIONS/PUBLISHING` are read-only inside toy runs, and the harness hard-denies edits to them. Record anything that seems wrong there in the plan findings or handoff for the harness owners instead of editing them.
 
