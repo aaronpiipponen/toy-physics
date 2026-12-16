@@ -26,7 +26,7 @@ Each call to `findContacts` and `candidatePairs` in `js/collision.js` rebuilds a
 
 The solver `solveContacts` runs after the body step in each substep. It runs four passes, and each pass calls `findContacts` again. Contacts resolve in the returned order, which is ascending order of the body `id` pair.
 
-Each pass applies a positional correction first. Each of the four passes recomputes contacts and applies a positional correction by the full depth reported in that pass, split in proportion to inverse mass.
+Each of the four passes recomputes contacts and applies a positional correction first, by the full depth reported in that pass, split in proportion to inverse mass.
 
 The impulse pass then applies a normal impulse at the contact point when the relative velocity along the normal is approaching. Restitution applies through the pair restitution value when the approach speed along the normal exceeds `1 unit per second`. At lower approach speeds the restitution term is `0`, so resting contacts produce no bounce.
 
