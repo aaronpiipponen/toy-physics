@@ -2,10 +2,10 @@
 
 ## Next action
 
-E6r advancer REVIEW AND ADVANCE spawned; after it, E6 re-detailed fresh, then implemented; then SV done, then UT.
+E6 acceptance passed; implementer starting. After E6: SV done (survey accepted with remediation), then UT.
 
 ## Current state
 
-E6r implemented at 352d7f2; receipt passed. Advancer judging.
+E6r done. E6 active and accepted.
 
 ## Learned rules
