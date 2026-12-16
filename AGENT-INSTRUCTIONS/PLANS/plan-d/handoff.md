@@ -2,7 +2,7 @@
 
 ## Next action
 
-Closing survey in progress: four area ops-scouts running (scenarios/events, serialization, panel wiring, tests/docs). Then ONE cross-check scout over all findings, then orchestrator writes dated survey note. Then UT: start user-story-writer, wait for completion, report suite ready and stop (user milestone).
+Survey complete (findings/survey-2026-12-16.md). Spawn fresh advancer DETAIL ACTIVE for D4 remediation. Then acceptance-check, implement, advance; then UT user-story writer and milestone stop.
 
 ## Current state
 
