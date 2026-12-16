@@ -24,16 +24,56 @@
 
 **Build plan:**
 
-1. `README.md` - replace the whole file with the structure and sentences below, written verbatim except for link targets already given. Apply the documentation style guide to every sentence: plain present tense, no dash punctuation, no semicolons, no filler words, digits with units. Do not add a logo, a badge, a license section, an image or a deployment link.
+1. `README.md` - replace the whole file with this exact text, character for character. Do not add a logo, a badge, a license section, an image or a deployment link:
 
-   - Header: `# toy-physics`, then the existing summary sentence "A static soft-body and cloth and rigid-body physics playground that runs as plain files from the repository root.", then a horizontal rule (`---`).
-   - Contents: a bold **Contents** label and a list linking, by heading slug, the four sections below: `#run-the-playground`, `#run-the-checks`, `#what-the-page-shows`, `#requirements`.
-   - `## Run the playground` - a short requirements list (Python 3 for `serve.py`, a browser with ECMAScript module support, Node.js only for the checks in the next section with a pointer to that section), then numbered steps: run `python3 serve.py` from the repository root and observe the printed `http://127.0.0.1:8911/` line; open that URL in a browser and observe the canvas scene animating with the tick counter advancing; state that `--port PORT` selects another port on `127.0.0.1` (for example `python3 serve.py --port 9000` prints `http://127.0.0.1:9000/`).
-   - `## Run the checks` - one short paragraph and one command block: `node check.mjs` runs the headless deterministic checks and prints `ok`. State that the command runs from the repository root and needs Node.js. Name no other check command.
-   - `## What the page shows` - present-tense sentences, each verified above: the canvas draws a seeded physics scene that advances in fixed ticks; the header counters report tick, step time in milliseconds, frame rate, bodies, particles and constraints; Pause toggles between the labels Pause and Play and shows its state on the button; Reset rebuilds the opening scene; a browser setting for reduced motion starts the page paused with the Play label shown. Name only these controls and counters.
-   - `## Requirements` - one sentence stating that [Requirements](/docs/requirements.md) states the requirements for the playground, with the link target `/docs/requirements.md`. Add no second docs link, because `docs/` holds no other page.
+````markdown
+# toy-physics
 
-2. Browser proof (Acceptance test below) for item 69 at desktop width 960 by 540 and at phone width 390 by 844. No screenshot file is a deliverable of this phase: the README is not rendered by the app, so the proof is the observed console state and counter movement at both widths, stated in the receipt.
+A static soft-body and cloth and rigid-body physics playground that runs as plain files from the repository root.
+
+---
+
+**Contents**
+
+- [Run the playground](#run-the-playground)
+- [Run the checks](#run-the-checks)
+- [What the page shows](#what-the-page-shows)
+- [Requirements](#requirements)
+
+## Run the playground
+
+Requirements:
+
+- Python 3, for `serve.py`.
+- A browser with ECMAScript module support, for the page.
+- Node.js, for the headless checks in [Run the checks](#run-the-checks).
+
+Steps:
+
+1. Run `python3 serve.py` from the repository root. The command prints `http://127.0.0.1:8911/`.
+2. Open the printed URL in a browser. The canvas shows the scene and the tick counter advances.
+3. To use another port, add `--port PORT`, for example `python3 serve.py --port 9000`. The command prints `http://127.0.0.1:9000/`.
+
+## Run the checks
+
+Run `node check.mjs` from the repository root. The command prints `ok` when the headless checks pass.
+
+```sh
+node check.mjs
+```
+
+## What the page shows
+
+The canvas draws a seeded physics scene. The simulation advances in fixed ticks. The header counters report the tick, the step time in milliseconds, the frame rate, the body count, the particle count and the constraint count. Pause toggles the simulation between paused and playing. The button label reads Pause while playing and Play while paused, and the pressed state shows on the button. Reset rebuilds the opening scene. A browser reduced-motion setting starts the page paused, with the Play label shown.
+
+## Requirements
+
+[Requirements](/docs/requirements.md) states the requirements for the playground.
+````
+
+   Departures from `README-GUIDE.md`, stated here so no choice is left open, and listed again in the implementer closing report as that guide requires: the Why it exists, Features, Tech stack, Architecture and Data and limits sections stay out because the header sentence states the product, What the page shows covers the one page surface, and a one-page static tree has no architecture or data layer to describe at README length; Run the playground and Run the checks come first because item 66 names running the playground and its checks as the README job; no logo, badge, license section or image appears because the repository holds none of those assets.
+
+2. Browser proof (Acceptance test below) for item 69 at desktop width 960 by 540 and at phone width 390 by 844, with one screenshot looked at at each width, saved to `/tmp/opencode/e3-desktop.png` and `/tmp/opencode/e3-phone.png` as proof artifacts for the receipt, not product files, per the browser load gate in `AGENT-INSTRUCTIONS/LOCAL/gates.md`.
 
 **Callers / wiring:**
 - None. No file imports or links to `README.md` from product code, and no product file changes.
@@ -56,13 +96,13 @@
 **Tests:**
 - No new test function and no `check.mjs` change: documentation prose is verified by rereading the changed file against the sources named above, per the documentation-only gate in `AGENT-INSTRUCTIONS/LOCAL/gates.md`.
 - Fast gate: `node check.mjs` prints `ok`, `git diff --check` passes, and `README.md` is reread in full after the rewrite.
-- Conditional gate: browser load at desktop width 960 by 540 and at phone width 390 by 844, under the `toy-physics-serve` lock, stopping only the server this session started by its PID; if the configured port 8911 is bound by a server this session did not start, leave it untouched and serve on a free port under the lock instead.
+- Conditional gate: browser load at desktop width 960 by 540 and at phone width 390 by 844, including one screenshot looked at at each width (saved to `/tmp/opencode/e3-desktop.png` and `/tmp/opencode/e3-phone.png`), under the `toy-physics-serve` lock, stopping only the server this session started by its PID; if the configured port 8911 is bound by a server this session did not start, leave it untouched and serve on a free port under the lock instead.
 - Docs: `README.md` is the only documentation file created or changed. `docs/requirements.md` is unchanged.
 
 **Acceptance test:**
 - Executor: agent. Reread the finished `README.md` in full and check every sentence against `serve.py`, `index.html`, `js/main.js` and `js/app.js`; run `node check.mjs` and confirm it prints `ok`; run `git diff --check`.
 - Serve the root with `python3 serve.py --port <port in AGENT-INSTRUCTIONS/LOCAL/user-test.json>` under the `toy-physics-serve` lock, stopping only the server this session started, by its PID.
-- At desktop width 960 by 540 and at phone width 390 by 844: confirm the page loads, the tick counter advances, and the console carries zero errors. State both widths and both observations in the receipt.
+- At desktop width 960 by 540 and at phone width 390 by 844: confirm the page loads, the tick counter advances, and the console carries zero errors. Look at one screenshot at each width, saved to `/tmp/opencode/e3-desktop.png` and `/tmp/opencode/e3-phone.png`, and state in the receipt what each screenshot shows.
 - Confirm each Contents slug resolves to a heading present in `README.md` and that `/docs/requirements.md` resolves to the file under `docs/`.
 
 **Completion checklist (gate):**
@@ -70,7 +110,8 @@
 - [ ] `README.md` presents the product, states how to run the playground with `python3 serve.py` and its `--port` option, and states how to run the checks with `node check.mjs`.
 - [ ] `README.md` links `/docs/requirements.md` and every Contents slug resolves to a heading in the file.
 - [ ] Every control and counter the README names exists in `index.html` on this branch, and every command it prints matches `serve.py` or the gates file.
-- [ ] The page loads with zero console errors and an advancing tick counter at 960 by 540 and at 390 by 844.
+- [ ] The page loads with zero console errors and an advancing tick counter at 960 by 540 and at 390 by 844, with one screenshot looked at at each width and named in the receipt.
+- [ ] The closing report lists the `README-GUIDE.md` departures named in build step 1.
 - [ ] `node check.mjs` prints `ok` and `git diff --check` passes.
 - [ ] Safety commit on branch `plan-e` and a verification receipt.
 - [ ] On passing evidence: compress this file into `phases/done/E3-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.

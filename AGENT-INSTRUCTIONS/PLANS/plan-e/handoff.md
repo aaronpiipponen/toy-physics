@@ -2,7 +2,7 @@
 
 ## Next action
 
-A fresh phase-advancer reviews and advances E5. When it returns, run the acceptance check on the next active phase before starting its implementer.
+E3 implementer is running. When it returns a finished receipt, spawn a fresh phase-advancer in REVIEW AND ADVANCE mode for E3. After E3 advances, load the cleanup skill for the closing survey (SV), then the user test (UT).
 
 ## Current state
 
