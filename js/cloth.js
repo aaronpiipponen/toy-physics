@@ -1,7 +1,7 @@
 // Cloth patches, soft bodies, ropes, pinning and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
-/** Append a grid of particles to the world, pinning the top row, and return its particles. */
+/** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
 export function makeClothPatch(world, origin, columns, rows, spacing) {
   const grid = [];
   for (let row = 0; row < rows; row += 1) {
