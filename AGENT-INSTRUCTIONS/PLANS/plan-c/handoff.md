@@ -2,7 +2,7 @@
 
 ## Next action
 
-Closing survey running: parallel read-only scouts per area, then one cross-check scout, then I write the dated survey note. After survey acceptance (and any remediation), start the `user-story-writer` for UT and stop at that milestone.
+Survey complete (`findings/survey-2026-12-16.md`): 4 real defects + cheap minors go to remediation phase C4 (now active); contract-deferred polish items stay deferred. Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode for C4, acceptance-check its detail, then implement. After C4, survey acceptance, then the UT milestone (`user-story-writer`, then stop).
 
 ## Current state
 
