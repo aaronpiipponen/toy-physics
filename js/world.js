@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { MATERIALS, makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { MATERIALS, bodyOutline, makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -32,7 +32,7 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    nextId: 0,
+    nextId: 1,
     grab: null,
     recordedEvents: [],
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
@@ -78,13 +78,14 @@ export function serializeWorld(world, paused) {
     nextId: world.nextId,
     particles: world.particles.map((particle) => ({
       id: particle.id,
+      kind: particle.kind,
       position: { ...particle.position },
       previous: { ...particle.previous },
       pinned: particle.pinned,
     })),
     constraints: world.constraints.map((constraint) => ({
-      a: world.particles.indexOf(constraint.a),
-      b: world.particles.indexOf(constraint.b),
+      a: constraint.a.id,
+      b: constraint.b.id,
       rest: constraint.rest,
     })),
     bodies: world.bodies.map((body) => ({
@@ -153,11 +154,11 @@ export function deserializeWorld(data, width, height) {
     if (constraint === null || typeof constraint !== "object" || Array.isArray(constraint)) {
       invalidScenario(`constraints[${index}] must be an object`);
     }
-    if (!Number.isInteger(constraint.a) || constraint.a < 0 || constraint.a >= data.particles.length) {
-      invalidScenario(`constraints[${index}].a must be a particle index`);
+    if (!data.particles.some((particle) => particle.id === constraint.a)) {
+      invalidScenario(`constraints[${index}].a must name a particle id`);
     }
-    if (!Number.isInteger(constraint.b) || constraint.b < 0 || constraint.b >= data.particles.length) {
-      invalidScenario(`constraints[${index}].b must be a particle index`);
+    if (!data.particles.some((particle) => particle.id === constraint.b)) {
+      invalidScenario(`constraints[${index}].b must name a particle id`);
     }
     if (!isFiniteNumber(constraint.rest)) invalidScenario(`constraints[${index}].rest must be a finite number`);
   });
@@ -171,6 +172,7 @@ export function deserializeWorld(data, width, height) {
   for (const particle of data.particles) {
     world.particles.push({
       id: particle.id,
+      kind: particle.kind,
       position: { ...particle.position },
       previous: { ...particle.previous },
       pinned: particle.pinned,
@@ -178,8 +180,8 @@ export function deserializeWorld(data, width, height) {
   }
   for (const constraint of data.constraints) {
     world.constraints.push({
-      a: world.particles[constraint.a],
-      b: world.particles[constraint.b],
+      a: world.particles.find((particle) => particle.id === constraint.a),
+      b: world.particles.find((particle) => particle.id === constraint.b),
       rest: constraint.rest,
     });
   }
@@ -229,6 +231,7 @@ function integrateParticles(world, dt) {
 function pullGrab(world) {
   if (world.grab === null) return;
   const { target, point } = world.grab;
+  if (target.pinned) return;
   if ("velocity" in target) {
     wakeBody(target);
     const wantX = (point.x - target.position.x) * GRAB_PULL_RATE;
@@ -277,12 +280,58 @@ function collideBodies(world) {
   }
 }
 
+/** Set the world size and clamp every body and particle inside the new bounds. */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    let minX;
+    let maxX;
+    let minY;
+    let maxY;
+    if (outline.kind === "polygon") {
+      minX = Math.min(...outline.points.map((point) => point.x));
+      maxX = Math.max(...outline.points.map((point) => point.x));
+      minY = Math.min(...outline.points.map((point) => point.y));
+      maxY = Math.max(...outline.points.map((point) => point.y));
+    } else {
+      minX = outline.center.x - outline.radius;
+      maxX = outline.center.x + outline.radius;
+      minY = outline.center.y - outline.radius;
+      maxY = outline.center.y + outline.radius;
+    }
+    let shiftX = 0;
+    if (maxX - minX >= width) shiftX = width / 2 - (minX + maxX) / 2;
+    else if (minX < 0) shiftX = -minX;
+    else if (maxX > width) shiftX = width - maxX;
+    let shiftY = 0;
+    if (maxY - minY >= height) shiftY = height / 2 - (minY + maxY) / 2;
+    else if (minY < 0) shiftY = -minY;
+    else if (maxY > height) shiftY = height - maxY;
+    body.position.x += shiftX;
+    body.position.y += shiftY;
+    if (shiftX !== 0) body.velocity.x = 0;
+    if (shiftY !== 0) body.velocity.y = 0;
+  }
+  for (const particle of world.particles) {
+    particle.position.x = Math.min(Math.max(particle.position.x, 0), width);
+    particle.position.y = Math.min(Math.max(particle.position.y, 0), height);
+    particle.previous.x = Math.min(Math.max(particle.previous.x, 0), width);
+    particle.previous.y = Math.min(Math.max(particle.previous.y, 0), height);
+  }
+  if (world.grab) {
+    world.grab.point.x = Math.min(Math.max(world.grab.point.x, 0), width);
+    world.grab.point.y = Math.min(Math.max(world.grab.point.y, 0), height);
+  }
+}
+
 /** Advance the world by exactly one fixed tick. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
-    integrateParticles(world, dt);
     pullGrab(world);
+    integrateParticles(world, dt);
     stepFallingBodies(world, dt);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);

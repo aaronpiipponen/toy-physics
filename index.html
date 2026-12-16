@@ -18,12 +18,33 @@
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
   <output id="scenario-message" aria-live="polite"></output>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <h2 class="panel-group-label">Tools</h2>
+    <button id="drag-tool-button" type="button" data-tool="drag" aria-pressed="true">Drag</button>
+    <button id="body-tool-button" type="button" data-tool="body" aria-pressed="false">Add body</button>
+    <button id="cloth-tool-button" type="button" data-tool="cloth" aria-pressed="false">Add cloth</button>
+    <button id="erase-tool-button" type="button" data-tool="erase" aria-pressed="false">Erase</button>
+  </section>
   <section class="panel-group" data-group="controls" aria-label="Simulation controls">
     <h2 class="panel-group-label">Simulation</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
     <button id="reset-button" type="button">Reset</button>
     <button id="replay-button" type="button">Replay</button>
+  </section>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <h2 class="panel-group-label">Camera</h2>
+    <button id="pan-left-button" type="button">Pan left</button>
+    <button id="pan-right-button" type="button">Pan right</button>
+    <button id="pan-up-button" type="button">Pan up</button>
+    <button id="pan-down-button" type="button">Pan down</button>
+    <button id="zoom-in-button" type="button">Zoom in</button>
+    <button id="zoom-out-button" type="button">Zoom out</button>
+  </section>
+  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+    <h2 class="panel-group-label">Toggles</h2>
+    <button id="trails-toggle-button" type="button" data-toggle="trails" aria-pressed="false">Trails</button>
+    <button id="shapes-toggle-button" type="button" data-toggle="shapes" aria-pressed="false">Collision shapes</button>
+    <button id="stats-toggle-button" type="button" data-toggle="stats" aria-pressed="true">Stats</button>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
     <h2 class="panel-group-label">Scenarios</h2>
@@ -48,7 +69,6 @@
     <label for="import-file">Import</label>
     <input id="import-file" type="file" accept=".json,application/json">
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
