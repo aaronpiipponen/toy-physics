@@ -2,10 +2,10 @@
 
 ## Next action
 
-E7 advancer REVIEW AND ADVANCE spawned. After it: mark UT done, stop server+release lock, report plan ready for separate release session.
+Plan work complete; release is a separate session (REL ready). Orchestrator stops here.
 
 ## Current state
 
-E7 implemented (proof only, revision unchanged e7f7e91); receipt passed. Advancer judging.
+All phases done including surveys and UT remediation E7; UT marked done. Orchestrator's 8912 server stopped by PID 4170606; no locks held.
 
 ## Learned rules
