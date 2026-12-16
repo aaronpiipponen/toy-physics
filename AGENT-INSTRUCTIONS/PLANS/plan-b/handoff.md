@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start B3's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode.
+B3 REVIEW AND ADVANCE advancer is running. Note the coordinator hold for pair plan-b-coding-done+plan-c-C2 (plan-b leads): expect a coordinator stop at the next status change; wait for CHANNEL OPEN then, and lead the settlement.
 
 ## Current state
 
-B2 done and compressed (revision `e635482`). Acceptance check on B3 passed: one `MATERIALS` entry, sequential impulses + positional correction, sleeping/wake rules, grab target immovable and sleepless, `docs/bodies.md` created, zero new test functions. B3 active (last implementation phase; SV/UT/REL follow).
+B3 implemented and verified: revision `e635482..1fee899`, `node check.mjs` ok, fast gate green, browser load passed desktop + phone, review loop finished (one wording fix, one evidence-backed rejected finding: stack block clears opening bodies). 0 test functions added. B3 is the last implementation phase; SV/UT/REL follow.
 
 ## Learned rules
