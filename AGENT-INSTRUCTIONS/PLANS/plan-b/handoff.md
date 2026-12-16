@@ -2,7 +2,9 @@
 
 ## Next action
 
-STOPPED at the UT milestone: the user-story suite is written (3 stories under `user-stories/opening-circles/`) and reported ready to the user, who runs `/user-test`. Resume only when the user hands back the approved merged report; then add remediation phases for approved non-interactive problems only. Never start a shadow session and never run release myself — REL is a separate user-started session.
+Spawn a fresh advancer in DETAIL ACTIVE mode for B5 (user-test remediation). Require DETAIL READY, run the acceptance check, then implement. When B5 is done, mark UT `done` in full-plan.md and stop: REL is a separate user-started session — never run release myself, never start a shadow session.
+
+User test finished; merged report at `user-stories/report.md`: counters story passed A+B; failures are P1 (fall completed before first capture, tick 391+) and P2 (resting circles clipped flat at floor/bottom edge). User directed: treat both as real non-interactive defects, one remediation phase B5 (row added, sole active). Server on 8911 was stopped and the serve lock is released.
 
 ## Current state
 

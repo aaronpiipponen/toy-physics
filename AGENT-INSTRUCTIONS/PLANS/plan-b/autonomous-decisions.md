@@ -22,3 +22,9 @@ Routine, easily undoable decisions taken under autonomous mode. Each entry: deci
 - **Decision (user-approved):** Keep floor friction/restitution frozen from `MATERIALS.default` for all bodies (A1), keep `WAKE_SPEED = 20` (B1), keep walls fully elastic. Requirement wording for req 21 (floor/walls) and req 25 (wake threshold) is qualified in remediation phase B4 so requirements, `docs/bodies.md` and code agree.
 - **Reason:** User approved the survey note's recommendations ("Approved, use your recommendation and continue"). No floor/wall material combining rule exists; inventing one is a behavior change beyond the plan.
 - **How to undo:** Define a floor/wall material combining rule in requirements and change the frozen constants / wall reflection in a new phase.
+
+## 2026-12-16 — User-test problems treated as real non-interactive defects (user-directed)
+
+- **Decision (user-directed):** P1 (opening fall completed before first capture) and P2 (resting circles clipped flat at floor/bottom edge) from the merged user-test report are treated as real product defects and fixed in one remediation phase B5, although the report kinds them ui-interactive. No shadow session is started.
+- **Reason:** User instruction: "Treat every problem as real and non-interactive and add one remediation phase for them; never start a shadow session."
+- **How to undo:** Revert B5; the report at `user-stories/report.md` remains the record.
