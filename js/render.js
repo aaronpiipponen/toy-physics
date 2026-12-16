@@ -11,6 +11,20 @@ export const KIND_COLORS = {
 /** Return the color of the ring that marks the grabbed target. */
 export const GRAB_MARK_COLOR = "#ffffff";
 
+/** Trace an outline path on the context, grown by grow pixels for a circle outline. */
+function traceOutline(ctx, outline, grow) {
+  ctx.beginPath();
+  if (outline.kind === "circle") {
+    ctx.arc(outline.center.x, outline.center.y, outline.radius + grow, 0, Math.PI * 2);
+  } else {
+    ctx.moveTo(outline.points[0].x, outline.points[0].y);
+    for (let index = 1; index < outline.points.length; index += 1) {
+      ctx.lineTo(outline.points[index].x, outline.points[index].y);
+    }
+    ctx.closePath();
+  }
+}
+
 /** Draw the floor, constraints, particles and bodies, plus a ring on the grabbed target when one is set. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
@@ -37,16 +51,7 @@ export function drawWorld(ctx, world, width, height) {
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
     ctx.fillStyle = MATERIALS[body.material].color;
-    ctx.beginPath();
-    if (outline.kind === "circle") {
-      ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
-    } else {
-      ctx.moveTo(outline.points[0].x, outline.points[0].y);
-      for (let index = 1; index < outline.points.length; index += 1) {
-        ctx.lineTo(outline.points[index].x, outline.points[index].y);
-      }
-      ctx.closePath();
-    }
+    traceOutline(ctx, outline, 0);
     ctx.fill();
   }
   if (world.grab) {
@@ -55,16 +60,7 @@ export function drawWorld(ctx, world, width, height) {
     ctx.lineWidth = 2;
     ctx.beginPath();
     if ("velocity" in target) {
-      const outline = bodyOutline(target);
-      if (outline.kind === "circle") {
-        ctx.arc(outline.center.x, outline.center.y, outline.radius + 4, 0, Math.PI * 2);
-      } else {
-        ctx.moveTo(outline.points[0].x, outline.points[0].y);
-        for (let index = 1; index < outline.points.length; index += 1) {
-          ctx.lineTo(outline.points[index].x, outline.points[index].y);
-        }
-        ctx.closePath();
-      }
+      traceOutline(ctx, bodyOutline(target), 4);
     } else {
       ctx.arc(target.position.x, target.position.y, (target.pinned ? 3 : 2) + 4, 0, Math.PI * 2);
     }
