@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r5 implementer receipt, then REVIEW AND ADVANCE. C3 was detailed before the hold; after C2r5 it returns to active for acceptance check before its implementer.
+Await C2r5 REVIEW AND ADVANCE verdict. Held C3 (plan-d pair, plan-c leads): after C2r5, acceptance-check C3 detail then make its phase_subagent call so the refusal records the stop.
 
 ## Current state
 
