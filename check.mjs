@@ -1,7 +1,25 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED, gravityForKind, dampingForKind } from "./js/world.js";
+import {
+  createWorld,
+  stepWorld,
+  SEED,
+  gravityForKind,
+  dampingForKind,
+  serializeWorld,
+  deserializeWorld,
+  SERIALIZATION_VERSION,
+} from "./js/world.js";
 import { makeClothPatch } from "./js/cloth.js";
+import { PRESETS, DEFAULT_PRESET } from "./js/scenarios.js";
+import { createReplayRecord, replayWorld } from "./js/replay.js";
+import {
+  saveNamedScenario,
+  loadNamedScenario,
+  listSaveSlots,
+  exportScenarioJson,
+  importScenarioJson,
+} from "./js/persistence.js";
 import { bodyOutline, makeFallingCircle, makePolygon, MATERIALS } from "./js/bodies.js";
 import { buildSpatialHash, candidatePairs } from "./js/collision.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -269,6 +287,128 @@ for (const [name, color] of colorEntries) {
     throw new Error(`${name} color matches the background`);
   }
   seenColors.set(color, name);
+}
+
+if (PRESETS.length < 5) throw new Error("fewer than five built-in presets");
+if (DEFAULT_PRESET !== "opening") throw new Error("opening preset is not the default");
+const presetIds = new Set();
+for (const preset of PRESETS) {
+  if (presetIds.has(preset.id)) throw new Error(`duplicate preset id ${preset.id}`);
+  presetIds.add(preset.id);
+  const builtA = createWorld(SEED, 960, 540, preset.id);
+  const builtB = createWorld(SEED, 960, 540, preset.id);
+  if (builtA.bodies.length + builtA.particles.length === 0) {
+    throw new Error(`preset ${preset.id} built an empty scene`);
+  }
+  if (JSON.stringify(serializeWorld(builtA)) !== JSON.stringify(serializeWorld(builtB))) {
+    throw new Error(`preset ${preset.id} did not build identically twice`);
+  }
+}
+
+const stressWorld = createWorld(SEED, 960, 540, "stress");
+if (stressWorld.bodies.length !== 2000) {
+  throw new Error(`stress preset has ${stressWorld.bodies.length} bodies instead of 2000`);
+}
+if (!stressWorld.bodies.every((body) => body.kind === "circle" && body.material in MATERIALS)) {
+  throw new Error("stress preset body is not a material circle");
+}
+
+const resetWorld = createWorld(SEED, 960, 540, "ball-rain");
+const resetSnapshot = JSON.stringify(serializeWorld(resetWorld));
+for (let tick = 0; tick < 60; tick += 1) stepWorld(resetWorld);
+if (resetWorld.tick !== 60) throw new Error("reset fixture did not advance");
+const rebuiltReset = createWorld(SEED, 960, 540, "ball-rain");
+if (JSON.stringify(serializeWorld(rebuiltReset)) !== resetSnapshot) {
+  throw new Error("rebuilding the selected preset did not reproduce tick zero exactly");
+}
+
+const savedWorld = createWorld(SEED, 960, 540, "opening");
+for (let tick = 0; tick < 40; tick += 1) stepWorld(savedWorld);
+const savedLoose = savedWorld.particles.find((particle) => !particle.pinned);
+recordEvent(savedWorld, { type: "pin", targetId: savedLoose.id });
+const savedBody = savedWorld.bodies[0];
+recordEvent(savedWorld, { type: "grab", targetId: savedBody.id, point: { x: savedBody.position.x + 30, y: savedBody.position.y } });
+savedWorld.paused = true;
+const savedData = serializeWorld(savedWorld);
+if ("grab" in savedData || "recordedEvents" in savedData) {
+  throw new Error("saved scenario carries transient grab or recorded events");
+}
+if (savedData.version !== SERIALIZATION_VERSION || savedData.paused !== true) {
+  throw new Error("saved scenario lacks version or paused state");
+}
+const restoredWorld = deserializeWorld(JSON.parse(JSON.stringify(savedData)));
+if (restoredWorld.grab !== null || restoredWorld.recordedEvents.length !== 0) {
+  throw new Error("deserialized world did not clear grab and recorded events");
+}
+if (restoredWorld.paused !== true) throw new Error("deserialized world lost its paused state");
+if (JSON.stringify(serializeWorld(restoredWorld)) !== JSON.stringify(savedData)) {
+  throw new Error("scenario serialization did not round trip");
+}
+
+let badVersionThrew = false;
+try {
+  deserializeWorld({ ...savedData, version: SERIALIZATION_VERSION + 1 });
+} catch (error) {
+  badVersionThrew = error.message.startsWith("invalid scenario:");
+}
+if (!badVersionThrew) throw new Error("bad scenario version did not throw a loud error");
+let badShapeThrew = false;
+try {
+  deserializeWorld({ ...savedData, bodies: "not an array" });
+} catch (error) {
+  badShapeThrew = error.message.startsWith("invalid scenario:");
+}
+if (!badShapeThrew) throw new Error("bad scenario shape did not throw a loud error");
+
+const memory = new Map();
+const storage = {
+  getItem(key) {
+    return memory.has(key) ? memory.get(key) : null;
+  },
+  setItem(key, value) {
+    memory.set(key, String(value));
+  },
+};
+saveNamedScenario(storage, "slot one", savedWorld);
+if (JSON.stringify(listSaveSlots(storage)) !== JSON.stringify(["slot one"])) {
+  throw new Error("named save slot was not listed");
+}
+const slotWorld = loadNamedScenario(storage, "slot one");
+if (slotWorld.paused !== true || slotWorld.tick !== savedWorld.tick) {
+  throw new Error("named save slot did not restore state");
+}
+const exportedText = exportScenarioJson(savedWorld);
+const importedWorld = importScenarioJson(exportedText);
+if (JSON.stringify(serializeWorld(importedWorld)) !== JSON.stringify(serializeWorld(savedWorld))) {
+  throw new Error("export and import did not round trip");
+}
+let badImportThrew = false;
+try {
+  importScenarioJson("{not json");
+} catch (error) {
+  badImportThrew = error.message.includes("import failed");
+}
+if (!badImportThrew) throw new Error("bad import JSON did not throw a loud error");
+
+const liveWorld = createWorld(SEED, 960, 540, "opening");
+const replayParticle = liveWorld.particles.find((particle) => !particle.pinned);
+recordEvent(liveWorld, { type: "pin", targetId: replayParticle.id });
+for (let tick = 0; tick < 40; tick += 1) stepWorld(liveWorld);
+recordEvent(liveWorld, { type: "unpin", targetId: replayParticle.id });
+for (let tick = 0; tick < 50; tick += 1) stepWorld(liveWorld);
+recordEvent(liveWorld, { type: "pin", targetId: replayParticle.id });
+for (let tick = 0; tick < 30; tick += 1) stepWorld(liveWorld);
+const replayRecord = createReplayRecord(liveWorld, "opening");
+if (replayRecord.seed !== SEED || replayRecord.preset !== "opening" || replayRecord.events.length !== 3) {
+  throw new Error("replay record shape is wrong");
+}
+const replayA = replayWorld(replayRecord, liveWorld.tick, 960, 540);
+const replayB = replayWorld(JSON.parse(JSON.stringify(replayRecord)), liveWorld.tick, 960, 540);
+if (JSON.stringify(serializeWorld(replayA)) !== JSON.stringify(serializeWorld(replayB))) {
+  throw new Error("replay did not reproduce identical state on repeated runs");
+}
+if (JSON.stringify(serializeWorld(replayA)) !== JSON.stringify(serializeWorld(liveWorld))) {
+  throw new Error("replay did not reproduce the live run at the checked tick");
 }
 
 console.log("ok");

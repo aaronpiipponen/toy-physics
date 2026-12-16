@@ -37,7 +37,26 @@
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
     <h2 class="group-title">Scenarios</h2>
     <div class="group-controls">
+      <select id="preset-select" aria-label="Preset">
+        <option value="opening" selected>Opening scene</option>
+        <option value="cloth-drape">Cloth drape</option>
+        <option value="rope-drop">Rope drop</option>
+        <option value="ball-rain">Ball rain</option>
+        <option value="stack-corner">Stack corner</option>
+        <option value="stress">Stress</option>
+      </select>
       <button id="reset-button" type="button">Reset</button>
+      <button id="replay-button" type="button">Replay</button>
+      <input id="save-name" type="text" placeholder="Slot name" aria-label="Save slot name" autocomplete="off">
+      <button id="save-button" type="button">Save</button>
+      <select id="slot-select" aria-label="Saved scenario slots"></select>
+      <button id="load-button" type="button">Load</button>
+      <button id="export-button" type="button">Export</button>
+      <span class="file-drop">
+        Import
+        <input id="import-input" type="file" accept=".json,application/json" aria-label="Import scenario file">
+      </span>
+      <p id="scenario-status" class="status" role="status" aria-live="polite"></p>
     </div>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera">

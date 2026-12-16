@@ -39,9 +39,11 @@ export function pickTarget(world, screenX, screenY, camera, includePinned = fals
 }
 
 /**
- * Mount the control panel, pointer tools, camera buttons, keyboard shortcuts and counter updates.
- * Hooks supply `getWorld()`, `camera`, `onTogglePause(paused)`, `onReset()`, `onStep()`,
- * `onViewChange(view)` and optional `initialPaused`. Returns `update(world, stats)`.
+ * Mount the control panel, pointer tools, camera buttons, scenario controls, keyboard shortcuts
+ * and counter updates. Hooks supply `getWorld()`, `camera`, `onTogglePause(paused)`, `onReset()`,
+ * `onStep()`, `onViewChange(view)`, `onPresetChange(id)`, `onReplay()`, `onSave(name)`,
+ * `onLoadSlot(name)`, `onExport()`, `onImportText(text)`, `listSlots()` and optional
+ * `initialPaused`. Returns `update(world, stats)` with a `syncPaused(paused)` method.
  */
 export function mountApp(document, hooks) {
   const tick = required(document, "counter-tick");
@@ -58,9 +60,19 @@ export function mountApp(document, hooks) {
   const trailsButton = required(document, "toggle-trails");
   const shapesButton = required(document, "toggle-shapes");
   const statsButton = required(document, "toggle-stats");
+  const presetSelect = required(document, "preset-select");
+  const replayButton = required(document, "replay-button");
+  const saveName = required(document, "save-name");
+  const saveButton = required(document, "save-button");
+  const slotSelect = required(document, "slot-select");
+  const loadButton = required(document, "load-button");
+  const exportButton = required(document, "export-button");
+  const importInput = required(document, "import-input");
+  const status = required(document, "scenario-status");
 
   let paused = hooks.initialPaused === true;
   let selectedTool = "drag";
+  let activeDrag = null;
   const view = {
     trails: trailsButton.getAttribute("aria-pressed") === "true",
     shapes: shapesButton.getAttribute("aria-pressed") === "true",
@@ -97,10 +109,111 @@ export function mountApp(document, hooks) {
   selectTool(selectedTool);
   showView();
 
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+    status.setAttribute("role", isError ? "alert" : "status");
+  }
+
+  function refreshSlots(selectedName) {
+    const names = hooks.listSlots();
+    slotSelect.replaceChildren();
+    if (names.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No saves yet";
+      slotSelect.append(option);
+      return;
+    }
+    for (const name of names) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      slotSelect.append(option);
+    }
+    if (selectedName !== undefined && names.includes(selectedName)) slotSelect.value = selectedName;
+  }
+
+  try {
+    refreshSlots();
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+
   pauseButton.addEventListener("click", () => setPaused(!paused));
   resetButton.addEventListener("click", () => {
-    activeDrag = null;
-    hooks.onReset();
+    try {
+      activeDrag = null;
+      hooks.onReset();
+      setStatus("Reset the selected preset to tick zero.");
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  presetSelect.addEventListener("change", () => {
+    try {
+      activeDrag = null;
+      hooks.onPresetChange(presetSelect.value);
+      setStatus(`Built preset ${presetSelect.options[presetSelect.selectedIndex].textContent}.`);
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  replayButton.addEventListener("click", () => {
+    try {
+      activeDrag = null;
+      setStatus(hooks.onReplay());
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  saveButton.addEventListener("click", () => {
+    try {
+      const saved = hooks.onSave(saveName.value);
+      saveName.value = saved;
+      refreshSlots(saved);
+      setStatus(`Saved scenario "${saved}".`);
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  loadButton.addEventListener("click", () => {
+    try {
+      const loaded = hooks.onLoadSlot(slotSelect.value);
+      setStatus(`Loaded scenario "${loaded}".`);
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  exportButton.addEventListener("click", () => {
+    try {
+      const text = hooks.onExport();
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "physics-scenario.json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+      setStatus("Exported the active scenario as JSON.");
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      hooks.onImportText(text);
+      setStatus(`Imported scenario "${file.name}".`);
+    } catch (error) {
+      setStatus(`Import failed: ${error.message}`, true);
+    } finally {
+      importInput.value = "";
+    }
   });
   for (const button of toolButtons) {
     button.addEventListener("click", () => selectTool(button.dataset.tool));
@@ -135,8 +248,6 @@ export function mountApp(document, hooks) {
     const center = canvasCenter();
     zoomCamera(hooks.camera, 1 / ZOOM_FACTOR, center.x, center.y);
   });
-
-  let activeDrag = null;
 
   function pointerWorld(event) {
     const rect = canvas.getBoundingClientRect();
@@ -274,12 +385,19 @@ export function mountApp(document, hooks) {
     }
   });
 
-  return function update(world, stats = {}) {
+  function update(world, stats = {}) {
     tick.textContent = String(world.tick);
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
     fps.textContent = String(Math.round(stats.fps ?? 0));
     stepMs.textContent = (stats.stepMs ?? 0).toFixed(1);
+  }
+
+  update.syncPaused = (nextPaused) => {
+    paused = nextPaused;
+    showPaused();
   };
+
+  return update;
 }

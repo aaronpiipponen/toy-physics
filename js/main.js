@@ -4,6 +4,15 @@ import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import { createCamera, resetCamera } from "./camera.js";
 import { keepBodiesInWorld } from "./bodies.js";
+import { DEFAULT_PRESET } from "./scenarios.js";
+import {
+  exportScenarioJson,
+  importScenarioJson,
+  listSaveSlots,
+  loadNamedScenario,
+  saveNamedScenario,
+} from "./persistence.js";
+import { createReplayRecord, replayWorld } from "./replay.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -25,15 +34,28 @@ function sizeCanvas() {
 sizeCanvas();
 const camera = createCamera();
 let view = { trails: false, shapes: false, stats: true };
-let world = createWorld(SEED, cssWidth, cssHeight);
+let selectedPreset = DEFAULT_PRESET;
 let paused = false;
 let accumulator = 0;
+let replayValid = true;
+let world = createWorld(SEED, cssWidth, cssHeight, selectedPreset);
 
-function rebuildWorld() {
+function rebuildPreset(preset = selectedPreset) {
   sizeCanvas();
   resetCamera(camera);
-  world = createWorld(SEED, cssWidth, cssHeight);
+  world = createWorld(SEED, cssWidth, cssHeight, preset);
+  world.paused = paused;
   accumulator = 0;
+  replayValid = true;
+}
+
+function replaceLoadedWorld(loaded) {
+  world = loaded;
+  paused = loaded.paused === true;
+  update.syncPaused(paused);
+  resetCamera(camera);
+  accumulator = 0;
+  replayValid = false;
 }
 
 const update = mountApp(document, {
@@ -42,10 +64,15 @@ const update = mountApp(document, {
     return world;
   },
   onReset() {
-    rebuildWorld();
+    rebuildPreset();
+  },
+  onPresetChange(preset) {
+    selectedPreset = preset;
+    rebuildPreset(preset);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+    world.paused = paused;
     accumulator = 0;
   },
   onStep() {
@@ -53,6 +80,40 @@ const update = mountApp(document, {
   },
   onViewChange(nextView) {
     view = nextView;
+  },
+  onReplay() {
+    if (!replayValid) {
+      throw new Error("No replay record exists for a loaded scenario until the next Reset.");
+    }
+    const record = createReplayRecord(world, selectedPreset);
+    const targetTick = world.tick;
+    const replayed = replayWorld(record, targetTick, cssWidth, cssHeight);
+    replayed.paused = paused;
+    replayed.recordedEvents = record.events;
+    world = replayed;
+    accumulator = 0;
+    return `Replayed ${record.events.length} events to tick ${targetTick}.`;
+  },
+  onSave(name) {
+    world.paused = paused;
+    return saveNamedScenario(window.localStorage, name, world);
+  },
+  onLoadSlot(name) {
+    const loaded = loadNamedScenario(window.localStorage, name);
+    replaceLoadedWorld(loaded);
+    return name;
+  },
+  onExport() {
+    world.paused = paused;
+    return exportScenarioJson(world);
+  },
+  onImportText(text) {
+    const loaded = importScenarioJson(text);
+    replaceLoadedWorld(loaded);
+    return loaded;
+  },
+  listSlots() {
+    return listSaveSlots(window.localStorage);
   },
 });
 

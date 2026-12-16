@@ -380,8 +380,10 @@ function contactSortKey(contact) {
 
 function integrateBodies(world, dt) {
   const { settings } = world;
+  let anyAwake = false;
   for (const body of world.bodies) {
     if (body.sleeping) continue;
+    anyAwake = true;
     body.velocity.x *= settings.damping;
     body.velocity.y *= settings.damping;
     body.velocity.y += settings.gravityY * dt;
@@ -389,12 +391,17 @@ function integrateBodies(world, dt) {
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
   }
+  return anyAwake;
 }
 
 /** Advance every rigid body one substep under gravity and damping, resolve contacts and update sleeping. */
 export function stepRigidBodies(world, dt) {
-  integrateBodies(world, dt);
-  const hash = buildSpatialHash(world.bodies);
+  if (!integrateBodies(world, dt)) return;
+  let maxRadius = 0;
+  for (const body of world.bodies) {
+    if (body.radius > maxRadius) maxRadius = body.radius;
+  }
+  const hash = buildSpatialHash(world.bodies, Math.max(8, maxRadius * 2));
   const pairs = candidatePairs(hash);
   const contacts = [];
   for (const [a, b] of pairs) {
