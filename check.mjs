@@ -2,7 +2,9 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { makeFallingCircle } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle, makePolygon } from "./js/bodies.js";
+import { candidatePairs } from "./js/spatial-hash.js";
+import { findContacts } from "./js/narrowphase.js";
 
 function snapshot(world) {
   return {
@@ -64,4 +66,89 @@ if (Math.abs(floorBody.position.y - (540 - 20)) > 1e-9) {
   throw new Error("floor body center is not one radius above the floor at tick 600");
 }
 if (floorBody.velocity.y !== 0) throw new Error("floor body vertical velocity is not zero at tick 600");
+const squareVertices = [
+  { x: -10, y: -10 },
+  { x: 10, y: -10 },
+  { x: 10, y: 10 },
+  { x: -10, y: 10 },
+];
+const polygonWorld = createWorld(SEED, 960, 540);
+const polygonBody = makePolygon(polygonWorld, { x: 100, y: 100 }, squareVertices, 2);
+if (Math.abs(polygonBody.mass - 800) > 1e-9 * 800) {
+  throw new Error("polygon mass differs from density times polygon area");
+}
+const expectedPolygonInertia = 800 * 800 / 12;
+if (Math.abs(polygonBody.inertia - expectedPolygonInertia) > 1e-9 * expectedPolygonInertia) {
+  throw new Error("polygon inertia differs from the polygon inertia formula");
+}
+if (Math.abs(polygonBody.boundingRadius - Math.sqrt(200)) > 1e-9) {
+  throw new Error("polygon bounding radius differs from the farthest vertex distance");
+}
+const outline = bodyOutline(polygonBody);
+if (outline.length !== 4 || outline[0].x !== 90 || outline[0].y !== 90) {
+  throw new Error("polygon outline differs from the world space vertices");
+}
+polygonBody.angle = Math.PI / 2;
+const rotatedOutline = bodyOutline(polygonBody);
+if (Math.abs(rotatedOutline[0].x - 110) > 1e-9 || Math.abs(rotatedOutline[0].y - 90) > 1e-9) {
+  throw new Error("rotated polygon outline differs from the rotated first vertex");
+}
+polygonBody.angle = 0;
+if (bodyOutline(makerBody) !== null) throw new Error("circle outline is not null");
+
+const satWorld = createWorld(SEED, 960, 540);
+const squareA = makePolygon(satWorld, { x: 200, y: 200 }, squareVertices);
+const squareB = makePolygon(satWorld, { x: 215, y: 200 }, squareVertices);
+const circleA = makeFallingCircle(satWorld, { x: 400, y: 200 }, 15);
+const circleB = makeFallingCircle(satWorld, { x: 425, y: 200 }, 15);
+const squareC = makePolygon(satWorld, { x: 600, y: 200 }, squareVertices);
+const circleC = makeFallingCircle(satWorld, { x: 618, y: 200 }, 10);
+const distantA = makePolygon(satWorld, { x: 800, y: 200 }, squareVertices);
+const distantB = makePolygon(satWorld, { x: 850, y: 200 }, squareVertices);
+const satContacts = findContacts(satWorld);
+const squareContact = satContacts.find((contact) => contact.a === squareA && contact.b === squareB);
+if (!squareContact) throw new Error("overlapping squares report no contact");
+if (Math.abs(squareContact.normal.x - 1) > 1e-9 || Math.abs(squareContact.normal.y) > 1e-9) {
+  throw new Error("square contact normal differs from the direction from a to b");
+}
+if (Math.abs(squareContact.depth - 5) > 1e-9) throw new Error("square contact depth differs from 5");
+const circleContact = satContacts.find((contact) => contact.a === circleA && contact.b === circleB);
+if (!circleContact) throw new Error("overlapping circles report no contact");
+if (Math.abs(circleContact.depth - 5) > 1e-9) throw new Error("circle contact depth differs from 5");
+if (Math.abs(circleContact.normal.x - 1) > 1e-9 || Math.abs(circleContact.normal.y) > 1e-9) {
+  throw new Error("circle contact normal differs from the direction from a to b");
+}
+const squareCircleContact = satContacts.find(
+  (contact) =>
+    (contact.a === squareC && contact.b === circleC) ||
+    (contact.a === circleC && contact.b === squareC),
+);
+if (!squareCircleContact) throw new Error("overlapping square and circle report no contact");
+if (Math.abs(squareCircleContact.depth - 2) > 1e-9) {
+  throw new Error("square and circle contact depth differs from 2");
+}
+if (satContacts.some((contact) => contact.a === distantA && contact.b === distantB)) {
+  throw new Error("separated squares report a contact");
+}
+const satPairs = candidatePairs(satWorld);
+if (!satPairs.some(([a, b]) => a === squareA && b === squareB)) {
+  throw new Error("candidate pairs lack the overlapping square pair");
+}
+if (satPairs.some(([a, b]) => a === distantA && b === distantB)) {
+  throw new Error("candidate pairs hold the separated square pair");
+}
+
+const hashWorld = createWorld(SEED, 2200, 2200);
+hashWorld.bodies.length = 0;
+for (let index = 0; index < 100; index += 1) {
+  const center = { x: 100 + (index % 10) * 200, y: 100 + Math.floor(index / 10) * 200 };
+  makeFallingCircle(hashWorld, center, 10);
+  makeFallingCircle(hashWorld, { x: center.x + 15, y: center.y }, 10);
+  if (index === 49 && candidatePairs(hashWorld).length !== 50) {
+    throw new Error("candidate pair count differs from 50 at 100 clustered bodies");
+  }
+}
+if (candidatePairs(hashWorld).length !== 100) {
+  throw new Error("candidate pair count differs from 100 at 200 clustered bodies");
+}
 console.log("ok");

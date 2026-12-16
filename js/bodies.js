@@ -1,4 +1,5 @@
-// Rigid circle bodies with a floor contact for the world.
+// Rigid circle and polygon bodies with a floor contact for the world.
+import { add, dot, rotate } from "./vec2.js";
 
 const FLOOR_FRICTION = 0.4;
 const FLOOR_RESTITUTION = 0.2;
@@ -14,6 +15,7 @@ export function makeFallingCircle(world, position, radius, density = 1) {
     angle: 0,
     angularVelocity: 0,
     radius,
+    boundingRadius: radius,
     density,
     mass,
     inertia,
@@ -22,7 +24,44 @@ export function makeFallingCircle(world, position, radius, density = 1) {
   return body;
 }
 
-/** Integrate rigid circles for one step and resolve the floor contact. */
+/** Append one rigid polygon with zero velocity to the world and return it. Vertices are convex, around the centroid, in one consistent winding. */
+export function makePolygon(world, position, vertices, density = 1) {
+  const copied = vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
+  let crossSum = 0;
+  let inertiaSum = 0;
+  let boundingRadius = 0;
+  for (let index = 0; index < copied.length; index += 1) {
+    const vertex = copied[index];
+    const next = copied[(index + 1) % copied.length];
+    const cross = vertex.x * next.y - next.x * vertex.y;
+    crossSum += cross;
+    inertiaSum += cross * (dot(vertex, vertex) + dot(vertex, next) + dot(next, next));
+    const vertexRadius = Math.sqrt(dot(vertex, vertex));
+    if (vertexRadius > boundingRadius) boundingRadius = vertexRadius;
+  }
+  const body = {
+    kind: "polygon",
+    position: { x: position.x, y: position.y },
+    velocity: { x: 0, y: 0 },
+    angle: 0,
+    angularVelocity: 0,
+    vertices: copied,
+    density,
+    mass: density * Math.abs(crossSum) * 0.5,
+    inertia: density * Math.abs(inertiaSum) / 12,
+    boundingRadius,
+  };
+  world.bodies.push(body);
+  return body;
+}
+
+/** Return the world space outline vertices of a polygon body, or null for a circle. */
+export function bodyOutline(body) {
+  if (body.kind === "circle") return null;
+  return body.vertices.map((vertex) => add(body.position, rotate(vertex, body.angle)));
+}
+
+/** Integrate rigid bodies for one step and resolve the floor contact. */
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
     body.velocity.y += world.settings.gravityY * dt;
@@ -32,6 +71,21 @@ export function stepRigidBodies(world, dt) {
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      let lowestY = outline[0].y;
+      for (const point of outline) {
+        if (point.y > lowestY) lowestY = point.y;
+      }
+      if (lowestY > world.height) {
+        body.position.y -= lowestY - world.height;
+        if (body.velocity.y > 0) {
+          body.velocity.y = -FLOOR_RESTITUTION * body.velocity.y;
+        }
+        if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
+      }
+      continue;
+    }
     if (body.position.y + body.radius > world.height) {
       body.position.y = world.height - body.radius;
       const normalVelocity = body.velocity.y;

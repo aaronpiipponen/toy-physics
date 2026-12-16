@@ -1,7 +1,8 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepRigidBodies } from "./bodies.js";
+import { bodyOutline, makeFallingCircle, stepRigidBodies } from "./bodies.js";
+import { findContacts } from "./narrowphase.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -24,6 +25,7 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
   };
   createOpeningState(world);
   return world;
@@ -70,18 +72,36 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and at the floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    let left;
+    let right;
+    let floor;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      left = outline[0].x;
+      right = outline[0].x;
+      floor = outline[0].y;
+      for (const point of outline) {
+        if (point.x < left) left = point.x;
+        if (point.x > right) right = point.x;
+        if (point.y > floor) floor = point.y;
+      }
+    } else {
+      left = body.position.x - body.radius;
+      right = body.position.x + body.radius;
+      floor = body.position.y + body.radius;
+    }
+    if (left < 0) {
+      body.position.x -= left;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (right > world.width) {
+      body.position.x -= right - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (floor > world.height) {
+      body.position.y -= floor - world.height;
     }
   }
 }
@@ -92,6 +112,7 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     stepRigidBodies(world, dt);
+    world.contacts = findContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

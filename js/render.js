@@ -1,6 +1,7 @@
 // Canvas drawing of the world state.
+import { bodyOutline } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Draw the floor, cloth constraints, particles and rigid bodies. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
@@ -26,7 +27,16 @@ export function drawWorld(ctx, world, width, height) {
   ctx.fillStyle = "#ececf2";
   for (const body of world.bodies) {
     ctx.beginPath();
-    ctx.arc(body.position.x, body.position.y, body.radius, 0, Math.PI * 2);
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      ctx.moveTo(outline[0].x, outline[0].y);
+      for (let index = 1; index < outline.length; index += 1) {
+        ctx.lineTo(outline[index].x, outline[index].y);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(body.position.x, body.position.y, body.radius, 0, Math.PI * 2);
+    }
     ctx.fill();
   }
 }

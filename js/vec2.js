@@ -22,3 +22,10 @@ export function length(a) {
 export function distance(a, b) {
   return length(sub(a, b));
 }
+
+/** Rotate a point by an angle in radians around the origin. */
+export function rotate(point, angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos };
+}
