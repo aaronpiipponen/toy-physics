@@ -2,7 +2,7 @@
 
 ## Next action
 
-User accepted the survey 2026-12-16 (item 71 as stale plan prose for release, cosmetic notes accepted as-is); SV marked done. User-story writer runs next for UT; wait for its completion, then report the suite ready for /user-test and stop at that milestone. REL is never started by this session.
+User test merged report arrived (user-stories/report.md): P1-P6 fail fps/step counters and phone-width verification. User directed: treat every problem as real and non-interactive, one remediation phase E6, no shadow session; when E6 is done mark UT done. A fresh phase-advancer details E6 next; then acceptance check, implementer, REVIEW AND ADVANCE. REL is never started by this session.
 
 ## Current state
 
