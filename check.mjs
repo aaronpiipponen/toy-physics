@@ -58,6 +58,23 @@ for (const preset of PRESETS) {
   }
 }
 
+const stackWorld = buildPreset(PRESETS.find((preset) => preset.name === "Stack Corner"));
+for (let tick = 0; tick < 600; tick += 1) stepWorld(stackWorld);
+const stackDistinct = new Set(stackWorld.bodies.map((body) => `${Math.round(body.position.x)},${Math.round(body.position.y)}`)).size;
+const stackYs = stackWorld.bodies.map((body) => body.position.y);
+const stackRange = Math.max(...stackYs) - Math.min(...stackYs);
+if (stackWorld.bodies.length !== 30) throw new Error(`Stack Corner holds ${stackWorld.bodies.length} bodies`);
+if (stackDistinct < 28) throw new Error(`Stack Corner holds ${stackDistinct} distinct settled positions`);
+if (stackRange <= 60) throw new Error(`Stack Corner settled y range is ${stackRange}`);
+
+const stressWorld = buildPreset(PRESETS.find((preset) => preset.name === "Stress"));
+for (let tick = 0; tick < 600; tick += 1) stepWorld(stressWorld);
+const stressDistinct = new Set(stressWorld.bodies.map((body) => `${Math.round(body.position.x)},${Math.round(body.position.y)}`)).size;
+const stressYs = stressWorld.bodies.map((body) => body.position.y);
+const stressRange = Math.max(...stressYs) - Math.min(...stressYs);
+if (stressRange <= stressWorld.height * 0.55) throw new Error(`Stress settled y range is ${stressRange}`);
+if (stressDistinct <= 1800) throw new Error(`Stress holds ${stressDistinct} distinct settled positions`);
+
 const resetPreset = PRESETS.find((preset) => preset.name === "Ball Rain");
 const resetWorld = buildPreset(resetPreset);
 const tickZero = serializedPositions(resetWorld);

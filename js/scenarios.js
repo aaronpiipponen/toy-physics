@@ -80,19 +80,23 @@ function buildStackCorner(world) {
   }
 }
 
-/** Build 2000 seeded circles across the world. */
+/** Build 2000 seeded circles in rows from the floor upward. */
 function buildStress(world) {
   clearWorld(world);
-  for (let index = 0; index < 2000; index += 1) {
-    const radius = seededRange(world, 4, 10);
-    makeFallingCircle(
-      world,
-      {
-        x: seededRange(world, radius, Math.max(radius + 1, world.width - radius)),
-        y: seededRange(world, radius, Math.max(radius + 1, world.height * 0.6)),
-      },
-      radius,
-    );
+  let placed = 0;
+  let prevR = 0;
+  let prevY = world.height;
+  let row = 0;
+  while (placed < 2000) {
+    const r = seededRange(world, 6, 10);
+    const y = row === 0 ? world.height - r : prevY - (r + prevR) * 0.95;
+    for (let x = r; x <= world.width - r && placed < 2000; x += r * 2) {
+      makeFallingCircle(world, { x, y }, r);
+      placed += 1;
+    }
+    prevY = y;
+    prevR = r;
+    row += 1;
   }
 }
 

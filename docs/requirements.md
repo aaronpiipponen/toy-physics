@@ -68,7 +68,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 51. Replay reproduces identical positions at a given tick on every run from the same seed and events.
 52. The stats readout shows per-scenario body and particle counts and elapsed ticks.
 53. A preset runs on page load and animates from its built state.
-54. The paused or playing state survives a save and load round trip.
+54. Loading a saved slot or importing a scenario file leaves the scene paused at the saved tick, with the Play button shown.
 55. A headless check builds each preset twice and verifies identical serialized positions.
 56. A headless check replays a recorded event sequence and verifies identical positions at the checked tick.
 

@@ -32,32 +32,34 @@ let paused = false;
 const update = mountApp(document, {
   onReset() {
     buildSelectedPreset();
+    update.setPaused(false);
   },
   onPresetChange(name) {
     const preset = PRESETS.find((candidate) => candidate.name === name);
     if (!preset) throw new Error(`unknown preset "${name}"`);
     selectedPreset = preset;
     buildSelectedPreset();
+    update.setPaused(false);
   },
   onSaveScenario(name) {
     saveScenario(localStorage, name, world, paused);
   },
   onLoadScenario(name) {
-    const { world: loadedWorld, paused: loadedPaused } = loadScenario(localStorage, name);
+    const { world: loadedWorld } = loadScenario(localStorage, name);
     world = loadedWorld;
     replayBase = null;
     accumulator = 0;
-    update.setPaused(loadedPaused);
+    update.setPaused(true);
   },
   onExportScenario() {
     return { text: exportText(world, paused), filename: "scenario.json" };
   },
   async onImportScenario(text) {
-    const { world: loadedWorld, paused: loadedPaused } = parseScenario(text);
+    const { world: loadedWorld } = parseScenario(text);
     world = loadedWorld;
     replayBase = null;
     accumulator = 0;
-    update.setPaused(loadedPaused);
+    update.setPaused(true);
   },
   onReplayScenario() {
     if (replayBase === null) throw new Error("reset a preset before replay");
