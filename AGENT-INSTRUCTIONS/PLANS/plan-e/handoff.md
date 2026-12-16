@@ -2,7 +2,7 @@
 
 ## Next action
 
-Closing survey running: four parallel ops-scouts (clock/counters, accessibility, panel/presentation, README/docs), then one cross-check scout, then this orchestrator writes the dated survey note. After survey acceptance/remediation, start the user-story writer for UT and wait; /user-test is the user's to run. REL is never started by this session.
+User accepted the survey 2026-12-16 (item 71 as stale plan prose for release, cosmetic notes accepted as-is); SV marked done. User-story writer runs next for UT; wait for its completion, then report the suite ready for /user-test and stop at that milestone. REL is never started by this session.
 
 ## Current state
 
