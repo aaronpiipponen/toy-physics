@@ -1,4 +1,5 @@
 // Headless deterministic check for the opening world state.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, FIXED_DT } from "./js/world.js";
 import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
@@ -81,6 +82,32 @@ if (stepStats.stepMs !== 10 || stepStats.samples.length !== 60) {
 recordStepMs(stepStats, 70);
 if (stepStats.samples.length !== 60 || Math.abs(stepStats.stepMs - 11) > 1e-9) {
   throw new Error(`rolling mean past 60 samples reported ${stepStats.stepMs}`);
+}
+
+// Every button, select and input in index.html has text or an aria-label.
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+for (const match of html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi)) {
+  const openingTag = match[0].slice(0, match[0].indexOf(">") + 1);
+  const text = match[1].replace(/<[^>]*>/g, "").trim();
+  const labelMatch = openingTag.match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!text && !label) {
+    throw new Error(`button has no accessible name: ${openingTag}`);
+  }
+}
+for (const match of html.matchAll(/<select\b[^>]*>/gi)) {
+  const labelMatch = match[0].match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!label) {
+    throw new Error(`select has no accessible name: ${match[0]}`);
+  }
+}
+for (const match of html.matchAll(/<input\b[^>]*>/gi)) {
+  const labelMatch = match[0].match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2] ?? "").trim() : "";
+  if (!label) {
+    throw new Error(`input has no accessible name: ${match[0]}`);
+  }
 }
 
 console.log("ok");

@@ -2,7 +2,7 @@
 
 /**
  * Mount the HUD and buttons and return the world counter update function.
- * The update function takes the world, the step time mean in milliseconds and the frame rate.
+ * The update function takes the world, the step time mean in milliseconds and the frame rate. The pause state starts paused when `hooks.startPaused` is true.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -13,7 +13,7 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
-  let paused = false;
+  let paused = hooks.startPaused === true;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";
@@ -22,6 +22,7 @@ export function mountApp(document, hooks) {
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
+  pauseButton.textContent = paused ? "Play" : "Pause";
   return function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
     step.textContent = stepMs.toFixed(2);
