@@ -7,22 +7,51 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <section class="readout" aria-label="Readout">
+<aside class="hud" aria-label="Control panel">
+  <section id="readout" class="readout" aria-label="Readout">
     <span class="counter">tick <output id="counter-tick">0</output></span>
     <span class="counter">bodies <output id="counter-bodies">0</output></span>
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    <span class="counter">fps <output id="counter-fps">0</output></span>
+    <span class="counter">step ms <output id="counter-step">0.0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <h2 class="group-title">Tools</h2>
+    <div class="group-controls">
+      <button id="tool-drag" type="button" data-tool="drag" aria-pressed="true">Drag</button>
+      <button id="tool-body" type="button" data-tool="body" aria-pressed="false">Add body</button>
+      <button id="tool-cloth" type="button" data-tool="cloth" aria-pressed="false">Add cloth</button>
+      <button id="tool-erase" type="button" data-tool="erase" aria-pressed="false">Erase</button>
+    </div>
+  </section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
-    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <h2 class="group-title">Toggles</h2>
+    <div class="group-controls">
+      <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+      <button id="toggle-trails" type="button" aria-pressed="false">Trails</button>
+      <button id="toggle-shapes" type="button" aria-pressed="false">Shapes</button>
+      <button id="toggle-stats" type="button" aria-pressed="true">Stats</button>
+    </div>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
-    <button id="reset-button" type="button">Reset</button>
+    <h2 class="group-title">Scenarios</h2>
+    <div class="group-controls">
+      <button id="reset-button" type="button">Reset</button>
+    </div>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
-</header>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <h2 class="group-title">Camera</h2>
+    <div class="group-controls">
+      <button id="camera-left" type="button">Left</button>
+      <button id="camera-right" type="button">Right</button>
+      <button id="camera-up" type="button">Up</button>
+      <button id="camera-down" type="button">Down</button>
+      <button id="camera-zoom-in" type="button">Zoom in</button>
+      <button id="camera-zoom-out" type="button">Zoom out</button>
+    </div>
+  </section>
+</aside>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
 </main>

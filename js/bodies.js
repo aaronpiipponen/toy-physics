@@ -9,11 +9,11 @@ import {
 
 /** Return the materials a body may name, keyed by name. Each entry carries display color, friction and restitution. */
 export const MATERIALS = {
-  default: { color: "#ececf2", friction: 0.5, restitution: 0.3 },
-  wood: { color: "#d9a05b", friction: 0.6, restitution: 0.2 },
-  rubber: { color: "#e45756", friction: 0.9, restitution: 0.6 },
-  steel: { color: "#5aa9e6", friction: 0.3, restitution: 0.15 },
-  stone: { color: "#74c69d", friction: 0.7, restitution: 0.1 },
+  default: { color: "#f8fafc", friction: 0.5, restitution: 0.3 },
+  wood: { color: "#c9834a", friction: 0.6, restitution: 0.2 },
+  rubber: { color: "#ef4444", friction: 0.9, restitution: 0.6 },
+  steel: { color: "#818cf8", friction: 0.3, restitution: 0.15 },
+  stone: { color: "#a3e635", friction: 0.7, restitution: 0.1 },
 };
 
 /** Return the floor and wall contact friction. */
@@ -443,4 +443,48 @@ export function stepRigidBodies(world, dt) {
 /** Return whether a point lies inside a body's collision outline. */
 export function bodyContainsPoint(body, point) {
   return pointInBody(body, point);
+}
+
+/** Move any body outside the current world bounds back inside, waking it when it moved, and return how many bodies moved. */
+export function keepBodiesInWorld(world) {
+  let moved = 0;
+  for (const body of world.bodies) {
+    let minX;
+    let maxX;
+    let minY;
+    let maxY;
+    if (body.kind === "circle") {
+      minX = body.position.x - body.radius;
+      maxX = body.position.x + body.radius;
+      minY = body.position.y - body.radius;
+      maxY = body.position.y + body.radius;
+    } else {
+      const vertices = worldVertices(body);
+      minX = Infinity;
+      maxX = -Infinity;
+      minY = Infinity;
+      maxY = -Infinity;
+      for (const vertex of vertices) {
+        if (vertex.x < minX) minX = vertex.x;
+        if (vertex.x > maxX) maxX = vertex.x;
+        if (vertex.y < minY) minY = vertex.y;
+        if (vertex.y > maxY) maxY = vertex.y;
+      }
+    }
+    let shiftX = 0;
+    let shiftY = 0;
+    if (maxX - minX >= world.width) shiftX = world.width / 2 - (minX + maxX) / 2;
+    else if (minX < 0) shiftX = -minX;
+    else if (maxX > world.width) shiftX = world.width - maxX;
+    if (maxY - minY >= world.height) shiftY = world.height / 2 - (minY + maxY) / 2;
+    else if (minY < 0) shiftY = -minY;
+    else if (maxY > world.height) shiftY = world.height - maxY;
+    if (shiftX !== 0 || shiftY !== 0) {
+      body.position.x += shiftX;
+      body.position.y += shiftY;
+      wakeBody(body);
+      moved += 1;
+    }
+  }
+  return moved;
 }

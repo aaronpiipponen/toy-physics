@@ -2,37 +2,68 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { createCamera, resetCamera } from "./camera.js";
+import { keepBodiesInWorld } from "./bodies.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+let cssWidth = 1;
+let cssHeight = 1;
+let pixelRatio = 1;
+
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  cssWidth = Math.max(1, Math.floor(box.width));
+  cssHeight = Math.max(1, Math.floor(box.height));
+  pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = Math.max(1, Math.floor(cssWidth * pixelRatio));
+  canvas.height = Math.max(1, Math.floor(cssHeight * pixelRatio));
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+const camera = createCamera();
+let view = { trails: false, shapes: false, stats: true };
+let world = createWorld(SEED, cssWidth, cssHeight);
 let paused = false;
+let accumulator = 0;
+
+function rebuildWorld() {
+  sizeCanvas();
+  resetCamera(camera);
+  world = createWorld(SEED, cssWidth, cssHeight);
+  accumulator = 0;
+}
+
 const update = mountApp(document, {
+  camera,
+  getWorld() {
+    return world;
+  },
   onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    rebuildWorld();
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+    accumulator = 0;
+  },
+  onStep() {
+    stepWorld(world);
+  },
+  onViewChange(nextView) {
+    view = nextView;
   },
 });
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  world.width = cssWidth;
+  world.height = cssHeight;
+  keepBodiesInWorld(world);
 });
 
 let lastTime = null;
-let accumulator = 0;
 
 function frame() {
   const time = performance.now();
@@ -49,7 +80,12 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  drawWorld(ctx, world, cssWidth, cssHeight, {
+    camera,
+    trails: view.trails,
+    shapes: view.shapes,
+  });
   update(world);
 }
 

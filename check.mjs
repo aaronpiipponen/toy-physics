@@ -5,6 +5,15 @@ import { makeClothPatch } from "./js/cloth.js";
 import { bodyOutline, makeFallingCircle, makePolygon, MATERIALS } from "./js/bodies.js";
 import { buildSpatialHash, candidatePairs } from "./js/collision.js";
 import { recordEvent, applyEvent } from "./js/events.js";
+import { pickTarget } from "./js/app.js";
+import { createCamera } from "./js/camera.js";
+import {
+  BACKGROUND_COLOR,
+  KIND_COLORS,
+  CONSTRAINT_COLOR,
+  FLOOR_COLOR,
+  SHAPE_COLOR,
+} from "./js/render.js";
 
 function snapshot(world) {
   return {
@@ -185,4 +194,81 @@ if (!(pairsLarge > pairsSmall && pairsLarge < pairsSmall * 8)) {
   throw new Error(`spatial hash candidate pairs did not grow linearly: ${pairsSmall} to ${pairsLarge}`);
 }
 if (Object.keys(MATERIALS).length < 2) throw new Error("material table is too small");
+
+const pickWorld = emptyWorld();
+const patch = makeClothPatch(pickWorld, { x: 100, y: 100 }, 2, 2, 30);
+const pinnedTop = patch[0];
+const looseNeighbor = patch[2];
+const camera = createCamera();
+const pickedParticle = pickTarget(pickWorld, 108, 131, camera);
+if (pickedParticle === null || pickedParticle.kind !== "particle" || pickedParticle.item !== looseNeighbor) {
+  throw new Error("nearest unpinned particle was not picked within 24 pixels");
+}
+if (pickTarget(pickWorld, 100, 103, camera) !== null) {
+  throw new Error("pinned particle should not be picked by a drag");
+}
+if (pickTarget(pickWorld, 100, 103, camera, true).item !== pinnedTop) {
+  throw new Error("erase lookup did not include a pinned particle");
+}
+const pickBodyWorld = emptyWorld();
+const pickCircle = makeFallingCircle(pickBodyWorld, { x: 200, y: 200 }, 20);
+if (pickTarget(pickBodyWorld, 205, 205, camera).item !== pickCircle) {
+  throw new Error("body outline lookup did not pick a circle");
+}
+const pickPolygon = makePolygon(pickBodyWorld, { x: 300, y: 200 }, 30, 4);
+if (pickTarget(pickBodyWorld, 300, 200, camera).item !== pickPolygon) {
+  throw new Error("body outline lookup did not pick a polygon");
+}
+
+const dragWorld = emptyWorld();
+const dragBody = makeFallingCircle(dragWorld, { x: 300, y: 300 }, 20);
+dragBody.sleeping = true;
+const dragStartX = dragBody.position.x;
+const grabEvent = recordEvent(dragWorld, {
+  type: "grab",
+  targetId: dragBody.id,
+  point: { x: 360, y: 300 },
+});
+if (dragWorld.grab === null || dragWorld.grab.target !== dragBody || dragBody.sleeping) {
+  throw new Error("grab event did not set the grab or wake the grabbed body");
+}
+recordEvent(dragWorld, { type: "move", point: { x: 380, y: 300 } });
+const moveEvent = dragWorld.recordedEvents[dragWorld.recordedEvents.length - 1];
+if (moveEvent.type !== "move" || dragWorld.grab.point.x !== 380) {
+  throw new Error("move event did not move the grab point");
+}
+for (let tick = 0; tick < 20; tick += 1) stepWorld(dragWorld);
+if (!(dragBody.position.x > dragStartX) || dragBody.sleeping) {
+  throw new Error("grabbed body did not move toward the pointer");
+}
+if (dragBody.position.x >= 380 - 1e-6) {
+  throw new Error("grabbed body was placed on the pointer instead of pulled toward it");
+}
+recordEvent(dragWorld, { type: "release" });
+if (dragWorld.grab !== null || dragWorld.recordedEvents.length !== 3) {
+  throw new Error("release event did not clear the grab");
+}
+if (grabEvent.tick !== 0 || dragWorld.constraints.length !== 0) {
+  throw new Error("grab event was stamped wrongly or entered constraints");
+}
+
+const colorEntries = [
+  ["background", BACKGROUND_COLOR],
+  ["constraint", CONSTRAINT_COLOR],
+  ["floor", FLOOR_COLOR],
+  ["shape", SHAPE_COLOR],
+  ...Object.entries(KIND_COLORS).map(([kind, color]) => [`kind ${kind}`, color]),
+  ...Object.entries(MATERIALS).map(([name, material]) => [`material ${name}`, material.color]),
+];
+const seenColors = new Map();
+for (const [name, color] of colorEntries) {
+  if (seenColors.has(color)) {
+    throw new Error(`${name} color ${color} duplicates ${seenColors.get(color)}`);
+  }
+  if (name !== "background" && color === BACKGROUND_COLOR) {
+    throw new Error(`${name} color matches the background`);
+  }
+  seenColors.set(color, name);
+}
+
 console.log("ok");
