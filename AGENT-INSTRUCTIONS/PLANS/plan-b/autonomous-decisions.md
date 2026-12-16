@@ -10,3 +10,9 @@ Routine, easily undoable decisions taken under autonomous mode. Each entry: deci
 - **Decision:** The "shared step-core files change only through a coordinator resolution" rule in B1 does not block B1: no coordinator watches this serial run, and full-plan.md's binding design rules explicitly assign the `stepWorld` body-step edit to this plan's B1.
 - **Reason:** User's run brief states no coordinator and no parallel plan; blocking on a coordinator that does not exist would stall the authorized loop.
 - **How to undo:** If a coordinator is later linked, restore the rule and route `js/world.js`/`js/vec2.js` edits through it.
+
+## 2026-12-16 — Accept B3's measured sleep/wake constants (10/20) over the phase text (5/10)
+
+- **Decision:** Accept the shipped `SLEEP_SPEED = 10` (`js/bodies.js:12`) and `WAKE_SPEED = 20` (`js/solver.js:8`) as the B3 contract values, to be carried into the frozen contract on compression; `docs/bodies.md` already states them.
+- **Reason:** The implementer proved by substep tracing that the phase-specified 5/10 fail the phase's own stack block (resting speeds measured 7.36 at the sleep count and 12.67 at the wake check, so the bottom square re-woke every cycle and the middle square never slept). The exit behavior (stack settles, sleeps, wakes on a fast body) is unchanged; only internal thresholds moved, within the approved scope and easily undone.
+- **How to undo:** Set the constants back to 5/10 — the stack block in `check.mjs` then fails, which is itself the regression signal.

@@ -2,7 +2,9 @@
 
 ## Next action
 
-Start B3's implementer (`phase_subagent` with B3). When it returns with a verification receipt, spawn a fresh advancer in REVIEW AND ADVANCE mode; then load the `cleanup` skill for the SV row.
+Spawn a fresh advancer in REVIEW AND ADVANCE mode for B3 with the receipt below. On COMPLETE, load the `cleanup` skill and run the SV survey row.
+
+B3 implementer receipt: committed `bd91779` (base `faff37a`); `node check.mjs` ok; `node --check` every js file ok; `python3 -m py_compile serve.py` ok; `git diff --check` ok; browser load green at desktop 1280x800 and phone 390x844 under the lock (counters moved, bodies 3, zero console errors, circles at rest); test budget 0/0; user-specific test NOT REQUIRED. Reviewer: 2 real findings, both the proven constant deviation (phase `SLEEP_SPEED` 5 / `WAKE_SPEED` 10 fail the phase's own stack block; measured resting speeds 7.36 and 12.67; shipped 10 and 20, docs state shipped values) — accepted by orchestrator as an autonomous decision recorded in `autonomous-decisions.md`; carry shipped constants into the frozen contract.
 
 ## Current state
 
