@@ -48,7 +48,7 @@
 
 **Callers / wiring to update:**
 - `js/world.js:37`, `createOpeningState` soft call `makeSoftBody(world, { x: 790, y: 170 }, 46, 10)` - no call-site edit. The even segment count picks up the 5 diametral constraints inside the maker, and the opening constraint count moves 188 to 193 through `check.mjs` step 4.
-- `js/world.js:38`, `createOpeningState` rope call `makeRope(world, { x: 430, y: 44 }, 7, 24, true)` - no call-site edit. The swing comes from the `settings.kinds` default in `createWorld`, which every world carries, including worlds the scenarios side builds through `createWorld`.
+- `js/world.js:38`, `createOpeningState` rope call `makeRope(world, { x: 430, y: 44 }, 7, 24, true)` - no call-site edit. The swing comes from the `settings.kinds` default in `createWorld`, which every world built through `createWorld` carries.
 - `check.mjs:53`, ids block soft call with 3 segments - no edit. Odd segment count, no diametral constraints, ids and `nextId` assertions unchanged.
 - `js/render.js:15` constraint draw loop - no edit. Diametral constraints enter `world.constraints` and draw through the existing loop.
 - `js/app.js:22-24`, counter update function - no edit. The counters read `world.bodies.length`, `world.particles.length` and `world.constraints.length` from the live world, so bodies keep reading 3 and constraints read 193 with no wiring change.

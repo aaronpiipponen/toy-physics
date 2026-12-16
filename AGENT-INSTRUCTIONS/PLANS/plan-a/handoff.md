@@ -2,7 +2,7 @@
 
 ## Next action
 
-Detail A5 (UT remediation) via a fresh phase advancer in DETAIL ACTIVE mode. Driver approved report problems P1-P3 as real non-interactive; one remediation phase, no shadow session. When A5 is accepted, mark UT done and stop at REL milestone. Never start release.
+Implement A5 via phase implementer (acceptance check passed: probe-evidenced rope damping 0.999 and diametral constraints, P1 story-expectation fix proven from createOpeningState, named frozen-contract changes only). When A5 accepted, UT row flips done; then stop at REL milestone. Never start release.
 
 ## Current state
 
