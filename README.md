@@ -33,7 +33,7 @@ Run `node check.mjs` from the repository root. The check prints `ok` and exits w
 
 ## What the page shows
 
-The canvas draws the floor, a cloth patch with its particles and constraints, and falling circular bodies over a floor bounce. The side panel groups the readout, the simulation controls and the scenario controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, Reset rebuilds the selected preset, and Replay rebuilds the current run from its recorded events. The scenario controls select a preset and save, load, export and import scenarios. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
+The canvas draws the floor, cloth patches with their particles and constraints, a soft body loop, a rope, and falling circular bodies over a floor bounce. The side panel groups the readout, the simulation controls and the scenario controls. The readout shows the tick count, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts. Pause toggles the simulation between running and stopped, with the pressed state visible on the button, Reset rebuilds the selected preset, and Replay rebuilds the current run from its recorded events. The scenario controls select a preset and save, load, export and import scenarios. A browser with `prefers-reduced-motion: reduce` loads the page in the stopped state. The layout holds at phone width with the panel beside a wider canvas and no horizontal scroll.
 
 An unpressed control lightens on hover, and a pressed Pause button keeps its pressed background while hovered. Counter text stays at 12 px or larger, and every control is at least 40 px tall with at least 8 px between controls in a group.
 
@@ -50,7 +50,7 @@ An unpressed control lightens on hover, and a pressed Pause button keeps its pre
 - `js/render.js` draws the world state on the canvas.
 - `js/world.js` holds the DOM free fixed step world and step loop.
 - `js/clock.js` holds fixed tick advancement and step timing statistics.
-- `js/cloth.js` holds cloth patches and constraint solving.
+- `js/cloth.js` holds cloth patches, soft bodies, ropes, pin helpers and constraint solving.
 - `js/bodies.js` holds rigid circle and polygon bodies, the materials table and the body step.
 - `js/collision.js` holds the spatial hash, the contact tests and the impulse solver.
 - `js/rng.js` holds the one seeded generator for the simulation.

@@ -1,16 +1,16 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
 import { MATERIALS, bodyOutline, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
 import { solveContacts } from "./collision.js";
 
-/** Return the fixed duration in seconds of one simulation tick. */
+/** The fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
 
-/** Return the number of substeps in one fixed tick. */
+/** The number of substeps in one fixed tick. */
 export const SUBSTEPS = 2;
 
-/** Return the fixed seed of the opening scene. */
+/** The fixed seed of the opening scene. */
 export const SEED = 1234;
 
 /** Return the share of the remaining gap a grab closes in one substep, from 0 to 1. */
@@ -36,7 +36,7 @@ export function createWorld(seed, width, height) {
     nextId: 1,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: { rope: { damping: 0.999 } }, windX: 120, stretchLimit: 2 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -242,25 +242,31 @@ export function deserializeWorld(data, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and rigid circles. */
+/** Populate a world with the seeded opening cloth patches, soft body, rope and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: Math.min(120, Math.max(0, world.width - 9 * 28)), y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: Math.min(540, Math.max(0, world.width - 7 * 26)), y: 80 }, 8, 5, 26);
+  makeSoftBody(world, { x: Math.min(790, Math.max(46, world.width - 46)), y: 170 }, 46, 10);
+  makeRope(world, { x: Math.min(430, Math.max(0, world.width - 7 * 24)), y: 44 }, 7, 24, true);
   makeFallingCircle(world, { x: Math.min(200, Math.max(18, world.width - 18)), y: 80 }, 18);
   makeFallingCircle(world, { x: Math.min(320, Math.max(14, world.width - 14)), y: 40 }, 14);
   makeFallingCircle(world, { x: Math.min(420, Math.max(22, world.width - 22)), y: 120 }, 22);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
+/** Integrate verlet particles for one substep with gravity, damping and wind. */
 function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const override = world.settings.kinds[particle.kind];
+    const damping = override?.damping ?? world.settings.damping;
+    const gravityStep = (override?.gravityY ?? world.settings.gravityY) * dt * dt;
+    const windStep = world.settings.windX * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
+    particle.position.x += vx + windStep;
     particle.position.y += vy + gravityStep;
   }
 }
@@ -381,7 +387,14 @@ export function resizeWorld(world, width, height) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/**
+ * Advance the world by exactly one fixed tick.
+ *
+ * Each substep runs these steps in order: 1. `pullGrab(world)`, 2. `integrateParticles(world, dt)`,
+ * 3. `stepRigidBodies(world, dt)`, 4. `solveContacts(world, dt)`,
+ * 5. `solveClothConstraints(world, world.settings.constraintIterations)`, 6. `collideParticles(world)`,
+ * 7. `collideBodies(world)`. The tick increments by one after the substeps complete.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {

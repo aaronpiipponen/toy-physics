@@ -1,4 +1,4 @@
-// Cloth patches and distance constraint solving for the world.
+// Cloth patches, soft bodies, ropes, pinning and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
@@ -8,7 +8,8 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { id: world.nextId++, kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId, kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
+      world.nextId += 1;
       world.particles.push(particle);
       grid[row].push(particle);
     }
@@ -30,8 +31,62 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
   return grid.flat();
 }
 
-/** Satisfy every distance constraint in the world the given number of times. */
+/** Append a closed loop of soft particles to the world and return its particles. */
+export function makeSoftBody(world, center, radius, segments) {
+  const particles = [];
+  for (let index = 0; index < segments; index += 1) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / segments;
+    const position = {
+      x: center.x + radius * Math.cos(angle),
+      y: center.y + radius * Math.sin(angle),
+    };
+    const particle = { id: world.nextId, kind: "soft", position, previous: { ...position }, pinned: false };
+    world.nextId += 1;
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < segments; index += 1) {
+    const a = particles[index];
+    const b = particles[(index + 1) % segments];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  if (segments % 2 === 0) {
+    for (let index = 0; index < segments / 2; index += 1) {
+      const a = particles[index];
+      const b = particles[index + segments / 2];
+      world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+    }
+  }
+  return particles;
+}
+
+/** Append a row of rope particles to the world and return its particles. */
+export function makeRope(world, origin, segments, spacing, pinnedStart) {
+  const particles = [];
+  for (let index = 0; index <= segments; index += 1) {
+    const position = { x: origin.x + index * spacing, y: origin.y };
+    const particle = {
+      id: world.nextId,
+      kind: "rope",
+      position,
+      previous: { ...position },
+      pinned: pinnedStart && index === 0,
+    };
+    world.nextId += 1;
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < segments; index += 1) {
+    const a = particles[index];
+    const b = particles[index + 1];
+    world.constraints.push({ a, b, rest: spacing });
+  }
+  return particles;
+}
+
+/** Satisfy every distance constraint in the world the given number of times. Constraints stretched past `settings.stretchLimit` times their rest length leave the world before the iterations run. */
 export function solveClothConstraints(world, iterations) {
+  world.constraints = world.constraints.filter((constraint) => distance(constraint.a.position, constraint.b.position) <= constraint.rest * world.settings.stretchLimit);
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     for (const constraint of world.constraints) {
       const { a, b, rest } = constraint;
