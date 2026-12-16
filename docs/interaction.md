@@ -18,7 +18,7 @@ Select the active tool again to clear the tool selection.
 The **Camera** group holds the camera moves.
 
 - **Pan left**, **Pan right**, **Pan up** and **Pan down** move the view.
-- **Zoom in** and **Zoom out** change the view scale by a stated factor.
+- **Zoom in** multiplies the view scale by 1.25. **Zoom out** divides the view scale by 1.25.
 - **Reset view** returns the view to the world origin at zoom one.
 
 ## Toggles

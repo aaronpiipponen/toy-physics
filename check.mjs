@@ -305,7 +305,7 @@ const fakeContext = {
   closePath() {},
 };
 const renderCamera = { x: 10, y: 20, zoom: 2 };
-drawWorld(fakeContext, createWorld(SEED, 960, 540), 800, 600, renderCamera, 2);
+drawWorld(fakeContext, createWorld(SEED, 960, 540), 800, 600, renderCamera, 2, false, false, null);
 const drawingTransform = recordedTransforms[1];
 if (
   drawingTransform[0] !== 4 || drawingTransform[1] !== 0 || drawingTransform[2] !== 0 ||

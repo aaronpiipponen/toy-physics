@@ -61,7 +61,7 @@ export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTra
     ctx.lineTo(constraint.b.position.x, constraint.b.position.y);
   }
   ctx.stroke();
-  if (showTrails && world.trails) {
+  if (showTrails) {
     ctx.strokeStyle = TRAIL_COLOR;
     ctx.lineWidth = 1;
     for (const trail of world.trails.values()) {
@@ -106,7 +106,7 @@ export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTra
     }
     ctx.stroke();
   }
-  if (cursor !== null && cursor !== undefined) {
+  if (cursor !== null) {
     ctx.strokeStyle = GRAB_MARK_COLOR;
     ctx.lineWidth = 2;
     ctx.beginPath();
