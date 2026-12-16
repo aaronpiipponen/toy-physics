@@ -1,6 +1,7 @@
-// Headless deterministic check for the opening world state.
+// Headless deterministic check for the opening world state and preset scenes.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { PRESETS } from "./js/scenarios.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
 
@@ -34,4 +35,36 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+function buildPreset(preset) {
+  const built = createWorld(SEED, 960, 540);
+  preset.build(built);
+  return built;
+}
+
+function serializedPositions(world) {
+  return JSON.stringify(snapshot(world));
+}
+
+if (PRESETS.length !== 6) throw new Error("preset list does not hold six presets");
+for (const preset of PRESETS) {
+  const builtFirst = buildPreset(preset);
+  const builtSecond = buildPreset(preset);
+  if (serializedPositions(builtFirst) !== serializedPositions(builtSecond)) {
+    throw new Error(`preset ${preset.name} builds differ`);
+  }
+  if (preset.name === "Stress" && builtFirst.bodies.length !== 2000) {
+    throw new Error(`Stress holds ${builtFirst.bodies.length} bodies`);
+  }
+}
+
+const resetPreset = PRESETS.find((preset) => preset.name === "Ball Rain");
+const resetWorld = buildPreset(resetPreset);
+const tickZero = serializedPositions(resetWorld);
+for (let tick = 0; tick < 600; tick += 1) stepWorld(resetWorld);
+const rebuilt = buildPreset(resetPreset);
+if (rebuilt.tick !== 0) throw new Error("rebuilt preset tick is not zero");
+if (serializedPositions(rebuilt) !== tickZero) {
+  throw new Error("reset does not reproduce the selected preset tick zero positions");
+}
+
 console.log("ok");
