@@ -2,13 +2,11 @@
 
 ## Next action
 
-Spawn a fresh advancer in REVIEW AND ADVANCE mode for B3 with the receipt below. On COMPLETE, load the `cleanup` skill and run the SV survey row.
-
-B3 implementer receipt: committed `bd91779` (base `faff37a`); `node check.mjs` ok; `node --check` every js file ok; `python3 -m py_compile serve.py` ok; `git diff --check` ok; browser load green at desktop 1280x800 and phone 390x844 under the lock (counters moved, bodies 3, zero console errors, circles at rest); test budget 0/0; user-specific test NOT REQUIRED. Reviewer: 2 real findings, both the proven constant deviation (phase `SLEEP_SPEED` 5 / `WAKE_SPEED` 10 fail the phase's own stack block; measured resting speeds 7.36 and 12.67; shipped 10 and 20, docs state shipped values) — accepted by orchestrator as an autonomous decision recorded in `autonomous-decisions.md`; carry shipped constants into the frozen contract.
+Run the closing survey (SV, now `active`): dispatch one read-only `ops-scout` per area in parallel (bodies/render/docs; hash/narrowphase/solver; step order/tests/requirements), then ONE cross-check scout over all findings, then write the dated survey note myself under `findings/`. Then UT: start one `user-story-writer` child and wait for its completion message before reporting the suite ready.
 
 ## Current state
 
-B1 and B2 are done and compressed under `phases/done/` (B2 receipt `8782095..faff37a`, gates green, browser load green at both widths). B3 is detailed at `phases/B3-impulse-solver-friction-and-stacks.md` (id/material/sleeping on both makers, `MATERIALS` with default+rubber, new `js/solver.js`, sleeping skip/wake, held body via `world.grab`, material fill in render, new `docs/bodies.md`) and passed the orchestrator acceptance check. No B3 code yet. After B3: SV survey, then UT (plan has a UT row), then REL is a separate user-started session — never run release myself.
+All implementation phases are done: B1 (`e78b1e7..8782095`), B2 (`8782095..faff37a`), B3 (`faff37a..bd91779`, constants deviation accepted and recorded in `autonomous-decisions.md`), each compressed under `phases/done/`. Receipts reused by the advancers; browser load green at both widths each phase. SV survey is running; no remediation phase exists yet. After SV and its remediation: UT (plan has a UT row — start the user-story writer, wait for completion, report ready and stop at that milestone). REL is a separate user-started session — never run release myself.
 
 ## Learned rules
 
