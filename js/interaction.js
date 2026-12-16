@@ -41,6 +41,12 @@ export function outlineContains(outline, point) {
   throw new Error(`no containment test for outline kind ${outline.kind}`);
 }
 
+/** Return the outline of a body for the containment test: a circle outline for a circle body and a polygon outline for a polygon body. */
+function outlineOf(body) {
+  if (body.kind === "circle") return { kind: "circle", center: body.position, radius: body.radius };
+  return { kind: "polygon", points: bodyOutline(body) };
+}
+
 /** Return the centre of an outline in world coordinates. */
 function outlineCenter(outline) {
   if (outline.kind === "circle") return outline.center;
@@ -71,7 +77,7 @@ export function nearestGrabbable(world, point) {
   let nearestBody = null;
   let nearestBodyDistance = Infinity;
   for (const body of world.bodies) {
-    const outline = bodyOutline(body);
+    const outline = outlineOf(body);
     if (!outlineContains(outline, point)) continue;
     const bodyDistance = distance(outlineCenter(outline), point);
     if (bodyDistance < nearestBodyDistance) {
@@ -102,7 +108,7 @@ export function nearestErasable(world, point) {
   let nearestBody = null;
   let nearestBodyDistance = Infinity;
   for (const body of world.bodies) {
-    const outline = bodyOutline(body);
+    const outline = outlineOf(body);
     if (!outlineContains(outline, point)) continue;
     const bodyDistance = distance(outlineCenter(outline), point);
     if (bodyDistance < nearestBodyDistance) {

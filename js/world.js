@@ -1,15 +1,17 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
+import { bodyOutline, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { findContacts } from "./narrowphase.js";
+import { resolveContacts } from "./solver.js";
 
-/** Return the fixed duration in seconds of one simulation tick. */
+/** The fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
 
-/** Return the number of substeps in one fixed tick. */
+/** The number of substeps in one fixed tick. */
 export const SUBSTEPS = 2;
 
-/** Return the fixed seed of the opening scene. */
+/** The fixed seed of the opening scene. */
 export const SEED = 1234;
 
 /** Return the share of the remaining gap a grab closes in one substep, from 0 to 1. */
@@ -32,10 +34,12 @@ export function worldHeightForView(viewHeight) {
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
- * is the grabbed particle or body object; it is transient input state, never part of a saved
- * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes. `trails` maps each particle and body id to its recent positions,
- * sampled each tick as transient state like `grab`, and an erase removes the erased item entry.
+ * is the grabbed particle or body object and the point is the pointer position in world units.
+ * The grab is transient input state, never part of a saved scenario, and a load or reset clears it.
+ * `recordedEvents` holds the input events applied so far, as `js/events.js` describes. `trails`
+ * maps each particle and body id to its recent positions, sampled each tick as transient state
+ * like `grab`, and an erase removes the erased item entry. `contacts` holds the contacts from
+ * the most recent substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -48,35 +52,51 @@ export function createWorld(seed, width, height) {
     grab: null,
     recordedEvents: [],
     trails: new Map(),
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 300, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
   };
   createOpeningState(world);
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the seeded opening cloth patches, soft body, rope and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: 480, y: 60 }, 10, 6, 28);
+  const softX = 780 + world.rng.next() * 120;
+  const softTopY = 56 + world.rng.next() * 16;
+  makeSoftBody(world, { x: softX, y: softTopY + 40 }, 40, 8);
+  makeRope(world, { x: 740 + world.rng.next() * 140, y: 40 }, 10, 24, true, false);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
-function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
+/** Return the gust multiplier for a simulation time in seconds. */
+function gustFactor(seconds) {
+  return 1 + 1.2 * Math.sin((2 * Math.PI * seconds) / 3.7) + 0.45 * Math.sin((2 * Math.PI * seconds) / 1.3 + 1.7);
+}
+
+/** Integrate verlet particles for one substep with gravity, damping and wind. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. Wind from settings.wind applies to every particle, and the x component carries the gust multiplier for the substep time. */
+function integrateParticles(world, dt, substep) {
+  const seconds = world.tick * FIXED_DT + substep * dt;
+  const windStepX = world.settings.wind.x * gustFactor(seconds) * dt * dt;
+  const windStepY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const gravityY = world.settings.kinds[particle.kind]?.gravityY ?? world.settings.gravityY;
+    const damping = world.settings.kinds[particle.kind]?.damping ?? world.settings.damping;
+    const gravityStep = gravityY * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windStepX;
+    particle.position.y += vy + gravityStep + windStepY;
   }
 }
 
@@ -120,33 +140,62 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp awake bodies inside the world walls and at the floor, by outline extents for polygons and by radius for circles. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    if (body.sleeping) continue;
+    let left;
+    let right;
+    let floor;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      left = outline[0].x;
+      right = outline[0].x;
+      floor = outline[0].y;
+      for (const point of outline) {
+        if (point.x < left) left = point.x;
+        if (point.x > right) right = point.x;
+        if (point.y > floor) floor = point.y;
+      }
+    } else {
+      left = body.position.x - body.radius;
+      right = body.position.x + body.radius;
+      floor = body.position.y + body.radius;
+    }
+    if (left < 0) {
+      body.position.x -= left;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (right > world.width) {
+      body.position.x -= right - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (floor > world.height) {
+      body.position.y -= floor - world.height;
     }
   }
 }
 
-/** Clamp every body position inside the world extent. A body wider than the world sits at its radius on that axis. */
+/** Clamp every body position inside the world extent, by outline extents for polygons and by radius for circles. */
 export function clampBodiesInside(world) {
   for (const body of world.bodies) {
-    body.position.x = Math.min(
-      Math.max(body.position.x, body.radius),
-      Math.max(body.radius, world.width - body.radius),
-    );
-    body.position.y = Math.min(
-      Math.max(body.position.y, body.radius),
-      Math.max(body.radius, world.height - body.radius),
-    );
+    let left;
+    let right;
+    let top;
+    let bottom;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      left = Math.min(...outline.map((point) => point.x - body.position.x));
+      right = Math.max(...outline.map((point) => point.x - body.position.x));
+      top = Math.min(...outline.map((point) => point.y - body.position.y));
+      bottom = Math.max(...outline.map((point) => point.y - body.position.y));
+    } else {
+      left = -body.radius;
+      right = body.radius;
+      top = -body.radius;
+      bottom = body.radius;
+    }
+    body.position.x = Math.min(Math.max(body.position.x, -left), Math.max(-left, world.width - right));
+    body.position.y = Math.min(Math.max(body.position.y, -top), Math.max(-top, world.height - bottom));
   }
 }
 
@@ -168,13 +217,15 @@ export function clearTrails(world) {
   world.trails.clear();
 }
 
-/** Advance the world by exactly one fixed tick. */
+/** Advance the world by exactly one fixed tick. The constraint pass runs settings.constraintIterations times per substep. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
-    integrateParticles(world, dt);
+    integrateParticles(world, dt, substep);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
+    world.contacts = findContacts(world);
+    resolveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

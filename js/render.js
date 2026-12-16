@@ -1,5 +1,5 @@
 // Canvas drawing of the world state.
-import { bodyOutline, MATERIALS } from "./bodies.js";
+import { MATERIALS, bodyOutline } from "./bodies.js";
 
 /** Return the draw color of each world kind, keyed by pinned particle, free particle and constraint. */
 export const KIND_COLORS = {
@@ -17,15 +17,16 @@ export const TRAIL_COLOR = "#b388ff";
 /** Return the color of a stroked body outline. */
 export const SHAPE_COLOR = "#06d6a0";
 
-/** Trace an outline path on the context, grown by grow pixels for a circle outline. */
-function traceOutline(ctx, outline, grow) {
+/** Trace a body path on the context, grown by grow pixels for a circle body. */
+function traceBody(ctx, body, grow) {
   ctx.beginPath();
-  if (outline.kind === "circle") {
-    ctx.arc(outline.center.x, outline.center.y, outline.radius + grow, 0, Math.PI * 2);
+  if (body.kind === "circle") {
+    ctx.arc(body.position.x, body.position.y, body.radius + grow, 0, Math.PI * 2);
   } else {
-    ctx.moveTo(outline.points[0].x, outline.points[0].y);
-    for (let index = 1; index < outline.points.length; index += 1) {
-      ctx.lineTo(outline.points[index].x, outline.points[index].y);
+    const outline = bodyOutline(body);
+    ctx.moveTo(outline[0].x, outline[0].y);
+    for (let index = 1; index < outline.length; index += 1) {
+      ctx.lineTo(outline[index].x, outline[index].y);
     }
     ctx.closePath();
   }
@@ -81,16 +82,15 @@ export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTra
     ctx.fill();
   }
   for (const body of world.bodies) {
-    const outline = bodyOutline(body);
     ctx.fillStyle = MATERIALS[body.material].color;
-    traceOutline(ctx, outline, 0);
+    traceBody(ctx, body, 0);
     ctx.fill();
   }
   if (showShapes) {
     ctx.strokeStyle = SHAPE_COLOR;
     ctx.lineWidth = 2;
     for (const body of world.bodies) {
-      traceOutline(ctx, bodyOutline(body), 0);
+      traceBody(ctx, body, 0);
       ctx.stroke();
     }
   }
@@ -100,7 +100,7 @@ export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTra
     ctx.lineWidth = 2;
     ctx.beginPath();
     if ("velocity" in target) {
-      traceOutline(ctx, bodyOutline(target), 4);
+      traceBody(ctx, target, 4);
     } else {
       ctx.arc(target.position.x, target.position.y, (target.pinned ? 3 : 2) + 4, 0, Math.PI * 2);
     }
