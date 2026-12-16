@@ -2,7 +2,7 @@
 
 ## Next action
 
-Survey complete (findings/survey-2026-12-16.md). Spawn fresh advancer DETAIL ACTIVE for D4 remediation. Then acceptance-check, implement, advance; then UT user-story writer and milestone stop.
+Implement D4 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D4; then mark SV done (pending driver acceptance at UT milestone report), start user-story writer, wait, report suite ready and stop.
 
 ## Current state
 

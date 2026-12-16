@@ -1,68 +1,145 @@
 ## Phase D4 - Closing survey remediation
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** D3 (`phases/done/D3-deterministic-replay-and-scenario-stats.md`), D2, D3r2 and D3r3 frozen contracts in `phases/done/`.
+**Scope:** Fix exactly the confirmed in-scope defects listed in `AGENT-INSTRUCTIONS/PLANS/plan-d/findings/survey-2026-12-16.md`, section "Confirmed in-scope defects (remediation phase D4)": loud replay event handling in `replayScenario`, `targetId` validation in `applyEvent`, `.panel-group` wrapping at phone width, reserved sizing for `#scenario-message`, slot save selection and name handling, `presetName` assignment after a successful preset build, stale scenario message clearing on preset change and Reset, generic settings restore in `deserializeWorld`, strengthened `check.mjs` blocks (unpin, reset, replay entries and end pin state, paused round trip), the `docs/scenarios.md` link from `README.md` with the id and non-carried fields sentence, the stale header comments, and the `project.md` scenarios clause. Assigned release-merge work stays out (see MUST NOT).
+**Gate level:** standard - bounded runtime behavior fixes across the scenarios seams with no security or data-access-sensitive change, plus documentation. The browser-load conditional gate is required because `index.html`, `style.css` and `js/` modules change.
+**Simplicity statement:** An event that cannot be applied, an event past the replay target tick, or an event without an integer `targetId` raises a clear error and stops; no event is skipped, repaired, sorted or coerced. The phase deletes no feature and adds no new record, receipt, hash, config key or helper. The dead 120-step loop in the exact-reset check block is deleted. Release-merge identity work (version 2 serializer, id and `nextId` persistence), panel labels and 40px control height, readout collapse, pointer event recording and negative-value hardening stay out, so no legacy-format support and no defensive recovery are added.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/scenarios.js:78` - `replayScenario(record, targetTick)` validates the record, seed, width, height, events array and target tick, then at lines 102 to 110 applies an event only when `event.tick === tick` for `tick` in `0..targetTick-1` and pushes `{ ...event }` to `world.recordedEvents`. An event stamped at `tick === targetTick` (a live event recorded at the current tick, reached from `js/main.js:70` `onReplay` passing `world.tick`) is never applied or recorded. A malformed entry (an array, `null`, or a non-integer tick) never matches and is silently dropped. An event with `tick > targetTick` is silently dropped.
+- `js/events.js:13` - `applyEvent(world, event)` validates the event object and `event.tick`, then at lines 22 and 28 matches `item.id === event.targetId` with no integer check. A missing `targetId` (`undefined`) matches particle 0 of a loaded world whose particles carry no `id` (`js/world.js:145-151` pushes particles without `id`), pinning it instead of throwing.
+- `index.html:15` - `<section class="panel-group" data-group="scenarios">` is one flex item of `.hud` (`style.css:20-26`, `display:flex; flex-wrap:wrap`). `style.css` holds no `.panel-group` rule, so the section keeps `min-width:auto` and its controls overflow at phone width instead of wrapping.
+- `index.html:43` - `<output id="scenario-message" aria-live="polite">` has no reserved space. `style.css` holds no `#scenario-message` rule, so the first message grows the header, shrinks `.stage` (`style.css:79-82`) and no resize fires; the canvas backing store and `world.width/height` go stale against the CSS box (`js/main.js:106-113` resizes only on the window resize event).
+- `js/app.js:54-67` - the Save click handler trims `slotNameInput`, calls `hooks.onSaveSlot(name)`, calls `populateSlotOptions()` (lines 39-52), which rebuilds the slot select with a blank first option and leaves the selection blank, and leaves the typed name in `slotNameInput`. A second Save with the same typed name silently overwrites.
+- `js/main.js:59-65` - `onPresetChange(name)` assigns `presetName = name` before `buildPreset(name)`, so a throwing build poisons the preset Reset rebuilds. Neither the preset change handler (`js/app.js:22-24`) nor the Reset click handler (`js/app.js:36-38`) clears a stale scenario message.
+- `js/world.js:58-63` - `serializeWorld(world, paused)` writes `settings: { ...world.settings }`. `deserializeWorld(data, width, height)` at lines 141-143 restores only `gravityY`, `damping` and `constraintIterations`, so any further settings key saves but silently drops on load. Lines 100-104 already validate those three keys as finite numbers.
+- `check.mjs:45-54` - the exact-reset block snapshots `drapeWorld` at tick zero, steps it 120 times (dead work, the stepped world is never read again), then compares a fresh `resetWorld` build to tick zero. The assertion proves preset build reproducibility only.
+- `check.mjs:87-94` - the unpin block asserts `previous` equals `position` after `unpinParticle`. `pinParticle` (`js/cloth.js:62-66`) already copied position into previous, so the assertion holds whether or not `unpinParticle` touches `previous`.
+- `check.mjs:122-134` - the D2 round trip asserts `savedScenario.paused === true` on the serialized data only. `deserializeWorld` returns a world with no paused field; the paused state is consumed by `applyLoadedWorld` in `js/main.js:38-44` from `data.paused`. The block parses the saved data through JSON at line 126 before deserializing.
+- `check.mjs:232-255` - the replay block asserts the input fixture `recordEvents[0].targetId` and `recordEvents[0].tick`, not the replayed world's `recordedEvents` entries or its end pin state. Line 250 checks only the replayed count.
+- `README.md:10` - names `docs/requirements.md` only. `docs/scenarios.md` (the presets, saving, export, import, replay and stats page, 61 lines) is linked from nowhere and states nothing about live ids, `nextId` or recorded events in the saved shape, although `js/world.js:58-82` writes none of them.
+- `js/main.js:1` - header "Fixed step frame loop and entry point for the playground page" omits the preset, slot, export, import and replay wiring the file holds (lines 58-104). `js/scenarios.js:1` - header "Named preset builds for the seeded opening scene" omits `replayScenario` (line 78). `js/cloth.js:4` - "Append a pinned grid of particles" is loose: line 11 pins only row 0 (`pinned: row === 0`).
+- `AGENT-INSTRUCTIONS/LOCAL/project.md:5` - repository map describes `js/scenarios.js` as "(the seeded preset builds)", omitting `replayScenario`.
+- `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md:1` - no accepted reference element exists yet. The header elements sit pending acceptance. `.hud` (`style.css:20-26`) is the same-header layout pattern the panel group and message converge on.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/findings/survey-2026-12-16.md` - the evidence record for this phase scope. Every defect above was re-verified against the current tree for this detail.
+- `js/scenarios.js:77-112` - `replayScenario(record, targetTick)` signature with its record checks (`seed`, `width`, `height`, `events`, `preset`) and the tick loop this phase changes.
+- `js/events.js:4-36` - `recordEvent(world, event)` stamps `tick: world.tick`, then applies, then pushes. `applyEvent(world, event)` validation order (object, tick, switch on type) defines where `targetId` validation belongs.
+- `js/world.js:16-32` and `js/world.js:84-168` - `createWorld(seed, width, height)` settings default `{ gravityY: 900, damping: 0.99, constraintIterations: 3 }`, and `deserializeWorld` validation (version, seed, tick, paused boolean, settings object, the three finite settings keys) ahead of the restore this phase makes generic.
+- `js/main.js:58-104` - the `mountApp` hooks object: `onPresetChange`, `onReset`, `onReplay` (passes `world.recordedEvents` and `world.tick` to `replayScenario`), `onSaveSlot`, `onLoadSlot`, `onExport`, `onImportFile`, and `applyLoadedWorld` consuming `data.paused`.
+- `js/app.js:22-38, 39-67` - preset change and Reset listeners, `populateSlotOptions()`, and the Save handler. Message texts here are the feedback parity pattern (`Saved scenario as ${name}.`, `Could not save scenario: ${error.message}`).
+- `index.html:10-46` and `style.css:20-26, 79-88` - the `.hud` flex container, the scenarios panel group contents, `#scenario-message`, and `.stage` / `#scene` sizing. Reference values for the new rules copy `.hud`: `gap: 8px 16px`, `align-items: center`.
+- `check.mjs` whole file - a sequential script of blocks with no test functions. Blocks this phase adapts: exact-reset (lines 45-54), unpin (lines 87-94), D2 round trip (lines 122-177), events (lines 194-231), replay (lines 232-269).
+- `docs/scenarios.md` whole file and `README.md:10` - the page this phase links and extends, and the exact paragraph to extend.
+- `AGENT-INSTRUCTIONS/LOCAL/project.md:5` - the repository map clause for `js/scenarios.js`. Editing `AGENT-INSTRUCTIONS/` outside `PLANS/` requires loading the `my-workflow` skill first (held-edit rule); the implementer loads it before this edit.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - the fast gate commands and the browser-load port (`base_url` port 8912) under the `toy-physics-serve` lock.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+
+1. `js/events.js`, `applyEvent` - add one integer check after the tick check (lines 17-19) and before the type switch: `if (!Number.isInteger(event.targetId)) { throw new Error("event targetId must be an integer"); }`. No signature change. `recordEvent` keeps apply-before-push (lines 5-10), so a rejected event still never enters `recordedEvents`.
+2. `js/scenarios.js`, `replayScenario` - keep every existing record validation (lines 79-98) and the record shape. Replace the loop at lines 102-110 with this exact behavior:
+   - After `preset.build(world)` and `world.recordedEvents.length = 0`, validate every entry of `record.events` before stepping: an entry that is `null`, not an object, an array, or whose `tick` fails `Number.isInteger(entry.tick) || entry.tick < 0` throws `new Error("replay record event must be an object with a non-negative integer tick")`; an entry with `entry.tick > targetTick` throws `new Error("replay record event tick is past the target tick")`.
+   - Step loop: for `tick` from `0` to `targetTick - 1`, apply, in array order, every event with `event.tick === tick` through `applyEvent(world, event)` and push `{ ...event }` to `world.recordedEvents`, then `stepWorld(world)`. Application failures (unknown type, unknown or non-integer `targetId`) propagate from `applyEvent` as today.
+   - After the loop, apply, in array order, every event with `event.tick === targetTick` the same way (apply, then push the copy), with no step after them. This covers a live event recorded at the current tick. Return the world.
+   - Order within one tick stays array order, as today. No sorting, no skipping, no new return field.
+3. `js/world.js`, `deserializeWorld` - replace lines 141-143 (the three explicit assignments) with one assignment: `world.settings = { ...data.settings };`. Keep the validation loop at lines 100-104 unchanged, so `gravityY`, `damping` and `constraintIterations` still fail loud as finite numbers, and every other field of the validated settings object is restored as saved. `serializeWorld` already spreads all settings (line 63), so no serializer change. No version change.
+4. `style.css` - add two rules, copying the `.hud` flex values named under Read first:
+   - `.panel-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }` placed near the `.hud` rule. `min-width: 0` lets the section shrink as a flex item of `.hud` instead of forcing overflow, and the inner flex wrap lets its label, select, input and button children wrap at phone width.
+   - `#scenario-message { flex-basis: 100%; min-height: 1.5em; }` so the message occupies its own reserved line in the header before any text arrives. With the space reserved, the first one-line message does not grow the header or shrink the stage, and the canvas backing store stays matched to its CSS box. No `.stage`, `#scene` or resize-handler change.
+5. `js/app.js`, preset change and Reset wiring - clear the stale message in both listeners:
+   - Preset change listener (lines 22-24): set `scenarioMessage.textContent = "";` before calling `hooks.onPresetChange?.(presetSelect.value)`. Keep the optional call.
+   - Reset click listener (lines 36-38): set `scenarioMessage.textContent = "";` before `hooks.onReset()`.
+   Clearing first means a hook that throws leaves no stale success message from the earlier action. No other message text changes.
+6. `js/app.js`, Save click handler (lines 54-67) - on the success path only, after `populateSlotOptions()` rebuilds the options, set `slotSelect.value = name;` (selection kept on the slot just saved) and `slotNameInput.value = "";` (typed name cleared, so a second Save cannot silently overwrite it). Keep the order: populate first, then assign the value, because populating replaces the option elements. Keep the empty-name guard, the `Saved scenario as ${name}.` message and the catch message unchanged. On the failure path, leave both controls as they are.
+7. `js/main.js`, `onPresetChange` hook (lines 59-62) - swap the two lines so the assignment follows the build: `buildPreset(name); presetName = name;`. A throwing `buildPreset` then leaves `presetName` on the previously built preset, and Reset rebuilds that preset. No other hook changes. `buildPreset` itself (lines 20-30) is unchanged.
+8. `check.mjs` - adapt existing blocks only. Zero new test functions (the file holds none; the receipt reports functions added and deleted as 0 and 0).
+   - Unpin block (lines 87-94): after `pinParticle(idWorld, pinTarget)` passes its check, offset `pinTarget.previous.x = pinTarget.position.x + 25;` and `pinTarget.previous.y = pinTarget.position.y + 25;` before calling `unpinParticle`. Assert after the call: `pinTarget.pinned === false`, `pinTarget.previous.x === pinTarget.position.x + 25`, `pinTarget.previous.y === pinTarget.position.y + 25`, and pinTarget position unchanged from the values recorded before the unpin. Update the error text to name the offset assertion. This makes the "touches nothing else" claim falsifiable.
+   - Exact-reset block (lines 45-54): delete the 120-step loop at line 49 (`for (let tick = 0; tick < 120; tick += 1) stepWorld(drapeWorld);`) and the unused stepping. Keep `drapeWorld` as the tick-zero snapshot source and the fresh-build comparison. Add `resetWorld.tick !== 0` to the failure condition so the block also states the rebuild starts at tick zero. The real Reset button path is DOM wiring in `js/main.js` and is proven by the browser acceptance step below, not by importing `main.js` headlessly.
+   - D2 round trip block (lines 122-177): before serializing (after the 30 steps, line 124), set `roundTripWorld.settings.windX = 7;` so the saved settings carry one key outside the three defaults. The existing settings equality at line 131 then proves the generic restore. Hold the JSON-parsed data in a variable (`const savedData = JSON.parse(JSON.stringify(savedScenario));` passed to `deserializeWorld` at line 126) and assert `savedData.paused !== true` fails the block, in place of the data-only assertion at line 134 (keep the same error intent: the paused state survives the JSON round trip that feeds the load). `deserializeWorld` still returns no paused field; the app-level paused restore is the browser acceptance step below.
+   - Events block (lines 194-231): after the bad-tick block (lines 225-231), add one adapted assertion group: applying `{ type: "pin", tick: 20 }` with no `targetId` through `applyEvent` throws, and applying `{ type: "pin", tick: 20 }` with no `targetId` to `restoredWorld` (the id-less loaded world from the round trip block) throws and leaves `restoredWorld.particles[0].pinned` equal to its value recorded immediately before the call. Use the existing try/catch flag pattern of the block.
+   - Replay block (lines 232-269): replace the fixture assertions `recordEvents[0].targetId !== replayTargetId` and `recordEvents[0].tick !== 5` (lines 251-252) with assertions on the replayed world: `JSON.stringify(replayed.recordedEvents) !== JSON.stringify(recordEvents)` fails the block, and the particle in `replayed` with `id === replayTargetId` has `pinned === true` (the end pin state after the pin at tick 20). Keep the tick, position, and count assertions. Then, in the same block, record one more live event on `replayWorld` at its current tick (`recordEvent(replayWorld, { type: "unpin", targetId: replayTargetId })` after the loop to tick 60, so it stamps tick 60), replay again to 60 with all three events, and assert: the second replay's `recordedEvents` JSON equals `replayWorld.recordedEvents`, its particle with `id === replayTargetId` has `pinned === false`, and its snapshot equals the snapshot of `replayWorld` taken after the tick-60 event. Finally, in the same block, assert `replayScenario` throws for an events list holding one entry with `tick: 61` (past the target tick 60) and for an events list holding one non-object entry (`null`), using the existing try/catch flag pattern and the unknown-preset block shape at lines 256-262.
+9. Header comments (present-tense facts only, no plan narration):
+   - `js/main.js:1` becomes `// Fixed step frame loop, preset and slot wiring, and entry point for the playground page.`
+   - `js/scenarios.js:1` becomes `// Named preset builds and deterministic replay for the seeded opening scene.`
+   - `js/cloth.js:4` becomes `/** Append a cloth patch to the world, pinning the first row, and return its particles. */`
+   No other comment changes.
+10. `docs/scenarios.md` - in "Saving and loading", after the paragraph listing what each particle, constraint and body carries (line 21) and the settings paragraph (line 23), add one paragraph: "Live particle and body ids, the shared id counter and recorded events are not part of the saved shape." Adjust the settings paragraph so the restore reads whole: append the sentence "Loading restores every field of the saved settings object." to that paragraph. Keep every other sentence, heading and the page title. No plan or phase reference on the page.
+11. `README.md:10` - extend the closing sentence so the scenarios page is reachable from the root page: "Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does, and [docs/scenarios.md](docs/scenarios.md) describes presets, saving, loading, export, import and replay." One paragraph, same plain style.
+12. `AGENT-INSTRUCTIONS/LOCAL/project.md:5` - change the `js/scenarios.js` map clause from "(the seeded preset builds)" to "(the seeded preset builds and deterministic replay)". Load the `my-workflow` skill before this edit, per the held-edit rule. No other map clause changes (the tools, toggles, camera, grab and `docs/cloth.md` clauses describe the post-merge tree and stay as surveyed).
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/main.js:59-62` `onPresetChange` - line swap lands inside the hooks object (step 7). No signature change; `mountApp` in `js/app.js` calls it the same way.
+- `js/main.js:66-72` `onReplay` - no edit. It passes `world.recordedEvents` and `world.tick` to `replayScenario`; the tick-60 live event case is fixed inside `replayScenario` (step 2). Replay now throws loud on an out-of-range or malformed entry, which the existing Replay click handler in `js/app.js:101-108` already reports through `Could not replay scenario: ...`.
+- `js/app.js:22-24, 36-38, 54-67` - preset change listener, Reset listener, Save handler (steps 5 and 6). No hook signature changes; `js/main.js` hook implementations are untouched apart from step 7.
+- `js/events.js` `recordEvent` - no edit. Because `applyEvent` now rejects a non-integer `targetId` before the switch, recorded pin and unpin events always carry integer targets.
+- No caller of `serializeWorld` or `deserializeWorld` changes signature. Format version stays 1 (`js/world.js:35`).
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- Saved scenario shape: no field added or removed, version stays 1. The only read-side change is that `deserializeWorld` restores the full validated settings object, so a settings field written by `serializeWorld` (which spreads all settings) survives the round trip.
+- Config keys, migrations, generated files: none.
+- Retained records and their named consumer/owner: none added. `world.recordedEvents` copies pushed during replay (step 2) keep the existing consumer, `onReplay` continuation and the replay check block.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/events.js` - changed: integer `targetId` validation in `applyEvent` before the type switch.
+- `js/scenarios.js` - changed: header comment names replay; `replayScenario` validates every event entry, throws past the target tick, and applies tick `targetTick` events after the loop.
+- `js/world.js` - changed: `deserializeWorld` restores the full validated settings object in one spread assignment.
+- `js/app.js` - changed: preset change and Reset clear the scenario message; successful slot save keeps the slot selection and clears the typed name.
+- `js/main.js` - changed: header comment names the wiring; `onPresetChange` assigns `presetName` after `buildPreset` succeeds.
+- `js/cloth.js` - changed: `makeClothPatch` doc comment states only the first row is pinned.
+- `style.css` - changed: `.panel-group` flex wrap rule; `#scenario-message` reserved one-line height on its own header row.
+- `check.mjs` - changed: adapted unpin, exact-reset, round trip, events and replay blocks; zero new test functions.
+- `docs/scenarios.md` - changed: saved-shape sentence for live ids, the id counter and recorded events; settings restore states the full object.
+- `README.md` - changed: closing sentence links `docs/scenarios.md`.
+- `AGENT-INSTRUCTIONS/LOCAL/project.md` - changed: scenarios map clause names deterministic replay.
+- Adds: nothing (no migrations, generated files or configuration keys).
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- MUST NOT add version 2 serializer identity work: no particle or body `id` persistence, no `nextId` persistence, no version bump. That is assigned release-merge work (survey Z2). Only the generic settings restore lands here.
+- MUST NOT add the plan-e panel changes: no group labels, no 40px minimum control height, no readout collapse of the provisional stats section (`index.html:38-42` stays as built by D3).
+- MUST NOT record pointer events or extend the event union. Events stay `pin` and `unpin`; pointer recording belongs to the interaction plan.
+- MUST NOT skip, sort, coerce or repair a replay event. A malformed entry, an entry past the target tick, or an entry `applyEvent` rejects stops the replay with a thrown error naming the fault.
+- MUST NOT fix the survey's not-defect items: no preset `build()` reset changes (S3), no constraint endpoint hardening (Z4), no negative radius, rest length or settings range hardening (Z3).
+- MUST NOT touch the other `project.md` map clauses (T9) or the angle snapshot block (T6). Only the scenarios clause changes.
+- MUST NOT change any message text, hook signature, saved format version or settings default. Style follows the existing `.hud` flex values and the existing message wording pattern.
+- No build step, backend, dependency or external asset; every asset path stays relative (domain invariant 1). All randomness stays in `js/rng.js` and the core stays DOM-free (domain invariants 1 and 2): `js/scenarios.js`, `js/events.js` and `js/world.js` import no DOM API after this change.
+- No history, plan ids or survey ids in code comments, `docs/` pages or `README.md` text written by this phase.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` - zero new test functions, zero deleted. Adapted blocks: unpin block (offset previous before unpin, assert previous and position untouched), exact-reset block (dead 120 steps deleted, tick-zero assertion added), D2 round trip block (extra `windX` settings key survives restore; paused asserted on the JSON-parsed data feeding the load), events block (missing `targetId` throws on a live world and on the id-less restored world without pinning particle 0), replay block (replayed `recordedEvents` equal the recorded entries, end pin state asserted, tick-60 live unpin applied at the target tick, past-target and malformed entries throw). No line or count gates (REPO-RULES §3a).
+- Fast gate: `node check.mjs`, `node --check` once per touched `js/` file (`js/main.js`, `js/app.js`, `js/scenarios.js`, `js/events.js`, `js/world.js`, `js/cloth.js`), `python3 -m py_compile serve.py` (untouched, run as the standard fast gate), `git diff --check`. Plus a changed-file reread of `docs/scenarios.md`, `README.md` and `AGENT-INSTRUCTIONS/LOCAL/project.md`.
+- Conditional gates: browser load (the page, `js/` modules and the stylesheet change). Serve the root on port 8912 from `AGENT-INSTRUCTIONS/LOCAL/user-test.json` with `python3 serve.py --port 8912` under the `toy-physics-serve` lock, taken before starting the server and released after stopping only the server process this session started, by its own PID. Confirm counters move, zero console errors, and screenshots at desktop width and phone width (360px), as detailed in the Acceptance test. Agent-generation gate: not triggered (no `instructions/SUBAGENTS/**`, model assignment or generator change).
+- Slow gate (>2 minutes): none. Expected duration is well under two minutes; the implementer is the sole execution owner.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent (browser tooling and the headless check can observe every result; no user-only capability is needed).
+- Not required in place of the steps below: the browser steps prove layout and wiring the headless check cannot reach (panel wrap, message sizing, slot save controls, message clearing, paused restore through the page), so they run as separate acceptance.
+1. Run `node check.mjs` and confirm it prints `ok` with no assertion error. This proves the replay event handling, `targetId` validation, generic settings restore and every adapted block.
+2. Serve the root on port 8912 under the `toy-physics-serve` lock and open the page at desktop width. Confirm the tick, bodies, particles and constraints counters move and the console has zero errors.
+3. At phone width (360px CSS width), confirm no horizontal overflow: the scenarios panel group wraps onto stacked rows and every control (preset select, slot name, Save, saved slot, Load, Export, Import, Replay) sits inside the viewport. Screenshot at phone width.
+4. Type `survey-slot` in **Slot name**, select **Save**, and confirm: the message reads `Saved scenario as survey-slot.`, the **Slot name** input is empty, and the **Saved slot** select shows `survey-slot` selected. Take the canvas CSS box height before the first message and after it; confirm the header height and canvas backing size are unchanged by the first message (reserved space), at desktop width and phone width.
+5. Confirm the paused round trip through the page: select **Pause** so the button reads **Play**, save the paused scenario as `survey-paused`, select **Play** to resume, then choose `survey-paused` in **Saved slot** and select **Load**. Confirm the button reads **Play** with `aria-pressed="true"` (the load restored the paused state) while the counters hold still, then select **Play** to resume step flow.
+6. Confirm stale message clearing: with `Loaded scenario survey-paused.` showing, choose a different preset in **Preset** and confirm the message is empty and the new preset scene stands at tick zero; then produce any scenario message again and select **Reset**, confirming the message empties and the selected preset rebuilds at tick zero.
+7. Stop only the server process this session started, by its PID, while still holding the lock, then release the `toy-physics-serve` lock. Clean up any scratch files the run created and confirm removal against the pre-run baseline.
 
 **Completion checklist (gate):**
-- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/D4-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied (standard: targeted checks, fast gate, browser-load conditional gate, permanent docs updated in the same change, committed tested head).
+- [ ] Every `replayScenario` event entry is validated or applied; an event at the target tick applies after the loop, an event past it throws, and a malformed entry throws before stepping.
+- [ ] `applyEvent` rejects a non-integer `targetId` before the type switch, and a missing `targetId` no longer pins particle 0 of an id-less loaded world.
+- [ ] `deserializeWorld` restores the full validated settings object and still fails loud on a non-finite `gravityY`, `damping` or `constraintIterations`.
+- [ ] At phone width the scenarios panel group wraps with no horizontal overflow, and the first scenario message does not change the header height or the canvas backing size.
+- [ ] A successful slot save keeps the saved slot selected and clears the typed name; preset change and Reset clear the scenario message; a failed preset build cannot poison `presetName`.
+- [ ] Named tests pass: `node check.mjs` prints `ok`.
+- [ ] Test budget respected (REPO-RULES §3a): zero new test functions, zero deleted, existing blocks adapted; receipt reports functions added and deleted.
+- [ ] Fast phase gate and the browser-load conditional gate pass; no slow gate exists.
+- [ ] The named docs (`docs/scenarios.md`, `README.md`) and the `project.md` map clause are updated in this change, none is stale or wrong, and none refers to a plan.
+- [ ] Out-of-scope release-merge items (version 2 identity, panel labels and 40px height, readout collapse, pointer recording) are untouched.
+- [ ] Safety commit on branch `plan-d`, owned paths only.
+- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence.
+- [ ] On passing evidence: compress this file into `phases/done/D4-closing-survey-remediation.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no phase document.
 
-**Exit:** <observable end state>.
+**Exit:** `replayScenario` applies or loudly rejects every recorded event including one stamped at the target tick; `applyEvent` rejects a non-integer `targetId`; `deserializeWorld` restores every saved settings field; the scenarios panel wraps at phone width and the scenario message reserves its line so the canvas never goes stale; a slot save keeps its selection and clears its name; `presetName` follows only a successful build and preset change or Reset clears the stale message; `check.mjs` asserts the replayed entries, the end pin state, the unpin no-touch claim, the reset tick zero and the paused state through the JSON round trip; `docs/scenarios.md` is linked from `README.md` and states the non-carried fields; the stale headers and the `project.md` scenarios clause name the built behavior. Gates green and browser load pass.
