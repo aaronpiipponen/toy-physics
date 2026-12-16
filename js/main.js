@@ -2,7 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS, saveScenario, loadScenario, parseScenario, exportText } from "./scenarios.js";
+import { PRESETS, saveScenario, loadScenario, parseScenario, exportText, replayScenario } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -15,11 +15,13 @@ function sizeCanvas() {
 
 sizeCanvas();
 let selectedPreset = PRESETS[0];
+let replayBase = null;
 
 function buildSelectedPreset() {
   sizeCanvas();
   world = createWorld(SEED, canvas.width, canvas.height);
   selectedPreset.build(world);
+  replayBase = { seed: SEED, preset: selectedPreset.name };
 }
 
 let world;
@@ -41,6 +43,7 @@ const update = mountApp(document, {
   onLoadScenario(name) {
     const { world: loadedWorld, paused: loadedPaused } = loadScenario(localStorage, name);
     world = loadedWorld;
+    replayBase = null;
     accumulator = 0;
     update.setPaused(loadedPaused);
   },
@@ -50,8 +53,22 @@ const update = mountApp(document, {
   async onImportScenario(text) {
     const { world: loadedWorld, paused: loadedPaused } = parseScenario(text);
     world = loadedWorld;
+    replayBase = null;
     accumulator = 0;
     update.setPaused(loadedPaused);
+  },
+  onReplayScenario() {
+    if (replayBase === null) throw new Error("reset a preset before replay");
+    const record = {
+      seed: replayBase.seed,
+      preset: replayBase.preset,
+      events: world.recordedEvents.map((event) => ({ ...event })),
+      tick: world.tick,
+    };
+    const replayed = replayScenario(record, world.width, world.height);
+    replayed.recordedEvents = record.events.map((event) => ({ ...event }));
+    world = replayed;
+    accumulator = 0;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;

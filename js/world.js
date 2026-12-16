@@ -110,6 +110,7 @@ export function createWorld(seed, width, height) {
     width,
     height,
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    recordedEvents: [],
     particles: [],
     constraints: [],
     bodies: [],

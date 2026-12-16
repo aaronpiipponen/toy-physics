@@ -14,6 +14,7 @@ export function mountApp(document, hooks) {
   const loadButton = document.getElementById("load-button");
   const exportButton = document.getElementById("export-button");
   const importFile = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
   const scenarioStatus = document.getElementById("scenario-status");
   let paused = false;
   function showStatus(message) {
@@ -83,6 +84,14 @@ export function mountApp(document, hooks) {
       showStatus(error.message);
     } finally {
       importFile.value = "";
+    }
+  });
+  replayButton.addEventListener("click", () => {
+    try {
+      hooks.onReplayScenario();
+      showStatus("replayed scenario");
+    } catch (error) {
+      showStatus(error.message);
     }
   });
   return update;

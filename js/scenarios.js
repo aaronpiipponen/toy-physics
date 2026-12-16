@@ -1,5 +1,6 @@
 // Seeded preset scenes and scenario persistence for the playground.
-import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
+import { createOpeningState, createWorld, stepWorld, serializeWorld, deserializeWorld } from "./world.js";
+import { applyEvent } from "./events.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -147,6 +148,32 @@ export function parseScenario(text) {
 /** Return the JSON text of a scenario record for export. */
 export function exportText(world, paused) {
   return JSON.stringify(serializeScenario(world, paused), null, 2);
+}
+
+/** Rebuild a run from a replay record and return the world at the record tick. */
+export function replayScenario(record, width, height) {
+  const badShape = () => { throw new Error("replay record has a bad shape"); };
+  if (record === null || typeof record !== "object" || Array.isArray(record)) badShape();
+  if (typeof record.seed !== "number") badShape();
+  if (!Array.isArray(record.events)) badShape();
+  if (!Number.isInteger(record.tick) || record.tick < 0) badShape();
+  for (const event of record.events) {
+    if (event === null || typeof event !== "object" || !Number.isInteger(event.tick) || event.tick < 0 || event.tick > record.tick) badShape();
+  }
+  const preset = PRESETS.find((candidate) => candidate.name === record.preset);
+  if (!preset) throw new Error(`unknown preset "${record.preset}"`);
+  const world = createWorld(record.seed, width, height);
+  preset.build(world);
+  for (let tick = 0; tick < record.tick; tick += 1) {
+    for (const event of record.events) {
+      if (event.tick === tick) applyEvent(world, event);
+    }
+    stepWorld(world);
+  }
+  for (const event of record.events) {
+    if (event.tick === record.tick) applyEvent(world, event);
+  }
+  return world;
 }
 
 /** The built-in preset scenes, in panel order. */

@@ -1,7 +1,8 @@
 // Headless deterministic check for the opening world state and preset scenes.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld, SCENARIO_VERSION } from "./js/world.js";
-import { PRESETS, saveScenario, loadScenario, parseScenario } from "./js/scenarios.js";
+import { PRESETS, saveScenario, loadScenario, parseScenario, replayScenario } from "./js/scenarios.js";
+import { recordEvent, applyEvent } from "./js/events.js";
 import "./js/cloth.js";
 import "./js/bodies.js";
 
@@ -130,5 +131,43 @@ const badIndex = {
   constraints: serialized.constraints.map((constraint, index) => (index === 0 ? { ...constraint, a: serialized.particles.length } : constraint)),
 };
 expectThrow(() => deserializeWorld(badIndex), "out of range constraint index did not throw");
+
+const replayWorld = buildPreset(drapePreset);
+if (replayWorld.recordedEvents.length !== 0) throw new Error("fresh replay world holds recorded events");
+const replayIndex = Math.floor(replayWorld.particles.length / 2);
+for (let tick = 0; tick < 30; tick += 1) stepWorld(replayWorld);
+recordEvent(replayWorld, { type: "pin", index: replayIndex });
+for (let tick = 0; tick < 50; tick += 1) stepWorld(replayWorld);
+recordEvent(replayWorld, { type: "unpin", index: replayIndex });
+for (let tick = 0; tick < 80; tick += 1) stepWorld(replayWorld);
+if (replayWorld.tick !== 160) throw new Error(`replay world tick is ${replayWorld.tick}`);
+if (replayWorld.recordedEvents.length !== 2) throw new Error("replay world holds the wrong recorded event count");
+if (replayWorld.recordedEvents[0].tick !== 30) throw new Error("pin event carries the wrong tick");
+if (replayWorld.recordedEvents[1].tick !== 80) throw new Error("unpin event carries the wrong tick");
+const replayRecord = {
+  seed: replayWorld.seed,
+  preset: "Cloth Drape",
+  events: replayWorld.recordedEvents.map((event) => ({ ...event })),
+  tick: replayWorld.tick,
+};
+const replayed = replayScenario(replayRecord, replayWorld.width, replayWorld.height);
+if (JSON.stringify(serializeWorld(replayed)) !== JSON.stringify(serializeWorld(replayWorld))) {
+  throw new Error("replayed world differs at the checked tick");
+}
+if (replayed.recordedEvents.length !== 0) throw new Error("replayed world holds recorded events");
+const ballRainPreset = PRESETS.find((preset) => preset.name === "Ball Rain");
+const emptyReplay = replayScenario({ seed: SEED, preset: "Ball Rain", events: [], tick: 0 }, 960, 540);
+if (JSON.stringify(serializeWorld(emptyReplay)) !== JSON.stringify(serializeWorld(buildPreset(ballRainPreset)))) {
+  throw new Error("empty replay differs from a fresh Ball Rain build");
+}
+expectThrow(() => replayScenario({ seed: SEED, preset: "Nope", events: [], tick: 0 }, 960, 540), "unknown replay preset did not throw");
+expectThrow(
+  () => replayScenario({ seed: SEED, preset: "Ball Rain", events: [{ tick: 1, type: "pin", index: 0 }], tick: 0 }, 960, 540),
+  "out of range replay event tick did not throw",
+);
+expectThrow(() => recordEvent(replayWorld, { type: "pin", index: replayWorld.particles.length }), "out of range recorded index did not throw");
+if (replayWorld.recordedEvents.length !== 2) throw new Error("invalid recorded event was recorded");
+expectThrow(() => applyEvent(replayWorld, { type: "jump", index: 0 }), "unknown event type did not throw");
+if (deserializeWorld(serialized).recordedEvents.length !== 0) throw new Error("loaded world holds recorded events");
 
 console.log("ok");
