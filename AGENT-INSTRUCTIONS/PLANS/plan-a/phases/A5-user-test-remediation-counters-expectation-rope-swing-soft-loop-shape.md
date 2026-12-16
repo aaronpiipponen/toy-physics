@@ -1,68 +1,113 @@
 ## Phase A5 - User-test remediation: counters expectation, rope swing, soft loop shape
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** A2 (`phases/done/A2-soft-bodies-and-ropes.md`), A2r (`phases/done/A2r-check-script-blocks-independent.md`), A3 (`phases/done/A3-tearing-pinning-and-cloth-presets.md`), UT report (`user-stories/report.md`, problems P1, P2, P3, all approved as real and non-interactive).
+**Scope:** Fix the three approved problems in one phase. P1 corrects the story expectation in the counters story B file, with no product change. P2 gives rope particles a lower default damping so the opening rope pendulum keeps swinging visibly for many seconds. P3 adds diametral internal constraints to even-segment soft bodies so the opening ring lands as a recognizable closed loop. No other behaviour changes: ids and `nextId`, tearing, pinning, step order and the falling circles stay as built.
+**Gate level:** standard - bounded runtime behaviour in the particle core, proven by targeted headless blocks plus the browser-load conditional gate. No security, migration or cross-plan seam is touched.
+**Simplicity statement:** The phase deliberately handles no new wind model, no gust system and no shape-matching machinery. Wind strength fails as a swing fix (probe below), so no wind code changes. No legacy perimeter-only soft-body mode remains: `makeSoftBody` gains the diametral constraints for every even segment count, and odd segment counts, which carry no exact opposite particle, gain none. No defensive guard is added for segment counts below 3, the same posture the maker holds at A2 (`makeSoftBody` validates no arguments).
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/world.js:34-43`, `createOpeningState(world)` - builds two cloth patches, one soft body at `{x: 790, y: 170}` radius 46 with 10 segments, one pinned rope at `{x: 430, y: 44}` with 7 segments at spacing 24, then three falling circles (`makeFallingCircle` at `{x: 200, y: 80}` radius 18, `{x: 320, y: 40}` radius 14, `{x: 420, y: 120}` radius 22). The opening bodies count is 3 by construction (probe at tick 0: 118 particles, 188 constraints, 3 bodies).
+- `user-stories/opening-scene/counters-advance-while-playing/B.md:8` - step 3 expects the bodies count to read 0. The three circles in `createOpeningState` prove the product right and the story expectation wrong. P1 is a test expectation fix, stated as such.
+- `js/world.js:23`, `createWorld` settings - `damping: 0.99`, `gravityY: 900`, `windX: 120`, `constraintIterations: 3`, `stretchLimit: 2`, `kinds: {}`.
+- `js/world.js:46-60`, `integrateParticles` - per-kind `damping` and `gravityY` overrides from `settings.kinds` replace the world values (`override?.damping ?? world.settings.damping`). No per-kind wind override exists.
+- Probe (headless core, seed 1234, 960 by 540, baseline settings): the rope free end swings with x range 49.8 pixels over ticks 120 to 600, x range 0.44 pixels over ticks 600 to 1200, and x range 0.00 pixels over ticks 1200 to 4000, settling at `{x: 452.2, y: 210.6}`. Root cause of P2: the 0.99 per-substep damping decays the pendulum oscillation within about one period, leaving the leaned equilibrium pose pixel-fixed. Probe with `windX: 600` settles the same way (x range 0.4 pixels over ticks 600 to 1200), so wind strength is rejected as the fix.
+- Probe with a rope-kind damping override of 0.999 (`settings.kinds = { rope: { damping: 0.999 } }`, all else at baseline): rope free end x range 193.5 pixels over ticks 600 to 1200 and 95.0 pixels over ticks 1200 to 2400, pinned end fixed at `{x: 430, y: 44}`, all 7 rope constraints present. Damping 0.995 gives only 0.7 pixels over ticks 1200 to 2400, and 1.0 removes damping entirely, so 0.999 is the chosen value.
+- `js/cloth.js:35-54`, `makeSoftBody(world, center, radius, segments)` - places `segments` particles on a circle and adds perimeter constraints plus the closing constraint. No internal constraints exist. The A2 frozen contract records "No chord constraints", and requirements item 6 (`docs/requirements.md:14`) asks for a soft-body loop with internal constraints between its particles.
+- Probe (baseline, opening world): the soft ring keeps height 92 pixels and polygon area 6219 while falling, then at tick 600 measures height 28.4 pixels, width 113.7 pixels, polygon area 0 and maxY 540 (clamped at the floor). Root cause of P3: a perimeter-only polygon is a flexible mechanism and flattens on landing.
+- Probe with 5 diametral constraints added (particle `i` to particle `i + segments / 2` for `i` in 0 to 4, rest from placed positions, ring at radius 46): at ticks 600 and 1200 the ring measures height 88.3 and 88.2 pixels, width 91.9 pixels, polygon area about 6209, minY about 452, maxY 540. The maximum constraint deviation from rest over every opening constraint at tick 600 is 0.11 pixels with the diametral constraints in place.
+- `check.mjs:71-73` - asserts the opening constraint count is exactly 188 at tick 600. `check.mjs:93-100` asserts every opening constraint sits within 2 pixels of rest length at tick 600.
+- `check.mjs:38-40` - the A2r region comment declares the assertion blocks after the replay loop independent and merge-ready. Blocks after that comment each build or capture their own world. `check.mjs:195` holds the one final `console.log("ok");`.
+- `js/render.js:15-19`, `drawWorld` - draws every constraint in `world.constraints` as a line. Diametral constraints therefore draw as lines across the ring interior through the existing loop, with no render change.
+- `docs/cloth.md:31` - states the `kinds` setting is an empty object by default. `docs/cloth.md:39` - states `makeSoftBody` places particles on a circle with perimeter and closing constraints only.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `js/world.js` - `createOpeningState` (three falling circles prove P1), `createWorld` settings line 23 (the exact `kinds` default the P2 fix changes), and `integrateParticles` lines 46 to 60 (the per-kind damping override seam).
+- `js/cloth.js` - `makeSoftBody` lines 35 to 54 (perimeter loop the diametral step extends) and `solveClothConstraints` lines 81 to 106 (the tearing filter at the head applies to every constraint, diametral constraints included, with no solver change).
+- `check.mjs` - lines 38 to 40 (A2r region discipline), lines 59 to 100 (soft and rope counts, the 188 count assertion at lines 71 to 73, and the 2 pixel settle assertion at lines 93 to 100), lines 116 to 141 (the damping and wind blocks, which replace `settings.kinds` wholesale and must keep passing), lines 164 to 178 (the tearing block, which counts relative to its own captured `tornCount`).
+- `phases/done/A2-soft-bodies-and-ropes.md` - the frozen "No chord constraints" line and the 10 soft / 8 rope / 1 pinned rope headless proof this phase deliberately revises.
+- `phases/done/A2r-check-script-blocks-independent.md` - region discipline: blocks inside the region, one final `console.log`.
+- `phases/done/A3-tearing-pinning-and-cloth-presets.md` - the frozen 188-constraint proof and the `pinParticle` / `unpinParticle` contract, both kept except the count named below.
+- `user-stories/report.md` - the three approved problems P1, P2, P3 with their story references.
+- `user-stories/opening-scene/counters-advance-while-playing/B.md` - the step 3 expectation P1 corrects. Report files under `user-stories/` are retest evidence and gain no edits in this phase.
+- `docs/cloth.md` - the `kinds` default sentence (line 31) and the Soft bodies section (line 39) the two behaviour changes contradict.
+- `docs/requirements.md` items 4, 6 and 14 (lines 12, 14 and 22) - per-kind damping override, internal constraints in a soft-body loop, and the headless settle check.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` browser-load gate - server port from `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, `toy-physics-serve` lock taken before starting `serve.py`, stop only the server this session started, desktop and phone widths, zero console errors.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `user-stories/opening-scene/counters-advance-while-playing/B.md`, step 3 (line 8) - test expectation fix for P1, no product change. Replace the sentence "the bodies count reads 0, as the opening scene holds no rigid bodies" with "the bodies count reads 3, matching the three falling circles the opening scene builds". The rest of step 3 (particles and constraints above zero, matching the visible cloth, rope and soft body) stays word for word. Proof the count comes from `createOpeningState` (`js/world.js:39-41`): three `makeFallingCircle` calls, radii 18, 14 and 22. No other `user-stories/` file changes in this phase.
+2. `js/world.js`, `createWorld` settings (line 23) - change `kinds: {}` to `kinds: { rope: { damping: 0.999 } }`. No signature change. `integrateParticles` already reads the per-kind damping override, so rope particles integrate with 0.999 per substep and every other kind reads the world value 0.99. `windX` stays 120 and `gravityY` stays 900: the probe rejects wind strength as a swing fix because a stronger wind only moves the equilibrium pose. Frozen-contract change, named: the A2-era statement that `settings.kinds` is empty by default (`docs/cloth.md:31`) is superseded by the rope entry. The A1 override mechanism (per-kind value replaces world value) is unchanged.
+3. `js/cloth.js`, `makeSoftBody(world, center, radius, segments)` - after the perimeter loop (lines 48 to 52), add diametral constraints for even segment counts: when `segments % 2 === 0`, for each `index` from 0 while `index < segments / 2`, push `{ a: particles[index], b: particles[index + segments / 2], rest: distance(a.position, b.position) }`. Odd segment counts add no diametral constraint, because no particle sits exactly opposite another. The doc comment "Append a closed loop of soft particles to the world and return its particles." stays accurate and unchanged. Frozen-contract changes, named: the A2 line "No chord constraints" is superseded for even segment counts, and the opening constraint count rises from 188 to 193 (188 plus 5 diametral constraints for the 10-segment opening ring). Requirements item 6 (internal constraints in a soft-body loop) is the requirement this step meets. Placement, radius, particle fields, ids and the closing constraint do not change. The tearing filter in `solveClothConstraints` applies to diametral constraints under the same `stretchLimit` rule as every other constraint in `world.constraints`, with no solver edit. `pinParticle` and `unpinParticle` do not change.
+4. `check.mjs`, region discipline kept (A2r): every edit in this step sits inside the region after the comment at lines 38 to 40, or in the count assertion the region already holds, and `console.log("ok");` at line 195 stays the last line. Zero new test functions: `check.mjs` holds assertion blocks, not test functions, and no helper function is added.
+   - Count assertion, lines 71 to 73 - change the expected count 188 to 193 and the error text count to 193. This is the deliberate reconciliation of the A3 frozen proof ("exactly 188 constraints after 600 ticks") with step 3: 188 plus the 5 diametral constraints. The settle assertion at lines 93 to 100 keeps its 2 pixel bound unchanged: the probe measures a maximum deviation of 0.11 pixels over every opening constraint at tick 600 with diametral constraints in place, so the bound holds with margin and gains no soft-body exception.
+   - Rope swing block - add one independent block inside the region, after the pinning block (lines 179 to 194) and before the final `console.log`. The block builds its own world with `createWorld(SEED, 960, 540)`, filters particles of kind `rope`, records the pinned particle position, steps the world 1200 ticks while tracking the free (last) rope particle minimum and maximum `position.x` over ticks 600 to 1200, then asserts: the x range passes 20 pixels (probe measures 193.5), the pinned rope particle still sits at its tick zero position, and the 7 rope constraints between consecutive rope particles all remain in `world.constraints` (the chain stays joined). Error text names the measured range and the 20 pixel bound, in the style of the neighbouring blocks.
+   - Soft loop shape block - add one independent block inside the region, after the rope swing block. The block builds its own world, filters particles of kind `soft`, steps 1200 ticks, then asserts on the landed ring: bounding-box height passes 60 pixels (probe measures 88.2 at tick 1200, against 28.4 for the perimeter-only ring), polygon area passes 3000 (probe measures about 6209, against 0), and the minimum particle y stays below 500 pixels, meaning the top of the ring sits visibly above the floor line at y 540 (probe measures minY about 452). Polygon area is computed inline in the block from the soft particle positions in creation order (shoelace sum over consecutive pairs including the closing pair), with no helper function added. Error text names each measured value and its bound.
+   - No other `check.mjs` assertion changes. The ids block (lines 42 to 58) builds a 3-segment soft body, odd, so step 3 adds no constraint there and its `nextId` assertions hold. The torn block (lines 164 to 178) counts relative to its captured `tornCount`, so the count change does not reach it. The damping block (lines 116 to 129) and zero-gravity override block (lines 101 to 115) assign `settings.kinds` wholesale, replacing the new rope default inside their own worlds only, and their assertions read cloth particles, so both hold unchanged.
+5. `docs/cloth.md` - two edits in the same change as the code. (a) Line 31: replace the sentence stating `kinds` is an empty object by default with a statement that `kinds` carries a `rope` entry with `damping` 0.999 by default, so rope particles carry more of their verlet velocity between substeps than the world damping of 0.99 gives, and the integration sentence that follows keeps its meaning for any further override entries. (b) Soft bodies section, line 39: extend the `makeSoftBody` sentences to state that, for an even segment count, diametral constraints join each particle to the particle opposite it across the circle, with rest length from the placed positions, on top of the perimeter and closing constraints. No other `docs/` page changes: `docs/requirements.md` items 4, 6 and 14 already describe the override seam, internal loop constraints and the settle check, and the root `README.md` names no values this phase changes.
+6. `js/render.js` - no edit. The existing constraint loop draws the 5 new diametral lines across the ring. The browser retest in the Acceptance test confirms the ring outline with the diametral lines reads as one connected loop on screen. Hiding the diametral lines would need a second draw path for one soft-body feature and is out of scope.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/world.js:37`, `createOpeningState` soft call `makeSoftBody(world, { x: 790, y: 170 }, 46, 10)` - no call-site edit. The even segment count picks up the 5 diametral constraints inside the maker, and the opening constraint count moves 188 to 193 through `check.mjs` step 4.
+- `js/world.js:38`, `createOpeningState` rope call `makeRope(world, { x: 430, y: 44 }, 7, 24, true)` - no call-site edit. The swing comes from the `settings.kinds` default in `createWorld`, which every world carries, including worlds the scenarios side builds through `createWorld`.
+- `check.mjs:53`, ids block soft call with 3 segments - no edit. Odd segment count, no diametral constraints, ids and `nextId` assertions unchanged.
+- `js/render.js:15` constraint draw loop - no edit. Diametral constraints enter `world.constraints` and draw through the existing loop.
+- `js/app.js:22-24`, counter update function - no edit. The counters read `world.bodies.length`, `world.particles.length` and `world.constraints.length` from the live world, so bodies keep reading 3 and constraints read 193 with no wiring change.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- Changed default: `settings.kinds` in `createWorld` (`js/world.js:23`) gains `{ rope: { damping: 0.999 } }` in place of the empty object. No config file, key or loader exists for this setting.
+- No migration, no schema change, no new settings key.
+- Retained records: none added. No field, log or receipt gains a consumer in this phase.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/world.js` - changed: `createWorld` settings `kinds` default gains the rope damping override 0.999.
+- `js/cloth.js` - changed: `makeSoftBody` adds diametral constraints for even segment counts after the perimeter loop.
+- `check.mjs` - changed: opening constraint count assertion 188 to 193, one rope swing block and one soft loop shape block added inside the A2r region.
+- `docs/cloth.md` - changed: `kinds` default sentence and Soft bodies section updated for rope damping and diametral constraints.
+- `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/counters-advance-while-playing/B.md` - changed: step 3 bodies expectation corrected from 0 to 3 (P1 test expectation fix).
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- MUST NOT change the three falling circles in `createOpeningState` or the bodies count of 3. P1 is a story expectation fix: the product is right, proven from `createOpeningState` before any edit.
+- MUST NOT fix P2 through `windX`, `gravityY` or a second integration path. The probe shows wind strength settles to the same fixed pose. The rope swing comes only from the per-kind damping override seam that already exists in `integrateParticles`.
+- MUST NOT add a gust, oscillation or time-varying force system, and MUST NOT special-case the opening rope particles by identity or index outside `settings.kinds`.
+- MUST NOT change `makeRope` placement, segment or spacing semantics, the pinned-start rule, or the pinned particle: the pinned end holds `{x: 430, y: 44}` and the chain stays joined under all 7 rope constraints.
+- MUST NOT add diametral constraints for odd segment counts, duplicate a diametral pair (each opposite pair appears once, from the first half of the particle list), or change perimeter or closing constraints.
+- MUST NOT touch `id` stamping or `nextId` in any maker. Diametral constraints carry no particle and consume no id.
+- MUST NOT change the tearing rule in `solveClothConstraints`, the 2 pixel settle bound in `check.mjs`, or `pinParticle` / `unpinParticle` behaviour.
+- MUST NOT add a test function, helper function or block outside the A2r region in `check.mjs`, and MUST NOT add a second `console.log`. The region comment at lines 38 to 40 and the single final `console.log("ok");` stay as built.
+- MUST NOT give the renderer a soft-body-only draw path for diametral constraints. The existing loop in `js/render.js` draws them.
+- MUST NOT edit any `user-stories/` report file or `user-stories/report.md`. Retest pass or fail belongs to the retest run, not to this phase.
+- MUST NOT edit `js/world.js` step order, `js/vec2.js`, or any shared step-core seam beyond the `kinds` default value named in step 2 and the `makeSoftBody` constraints named in step 3.
+- No build step, backend, dependency or external asset. Every asset path stays relative (domain invariant 1). All simulation advances in fixed ticks from the one seeded generator (domain invariant 2), and neither fix draws randomness.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` - count assertion lines 71 to 73 changed from 188 to 193 (deliberate reconciliation with step 3, named in the Build plan). Rope swing block added inside the A2r region: free-end x range over ticks 600 to 1200 passes 20 pixels (probe 193.5), pinned end unmoved, 7 rope constraints present. Soft loop shape block added inside the A2r region: at tick 1200 the landed ring bounding-box height passes 60 pixels (probe 88.2), polygon area passes 3000 (probe about 6209), and minimum particle y stays below 500 pixels (probe about 452). Zero new test functions, zero deleted assertions, zero new helper functions (REPO-RULES §3a maintained in full: `check.mjs` blocks are adapted and added inside the existing region discipline, and the two new blocks each prove one user-visible behaviour the UT stories name).
+- Fast gate: `node check.mjs`, then one `node --check` per `js/` file present in the tree (`js/main.js`, `js/app.js`, `js/render.js`, `js/world.js`, `js/cloth.js`, `js/bodies.js`, `js/vec2.js`, `js/rng.js`), `python3 -m py_compile serve.py`, `git diff --check`, per `AGENT-INSTRUCTIONS/LOCAL/gates.md`. The changed `docs/cloth.md` and story file get a changed-file reread plus `git diff --check`.
+- Conditional gates: browser load, because `js/` modules change. Serve the root with `python3 serve.py --port <port>` on the port from `AGENT-INSTRUCTIONS/LOCAL/user-test.json` under the `toy-physics-serve` lock, stop only the server this session started, confirm the counters move, confirm zero console errors, and screenshot desktop and phone widths per `AGENT-INSTRUCTIONS/LOCAL/gates.md`. The three-story retest in the Acceptance test rides on this same browser load, at desktop width.
+- Slow gate (>2 minutes): none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- Browser retest of the three affected stories against the local static server (the conditional browser-load gate above, desktop width):
+  1. Counters story (B, step 3 as corrected): open the page, let the opening scene play, read the counter readout. Expected: bodies reads 3, matching the three falling circles resting at the floor, particles reads 118, constraints reads 193, and the tick count keeps advancing.
+  2. Rope story (A and B): watch the rope between the two cloth patches for several seconds while ticks advance, and again after Reset. Expected: the pinned top end stays fixed near the top centre, the chain stays joined as one piece, and the free end visibly swings and drifts sideways between successive screenshots instead of holding one leaned pose.
+  3. Soft-body story (A and B): press Pause then Reset to tick 0, press Play, and observe until the ring lands (past tick 600). Expected: the ring rests at the bottom-right as a recognizable closed loop of dots, its top visibly above the floor line, with the diametral lines drawn across the interior through the existing constraint rendering. The loop never flattens into a line along the floor and never clips below the canvas bottom edge.
+- The headless blocks in `check.mjs` (rope swing and soft loop shape) prove the same three behaviours numerically and run before the browser retest. The browser retest proves the rendered result, which the headless core cannot show.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
+- [ ] P1: story B step 3 expects bodies 3, proven from the three `makeFallingCircle` calls in `createOpeningState`. No product file changed for P1.
+- [ ] P2: `createWorld` settings carry `kinds: { rope: { damping: 0.999 } }`, `windX` stays 120, and the rope swing block passes with the pinned end fixed and all 7 rope constraints present.
+- [ ] P3: `makeSoftBody` adds one diametral constraint per opposite pair for even segment counts (5 for the opening ring, none for the 3-segment ids-block call), and the soft loop shape block passes at tick 1200.
+- [ ] Frozen-contract changes are exactly the two named: the empty `kinds` default superseded by the rope entry, and the A2 "No chord constraints" line plus the 188 count superseded by 193. The 2 pixel settle bound, ids, `nextId`, tearing and pinning proofs pass unchanged.
+- [ ] Test budget respected (REPO-RULES §3a): zero new test functions added, two assertion blocks added inside the A2r region, `check.mjs` keeps one final `console.log`; receipt reports functions added and deleted.
+- [ ] Fast phase gate and the browser-load conditional gate pass, with the three-story retest evidence recorded. Slow gates: none.
+- [ ] `docs/cloth.md` updated in this change for the `kinds` default and the Soft bodies section. No other `docs/` page is stale or wrong, and none refers to a plan.
 - [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/A5-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence.
+- [ ] On passing evidence: compress this file into `phases/done/A5-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`. The UT row flips to `done` only through this normal REVIEW AND ADVANCE completion path, never inside the implementation change itself.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no phase document.
 
-**Exit:** <observable end state>.
+**Exit:** The opening scene reads bodies 3, particles 118 and constraints 193. The rope swings visibly from its pinned end for many seconds and stays joined. The soft-body ring lands and rests at the bottom-right as a recognizable closed loop above the floor line. The three affected user stories pass on browser retest.
