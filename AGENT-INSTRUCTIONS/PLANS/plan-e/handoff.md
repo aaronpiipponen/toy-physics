@@ -2,10 +2,10 @@
 
 ## Next action
 
-E6 advancer REVIEW AND ADVANCE spawned. After E6: mark SV done, then UT (user-story writer, then stop at milestone).
+UT milestone: user-story-writer starting. On its completion, report ready (with survey results for acceptance) and stop for /user-test.
 
 ## Current state
 
-E6 implemented at e7f7e91; receipt passed. Advancer judging.
+All implementation + survey remediation (E6) done. SV row awaiting acceptance bundled with UT milestone report.
 
 ## Learned rules
