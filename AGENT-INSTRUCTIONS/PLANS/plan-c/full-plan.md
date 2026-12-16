@@ -50,7 +50,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Starting state
 
-`js/render.js` holds `drawWorld(ctx, world, width, height)`, which draws the floor, constraints and particles and each body from `bodyOutline` in its `MATERIALS` color; constraints and the default material share one color. `js/app.js` holds `mountApp(document, hooks)` returning the counter `update(world)` function, with Pause and Reset buttons calling `hooks.onTogglePause(paused)` and `hooks.onReset()`. `js/main.js` owns the frame loop, sizes the canvas backing store to its CSS box with no device pixel ratio, and replaces `world` on reset. `js/events.js` holds `recordEvent` and `applyEvent` for `pin` and `unpin`.
+`js/render.js` holds `drawWorld(ctx, world, width, height)`, which draws the floor, constraints and particles and each body from `bodyOutline` in its `MATERIALS` color; constraints and the default material share one color. `js/app.js` holds `mountApp(document, hooks)` returning the counter `update(world)` function, with Pause and Reset buttons calling `hooks.onTogglePause(paused)` and `hooks.onReset()`. `js/main.js` owns the frame loop, sizes the canvas backing store to its CSS box with no device pixel ratio, and replaces `world` on reset. `js/events.js` holds `recordEvent` and `applyEvent` for `grab`, `move` and `release` on this branch, with `pin` and `unpin` joining at the release merge.
 
 ## Scoped phases
 
