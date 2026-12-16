@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C2r3 implementer receipt, then REVIEW AND ADVANCE. C2 follows, re-detailed against the merged eight-case events contract.
+Await C2r3 REVIEW AND ADVANCE verdict. Held C2 (plan-b pair, plan-b leads): when reached, acceptance-check its detail then make its phase_subagent call so the refusal records the stop.
 
 ## Current state
 
