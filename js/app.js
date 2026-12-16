@@ -23,6 +23,7 @@ export function mountApp(document, hooks) {
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
+  // The readout group holds the single set of counter outputs, and update writes each counter quantity once.
   return function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
     step.textContent = stepMs.toFixed(2);
