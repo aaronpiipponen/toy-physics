@@ -22,7 +22,7 @@
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
 | E6r | Declare one readout region | done | minimal | E4, E5 | `phases/done/E6r-declare-one-readout-region.md` | `js/app.js` declares at `update` that the readout group holds the single set of counter outputs, with one write per quantity and no behaviour change | gates green |
 | E6 | Survey wording fixes | done | minimal | E3 | `phases/done/E6-survey-wording-fixes.md` | `check.mjs` carries no merge-state narration and the two README wording faults are corrected, with no assertion or behaviour change | gates green |
-| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 

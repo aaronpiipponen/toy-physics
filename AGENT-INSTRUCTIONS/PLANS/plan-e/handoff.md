@@ -2,10 +2,10 @@
 
 ## Next action
 
-UT milestone: user-story-writer starting. On its completion, report ready (with survey results for acceptance) and stop for /user-test.
+UT milestone reached and reported; survey accepted by driver approval. Waiting for user to run /user-test; on merged report approval, remediate approved non-interactive problems, then mark UT done. Release is a separate session.
 
 ## Current state
 
-All implementation + survey remediation (E6) done. SV row awaiting acceptance bundled with UT milestone report.
+SV done (accepted, E6 remediation complete). UT ready; suite written, no tester reports yet.
 
 ## Learned rules

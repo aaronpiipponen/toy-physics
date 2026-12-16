@@ -2,7 +2,7 @@
 
 ## Next action
 
-Start B3r2's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode, then finish the closing survey: mark SV active, present the survey note (`findings/closing-survey-2026-12-16.md`) for acceptance, add remediation phase B4 if accepted.
+B3r2 REVIEW AND ADVANCE advancer is running. On its handoff, mark SV active again, present the survey note (`findings/closing-survey-2026-12-16.md`) for acceptance, add remediation phase B4 if accepted.
 
 ## Current state
 
