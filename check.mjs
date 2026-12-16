@@ -131,4 +131,16 @@ for (const match of html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/gi)) {
   }
 }
 
+// Every counter id exists in index.html and is read in js/app.js.
+const counterIds = ["counter-tick", "counter-step", "counter-fps", "counter-bodies", "counter-particles", "counter-constraints"];
+const appSource = readFileSync(new URL("./js/app.js", import.meta.url), "utf8");
+for (const id of counterIds) {
+  if (!html.includes(`id="${id}"`)) {
+    throw new Error(`index.html lacks counter id ${id}`);
+  }
+  if (!appSource.includes(`getElementById("${id}")`)) {
+    throw new Error(`js/app.js lacks getElementById("${id}")`);
+  }
+}
+
 console.log("ok");
