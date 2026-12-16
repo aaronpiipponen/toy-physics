@@ -1,9 +1,9 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, resizeWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, makeFallingCircle } from "./js/bodies.js";
-import { nearestGrabbable, outlineContains } from "./js/interaction.js";
+import { createCamera, nearestGrabbable, outlineContains, panCamera, screenToWorld, zoomCamera } from "./js/interaction.js";
 import { recordEvent } from "./js/events.js";
 import { KIND_COLORS } from "./js/render.js";
 import { distance } from "./js/vec2.js";
@@ -136,6 +136,116 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   stepWorld(world);
   if (Math.abs(particle.position.x - 143.75) > 0.001) {
     throw new Error(`grab order check position ${particle.position.x} differs from expected 143.75`);
+  }
+}
+
+// Recorded add and erase events add bodies and cloth and remove items with their constraints.
+{
+  const world = createWorld(SEED, 960, 540);
+  const bodyCount = world.bodies.length;
+  const nextId = world.nextId;
+  recordEvent(world, { type: "addBody", point: { x: 700, y: 200 }, radius: 18 });
+  if (world.bodies.length !== bodyCount + 1) throw new Error("addBody does not append one body");
+  const addedBody = world.bodies[world.bodies.length - 1];
+  if (addedBody.radius !== 18 || addedBody.id !== nextId) throw new Error("addBody body carries the wrong radius or id");
+  if (addedBody.position.x !== 700 || addedBody.position.y !== 200) throw new Error("addBody body is not at the event point");
+  const particleCount = world.particles.length;
+  const constraintCount = world.constraints.length;
+  recordEvent(world, { type: "addCloth", point: { x: 950, y: 530 } });
+  if (world.particles.length !== particleCount + 40) throw new Error("addCloth does not append 40 particles");
+  const addedParticles = world.particles.slice(particleCount);
+  if (!addedParticles.every((particle) => particle.kind === "cloth")) throw new Error("addCloth particle kind differs from cloth");
+  if (!addedParticles.every((particle) => particle.position.x >= 0 && particle.position.x <= world.width && particle.position.y >= 0 && particle.position.y <= world.height)) {
+    throw new Error("addCloth particle is outside the world");
+  }
+  const addedConstraints = world.constraints.slice(constraintCount);
+  if (addedConstraints.length === 0) throw new Error("addCloth adds no constraints");
+  if (!addedConstraints.every((constraint) => addedParticles.includes(constraint.a) && addedParticles.includes(constraint.b))) {
+    throw new Error("addCloth constraint references a particle outside the patch");
+  }
+  recordEvent(world, { type: "erase", targetId: addedBody.id });
+  if (world.bodies.includes(addedBody)) throw new Error("erase does not remove the named body");
+  const clothParticle = addedParticles.find((particle) => !particle.pinned);
+  const constraintsBefore = world.constraints.length;
+  recordEvent(world, { type: "erase", targetId: clothParticle.id });
+  if (world.particles.includes(clothParticle)) throw new Error("erase does not remove the named particle");
+  if (world.constraints.some((constraint) => constraint.a === clothParticle || constraint.b === clothParticle)) {
+    throw new Error("erase leaves a constraint referencing the erased particle");
+  }
+  if (!(world.constraints.length < constraintsBefore)) throw new Error("erase does not remove referencing constraints");
+  const grabbedBody = world.bodies[0];
+  recordEvent(world, { type: "grab", targetId: grabbedBody.id, point: { ...grabbedBody.position } });
+  recordEvent(world, { type: "erase", targetId: grabbedBody.id });
+  if (world.grab) throw new Error("erase does not clear a grab on the erased item");
+  let rejected = false;
+  try {
+    recordEvent(world, { type: "erase", targetId: 999999 });
+  } catch {
+    rejected = true;
+  }
+  if (!rejected) throw new Error("erase with an unknown id does not throw");
+}
+
+// Camera conversion inverts screen to world, zoom keeps the center point fixed, and pan shifts only the offsets.
+{
+  const camera = createCamera();
+  camera.scale = 2;
+  camera.x = 10;
+  camera.y = 20;
+  const worldPoint = screenToWorld(camera, { x: 110, y: 120 });
+  if (worldPoint.x !== 50 || worldPoint.y !== 50) throw new Error("screenToWorld does not invert the camera transform");
+  const center = { x: 200, y: 150 };
+  const before = screenToWorld(camera, center);
+  zoomCamera(camera, 1.25, center);
+  if (camera.scale !== 2.5) throw new Error("zoomCamera does not scale by the factor");
+  const after = screenToWorld(camera, center);
+  if (Math.abs(after.x - before.x) > 0.001 || Math.abs(after.y - before.y) > 0.001) {
+    throw new Error("zoomCamera moves the world point under the center");
+  }
+  const clamped = createCamera();
+  zoomCamera(clamped, 100, { x: 0, y: 0 });
+  if (clamped.scale !== 4) throw new Error("zoomCamera does not clamp the scale");
+  panCamera(clamped, 48, -48);
+  if (clamped.x !== 48 || clamped.y !== -48 || clamped.scale !== 4) throw new Error("panCamera does not shift only the offsets");
+}
+
+// Resize clamps bodies by outline extents and particles inside the new bounds.
+{
+  const world = createWorld(SEED, 960, 540);
+  makeFallingCircle(world, { x: 940, y: 520 }, 30);
+  world.bodies[world.bodies.length - 1].velocity = { x: 5, y: 5 };
+  resizeWorld(world, 480, 270);
+  if (world.width !== 480 || world.height !== 270) throw new Error("resizeWorld does not set the world size");
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    if (outline.center.x - outline.radius < -0.001 || outline.center.x + outline.radius > 480.001) {
+      throw new Error("resizeWorld leaves a body outside horizontally");
+    }
+    if (outline.center.y - outline.radius < -0.001 || outline.center.y + outline.radius > 270.001) {
+      throw new Error("resizeWorld leaves a body outside vertically");
+    }
+  }
+  for (const particle of world.particles) {
+    if (particle.position.x < 0 || particle.position.x > 480 || particle.position.y < 0 || particle.position.y > 270) {
+      throw new Error("resizeWorld leaves a particle outside the new bounds");
+    }
+    if (particle.previous.x < 0 || particle.previous.x > 480 || particle.previous.y < 0 || particle.previous.y > 270) {
+      throw new Error("resizeWorld leaves a particle previous position outside the new bounds");
+    }
+  }
+  const inside = createWorld(SEED, 960, 540);
+  const positions = inside.bodies.map((body) => ({ ...body.position }));
+  const particlePositions = inside.particles.map((particle) => ({ ...particle.position }));
+  resizeWorld(inside, 960, 540);
+  for (let index = 0; index < positions.length; index += 1) {
+    if (inside.bodies[index].position.x !== positions[index].x || inside.bodies[index].position.y !== positions[index].y) {
+      throw new Error("resizeWorld moves a body inside an unchanged world");
+    }
+  }
+  for (let index = 0; index < particlePositions.length; index += 1) {
+    if (inside.particles[index].position.x !== particlePositions[index].x || inside.particles[index].position.y !== particlePositions[index].y) {
+      throw new Error("resizeWorld moves a particle inside an unchanged world");
+    }
   }
 }
 

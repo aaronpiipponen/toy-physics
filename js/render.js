@@ -4,9 +4,11 @@ import { bodyOutline } from "./bodies.js";
 /** Distinct colors for pinned particles, free particles and constraints. */
 export const KIND_COLORS = { pinnedParticle: "#ffd166", freeParticle: "#6ee7a0", constraint: "#a3a4b8" };
 
-/** Draw the floor, constraints, particles and bodies, and mark the grabbed target. */
-export function drawWorld(ctx, world, width, height) {
+/** Draw the floor, constraints, particles and bodies under the camera transform, and mark the grabbed target. */
+export function drawWorld(ctx, world, width, height, camera) {
   ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.transform(camera.scale, 0, 0, camera.scale, camera.x, camera.y);
   ctx.strokeStyle = "#4a4c6b";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -49,4 +51,5 @@ export function drawWorld(ctx, world, width, height) {
     }
     ctx.stroke();
   }
+  ctx.restore();
 }

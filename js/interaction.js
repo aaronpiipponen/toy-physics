@@ -52,41 +52,99 @@ export function nearestGrabbable(world, point) {
   return bestBody;
 }
 
-/** Create canvas pointer handlers that pull the grabbed target through recorded events. */
-export function createPointerDrag(canvas, getWorld) {
-  let enabled = true;
+/** Return the nearest particle of any pinned state within 24 pixels, else the nearest containing body, else null. */
+export function nearestErasable(world, point) {
+  let bestParticle = null;
+  let bestParticleDistance = Infinity;
+  for (const particle of world.particles) {
+    const d = distance(particle.position, point);
+    if (d <= 24 && (d < bestParticleDistance || (d === bestParticleDistance && particle.id < bestParticle.id))) {
+      bestParticle = particle;
+      bestParticleDistance = d;
+    }
+  }
+  if (bestParticle) return bestParticle;
+  let bestBody = null;
+  let bestBodyDistance = Infinity;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    if (!outlineContains(outline, point)) continue;
+    const d = distance(outline.center, point);
+    if (d < bestBodyDistance || (d === bestBodyDistance && body.id < bestBody.id)) {
+      bestBody = body;
+      bestBodyDistance = d;
+    }
+  }
+  return bestBody;
+}
+
+/** Create a camera with scale 1 and zero screen offsets. */
+export function createCamera() {
+  return { scale: 1, x: 0, y: 0 };
+}
+
+/** Convert a screen point to world coordinates through the camera. */
+export function screenToWorld(camera, point) {
+  return { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
+}
+
+/** Shift the camera screen offsets by dx and dy in CSS pixels. */
+export function panCamera(camera, dx, dy) {
+  camera.x += dx;
+  camera.y += dy;
+}
+
+/** Scale the camera by factor, clamped to [0.25, 4], keeping the world point under center fixed. */
+export function zoomCamera(camera, factor, center) {
+  const next = Math.min(4, Math.max(0.25, camera.scale * factor));
+  const ratio = next / camera.scale;
+  camera.x = center.x - (center.x - camera.x) * ratio;
+  camera.y = center.y - (center.y - camera.y) * ratio;
+  camera.scale = next;
+}
+
+/** Create canvas pointer handlers that act through recorded events for the selected tool. */
+export function createPointerTools(canvas, getWorld, getCamera) {
+  let tool = "drag";
   let dragging = false;
   function pointerPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    return screenToWorld(getCamera(), { x: event.clientX - rect.left, y: event.clientY - rect.top });
   }
-  canvas.addEventListener("pointerdown", (event) => {
-    if (!enabled || dragging) return;
-    const point = pointerPoint(event);
-    const target = nearestGrabbable(getWorld(), point);
-    if (!target) return;
-    dragging = true;
-    canvas.setPointerCapture?.(event.pointerId);
-    recordEvent(getWorld(), { type: "grab", targetId: target.id, point });
-  });
-  canvas.addEventListener("pointermove", (event) => {
-    if (!enabled || !dragging) return;
-    recordEvent(getWorld(), { type: "move", point: pointerPoint(event) });
-  });
   function endDrag() {
     if (!dragging) return;
     dragging = false;
     recordEvent(getWorld(), { type: "release" });
   }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (dragging) return;
+    const point = pointerPoint(event);
+    if (tool === "drag") {
+      const target = nearestGrabbable(getWorld(), point);
+      if (!target) return;
+      dragging = true;
+      canvas.setPointerCapture?.(event.pointerId);
+      recordEvent(getWorld(), { type: "grab", targetId: target.id, point });
+    } else if (tool === "body") {
+      recordEvent(getWorld(), { type: "addBody", point, radius: 18 });
+    } else if (tool === "cloth") {
+      recordEvent(getWorld(), { type: "addCloth", point });
+    } else if (tool === "erase") {
+      const target = nearestErasable(getWorld(), point);
+      if (!target) return;
+      recordEvent(getWorld(), { type: "erase", targetId: target.id });
+    }
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    recordEvent(getWorld(), { type: "move", point: pointerPoint(event) });
+  });
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
   return {
-    setEnabled(nextEnabled) {
-      enabled = nextEnabled;
-      if (!enabled && dragging) {
-        dragging = false;
-        recordEvent(getWorld(), { type: "release" });
-      }
+    setTool(nextTool) {
+      tool = nextTool;
+      if (tool !== "drag") endDrag();
     },
   };
 }

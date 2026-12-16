@@ -1,39 +1,59 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, resizeWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { createPointerDrag } from "./interaction.js";
+import { createCamera, createPointerTools, panCamera, zoomCamera } from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+let box = { width: 1, height: 1 };
+
 function sizeCanvas() {
-  const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  const rect = canvas.getBoundingClientRect();
+  box = { width: rect.width, height: rect.height };
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(box.width * pixelRatio));
+  canvas.height = Math.max(1, Math.floor(box.height * pixelRatio));
+  return box;
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, box.width, box.height);
 let paused = false;
-const pointerDrag = createPointerDrag(canvas, () => world);
+const camera = createCamera();
+const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, box.width, box.height);
+    const reset = createCamera();
+    camera.scale = reset.scale;
+    camera.x = reset.x;
+    camera.y = reset.y;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
   onSelectTool(tool) {
-    pointerDrag.setEnabled(tool === "drag");
+    pointerTools.setTool(tool);
   },
+});
+
+document.getElementById("pan-left-button").addEventListener("click", () => panCamera(camera, -48, 0));
+document.getElementById("pan-right-button").addEventListener("click", () => panCamera(camera, 48, 0));
+document.getElementById("pan-up-button").addEventListener("click", () => panCamera(camera, 0, -48));
+document.getElementById("pan-down-button").addEventListener("click", () => panCamera(camera, 0, 48));
+document.getElementById("zoom-in-button").addEventListener("click", () => {
+  zoomCamera(camera, 1.25, { x: box.width / 2, y: box.height / 2 });
+});
+document.getElementById("zoom-out-button").addEventListener("click", () => {
+  zoomCamera(camera, 0.8, { x: box.width / 2, y: box.height / 2 });
 });
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  resizeWorld(world, box.width, box.height);
 });
 
 let lastTime = null;
@@ -54,7 +74,9 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  const pixelRatio = window.devicePixelRatio || 1;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  drawWorld(ctx, world, box.width, box.height, camera);
   update(world);
 }
 

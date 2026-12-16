@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies } from "./bodies.js";
+import { bodyOutline, makeFallingCircle, stepFallingBodies } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -101,6 +101,48 @@ function pullGrab(world) {
   } else {
     target.velocity.x = (point.x - target.position.x) * 4;
     target.velocity.y = (point.y - target.position.y) * 4;
+  }
+}
+
+/** Set the world size and clamp every body and particle inside the new bounds. */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    let minX;
+    let maxX;
+    let minY;
+    let maxY;
+    if (outline.kind === "polygon") {
+      minX = Math.min(...outline.points.map((point) => point.x));
+      maxX = Math.max(...outline.points.map((point) => point.x));
+      minY = Math.min(...outline.points.map((point) => point.y));
+      maxY = Math.max(...outline.points.map((point) => point.y));
+    } else {
+      minX = outline.center.x - outline.radius;
+      maxX = outline.center.x + outline.radius;
+      minY = outline.center.y - outline.radius;
+      maxY = outline.center.y + outline.radius;
+    }
+    let shiftX = 0;
+    if (maxX - minX >= width) shiftX = width / 2 - (minX + maxX) / 2;
+    else if (minX < 0) shiftX = -minX;
+    else if (maxX > width) shiftX = width - maxX;
+    let shiftY = 0;
+    if (maxY - minY >= height) shiftY = height / 2 - (minY + maxY) / 2;
+    else if (minY < 0) shiftY = -minY;
+    else if (maxY > height) shiftY = height - maxY;
+    body.position.x += shiftX;
+    body.position.y += shiftY;
+    if (shiftX !== 0) body.velocity.x = 0;
+    if (shiftY !== 0) body.velocity.y = 0;
+  }
+  for (const particle of world.particles) {
+    particle.position.x = Math.min(Math.max(particle.position.x, 0), width);
+    particle.position.y = Math.min(Math.max(particle.position.y, 0), height);
+    particle.previous.x = Math.min(Math.max(particle.previous.x, 0), width);
+    particle.previous.y = Math.min(Math.max(particle.previous.y, 0), height);
   }
 }
 
