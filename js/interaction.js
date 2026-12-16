@@ -249,10 +249,11 @@ export function createPointerDrag(canvas, getWorld) {
 }
 
 /**
- * Return keyboard tool handlers for the world that `getWorld` returns. The cursor is a world
- * point that starts at the centre of the current world and is clamped inside the world on every
- * move. Arrow keys move the cursor and pull a held keyboard grab. `KeyG` grabs at the cursor
- * and releases on keyup, `KeyB` adds a body at the cursor, `KeyC` adds cloth at the cursor and
+ * Return keyboard tool handlers for the world that `getWorld` returns. The cursor is null until
+ * the first handled key, starts at the centre of the current world at that press, and is clamped
+ * inside the world on every move. Arrow keys move the cursor and pull a held keyboard grab.
+ * `KeyG` grabs at the cursor and releases on keyup, `KeyB` adds a body at the cursor,
+ * `KeyC` adds cloth at the cursor and
  * `KeyE` erases at the cursor, each through `recordEvent`. A grab held on a world that
  * `getWorld` no longer returns is dropped with nothing recorded on the current world.
  */
