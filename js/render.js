@@ -1,16 +1,60 @@
 // Canvas drawing of the world state.
 import { MATERIALS, bodyOutline } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and rigid bodies. */
-export function drawWorld(ctx, world, width, height) {
-  ctx.clearRect(0, 0, width, height);
+/** Return the draw color of each world kind, keyed by pinned particle, free particle and constraint. */
+export const KIND_COLORS = {
+  pinnedParticle: "#f2c14e",
+  freeParticle: "#62b6cb",
+  constraint: "#e07a5f",
+};
+
+/** Return the color of the ring that marks the grabbed target. */
+export const GRAB_MARK_COLOR = "#ff2ea6";
+
+/** Return the color of a trail path through recent positions. */
+export const TRAIL_COLOR = "#b388ff";
+
+/** Return the color of a stroked body outline. */
+export const SHAPE_COLOR = "#06d6a0";
+
+/** Trace a body path on the context, grown by grow pixels for a circle body. */
+function traceBody(ctx, body, grow) {
+  ctx.beginPath();
+  if (body.kind === "circle") {
+    ctx.arc(body.position.x, body.position.y, body.radius + grow, 0, Math.PI * 2);
+  } else {
+    const outline = bodyOutline(body);
+    ctx.moveTo(outline[0].x, outline[0].y);
+    for (let index = 1; index < outline.length; index += 1) {
+      ctx.lineTo(outline[index].x, outline[index].y);
+    }
+    ctx.closePath();
+  }
+}
+
+/**
+ * Draw the floor, constraints, particles and bodies, plus a ring on the grabbed target when one
+ * is set. `width` and `height` are CSS pixels. The clear covers the backing store, and drawing
+ * runs in world coordinates through a transform built from `camera` and `pixelRatio`.
+ */
+export function drawWorld(ctx, world, width, height, camera, pixelRatio, showTrails, showShapes, cursor) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(
+    pixelRatio * camera.zoom,
+    0,
+    0,
+    pixelRatio * camera.zoom,
+    -camera.x * pixelRatio * camera.zoom,
+    -camera.y * pixelRatio * camera.zoom,
+  );
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, world.height);
-  ctx.lineTo(width, world.height);
+  ctx.moveTo(camera.x, world.height - 1);
+  ctx.lineTo(camera.x + width / camera.zoom, world.height - 1);
   ctx.stroke();
-  ctx.strokeStyle = "#ececf2";
+  ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const constraint of world.constraints) {
@@ -18,25 +62,55 @@ export function drawWorld(ctx, world, width, height) {
     ctx.lineTo(constraint.b.position.x, constraint.b.position.y);
   }
   ctx.stroke();
-  ctx.fillStyle = "#a98ae0";
+  if (showTrails) {
+    ctx.strokeStyle = TRAIL_COLOR;
+    ctx.lineWidth = 2;
+    for (const trail of world.trails.values()) {
+      if (trail.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(trail[0].x, trail[0].y);
+      for (let index = 1; index < trail.length; index += 1) {
+        ctx.lineTo(trail[index].x, trail[index].y);
+      }
+      ctx.stroke();
+    }
+  }
   for (const particle of world.particles) {
+    ctx.fillStyle = particle.pinned ? KIND_COLORS.pinnedParticle : KIND_COLORS.freeParticle;
     ctx.beginPath();
     ctx.arc(particle.position.x, particle.position.y, particle.pinned ? 3 : 2, 0, Math.PI * 2);
     ctx.fill();
   }
   for (const body of world.bodies) {
-    ctx.beginPath();
     ctx.fillStyle = MATERIALS[body.material].color;
-    if (body.kind === "polygon") {
-      const outline = bodyOutline(body);
-      ctx.moveTo(outline[0].x, outline[0].y);
-      for (let index = 1; index < outline.length; index += 1) {
-        ctx.lineTo(outline[index].x, outline[index].y);
-      }
-      ctx.closePath();
-    } else {
-      ctx.arc(body.position.x, body.position.y, body.radius, 0, Math.PI * 2);
-    }
+    traceBody(ctx, body, 0);
     ctx.fill();
+  }
+  if (showShapes) {
+    ctx.strokeStyle = SHAPE_COLOR;
+    ctx.lineWidth = 2;
+    for (const body of world.bodies) {
+      traceBody(ctx, body, 0);
+      ctx.stroke();
+    }
+  }
+  if (world.grab) {
+    const target = world.grab.target;
+    ctx.strokeStyle = GRAB_MARK_COLOR;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if ("velocity" in target) {
+      traceBody(ctx, target, 4);
+    } else {
+      ctx.arc(target.position.x, target.position.y, (target.pinned ? 3 : 2) + 4, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+  }
+  if (cursor !== null) {
+    ctx.strokeStyle = GRAB_MARK_COLOR;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, 8, 0, Math.PI * 2);
+    ctx.stroke();
   }
 }

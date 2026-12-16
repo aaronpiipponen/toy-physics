@@ -7,4 +7,4 @@ python3 serve.py
 node check.mjs
 ```
 
-Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does.
+Open the printed URL in a browser to run the playground. `docs/requirements.md` states what the finished playground does. `docs/interaction.md` describes the interaction controls.

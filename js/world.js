@@ -20,13 +20,26 @@ export const GRAB_EASE = 0.25;
 /** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
 export const GRAB_PULL_RATE = 12;
 
+/** Return the number of recent positions a trail holds for each particle and body. */
+export const TRAIL_LENGTH = 120;
+
+/** Return the height in CSS pixels reserved below the world floor in the view. */
+export const VIEW_FLOOR_MARGIN = 48;
+
+/** Return the world height for a view height, leaving the view floor margin below the floor. */
+export function worldHeightForView(viewHeight) {
+  return Math.max(1, viewHeight - VIEW_FLOOR_MARGIN);
+}
+
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object and the point is the pointer position in world units.
  * The grab is transient input state, never part of a saved scenario, and a load or reset clears it.
- * `recordedEvents` holds the input events applied so far, as `js/events.js` describes. `contacts`
- * holds the contacts from the most recent substep.
+ * `recordedEvents` holds the input events applied so far, as `js/events.js` describes. `trails`
+ * maps each particle and body id to its recent positions, sampled each tick as transient state
+ * like `grab`, and an erase removes the erased item entry. `contacts` holds the contacts from
+ * the most recent substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -38,6 +51,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
+    trails: new Map(),
     settings: { gravityY: 300, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
@@ -161,6 +175,48 @@ function collideBodies(world) {
   }
 }
 
+/** Clamp every body position inside the world extent, by outline extents for polygons and by radius for circles. */
+export function clampBodiesInside(world) {
+  for (const body of world.bodies) {
+    let left;
+    let right;
+    let top;
+    let bottom;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      left = Math.min(...outline.map((point) => point.x - body.position.x));
+      right = Math.max(...outline.map((point) => point.x - body.position.x));
+      top = Math.min(...outline.map((point) => point.y - body.position.y));
+      bottom = Math.max(...outline.map((point) => point.y - body.position.y));
+    } else {
+      left = -body.radius;
+      right = body.radius;
+      top = -body.radius;
+      bottom = body.radius;
+    }
+    body.position.x = Math.min(Math.max(body.position.x, -left), Math.max(-left, world.width - right));
+    body.position.y = Math.min(Math.max(body.position.y, -top), Math.max(-top, world.height - bottom));
+  }
+}
+
+/** Append a copy of each particle and body position to its trail and drop entries beyond TRAIL_LENGTH. */
+function recordTrails(world) {
+  for (const item of [...world.particles, ...world.bodies]) {
+    let trail = world.trails.get(item.id);
+    if (trail === undefined) {
+      trail = [];
+      world.trails.set(item.id, trail);
+    }
+    trail.push({ x: item.position.x, y: item.position.y });
+    while (trail.length > TRAIL_LENGTH) trail.shift();
+  }
+}
+
+/** Empty every trail recorded on the world. */
+export function clearTrails(world) {
+  world.trails.clear();
+}
+
 /** Advance the world by exactly one fixed tick. The constraint pass runs settings.constraintIterations times per substep. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
@@ -175,4 +231,5 @@ export function stepWorld(world) {
     collideBodies(world);
   }
   world.tick += 1;
+  recordTrails(world);
 }
