@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode to detail D4 (survey remediation). On `DETAIL READY`, acceptance-check D4, then start its implementer. After D4, SV returns to done-pending-acceptance and UT (user-story writer) follows.
+Start D4 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode. After D4, SV is done pending acceptance and UT (user-story writer) follows.
 
 ## Current state
 
