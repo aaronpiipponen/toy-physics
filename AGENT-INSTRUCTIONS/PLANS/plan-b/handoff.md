@@ -2,7 +2,9 @@
 
 ## Next action
 
-Start B1's implementer (`phase_subagent` with B1). When it returns with a verification receipt, spawn a fresh advancer in REVIEW AND ADVANCE mode; then run the acceptance check on the next phase.
+Spawn a fresh advancer in REVIEW AND ADVANCE mode for B1 with the implementer's receipt below. On its return, run the acceptance check on the next phase detail before any implementer.
+
+B1 implementer receipt: committed `87820951c7a2c00feb4d00378f473a391d26c756` on branch `plan-b` (base `e78b1e71f488744ddfbdb16e100593fd3e4910d9`); `node check.mjs` prints ok (determinism, rigid fields/formulas, floor friction, floor rest); `node --check` on all js files and check.mjs pass; `python3 -m py_compile serve.py` ok; `git diff --check` ok; browser load gate green at desktop 1280x800 and phone 390x844 (tick counter advancing, bodies 3, circles at rest, zero console errors); one reviewer pass, no real finding; test budget 0/0; user-specific test NOT REQUIRED; relevant comments NONE.
 
 ## Current state
 
