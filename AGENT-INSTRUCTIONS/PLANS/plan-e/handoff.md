@@ -2,7 +2,7 @@
 
 ## Next action
 
-A fresh phase-advancer reviews and advances E3. When it returns, implementation phases are done: load the cleanup skill and run the closing survey (SV), then the user test (UT) via the user-story writer.
+Closing survey running: four parallel ops-scouts (clock/counters, accessibility, panel/presentation, README/docs), then one cross-check scout, then this orchestrator writes the dated survey note. After survey acceptance/remediation, start the user-story writer for UT and wait; /user-test is the user's to run. REL is never started by this session.
 
 ## Current state
 
