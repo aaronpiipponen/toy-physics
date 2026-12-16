@@ -2,7 +2,7 @@
 
 ## Next action
 
-B5 DETAIL ACTIVE advancer is running. On DETAIL READY, acceptance-check `phases/B5-*.md`, then implement. When B5 is done, mark UT done and stop — REL is a separate session, never run it here. Release the serve lock and stop the leftover server (PID 5114, started for the user test) when B5's browser gate has its own server or at UT completion.
+Start B5's implementer with `phase_subagent`. On its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode. When B5 is done, mark UT done and stop — REL is a separate session, never run it here. Release the serve lock and stop the leftover server (PID 5114, started for the user test) when B5's browser gate has its own server or at UT completion.
 
 ## Current state
 
