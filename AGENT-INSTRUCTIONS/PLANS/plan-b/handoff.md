@@ -2,10 +2,10 @@
 
 ## Next action
 
-Awaiting driver acceptance of the closing survey note. On approval: add remediation phase B4 (SV back to planned while it runs), detail and implement it, then mark SV done and start the user-story writer for UT.
+B4 DETAIL ACTIVE advancer is running. On DETAIL READY, run the acceptance check on `phases/B4-*.md` before its implementer. On B4 completion: mark SV done, then start the user-story writer for UT and wait for its completion message.
 
 ## Current state
 
-B3r2 done and compressed (revision `e0806dc`). All B phases and resolutions done. Closing survey complete: 4 area scouts + cross-check (27 claims: 23 confirmed, 4 partly true); note at `findings/closing-survey-2026-12-16.md` recommending one remediation phase B4 (contact geometry: face contact point, containment depth, circle-polygon closest point, normal orientation; material-validation bypass; missing wake/throw/ordering assertions; wording fixes) plus a user-review list of frozen-design limitations. SV active awaiting acceptance.
+Survey accepted by the driver (2026-12-16) as recommended. B4 added as the sole active row; SV `planned` while B4 runs. Survey note: `findings/closing-survey-2026-12-16.md`.
 
 ## Learned rules
