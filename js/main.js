@@ -1,7 +1,8 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, stepWorld, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { advanceClock, recordStepMs } from "./clock.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -14,8 +15,10 @@ function sizeCanvas() {
 
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
-let paused = false;
+const startsPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = startsPaused;
 const update = mountApp(document, {
+  initialPaused: startsPaused,
   onReset() {
     sizeCanvas();
     world = createWorld(SEED, canvas.width, canvas.height);
@@ -32,25 +35,35 @@ addEventListener("resize", () => {
 });
 
 let lastTime = null;
-let accumulator = 0;
+const clock = { accumulator: 0 };
+const stepStats = { stepMs: 0, samples: [] };
+const frameIntervals = [];
+
+function frameRate() {
+  if (frameIntervals.length === 0) return 0;
+  let total = 0;
+  for (const interval of frameIntervals) total += interval;
+  return 1000 / (total / frameIntervals.length);
+}
 
 function frame() {
   const time = performance.now();
+  if (lastTime !== null && time > lastTime) {
+    frameIntervals.push(time - lastTime);
+    if (frameIntervals.length > 60) frameIntervals.shift();
+  }
   if (lastTime === null) lastTime = time;
   const elapsed = Math.min(0.25, (time - lastTime) / 1000);
   lastTime = time;
   if (!paused) {
-    accumulator += elapsed;
-    let ticks = 0;
-    while (accumulator >= FIXED_DT && ticks < 5) {
+    advanceClock(clock, elapsed, () => {
+      const stepStart = performance.now();
       stepWorld(world);
-      accumulator -= FIXED_DT;
-      ticks += 1;
-    }
-    if (accumulator >= FIXED_DT) accumulator = 0;
+      recordStepMs(stepStats, performance.now() - stepStart);
+    });
   }
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world);
+  update(world, stepStats.stepMs, frameRate());
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.

@@ -7,20 +7,23 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <section class="readout" aria-label="Readout">
+<header class="hud" aria-label="Playground controls">
+  <section class="panel-group" data-group="readout" aria-label="Counters">
+    <h2 class="panel-group-label">Counters</h2>
     <span class="counter">tick <output id="counter-tick">0</output></span>
+    <span class="counter">step <output id="counter-step">0</output> ms</span>
+    <span class="counter"><output id="counter-fps">0</output> fps</span>
     <span class="counter">bodies <output id="counter-bodies">0</output></span>
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
   <section class="panel-group" data-group="tools" aria-label="Tools"></section>
-  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+  <section class="panel-group" data-group="controls" aria-label="Simulation controls">
+    <h2 class="panel-group-label">Simulation</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
-  </section>
-  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
     <button id="reset-button" type="button">Reset</button>
   </section>
+  <section class="panel-group" data-group="scenarios" aria-label="Scenarios"></section>
   <section class="panel-group" data-group="camera" aria-label="Camera"></section>
 </header>
 <main class="stage">
