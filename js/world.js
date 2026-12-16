@@ -1,20 +1,33 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { bodyOutline, makeFallingCircle, stepRigidBodies } from "./bodies.js";
+import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
+import { bodyOutline, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
 import { findContacts } from "./narrowphase.js";
 import { resolveContacts } from "./solver.js";
 
-/** Return the fixed duration in seconds of one simulation tick. */
+/** The fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
 
-/** Return the number of substeps in one fixed tick. */
+/** The number of substeps in one fixed tick. */
 export const SUBSTEPS = 2;
 
-/** Return the fixed seed of the opening scene. */
+/** The fixed seed of the opening scene. */
 export const SEED = 1234;
 
-/** Create a world and populate it with the seeded opening scene. */
+/** Return the share of the remaining gap a grab closes in one substep, from 0 to 1. */
+export const GRAB_EASE = 0.25;
+
+/** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
+export const GRAB_PULL_RATE = 12;
+
+/**
+ * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
+ * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
+ * is the grabbed particle or body object and the point is the pointer position in world units.
+ * The grab is transient input state, never part of a saved scenario, and a load or reset clears it.
+ * `recordedEvents` holds the input events applied so far, as `js/events.js` describes. `contacts`
+ * holds the contacts from the most recent substep.
+ */
 export function createWorld(seed, width, height) {
   const world = {
     seed,
@@ -22,39 +35,77 @@ export function createWorld(seed, width, height) {
     tick: 0,
     width,
     height,
-    settings: { gravityY: 300, damping: 0.99, constraintIterations: 3 },
+    nextId: 0,
+    grab: null,
+    recordedEvents: [],
+    settings: { gravityY: 300, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
     contacts: [],
-    nextId: 1,
-    grab: null,
   };
   createOpeningState(world);
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the seeded opening cloth patches, soft body, rope and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: 480, y: 60 }, 10, 6, 28);
+  const softX = 780 + world.rng.next() * 120;
+  const softTopY = 56 + world.rng.next() * 16;
+  makeSoftBody(world, { x: softX, y: softTopY + 40 }, 40, 8);
+  makeRope(world, { x: 740 + world.rng.next() * 140, y: 40 }, 10, 24, true, false);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
-function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
+/** Return the gust multiplier for a simulation time in seconds. */
+function gustFactor(seconds) {
+  return 1 + 1.2 * Math.sin((2 * Math.PI * seconds) / 3.7) + 0.45 * Math.sin((2 * Math.PI * seconds) / 1.3 + 1.7);
+}
+
+/** Integrate verlet particles for one substep with gravity, damping and wind. A per-kind entry in settings.kinds overrides the world gravityY and damping for particles of that kind. Wind from settings.wind applies to every particle, and the x component carries the gust multiplier for the substep time. */
+function integrateParticles(world, dt, substep) {
+  const seconds = world.tick * FIXED_DT + substep * dt;
+  const windStepX = world.settings.wind.x * gustFactor(seconds) * dt * dt;
+  const windStepY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const gravityY = world.settings.kinds[particle.kind]?.gravityY ?? world.settings.gravityY;
+    const damping = world.settings.kinds[particle.kind]?.damping ?? world.settings.damping;
+    const gravityStep = gravityY * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windStepX;
+    particle.position.y += vy + gravityStep + windStepY;
   }
+}
+
+/**
+ * Pull the grabbed target toward the grab point for one substep. A particle moves part of the way
+ * with no velocity left over. A body is woken and its velocity eases toward the point; its position
+ * is never set, so it stays a live body.
+ */
+function pullGrab(world) {
+  if (world.grab === null) return;
+  const { target, point } = world.grab;
+  if ("velocity" in target) {
+    wakeBody(target);
+    const wantX = (point.x - target.position.x) * GRAB_PULL_RATE;
+    const wantY = (point.y - target.position.y) * GRAB_PULL_RATE;
+    target.velocity.x += (wantX - target.velocity.x) * GRAB_EASE;
+    target.velocity.y += (wantY - target.velocity.y) * GRAB_EASE;
+    return;
+  }
+  target.position.x += (point.x - target.position.x) * GRAB_EASE;
+  target.position.y += (point.y - target.position.y) * GRAB_EASE;
+  target.previous.x = target.position.x;
+  target.previous.y = target.position.y;
 }
 
 /** Clamp particles inside the world walls and floor. */
@@ -75,7 +126,7 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls and at the floor. */
+/** Clamp awake bodies inside the world walls and at the floor, by outline extents for polygons and by radius for circles. */
 function collideBodies(world) {
   for (const body of world.bodies) {
     if (body.sleeping) continue;
@@ -110,11 +161,12 @@ function collideBodies(world) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/** Advance the world by exactly one fixed tick. The constraint pass runs settings.constraintIterations times per substep. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
-    integrateParticles(world, dt);
+    integrateParticles(world, dt, substep);
+    pullGrab(world);
     stepRigidBodies(world, dt);
     world.contacts = findContacts(world);
     resolveContacts(world);

@@ -43,4 +43,4 @@ After floor handling, `stepRigidBodies(world, dt)` counts a quiet interval for a
 
 `wakeBody(body)` sets `sleeping` to `false` and `sleepTimer` to 0. The solver wakes a sleeping body when the other body in the contact has speed above 20 units per second.
 
-`world.grab` holds one body reference or `null`. A held body wakes in `stepRigidBodies` and in the solver wake check. A held body never sleeps. A held body collides with its real mass and inverse inertia, like any awake body.
+`world.grab` is `null` or a `{ target, point }` record, where `target` is the grabbed body or particle and `point` is the pointer position in world units. The pull in `js/world.js` wakes a grabbed body and eases its velocity toward `point`; its position is never set. A held body wakes in `stepRigidBodies` and in the solver wake check. A held body never sleeps. A held body collides with its real mass and inverse inertia, like any awake body.

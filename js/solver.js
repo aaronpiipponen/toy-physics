@@ -43,8 +43,8 @@ export function resolveContacts(world) {
   for (const contact of world.contacts) {
     const a = contact.a;
     const b = contact.b;
-    if (world.grab === a) wakeBody(a);
-    if (world.grab === b) wakeBody(b);
+    if (world.grab?.target === a) wakeBody(a);
+    if (world.grab?.target === b) wakeBody(b);
     if (a.sleeping && !b.sleeping && length(b.velocity) > WAKE_SPEED) wakeBody(a);
     if (b.sleeping && !a.sleeping && length(a.velocity) > WAKE_SPEED) wakeBody(b);
     if (a.sleeping && b.sleeping) continue;

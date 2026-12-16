@@ -92,7 +92,7 @@ export function wakeBody(body) {
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
     if (body.sleeping) {
-      if (world.grab === body) wakeBody(body);
+      if (world.grab?.target === body) wakeBody(body);
       if (body.sleeping) continue;
     }
     body.velocity.y += world.settings.gravityY * dt;
@@ -168,7 +168,7 @@ export function stepRigidBodies(world, dt) {
       body.velocity.x += frictionImpulse / body.mass;
       body.angularVelocity += (-body.radius * frictionImpulse) / body.inertia;
     }
-    if (world.grab === body) {
+    if (world.grab?.target === body) {
       wakeBody(body);
     } else if (
       length(body.velocity) < SLEEP_SPEED &&
