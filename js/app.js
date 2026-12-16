@@ -8,7 +8,14 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const dragButton = document.getElementById("drag-button");
   let paused = false;
+  let selectedTool = null;
+  dragButton.addEventListener("click", () => {
+    selectedTool = selectedTool === "drag" ? null : "drag";
+    dragButton.setAttribute("aria-pressed", String(selectedTool === "drag"));
+    hooks.onSelectTool(selectedTool);
+  });
   pauseButton.addEventListener("click", () => {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";

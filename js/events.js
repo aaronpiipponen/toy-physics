@@ -24,6 +24,17 @@ export function applyEvent(world, event) {
     case "unpin":
       unpinParticle(world, findParticle(world, event.targetId));
       return;
+    case "grab":
+      world.grab = { target: findTarget(world, event.targetId), point: { x: event.point.x, y: event.point.y } };
+      return;
+    case "move":
+      if (world.grab === null) throw new Error("move event with no grab");
+      world.grab.point = { x: event.point.x, y: event.point.y };
+      return;
+    case "release":
+      if (world.grab === null) throw new Error("release event with no grab");
+      world.grab = null;
+      return;
     default:
       throw new Error(`unknown event type: ${event.type}`);
   }
@@ -33,4 +44,12 @@ function findParticle(world, id) {
   const particle = world.particles.find((candidate) => candidate.id === id);
   if (particle === undefined) throw new Error(`no particle with id ${id}`);
   return particle;
+}
+
+function findTarget(world, id) {
+  const particle = world.particles.find((candidate) => candidate.id === id);
+  if (particle !== undefined) return particle;
+  const body = world.bodies.find((candidate) => candidate.id === id);
+  if (body !== undefined) return body;
+  throw new Error(`no particle or body with id ${id}`);
 }
