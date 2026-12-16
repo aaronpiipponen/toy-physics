@@ -14,7 +14,7 @@ Each particle carries the fields in the table below.
 | `previous` | Position at the start of the substep in pixels |
 | `pinned` | Whether integration and wall clamps skip the particle |
 
-A world carries a `nextId` counter starting at 1. Each maker stamps the current counter value as the particle `id` and advances the counter by 1, so ids increase in creation order and each added particle receives a distinct id.
+A world carries a `nextId` counter starting at one. Each maker stamps the current counter value as the particle `id` and advances the counter by one, so ids increase in creation order and each added particle receives a distinct id.
 
 Each distance constraint carries an endpoint field `a`, an endpoint field `b` and a rest length field `rest` in pixels. The constraint solver moves the free endpoints toward the rest length on each iteration. Two pinned endpoints receive no movement from the solver.
 
@@ -40,7 +40,7 @@ The `kinds` setting maps a particle kind to optional `gravityY` and `damping` ov
 
 ## Ropes
 
-`makeRope` places particles in a row along the positive x direction at a spacing in pixels. Constraints join consecutive particles with a rest length equal to the spacing. The first particle carries `pinned` equal to true when the maker receives a true pinned start argument, and the first particle carries `pinned` equal to false otherwise.
+`makeRope` places particles in a row along the positive x direction at a spacing in pixels. Constraints join consecutive particles with a rest length equal to the spacing. Each particle carries `pinned` equal to `pinnedStart && index === 0`. An omitted `pinnedStart` argument gives the first particle a `pinned` value of `undefined`. An explicit false argument gives the first particle a `pinned` value of false. A true argument gives the first particle a `pinned` value of true and gives every other particle a `pinned` value of false.
 
 ## Wind
 

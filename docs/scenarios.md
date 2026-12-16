@@ -1,6 +1,6 @@
 # Scenarios, saving and replay
 
-This page describes the presets, the saved scenario shape, saving, loading, export, import, replay and the scenario stats readout.
+This page describes the presets, the saved scenario shape, saving, loading, export, import and replay.
 
 ## Presets
 
@@ -9,6 +9,8 @@ The **Preset** control selects one of six seeded presets: Opening, Cloth Drape, 
 Opening is the selected preset at page load.
 
 Selecting a preset builds that preset at once. Selecting the already selected preset builds that preset again at tick zero. **Reset** rebuilds the selected preset at tick zero and reproduces the tick zero positions of the selected preset exactly.
+
+The HUD counters show the tick, the body count and the particle count.
 
 ## Saving and loading
 
@@ -44,7 +46,7 @@ Import restores the paused or playing state held in the file, and import selects
 
 **Replay** rebuilds the run from the seed, the preset name and the build size of the run, and applies the recorded events by particle identity.
 
-An event applies before the step of its tick, in recorded order.
+An event stamped before the target tick applies before the step of its tick, in recorded order. An event stamped at the target tick applies after stepping reaches that tick, with no following step.
 
 Replay steps the rebuilt world to the current tick and reproduces the positions of the recorded run at that tick.
 
@@ -53,9 +55,3 @@ A run that began at a load or import holds no preset base. Replay then reports t
 A window resize to a different size clears the preset base in the same way. A resize at the same size clears nothing.
 
 **Reset** or a preset choice after a load, an import or a size changing resize builds a preset base, and Replay then succeeds.
-
-## Scenario stats
-
-The scenario stats readout shows the body count, the particle count and the elapsed tick count of the active scenario.
-
-Each value updates on every counter update and matches the corresponding HUD counter value.

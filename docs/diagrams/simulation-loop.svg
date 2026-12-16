@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+  <title id="t">Simulation loop</title>
+  <desc id="d">Elapsed time feeds a fixed tick clock capped at five ticks per frame. Each tick runs a substep sequence, increments the tick counter and renders. Step durations derive the step timing statistics.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="552" rx="12" fill="#232434"/>
+  <rect x="64" y="48" width="384" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="256" y="74" text-anchor="middle" font-size="16" fill="#ececf2">Elapsed time</text>
+  <text x="256" y="96" text-anchor="middle" font-size="14" fill="#a3a4b8">capped at 0.25 seconds</text>
+  <rect x="64" y="160" width="384" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="256" y="186" text-anchor="middle" font-size="16" fill="#ececf2">Fixed tick clock</text>
+  <text x="256" y="208" text-anchor="middle" font-size="14" fill="#a3a4b8">at most 5 ticks per frame</text>
+  <rect x="64" y="272" width="384" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="256" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Substep sequence</text>
+  <text x="256" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">two substeps in each tick</text>
+  <rect x="64" y="384" width="384" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="256" y="410" text-anchor="middle" font-size="16" fill="#ececf2">Tick counter and render</text>
+  <text x="256" y="432" text-anchor="middle" font-size="14" fill="#a3a4b8">tick increments after substeps</text>
+  <rect x="560" y="272" width="336" height="64" rx="8" fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="728" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Step timing stats</text>
+  <text x="728" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">rolling mean of last 60 steps</text>
+  <line x1="256" y1="112" x2="256" y2="158" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="266" y="140" font-size="14" fill="#a3a4b8">accumulates</text>
+  <line x1="256" y1="224" x2="256" y2="270" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="266" y="252" font-size="14" fill="#a3a4b8">runs due ticks</text>
+  <line x1="256" y1="336" x2="256" y2="382" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="266" y="364" font-size="14" fill="#a3a4b8">completes</text>
+  <line x1="448" y1="304" x2="558" y2="304" stroke="#a3a4b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="458" y="292" font-size="14" fill="#a3a4b8">step timing</text>
+  <rect x="64" y="480" width="250" height="40" rx="8" fill="none" stroke="#4a4c6b" stroke-width="1.5"/>
+  <line x1="84" y1="500" x2="124" y2="500" stroke="#a3a4b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="136" y="505" font-size="14" fill="#a3a4b8">derived relationship</text>
+</svg>

@@ -52,15 +52,15 @@ A circle entry additionally carries `radius` as a finite number and carries no `
 
 Validation is per kind. A circle entry requires a finite `radius`. A polygon entry requires `points` to be an array of at least three finite points. Any other `kind` value is invalid at load, matching the unknown kind error of `bodyOutline` in `js/bodies.js`.
 
-A load restores each body with exactly the maker literal for its kind, with the saved field values in place of the maker defaults. A circle restores with the literal of `makeFallingCircle`. A polygon restores with the literal of `makePolygon`.
+A load constructs each body as a literal directly from the saved fields and calls neither maker. The literal uses the saved `mass` and `inertia` values. Loading spread copies `position` and `velocity`, and loading spread copies each polygon point, so a restored body aliases no field of the saved data object.
 
-Each entry writes `sleeping` as a boolean and `restTimer` as a finite number of at least `0`. A load restores both values verbatim. A restored sleeping body skips integration in the body step until a contact or a grab wakes it. The restored rest timer carries the progress toward sleeping. Particle `previous` persistence gives a body the same exact continuation treatment on this point.
+Each entry writes `sleeping` as a boolean and `restTimer` as a finite number of at least `0`. A load restores both values verbatim. A restored sleeping body skips integration in the body step until a contact or a grab wakes it. The restored rest timer carries the progress toward sleeping.
 
 ## Resizing and erasing
 
 Resizing sets the world width and height and then clamps every body by the extents of its `bodyOutline(body)`. Circle extents are `center ± radius`. Polygon extents are the minimum and maximum of the outline points on each axis.
 
-The clamp shifts `body.position` so the extents sit inside the resized world. When a body is wider or taller than the resized world on an axis, the midpoint of the extents on that axis sits at the midpoint of the world on that axis. A velocity component is zeroed when a clamp pushes the body against that wall.
+The clamp shifts `body.position` so the extents sit inside the resized world. When a body is wider or taller than the resized world on an axis, the midpoint of the extents on that axis sits at the midpoint of the world on that axis. A velocity component is set to `0` on an axis with any nonzero shift on that axis, including a nonzero centering shift for an oversize body.
 
 A resize shift is positional only and wakes no sleeping body. The floor contact in the body step and the wall and floor clamps in `collideBodies` in `js/world.js` wake no sleeping body.
 
