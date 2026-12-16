@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await C3r implementer receipt, then REVIEW AND ADVANCE. C3 follows, re-detailed fresh after C3r lands.
+Await C3r REVIEW AND ADVANCE verdict and the fresh C3 detail; acceptance-check C3 before its implementer.
 
 ## Current state
 
