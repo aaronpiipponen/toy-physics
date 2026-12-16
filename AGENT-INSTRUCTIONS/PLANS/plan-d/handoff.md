@@ -2,7 +2,7 @@
 
 ## Next action
 
-User test finished (`user-stories/report.md`, P1–P5, all treated as real and non-interactive per the user). Spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode to detail D5, the single user-test remediation phase. On `DETAIL READY`, acceptance-check D5, then start its implementer. When D5 is done, mark UT done (after the report is accepted) and report ready. Never start a shadow session and never start the release.
+User test finished (`user-stories/report.md`, P1–P5, all treated as real and non-interactive per the user). Start D5 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode. When D5 is done, mark UT done and report ready. Never start a shadow session and never start the release.
 
 ## Current state
 
