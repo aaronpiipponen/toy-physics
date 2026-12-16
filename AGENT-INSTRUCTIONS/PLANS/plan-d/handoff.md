@@ -2,7 +2,7 @@
 
 ## Next action
 
-Implement D5 (acceptance-checked). On receipt, fresh advancer REVIEW AND ADVANCE D5; then mark UT done and report ready, stop. Never start release.
+Fresh advancer REVIEW AND ADVANCE D5 on receipt ea02ba3..297e419. Then mark UT done and report ready, stop. Never start release.
 
 ## Current state
 
