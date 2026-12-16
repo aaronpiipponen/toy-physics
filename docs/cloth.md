@@ -16,7 +16,7 @@ The [requirements page](/docs/requirements.md) states the particle behavior cove
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| `gravityY` | Downward acceleration in pixels per second squared | 900 |
+| `gravityY` | Downward acceleration in pixels per second squared | 300 |
 | `damping` | Velocity factor per integration step, dimensionless | 0.99 |
 | `constraintIterations` | Constraint passes per substep | 3 |
 | `wind` | Acceleration in pixels per second squared, as an `{ x, y }` pair applied to every particle. The x component receives a deterministic gust multiplier from simulation time each substep, with periods of 3.7 seconds and 1.3 seconds. The multiplier strengthens, weakens and briefly reverses the breeze. A wind x value of 0 gives a gust term of 0 at every tick | `{ x: 140, y: 0 }` |

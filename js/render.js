@@ -1,14 +1,14 @@
 // Canvas drawing of the world state.
-import { bodyOutline, MATERIALS } from "./bodies.js";
+import { MATERIALS, bodyOutline } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Draw the floor, cloth constraints, particles and rigid bodies. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, world.height);
+  ctx.lineTo(width, world.height);
   ctx.stroke();
   ctx.strokeStyle = "#ececf2";
   ctx.lineWidth = 1;
@@ -25,10 +25,18 @@ export function drawWorld(ctx, world, width, height) {
     ctx.fill();
   }
   for (const body of world.bodies) {
-    const outline = bodyOutline(body);
-    ctx.fillStyle = MATERIALS[body.material].color;
     ctx.beginPath();
-    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    ctx.fillStyle = MATERIALS[body.material].color;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      ctx.moveTo(outline[0].x, outline[0].y);
+      for (let index = 1; index < outline.length; index += 1) {
+        ctx.lineTo(outline[index].x, outline[index].y);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(body.position.x, body.position.y, body.radius, 0, Math.PI * 2);
+    }
     ctx.fill();
   }
 }

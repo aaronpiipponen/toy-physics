@@ -1,7 +1,9 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, makeRope, makeSoftBody, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { bodyOutline, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { findContacts } from "./narrowphase.js";
+import { resolveContacts } from "./solver.js";
 
 /** The fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -21,9 +23,10 @@ export const GRAB_PULL_RATE = 12;
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
- * is the grabbed particle or body object; it is transient input state, never part of a saved
- * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * is the grabbed particle or body object and the point is the pointer position in world units.
+ * The grab is transient input state, never part of a saved scenario, and a load or reset clears it.
+ * `recordedEvents` holds the input events applied so far, as `js/events.js` describes. `contacts`
+ * holds the contacts from the most recent substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -35,10 +38,11 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
+    settings: { gravityY: 300, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 140, y: 0 }, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
   };
   createOpeningState(world);
   return world;
@@ -122,18 +126,37 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp awake bodies inside the world walls and at the floor, by outline extents for polygons and by radius for circles. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    if (body.sleeping) continue;
+    let left;
+    let right;
+    let floor;
+    if (body.kind === "polygon") {
+      const outline = bodyOutline(body);
+      left = outline[0].x;
+      right = outline[0].x;
+      floor = outline[0].y;
+      for (const point of outline) {
+        if (point.x < left) left = point.x;
+        if (point.x > right) right = point.x;
+        if (point.y > floor) floor = point.y;
+      }
+    } else {
+      left = body.position.x - body.radius;
+      right = body.position.x + body.radius;
+      floor = body.position.y + body.radius;
+    }
+    if (left < 0) {
+      body.position.x -= left;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (right > world.width) {
+      body.position.x -= right - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (floor > world.height) {
+      body.position.y -= floor - world.height;
     }
   }
 }
@@ -144,7 +167,9 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt, substep);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
+    world.contacts = findContacts(world);
+    resolveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
