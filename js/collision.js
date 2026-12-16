@@ -112,23 +112,36 @@ function support(outline, direction) {
       y: outline.center.y + direction.y * outline.radius,
     };
   }
-  let best = outline.points[0];
-  let bestDot = dot(best, direction);
+  let bestDot = dot(outline.points[0], direction);
   for (let index = 1; index < outline.points.length; index += 1) {
     const value = dot(outline.points[index], direction);
-    if (value > bestDot) {
-      best = outline.points[index];
-      bestDot = value;
+    if (value > bestDot) bestDot = value;
+  }
+  let x = 0;
+  let y = 0;
+  let count = 0;
+  for (const point of outline.points) {
+    if (bestDot - dot(point, direction) <= 1e-9) {
+      x += point.x;
+      y += point.y;
+      count += 1;
     }
   }
-  return best;
+  return { x: x / count, y: y / count };
 }
 
 /** Build a contact from the winning axis, depth and pair outlines. */
 function makeContact(a, b, outlineA, outlineB, axis, depth) {
   let normal = axis;
-  if (dot(normal, sub(outlineCenter(outlineB), outlineCenter(outlineA))) < 0) {
+  const centerDot = dot(normal, sub(outlineCenter(outlineB), outlineCenter(outlineA)));
+  if (centerDot < 0) {
     normal = scale(normal, -1);
+  } else if (centerDot === 0) {
+    const projA = project(outlineA, axis);
+    const projB = project(outlineB, axis);
+    if (projA.max - projB.min > projB.max - projA.min) {
+      normal = scale(normal, -1);
+    }
   }
   const supportA = support(outlineA, normal);
   const supportB = support(outlineB, scale(normal, -1));
@@ -149,7 +162,7 @@ function testAxes(a, b, outlineA, outlineB, axes) {
     const projA = project(outlineA, axis);
     const projB = project(outlineB, axis);
     if (projA.max < projB.min || projB.max < projA.min) return null;
-    const overlap = Math.min(projA.max, projB.max) - Math.max(projA.min, projB.min);
+    const overlap = Math.min(projA.max - projB.min, projB.max - projA.min);
     if (overlap < bestOverlap) {
       bestOverlap = overlap;
       bestAxis = axis;
@@ -185,12 +198,19 @@ function pairContact(a, b) {
   const circle = outlineA.kind === "circle" ? outlineA : outlineB;
   const polygon = outlineA.kind === "polygon" ? outlineA : outlineB;
   const axes = edgeNormals(polygon.points);
-  let closest = polygon.points[0];
-  let closestDistance = length(sub(circle.center, closest));
-  for (let index = 1; index < polygon.points.length; index += 1) {
-    const distance = length(sub(circle.center, polygon.points[index]));
+  let closest = null;
+  let closestDistance = Infinity;
+  for (let index = 0; index < polygon.points.length; index += 1) {
+    const p = polygon.points[index];
+    const q = polygon.points[(index + 1) % polygon.points.length];
+    const edge = sub(q, p);
+    const edgeSquared = dot(edge, edge);
+    let t = edgeSquared > 0 ? dot(sub(circle.center, p), edge) / edgeSquared : 0;
+    t = Math.max(0, Math.min(1, t));
+    const point = { x: p.x + t * edge.x, y: p.y + t * edge.y };
+    const distance = length(sub(circle.center, point));
     if (distance < closestDistance) {
-      closest = polygon.points[index];
+      closest = point;
       closestDistance = distance;
     }
   }

@@ -125,6 +125,17 @@ if (wallBody.position.x < wallBody.radius) {
 if (!(wallBody.velocity.x > 0)) {
   throw new Error(`side wall contact produced velocity.x ${wallBody.velocity.x}, expected a positive value`);
 }
+const rightWallWorld = createWorld(SEED, 960, 540);
+const rightWallBody = rightWallWorld.bodies[0];
+rightWallBody.position = { x: rightWallWorld.width - rightWallBody.radius - 1, y: 100 };
+rightWallBody.velocity = { x: 300, y: 0 };
+stepWorld(rightWallWorld);
+if (!(rightWallBody.position.x <= rightWallWorld.width - rightWallBody.radius)) {
+  throw new Error(`right wall contact produced position.x ${rightWallBody.position.x}, expected at most ${rightWallWorld.width - rightWallBody.radius}`);
+}
+if (!(rightWallBody.velocity.x < 0)) {
+  throw new Error(`right wall contact produced velocity.x ${rightWallBody.velocity.x}, expected a negative value`);
+}
 const polygonWorld = createWorld(SEED, 960, 540);
 const expectedPolygonId = polygonWorld.nextId;
 const squarePoints = [{ x: -10, y: -10 }, { x: 10, y: -10 }, { x: 10, y: 10 }, { x: -10, y: 10 }];
@@ -176,6 +187,9 @@ if (Math.abs(squareContact.normal.x - 1) > 0.001 || Math.abs(squareContact.norma
 if (Math.abs(squareContact.point.x - 107.5) > 0.001) {
   throw new Error(`square contact point.x ${squareContact.point.x} does not equal 107.5`);
 }
+if (Math.abs(squareContact.point.y - 100) > 0.001) {
+  throw new Error(`square contact point.y ${squareContact.point.y} does not equal 100`);
+}
 const separatedWorld = createWorld(SEED, 960, 540);
 const separatedA = makePolygon(separatedWorld, { x: 100, y: 100 }, squarePoints);
 const separatedB = makePolygon(separatedWorld, { x: 140, y: 100 }, squarePoints);
@@ -202,6 +216,20 @@ const impulseA = makeFallingCircle(impulseWorld, { x: 100, y: 100 }, 10);
 const impulseB = makeFallingCircle(impulseWorld, { x: 115, y: 100 }, 10);
 impulseA.velocity = { x: 0, y: 0 };
 impulseB.velocity = { x: -120, y: 50 };
+const impulseContacts = findContacts([impulseA, impulseB]);
+if (impulseContacts.length !== 1) {
+  throw new Error(`circle impulse contacts ${impulseContacts.length} does not equal 1`);
+}
+const impulseContact = impulseContacts[0];
+if (Math.abs(impulseContact.depth - 5) > 0.001) {
+  throw new Error(`circle impulse contact depth ${impulseContact.depth} does not equal 5`);
+}
+if (Math.abs(impulseContact.normal.x - 1) > 0.001 || Math.abs(impulseContact.normal.y) > 0.001) {
+  throw new Error(`circle impulse contact normal ${impulseContact.normal.x},${impulseContact.normal.y} does not equal 1,0`);
+}
+if (Math.abs(impulseContact.point.x - 107.5) > 0.001 || Math.abs(impulseContact.point.y - 100) > 0.001) {
+  throw new Error(`circle impulse contact point ${impulseContact.point.x},${impulseContact.point.y} does not equal 107.5,100`);
+}
 solveContacts(impulseWorld, FIXED_DT / SUBSTEPS);
 if (Math.abs((impulseB.velocity.x - impulseA.velocity.x) - 24) > 1) {
   throw new Error(`circle impulse relative velocity.x ${impulseB.velocity.x - impulseA.velocity.x} does not equal 24 within 1`);
@@ -209,8 +237,8 @@ if (Math.abs((impulseB.velocity.x - impulseA.velocity.x) - 24) > 1) {
 if (Math.abs(impulseA.velocity.x - -72) > 1) {
   throw new Error(`circle impulse velocity.x ${impulseA.velocity.x} does not equal -72 within 1`);
 }
-if (!(Math.abs(impulseB.velocity.y - impulseA.velocity.y) < 50)) {
-  throw new Error(`circle impulse tangential relative velocity ${impulseB.velocity.y - impulseA.velocity.y} magnitude is not below 50`);
+if (Math.abs((impulseB.velocity.y - impulseA.velocity.y) - 33.33) > 1) {
+  throw new Error(`circle impulse tangential relative velocity.y ${impulseB.velocity.y - impulseA.velocity.y} does not equal 33.33 within 1`);
 }
 for (const contact of findContacts([impulseA, impulseB])) {
   if (contact.depth > 0.001) {
@@ -219,14 +247,131 @@ for (const contact of findContacts([impulseA, impulseB])) {
 }
 const offCenterWorld = createWorld(SEED, 960, 540);
 const leftSquare = makePolygon(offCenterWorld, { x: 100, y: 100 }, squarePoints);
-const rightSquare = makePolygon(offCenterWorld, { x: 115, y: 100 }, squarePoints);
+const rightSquare = makePolygon(offCenterWorld, { x: 115, y: 106 }, squarePoints);
 rightSquare.velocity = { x: -120, y: 0 };
+const offCenterContacts = findContacts([leftSquare, rightSquare]);
+if (offCenterContacts.length !== 1) {
+  throw new Error(`off center contacts ${offCenterContacts.length} does not equal 1`);
+}
+if (Math.abs(offCenterContacts[0].point.y - 103) > 0.001) {
+  throw new Error(`off center contact point.y ${offCenterContacts[0].point.y} does not equal 103`);
+}
 solveContacts(offCenterWorld, FIXED_DT / SUBSTEPS);
-if (!(Math.abs(leftSquare.angularVelocity) > 0.01 || Math.abs(rightSquare.angularVelocity) > 0.01)) {
-  throw new Error(`off center impulse angular velocities ${leftSquare.angularVelocity} and ${rightSquare.angularVelocity} are both within 0.01 of zero`);
+if (!(leftSquare.angularVelocity > 1)) {
+  throw new Error(`off center impulse left angular velocity ${leftSquare.angularVelocity} is not above 1`);
+}
+if (!(rightSquare.angularVelocity > 1)) {
+  throw new Error(`off center impulse right angular velocity ${rightSquare.angularVelocity} is not above 1`);
+}
+if (Math.abs(rightSquare.velocity.x - -56.6) > 1) {
+  throw new Error(`off center impulse right velocity.x ${rightSquare.velocity.x} does not equal -56.6 within 1`);
+}
+if (Math.abs(leftSquare.velocity.x - -63.4) > 1) {
+  throw new Error(`off center impulse left velocity.x ${leftSquare.velocity.x} does not equal -63.4 within 1`);
 }
 if (!(rightSquare.velocity.x > -120)) {
   throw new Error(`off center impulse velocity.x ${rightSquare.velocity.x} did not increase from -120`);
+}
+const containmentWorld = createWorld(SEED, 960, 540);
+const bigSquarePoints = squarePoints.map((point) => ({ x: point.x * 2, y: point.y * 2 }));
+const containmentA = makePolygon(containmentWorld, { x: 100, y: 100 }, bigSquarePoints);
+const containmentB = makePolygon(containmentWorld, { x: 105, y: 100 }, squarePoints);
+const containmentContacts = findContacts([containmentA, containmentB]);
+if (containmentContacts.length !== 1) {
+  throw new Error(`containment contacts ${containmentContacts.length} does not equal 1`);
+}
+const containmentContact = containmentContacts[0];
+if (Math.abs(containmentContact.depth - 25) > 0.001) {
+  throw new Error(`containment contact depth ${containmentContact.depth} does not equal 25`);
+}
+if (Math.abs(containmentContact.normal.x - 1) > 0.001 || Math.abs(containmentContact.normal.y) > 0.001) {
+  throw new Error(`containment contact normal ${containmentContact.normal.x},${containmentContact.normal.y} does not equal 1,0`);
+}
+if (Math.abs(containmentContact.point.x - 107.5) > 0.001 || Math.abs(containmentContact.point.y - 100) > 0.001) {
+  throw new Error(`containment contact point ${containmentContact.point.x},${containmentContact.point.y} does not equal 107.5,100`);
+}
+const dotZeroWorld = createWorld(SEED, 960, 540);
+const trianglePoints = [{ x: -20, y: -20 }, { x: 20, y: -20 }, { x: -20, y: 20 }];
+const smallSquarePoints = squarePoints.map((point) => ({ x: point.x / 2, y: point.y / 2 }));
+const dotZeroA = makePolygon(dotZeroWorld, { x: 100, y: 100 }, trianglePoints);
+const dotZeroB = makePolygon(dotZeroWorld, { x: 100 - 20 / 3, y: 100 - 20 / 3 }, smallSquarePoints);
+const dotZeroContacts = findContacts([dotZeroA, dotZeroB]);
+if (dotZeroContacts.length !== 1) {
+  throw new Error(`dot zero contacts ${dotZeroContacts.length} does not equal 1`);
+}
+const dotZeroContact = dotZeroContacts[0];
+if (Math.abs(dotZeroContact.depth - 16.5) > 0.05) {
+  throw new Error(`dot zero contact depth ${dotZeroContact.depth} does not equal 16.5 within 0.05`);
+}
+if (!(dotZeroContact.normal.x > 0.7 && dotZeroContact.normal.y > 0.7)) {
+  throw new Error(`dot zero contact normal ${dotZeroContact.normal.x},${dotZeroContact.normal.y} does not have both components above 0.7`);
+}
+const circleBoundaryWorld = createWorld(SEED, 960, 540);
+const circleBoundarySquare = makePolygon(circleBoundaryWorld, { x: 100, y: 100 }, squarePoints);
+const circleBoundaryCircle = makeFallingCircle(circleBoundaryWorld, { x: 118, y: 103 }, 10);
+const circleBoundaryContacts = findContacts([circleBoundarySquare, circleBoundaryCircle]);
+if (circleBoundaryContacts.length !== 1) {
+  throw new Error(`circle boundary contacts ${circleBoundaryContacts.length} does not equal 1`);
+}
+const circleBoundaryContact = circleBoundaryContacts[0];
+if (Math.abs(circleBoundaryContact.depth - 2) > 0.001) {
+  throw new Error(`circle boundary contact depth ${circleBoundaryContact.depth} does not equal 2`);
+}
+if (Math.abs(circleBoundaryContact.normal.x - 1) > 0.001 || Math.abs(circleBoundaryContact.normal.y) > 0.001) {
+  throw new Error(`circle boundary contact normal ${circleBoundaryContact.normal.x},${circleBoundaryContact.normal.y} does not equal 1,0`);
+}
+if (Math.abs(circleBoundaryContact.point.x - 109) > 0.001 || Math.abs(circleBoundaryContact.point.y - 101.5) > 0.001) {
+  throw new Error(`circle boundary contact point ${circleBoundaryContact.point.x},${circleBoundaryContact.point.y} does not equal 109,101.5`);
+}
+const wakeWorld = createWorld(SEED, 960, 540);
+const sleepingCircle = makeFallingCircle(wakeWorld, { x: 100, y: 100 }, 10);
+sleepingCircle.sleeping = true;
+sleepingCircle.velocity = { x: 0, y: 0 };
+const wakingCircle = makeFallingCircle(wakeWorld, { x: 115, y: 100 }, 10);
+wakingCircle.velocity = { x: -120, y: 0 };
+solveContacts(wakeWorld, FIXED_DT / SUBSTEPS);
+if (sleepingCircle.sleeping !== false) {
+  throw new Error("wake on contact did not clear the sleeping state");
+}
+if (!(sleepingCircle.velocity.x < -1)) {
+  throw new Error(`wake on contact produced velocity.x ${sleepingCircle.velocity.x}, expected below -1`);
+}
+const materialWorld = createWorld(SEED, 960, 540);
+const materialNextId = materialWorld.nextId;
+const materialBodyCount = materialWorld.bodies.length;
+let circleMaterialThrew = false;
+try {
+  makeFallingCircle(materialWorld, { x: 100, y: 100 }, 10, 1, "toString");
+} catch {
+  circleMaterialThrew = true;
+}
+if (!circleMaterialThrew) {
+  throw new Error("unknown material toString did not throw for a circle maker");
+}
+let polygonMaterialThrew = false;
+try {
+  makePolygon(materialWorld, { x: 200, y: 100 }, squarePoints, 1, "constructor");
+} catch {
+  polygonMaterialThrew = true;
+}
+if (!polygonMaterialThrew) {
+  throw new Error("unknown material constructor did not throw for a polygon maker");
+}
+if (materialWorld.nextId !== materialNextId || materialWorld.bodies.length !== materialBodyCount) {
+  throw new Error(`unknown material throw consumed an id or added a body, nextId ${materialWorld.nextId} and bodies ${materialWorld.bodies.length}`);
+}
+const orderingWorld = createWorld(SEED, 960, 540);
+const orderingA = makeFallingCircle(orderingWorld, { x: 100, y: 100 }, 10);
+const orderingB = makeFallingCircle(orderingWorld, { x: 110, y: 100 }, 10);
+const orderingC = makeFallingCircle(orderingWorld, { x: 105, y: 100 }, 10);
+const orderingContacts = findContacts([orderingC, orderingA, orderingB]);
+if (orderingContacts.length !== 3) {
+  throw new Error(`ordering contacts ${orderingContacts.length} does not equal 3`);
+}
+if (orderingContacts[0].a !== orderingA || orderingContacts[0].b !== orderingB
+  || orderingContacts[1].a !== orderingA || orderingContacts[1].b !== orderingC
+  || orderingContacts[2].a !== orderingB || orderingContacts[2].b !== orderingC) {
+  throw new Error("ordering contacts are not A-B, A-C, B-C in that order");
 }
 const stackWorld = createWorld(SEED, 960, 540);
 stackWorld.bodies.length = 0;
@@ -255,6 +400,8 @@ if (lowerCircle.position.y !== stackLowerY || upperCircle.position.y !== stackUp
   throw new Error(`sleeping stack moved from ${stackLowerY},${stackUpperY} to ${lowerCircle.position.y},${upperCircle.position.y}`);
 }
 const heldWorld = createWorld(SEED, 960, 540);
+heldWorld.bodies.length = 0;
+heldWorld.settings.gravityY = 0;
 const heldSquare = makePolygon(heldWorld, { x: 100, y: 100 }, squarePoints);
 const otherSquare = makePolygon(heldWorld, { x: 200, y: 100 }, squarePoints);
 heldWorld.grab = { target: heldSquare, point: { x: 400, y: 100 } };

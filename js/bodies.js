@@ -5,7 +5,7 @@ export const MATERIALS = { default: { friction: 0.4, restitution: 0.2 } };
 
 /** Append one rigid circle with zero velocity to the world and return it. */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
-  if (MATERIALS[material] === undefined) {
+  if (!Object.hasOwnProperty.call(MATERIALS, material)) {
     throw new Error("unknown material " + material);
   }
   const mass = density * Math.PI * radius * radius;
@@ -32,7 +32,7 @@ export function makeFallingCircle(world, position, radius, density = 1, material
 
 /** Append one rigid polygon with zero velocity to the world and return it. */
 export function makePolygon(world, position, points, density = 1, material = "default") {
-  if (MATERIALS[material] === undefined) {
+  if (!Object.hasOwnProperty.call(MATERIALS, material)) {
     throw new Error("unknown material " + material);
   }
   if (points.length < 3) {
@@ -102,8 +102,7 @@ export function wakeBody(body) {
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
     if (world.grab && world.grab.target === body) {
-      body.sleeping = false;
-      body.restTimer = 0;
+      wakeBody(body);
     }
     if (body.sleeping) continue;
     body.velocity.y += world.settings.gravityY * dt;

@@ -6,7 +6,7 @@ This page describes rigid bodies, materials, collision and sleeping in the playg
 
 A rigid body is one circle or one convex polygon. Each body carries a position in the world, a velocity, an angle, an angular velocity, a mass and a moment of inertia.
 
-Mass and inertia come from the shape and the density. A circle of radius `r` and density `d` has mass `d * π * r²` and inertia `0.5 * mass * r²`. A polygon has mass `d * abs(area)` and inertia from the polygon inertia sum divided by `12`, scaled by the density. The makers are `makeFallingCircle` for circles and `makePolygon` for polygons in `js/bodies.js`.
+Mass and inertia come from the shape and the density. A circle of radius `r` and density `d` has mass `d * π * r²` and inertia `0.5 * mass * r²`. A polygon has mass `d * abs(area)` and inertia from the polygon inertia sum divided by `12`, scaled by the density. The makers are `makeFallingCircle` for circles and `makePolygon` for polygons in `js/bodies.js`. Polygon points are local coordinates centered on the origin, and the body position and angle act about that origin.
 
 Bodies integrate in fixed ticks under gravity and damping from the world settings. The body step advances position by velocity and advances angle by angular velocity, both scaled by the step duration.
 
@@ -18,21 +18,21 @@ The `MATERIALS` table in `js/bodies.js` holds friction and restitution values by
 
 A pair of contacting bodies derives its values from the two material entries. Pair friction is the mean of the two friction values. Pair restitution is the maximum of the two restitution values.
 
-Both makers throw an error with the text `unknown material` and the name when the table holds no entry for a given material name. The check runs before a body receives an `id`, so a failed maker call consumes no `id`.
+Both makers throw an error with the text `unknown material` and the name when the table holds no own entry for a given material name. Inherited names such as `toString` have no own entry and throw. The check runs before a body receives an `id`, so a failed maker call consumes no `id`.
 
 ## Collision
 
-Each call to `findContacts` and `candidatePairs` in `js/collision.js` rebuilds a spatial hash from current outlines. Candidate pairs share a hash cell and are sorted in ascending order of body `id`. The separating axis test reports one contact per candidate pair whose projections overlap on every tested axis, with depth `0` included for touching pairs.
+Each call to `findContacts` and `candidatePairs` in `js/collision.js` rebuilds a spatial hash from current outlines. Candidate pairs share a hash cell and are sorted in ascending order of body `id`. The separating axis test reports one contact per candidate pair whose projections overlap on every tested axis, with depth `0` included for touching pairs. The reported depth is the escape penetration on the winning axis, the smaller relative translation along that axis that separates the projections. A polygon face that attains the extreme projection contributes the midpoint of its points to the contact point.
 
 The solver `solveContacts` runs after the body step in each substep. It runs four passes, and each pass calls `findContacts` again. Contacts resolve in the returned order, which is ascending order of the body `id` pair.
 
-Each pass applies a positional correction first. Overlapping bodies move apart along the contact normal by the full reported depth in the pass that reports the depth, split in proportion to inverse mass.
+Each pass applies a positional correction first. Each of the four passes recomputes contacts and applies a positional correction by the full depth reported in that pass, split in proportion to inverse mass.
 
 The impulse pass then applies a normal impulse at the contact point when the relative velocity along the normal is approaching. Restitution applies through the pair restitution value when the approach speed along the normal exceeds `1 unit per second`. At lower approach speeds the restitution term is `0`, so resting contacts produce no bounce.
 
 Friction applies in the same pass as a normal impulse. The tangential impulse is clamped to the range from `-friction * jn` to `friction * jn`, where `jn` is the normal impulse magnitude and the friction value is the pair friction.
 
-An impulse at a contact point away from a body center changes the angular velocity of that body. A contact point on the line of centers produces no angular change.
+An impulse at a contact point away from a body center changes the angular velocity of that body. A normal impulse at a contact point on the line of centers produces no angular change. A friction impulse at that point can change angular velocity, because the tangent impulse has a lever arm about each center.
 
 ## Sleeping
 
@@ -62,7 +62,7 @@ Resizing sets the world width and height and then clamps every body by the exten
 
 The clamp shifts `body.position` so the extents sit inside the resized world. When a body is wider or taller than the resized world on an axis, the midpoint of the extents on that axis sits at the midpoint of the world on that axis. A velocity component is zeroed when a clamp pushes the body against that wall.
 
-A resize shift is positional only and wakes no sleeping body. The wall and floor clamps in the body step wake no sleeping body either.
+A resize shift is positional only and wakes no sleeping body. The floor contact in the body step and the wall and floor clamps in `collideBodies` in `js/world.js` wake no sleeping body.
 
 Erasing a body removes the body. Erase removes every constraint that references an erased particle and clears a grab on the erased item. Beside the removal, erase calls `wakeBody` on every remaining body. `wakeBody` clears the sleeping state and the rest timer.
 
