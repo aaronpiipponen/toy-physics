@@ -61,7 +61,7 @@
 
 6. `check.mjs` - extend the existing top-level script (no new test functions; the world round trip below also covers D2 hooks logic that lives in `js/world.js` and `js/scenarios.js`):
    - Import `serializeWorld`, `deserializeWorld` and `SCENARIO_VERSION` from `./js/world.js`, and `saveScenario`, `loadScenario`, `parseScenario` from `./js/scenarios.js`.
-   - World round trip: build the Ball Rain preset, step 120 ticks, serialize. Deserialize, re-serialize the loaded world, and assert the two JSON strings are equal. Assert every loaded constraint endpoint is the identical object to the loaded particle at its index (`loaded.constraints[i].a === loaded.particles[index]` is covered by construction; assert with the serialized index). Step the original and the loaded world 120 more ticks and assert identical serialized positions. Assert mutating the loaded world's first particle does not change the serialized data.
+   - World round trip: build the Cloth Drape preset (it carries particles, constraints and bodies, unlike Ball Rain), step 120 ticks, serialize. Deserialize, re-serialize the loaded world, and assert the two JSON strings are equal. Assert the loaded world holds particles and constraints, and every loaded constraint endpoint is the identical object to the loaded particle at the index the serialized constraint named (`loaded.constraints[i].a === loaded.particles[serialized.constraints[i].a]`, and the same for `b`). Step the original and the loaded world 120 more ticks and assert identical serialized positions. Assert mutating the loaded world's first particle does not change the serialized data.
    - Slot round trip: define a fake storage object with a `Map` behind `getItem`, `setItem` and `removeItem`. Call `saveScenario(fake, "round trip", world, true)`, then `loadScenario(fake, "round trip")` and assert `paused === true` and the loaded world re-serializes equal to the original serialization. Assert `loadScenario(fake, "absent")` throws, `saveScenario(fake, "  ", world, false)` throws, and a stored value of `"{not json"` under a name throws on load.
    - Import and version checks: `parseScenario(JSON.stringify({ paused: false, world: serialized }))` returns a world that re-serializes equal. A copy of the serialized data with `version` set to `SCENARIO_VERSION + 1` throws from `deserializeWorld`. A copy with one constraint index set to `particles.length` throws from `deserializeWorld`.
    - Keep every assertion in the existing throw-on-failure style; no new framework and no new test function.
@@ -78,6 +78,8 @@
 - No config file, environment value or build setting changes.
 
 **Touched files:**
+
+<!-- touched-files:start -->
 - `js/world.js` - changed: `SCENARIO_VERSION`, `serializeWorld`, `deserializeWorld` beside `createWorld`.
 - `js/scenarios.js` - changed: `serializeScenario`, `scenarioKey`, `saveScenario`, `loadScenario`, `parseScenario`, `exportText`.
 - `js/app.js` - changed: slot, save, load, export and import wiring, status output, `update.setPaused`, preset guard removed (D1 carry-over).
@@ -85,6 +87,7 @@
 - `index.html` - changed: scenario name input, Save, Load and Export buttons, Import file input, status output in the `scenarios` group.
 - `style.css` - changed: text input styling matching the select, input focus indicator.
 - `check.mjs` - changed: world round trip, slot round trip, import and bad-version assertions.
+<!-- touched-files:end -->
 
 **Rules / MUST NOT:**
 - A saved scenario is a deep copy. Loading never shares a particle, body, constraint or settings object with the record it came from, and saving never shares one with the live world.

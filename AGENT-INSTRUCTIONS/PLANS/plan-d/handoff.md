@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for D1 with the implementer's receipt. On advancement, acceptance-check D2's detailing before its implementer.
+Start D2 implementer via `phase_subagent`. On its receipt, spawn a fresh advancer in `REVIEW AND ADVANCE` mode; then detail D3.
 
 ## Current state
 
