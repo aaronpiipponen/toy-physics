@@ -1,8 +1,8 @@
 // Headless deterministic check for the opening world state.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, SEED, FIXED_DT, SUBSTEPS } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline, makeFallingCircle, makePolygon } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle, makePolygon, stepRigidBodies } from "./js/bodies.js";
 import { candidatePairs } from "./js/spatial-hash.js";
 import { findContacts } from "./js/narrowphase.js";
 import { resolveContacts } from "./js/solver.js";
@@ -10,14 +10,26 @@ import { resolveContacts } from "./js/solver.js";
 function snapshot(world) {
   return {
     particles: world.particles.map((particle) => ({ ...particle.position })),
-    bodies: world.bodies.map((body) => ({ ...body.position })),
+    bodies: world.bodies.map((body) => ({
+      ...body.position,
+      velocity: { ...body.velocity },
+      angle: body.angle,
+      angularVelocity: body.angularVelocity,
+      sleeping: body.sleeping,
+    })),
   };
 }
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
-const rng = createRng(SEED);
-if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const rngA = createRng(SEED);
+const rngB = createRng(SEED);
+for (let draw = 0; draw < 3; draw += 1) {
+  const valueA = rngA.next();
+  const valueB = rngB.next();
+  if (valueA !== valueB) throw new Error("same seed generators return different values");
+  if (!(valueA >= 0 && valueA < 1)) throw new Error("seeded generator value is outside [0, 1)");
+}
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -97,6 +109,18 @@ if (Math.abs(rotatedOutline[0].x - 110) > 1e-9 || Math.abs(rotatedOutline[0].y -
 polygonBody.angle = 0;
 if (bodyOutline(makerBody) !== null) throw new Error("circle outline is not null");
 
+const polygonFloorWorld = createWorld(SEED, 960, 540);
+polygonFloorWorld.bodies.length = 0;
+const polygonFloorBody = makePolygon(polygonFloorWorld, { x: 200, y: 535 }, squareVertices);
+polygonFloorBody.velocity = { x: 80, y: 100 };
+polygonFloorBody.angularVelocity = 2;
+// The initial angle offsets the angle advance in the single step, so the landing edge is flat.
+polygonFloorBody.angle = -2 * 0.99 * (1 / 240);
+stepRigidBodies(polygonFloorWorld, 1 / 240);
+if (!(polygonFloorBody.velocity.y < 0)) throw new Error("polygon floor normal impulse leaves vertical velocity at zero or above");
+if (!(polygonFloorBody.velocity.x < 75)) throw new Error("polygon floor friction leaves horizontal velocity at 75 or above");
+if (!(polygonFloorBody.angularVelocity > 2)) throw new Error("polygon floor friction leaves angular velocity at 2 or below");
+
 const satWorld = createWorld(SEED, 960, 540);
 const squareA = makePolygon(satWorld, { x: 200, y: 200 }, squareVertices);
 const squareB = makePolygon(satWorld, { x: 215, y: 200 }, squareVertices);
@@ -128,6 +152,9 @@ if (!squareCircleContact) throw new Error("overlapping square and circle report 
 if (Math.abs(squareCircleContact.depth - 2) > 1e-9) {
   throw new Error("square and circle contact depth differs from 2");
 }
+if (Math.abs(squareCircleContact.point.x - 609) > 1e-9 || Math.abs(squareCircleContact.point.y - 195) > 1e-9) {
+  throw new Error("square and circle contact point differs from (609, 195)");
+}
 if (satContacts.some((contact) => contact.a === distantA && contact.b === distantB)) {
   throw new Error("separated squares report a contact");
 }
@@ -137,6 +164,58 @@ if (!satPairs.some(([a, b]) => a === squareA && b === squareB)) {
 }
 if (satPairs.some(([a, b]) => a === distantA && b === distantB)) {
   throw new Error("candidate pairs hold the separated square pair");
+}
+const reversedCircle = makeFallingCircle(satWorld, { x: 692, y: 200 }, 10);
+const reversedSquare = makePolygon(satWorld, { x: 710, y: 200 }, squareVertices);
+const reversedContact = findContacts(satWorld).find(
+  (contact) => contact.a === reversedCircle && contact.b === reversedSquare,
+);
+if (!reversedContact) throw new Error("reversed circle and polygon pair reports no contact in creation order");
+if (Math.abs(reversedContact.depth - 2) > 1e-9) throw new Error("reversed circle and polygon contact depth differs from 2");
+if (Math.abs(reversedContact.point.x - 701) > 1e-9 || Math.abs(reversedContact.point.y - 195) > 1e-9) {
+  throw new Error("reversed circle and polygon contact point differs from (701, 195)");
+}
+const rotatedA = makePolygon(satWorld, { x: 200, y: 400 }, squareVertices);
+const rotatedB = makePolygon(satWorld, { x: 215, y: 400 }, squareVertices);
+rotatedA.angle = Math.PI / 4;
+rotatedB.angle = Math.PI / 4;
+const rotatedContact = findContacts(satWorld).find(
+  (contact) => contact.a === rotatedA && contact.b === rotatedB,
+);
+if (!rotatedContact) throw new Error("rotated square pair reports no contact");
+if (Math.abs(rotatedContact.depth - (20 - 15 / Math.SQRT2)) >= 1e-6) {
+  throw new Error("rotated square contact depth differs from 20 minus 15 over sqrt 2");
+}
+if (!(rotatedContact.normal.x > 0)) throw new Error("rotated square contact normal x is not positive");
+if (Math.abs(Math.abs(rotatedContact.normal.x) - 1 / Math.SQRT2) >= 1e-6) {
+  throw new Error("rotated square contact normal x differs from 1 over sqrt 2 in magnitude");
+}
+if (Math.abs(Math.abs(rotatedContact.normal.y) - 1 / Math.SQRT2) >= 1e-6) {
+  throw new Error("rotated square contact normal y differs from 1 over sqrt 2 in magnitude");
+}
+const sleepingGuardWorld = createWorld(SEED, 960, 540);
+sleepingGuardWorld.bodies.length = 0;
+const sleepingGuardBody = makeFallingCircle(sleepingGuardWorld, { x: 5, y: 100 }, 20);
+sleepingGuardBody.velocity = { x: -50, y: 0 };
+sleepingGuardBody.sleeping = true;
+stepWorld(sleepingGuardWorld);
+if (sleepingGuardBody.position.x !== 5) throw new Error("sleeping body position x moves at the wall");
+if (sleepingGuardBody.velocity.x !== -50) throw new Error("sleeping body velocity x changes at the wall");
+const pruneWorld = createWorld(SEED, 960, 540);
+pruneWorld.bodies.length = 0;
+const pruneSleepingA = makePolygon(pruneWorld, { x: 200, y: 200 }, squareVertices);
+const pruneSleepingB = makePolygon(pruneWorld, { x: 210, y: 200 }, squareVertices);
+const pruneSleepingC = makePolygon(pruneWorld, { x: 400, y: 200 }, squareVertices);
+const pruneAwakeD = makePolygon(pruneWorld, { x: 410, y: 200 }, squareVertices);
+pruneSleepingA.sleeping = true;
+pruneSleepingB.sleeping = true;
+pruneSleepingC.sleeping = true;
+const pruneContacts = findContacts(pruneWorld);
+if (pruneContacts.some((contact) => contact.a.sleeping && contact.b.sleeping)) {
+  throw new Error("two sleeping bodies report a contact");
+}
+if (!pruneContacts.some((contact) => contact.a === pruneSleepingC && contact.b === pruneAwakeD)) {
+  throw new Error("sleeping and awake pair reports no contact");
 }
 
 const hashWorld = createWorld(SEED, 2200, 2200);
@@ -223,14 +302,18 @@ heldWorld.grab = heldBody;
 let maxDepth = 0;
 for (let tick = 0; tick < 180; tick += 1) {
   heldBody.velocity = { x: 150, y: heldBody.velocity.y };
-  stepWorld(heldWorld);
-  const heldContact = findContacts(heldWorld).find(
-    (contact) =>
-      (contact.a === heldBody && contact.b === heldTarget) ||
-      (contact.a === heldTarget && contact.b === heldBody),
-  );
-  const depth = heldContact ? heldContact.depth : 0;
-  if (depth > maxDepth) maxDepth = depth;
+  for (let substep = 0; substep < SUBSTEPS; substep += 1) {
+    stepRigidBodies(heldWorld, FIXED_DT / SUBSTEPS);
+    heldWorld.contacts = findContacts(heldWorld);
+    resolveContacts(heldWorld);
+    const heldContact = heldWorld.contacts.find(
+      (contact) =>
+        (contact.a === heldBody && contact.b === heldTarget) ||
+        (contact.a === heldTarget && contact.b === heldBody),
+    );
+    const depth = heldContact ? heldContact.depth : 0;
+    if (depth > maxDepth) maxDepth = depth;
+  }
 }
 if (!(maxDepth <= 2)) throw new Error("held body overlap depth passes 2 units");
 if (heldBody.sleeping) throw new Error("held body sleeps");

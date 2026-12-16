@@ -21,19 +21,21 @@ Every body carries `id`, `position`, `velocity`, `angle`, `angularVelocity`, `de
 | `default` | 0.4 | 0.2 | `#ececf2` |
 | `rubber` | 0.9 | 0.6 | `#c96a4a` |
 
-The renderer fills each body with `MATERIALS[body.material].color`. An unknown material name reads `undefined` in the solver and in the renderer. Material names carry no validation in the makers.
+The renderer fills each body with `MATERIALS[body.material].color`. `MATERIALS[body.material]` is `undefined` for an unknown material name. Reading `color` in the renderer or `friction` or `restitution` in the solver then throws a `TypeError`. The makers validate no material name.
 
 For a contact, pair friction equals the square root of the product of the two material friction values. Pair restitution equals the larger of the two material restitution values. Pair restitution equals 0 when the speed along the contact normal is at most 20 units per second.
 
-The floor contact reads the `default` entry, with friction 0.4 and restitution 0.2. A circle on the floor receives a friction impulse at the floor contact point, clamped by friction times the normal impulse. A polygon on the floor bounces at restitution 0.2. A floor bounce with velocity magnitude below 1 unit per second ends at zero vertical velocity. Walls clamp a body by its outline extents or its radius and reflect horizontal velocity on wall contact.
+The floor contact reads the `default` entry, with friction 0.4 and restitution 0.2. A circle on the floor receives a friction impulse at the floor contact point, clamped by friction times the normal impulse. A polygon on the floor receives a normal impulse and a friction impulse at the contact point. The contact point is the lowest outline point, or the midpoint of the lowest edge for a flat edge landing. The friction impulse is clamped to friction times the normal impulse. Both floor values come from the `default` material for every body.
+
+A floor bounce with velocity magnitude below 1 unit per second ends at zero vertical velocity. Walls clamp a body by its outline extents or its radius and fully reflect horizontal velocity on wall contact.
 
 ## Contacts and the impulse solver
 
 Each substep rebuilds a spatial hash with 64 unit cells from body positions and bounding radii. Candidate pairs come from shared cells. `findContacts(world)` runs SAT over candidate pairs for circle and circle, polygon and polygon, and polygon and circle pairs. A contact carries `a`, `b`, `normal`, `depth`, and `point`. The normal points from `a` to `b`. Depth equals the smallest axis overlap above 0. Point equals the midpoint of the two facing support points.
 
-`resolveContacts(world)` in `js/solver.js` sorts `world.contacts` by `a.id` and then `b.id`. The solver applies a normal impulse at the contact point when the point velocity along the normal is approaching. The solver then applies a tangent friction impulse at the contact point, clamped to plus or minus pair friction times the normal impulse. An impulse at a radius from a body center changes `angularVelocity` through the cross product of the radius and the impulse times inverse inertia. Positional correction moves each body along the normal by an amount proportional to depth above a slop of 0.01 units, split by inverse mass with factor 0.8. Positional correction writes no angle.
+`resolveContacts(world)` in `js/solver.js` sorts `world.contacts` by `a.id` and then `b.id`. The solver applies a normal impulse at the contact point when the point velocity along the normal is approaching. The solver applies a tangent friction impulse on approaching contacts at the contact point, inside the same approaching branch as the normal impulse and clamped to plus or minus pair friction times the normal impulse. An impulse at a radius from a body center changes `angularVelocity` through the cross product of the radius and the impulse times inverse inertia. Positional correction moves each body along the normal by an amount proportional to depth above a slop of 0.01 units, split by inverse mass with factor 0.8. Positional correction writes no angle.
 
-Sleeping bodies have inverse mass 0 and inverse inertia 0 in the solver. Sleeping bodies enter the spatial hash and receive contacts.
+Sleeping bodies have inverse mass 0 and inverse inertia 0 in the solver. A pair of two sleeping bodies is skipped before the SAT test and reports no contact. A pair with one sleeping body reports a contact.
 
 ## Sleeping and the held body
 

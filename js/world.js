@@ -78,6 +78,7 @@ function collideParticles(world) {
 /** Clamp bodies inside the world walls and at the floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
+    if (body.sleeping) continue;
     let left;
     let right;
     let floor;

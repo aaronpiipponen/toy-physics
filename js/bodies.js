@@ -1,5 +1,5 @@
 // Rigid circle and polygon bodies with a floor contact for the world.
-import { add, dot, length, rotate } from "./vec2.js";
+import { add, dot, length, rotate, sub } from "./vec2.js";
 
 /** Material properties by name, with friction, restitution and fill color per material. */
 export const MATERIALS = {
@@ -109,11 +109,45 @@ export function stepRigidBodies(world, dt) {
         if (point.y > lowestY) lowestY = point.y;
       }
       if (lowestY > world.height) {
-        body.position.y -= lowestY - world.height;
-        if (body.velocity.y > 0) {
-          body.velocity.y = -FLOOR_RESTITUTION * body.velocity.y;
+        let contactX = 0;
+        let contactY = 0;
+        let contactCount = 0;
+        for (const point of outline) {
+          if (point.y === lowestY) {
+            contactX += point.x;
+            contactY += point.y;
+            contactCount += 1;
+          }
+        }
+        const correction = lowestY - world.height;
+        body.position.y -= correction;
+        const contactPoint = {
+          x: contactX / contactCount,
+          y: contactY / contactCount - correction,
+        };
+        const radius = sub(contactPoint, body.position);
+        const pointVelocity = {
+          x: body.velocity.x - radius.y * body.angularVelocity,
+          y: body.velocity.y + radius.x * body.angularVelocity,
+        };
+        let normalImpulse = 0;
+        if (pointVelocity.y > 0) {
+          const crossRN = -radius.x;
+          const normalDenominator = 1 / body.mass + (crossRN * crossRN) / body.inertia;
+          normalImpulse = ((1 + FLOOR_RESTITUTION) * pointVelocity.y) / normalDenominator;
+          body.velocity.y -= normalImpulse / body.mass;
+          body.angularVelocity += (-radius.x * normalImpulse) / body.inertia;
         }
         if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
+        const slipVelocity = body.velocity.x - radius.y * body.angularVelocity;
+        const tangentDenominator = 1 / body.mass + (radius.y * radius.y) / body.inertia;
+        const desiredImpulse = -slipVelocity / tangentDenominator;
+        const frictionLimit = FLOOR_FRICTION * normalImpulse;
+        let frictionImpulse = desiredImpulse;
+        if (frictionImpulse > frictionLimit) frictionImpulse = frictionLimit;
+        if (frictionImpulse < -frictionLimit) frictionImpulse = -frictionLimit;
+        body.velocity.x += frictionImpulse / body.mass;
+        body.angularVelocity += (-radius.y * frictionImpulse) / body.inertia;
       }
     } else if (body.position.y + body.radius > world.height) {
       body.position.y = world.height - body.radius;

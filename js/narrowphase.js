@@ -53,6 +53,7 @@ function supportPoint(body, outline, normal, isA) {
 export function findContacts(world) {
   const contacts = [];
   for (const [a, b] of candidatePairs(world)) {
+    if (a.sleeping && b.sleeping) continue;
     const outlineA = a.kind === "polygon" ? bodyOutline(a) : null;
     const outlineB = b.kind === "polygon" ? bodyOutline(b) : null;
     const axes = [];

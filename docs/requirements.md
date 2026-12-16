@@ -29,11 +29,11 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 18. A spatial hash broadphase rebuilds on each step and reports candidate pairs for narrowphase testing.
 19. A separating axis test narrowphase reports contacts for polygon pairs and circle pairs.
 20. An impulse solver resolves each contact with the impulses the contact requires.
-21. Friction and restitution values come from the material pair of each contact.
+21. Friction and restitution values come from the material pair of each contact. The floor contact reads the `default` material for every body. Walls reflect horizontal velocity fully. Material pair values therefore govern contacts between bodies.
 22. Rigid bodies collide with the floor and with the side walls of the world.
 23. An impulse applied away from a body center changes the body angle and angular velocity.
 24. A stack of rigid bodies settles and holds its resting positions under gravity.
-25. Sleeping bodies stop integrating and wake on contact with a moving body.
+25. Sleeping bodies stop integrating and wake on contact with a body whose speed is above 20 units per second.
 26. Contacts resolve in a deterministic order derived from body identity.
 27. A step with thousands of bodies completes at an interactive frame rate on a desktop browser.
 28. Collision shapes supply the data the debug draw renders for each body.
