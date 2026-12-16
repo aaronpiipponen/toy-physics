@@ -85,8 +85,13 @@ held by another session.
 - `index.html`, `js/app.js`, `js/main.js`, `serve.py` - the counter markup, the
   `update(world, stepMs, frameRate)` wiring and the serve-what-script analogy
   above; do not rename any id or signature in this phase.
-- `docs/requirements.md` items 37, 60, 64 and 65 - the counter and phone-width
-  requirements this phase proves; no requirement text changes.
+- `docs/requirements.md` items 37 (tick and frame-rate counters), 60 (frame-rate
+  counter and catch-up cap), 64 (phone-width layout) and 65 (readable counter
+  text) - the requirements this phase proves; no requirement text changes. The
+  step-millisecond counter is stated in `README.md:38` and in E1's frozen
+  contract, not in items 37 or 60.
+- `AGENT-INSTRUCTIONS/LOCAL/workspace.json` - names the `toy-physics-serve`
+  resource the lock calls below take and release.
 
 **Build plan:**
 1. `check.mjs` - add one assertion block after the panel-group block (after
@@ -107,8 +112,9 @@ held by another session.
    or an equivalent fetch); on mismatch, stop and report the bound port, the
    listener pid and its working directory - never kill it. The existing lock
    sentences in that paragraph stay word-for-word.
-3. Verify-only product check (no edit expected). Serve this worktree (step 4)
-   and open the page: confirm the counters line shows tick, step (two decimals,
+3. Verify-only product check (no edit expected), driven by the named proof
+   script in the Acceptance test. Serve this worktree (Acceptance step 2) and
+   open the page: confirm the counters line shows tick, step (two decimals,
    `ms`), fps, bodies, particles and constraints, that tick advances and fps is
    a non-zero whole number while running, and that Pause still toggles tick
    advance. If any of this fails on this tree at the configured `base_url`,
@@ -156,10 +162,12 @@ held by another session.
 - MUST NOT edit the UT stories or `user-stories/report.md`; they are the
   evidence this phase answers. The UT retest is run by the orchestrator after
   this phase, not by the implementer.
-- MUST NOT claim phone-width proof from a viewport the browser tool could not
-  set. If the available browser tooling cannot render 390 by 844, report that
-  as the blocker with the desktop evidence attached; do not substitute a
-  CSS reading for the render.
+- MUST NOT claim phone-width proof from a viewport that was not set. The proof
+  mechanism is the named Playwright script in the Acceptance test; if
+  `python3 -c "from playwright.sync_api import sync_playwright"` or its bundled
+  Chromium fails to launch, report that exact error as the blocker with the
+  desktop evidence attached; do not substitute the fixed-viewport tester
+  browser or a CSS reading for the render.
 - No build step, backend, dependency or external asset (hard invariant 1); every
   asset path stays relative. No timing assertion in any check (plan binding
   rule): the browser proof observes a non-zero fps and an advancing tick, never
@@ -183,35 +191,58 @@ held by another session.
 - **Executor:** agent.
 - Numbered proof, all against the configured `base_url`
   (`http://127.0.0.1:8911/` from `user-test.json`), in this order:
-  1. Take the `toy-physics-serve` lock (`lock_take`). Probe `base_url` read-only
-     and compare the served page with this worktree's `index.html`. On mismatch:
-     stop, record the listener pid and working directory in the receipt, release
-     the lock, and return BLOCKED naming the foreign tree - do not start a
-     second server and do not touch the foreign one.
+  1. Take the lock with the `lock_take` tool: `resources=["toy-physics-serve"]`,
+     `reason="E6 browser proof at the configured base_url"`. Probe `base_url`
+     read-only (`curl -sS http://127.0.0.1:8911/`) and compare with this
+     worktree's `index.html` (`diff - index.html`). On mismatch: stop, put the
+     listener pid (`ss -ltnp`) and its working directory (`ls -l /proc/<pid>/cwd`)
+     in the verification receipt (the implementer's return block; no receipt
+     file exists or is created), release with `lock_release`
+     `resource="toy-physics-serve"`, and return BLOCKED naming the foreign tree -
+     do not start a second server and do not touch the foreign one.
   2. On match, or after the orchestrator has freed the port: start
      `python3 serve.py --port 8911` from this worktree root, record the pid the
      command returns, and re-probe: the served page must now diff clean against
      `./index.html`. This re-probe is the P1 to P4 fix proved, not assumed.
-  3. Desktop width (1280 by 720): open the page, wait for the scene to run, and
-     confirm visually and from page text that the header Counters group shows
-     tick, step with a decimal value and `ms`, fps as a non-zero whole number,
-     bodies, particles and constraints, all in one readable line group; confirm
-     the tick value advances between two reads a few seconds apart; confirm
-     zero console errors. Save the screenshot as
-     `findings/e6-desktop.png`.
-  4. Phone width: set the browser viewport to 390 by 844 (device emulation or a
-     resizable window - whichever the available browser tooling supports) and
-     check the five expectations from
-     `panel-holds-at-phone-width/B.md` one by one: no horizontal scroll
-     (`document.scrollingElement.scrollWidth` no wider than the viewport);
-     every counter fully readable with no clipping, wrapping or overlap (check
-     each `.counter` bounding box inside the viewport); Pause and Reset fully
-     visible with no overlap; header panel distinct above a visible canvas that
-     remains the largest area; scene still animating and tick still advancing.
-     Save the screenshot as `findings/e6-phone.png`.
-  5. Stop only the server pid recorded in step 2, while still holding the lock,
-     then release `toy-physics-serve`. Confirm no listener remains on 8911 from
-     this session (`ss -ltnp` shows no entry for the recorded pid).
+  3. Browser proof mechanism (exact, no choice left): write a disposable script
+     at `/tmp/opencode/e6-proof.py` (outside the repository, never committed)
+     using Python Playwright, which is installed with a bundled Chromium in this
+     environment. The script, in order: `from playwright.sync_api import
+     sync_playwright`; open `sync_playwright()` and
+     `chromium = p.chromium.launch()`; create a page with
+     `browser.new_page(viewport={"width": 1280, "height": 720})`; attach a
+     console listener collecting messages of type `error`; `page.goto(
+     "http://127.0.0.1:8911/")`; wait 3 seconds; read
+     `page.inner_text("header.hud")` and the `counter-tick` text twice, 3
+     seconds apart; `page.screenshot(path=
+     "AGENT-INSTRUCTIONS/PLANS/plan-e/findings/e6-desktop.png")`. Then set the
+     phone viewport with `page.set_viewport_size({"width": 390, "height": 844})`,
+     reload, wait 3 seconds, and evaluate in the page: horizontal overflow as
+     `document.scrollingElement.scrollWidth` compared with `window.innerWidth`;
+     each `.counter`, `#pause-button` and `#reset-button` bounding box via
+     `getBoundingClientRect()` (inside the 390 by 844 viewport, and no two
+     counter boxes overlapping); the canvas box via
+     `document.getElementById("scene").getBoundingClientRect()` (below the
+     header and the largest box on the page); tick text twice, 3 seconds apart.
+     Save `page.screenshot(path=
+     "AGENT-INSTRUCTIONS/PLANS/plan-e/findings/e6-phone.png")`; close the
+     browser. Print every measured value and the collected console errors; the
+     implementer copies the printed values into the verification receipt.
+  4. Pass conditions from the script output: at desktop width the header text
+     contains `tick`, `step` with a decimal value followed by `ms`, `fps` with a
+     non-zero whole number, `bodies`, `particles` and `constraints`; the tick
+     value increased between the two reads; zero console errors. At phone width
+     the five expectations from `panel-holds-at-phone-width/B.md` all hold:
+     `scrollWidth` no wider than `innerWidth`; every counter box inside the
+     viewport with no overlap; Pause and Reset boxes inside the viewport and
+     not overlapping any counter; canvas below the header and the largest box;
+     tick advanced between reads. Any failed condition is reported as measured,
+     not rounded into a pass.
+  5. Stop only the server pid recorded in step 2 (`kill <pid>` that exact pid;
+     never by port or name), while still holding the lock, then release it with
+     `lock_release` `resource="toy-physics-serve"`. Confirm no listener remains
+     on 8911 from this session (`ss -ltnp` shows no 8911 entry, or no entry for
+     the recorded pid if the orchestrator freed and re-served the port).
 - The UT retest itself (re-running the stories against a correct server under
   the lock, per the `user-test.json` comment) is the orchestrator's step after
   this phase passes review, not part of this acceptance test.
@@ -232,9 +263,9 @@ held by another session.
 - [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
 - [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
 - [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan. (No `docs/` page changes: product behavior is
-      unchanged; `README.md` already describes the step and fps counters at
-      line 38, and `docs/requirements.md` items 37, 60, 64, 65 already state
-      the proven behavior.)
+      unchanged; `README.md:38` already describes the step and fps counters, and
+      `docs/requirements.md` items 37, 60, 64 and 65 state the tick, frame-rate
+      and phone-width behavior this phase proves.)
 - [ ] Safety commit.
 - [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
 - [ ] On passing evidence: compress this file into `phases/done/<id>-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.

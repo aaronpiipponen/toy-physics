@@ -2,7 +2,7 @@
 
 ## Next action
 
-User test merged report arrived (user-stories/report.md): P1-P6 fail fps/step counters and phone-width verification. User directed: treat every problem as real and non-interactive, one remediation phase E6, no shadow session; when E6 is done mark UT done. A fresh phase-advancer details E6 next; then acceptance check, implementer, REVIEW AND ADVANCE. REL is never started by this session.
+E6 detailed and acceptance-checked; root cause proven: port 8911 served the sibling plan-d tree (orphaned pid 147903, stopped by the orchestrator 2026-12-16, decision in autonomous-decisions.md). E6 implementer is running. When it returns a finished receipt, spawn REVIEW AND ADVANCE for E6; when E6 is done mark UT done. REL is never started by this session.
 
 ## Current state
 
