@@ -16,3 +16,9 @@ Routine, easily undoable decisions taken under autonomous mode. Each entry: deci
 - **Decision:** Accept the shipped `SLEEP_SPEED = 10` (`js/bodies.js:12`) and `WAKE_SPEED = 20` (`js/solver.js:8`) as the B3 contract values, to be carried into the frozen contract on compression; `docs/bodies.md` already states them.
 - **Reason:** The implementer proved by substep tracing that the phase-specified 5/10 fail the phase's own stack block (resting speeds measured 7.36 at the sleep count and 12.67 at the wake check, so the bottom square re-woke every cycle and the middle square never slept). The exit behavior (stack settles, sleeps, wakes on a fast body) is unchanged; only internal thresholds moved, within the approved scope and easily undone.
 - **How to undo:** Set the constants back to 5/10 — the stack block in `check.mjs` then fails, which is itself the regression signal.
+
+## 2026-12-16 — Survey product decisions (user-approved, recorded here for the trail)
+
+- **Decision (user-approved):** Keep floor friction/restitution frozen from `MATERIALS.default` for all bodies (A1), keep `WAKE_SPEED = 20` (B1), keep walls fully elastic. Requirement wording for req 21 (floor/walls) and req 25 (wake threshold) is qualified in remediation phase B4 so requirements, `docs/bodies.md` and code agree.
+- **Reason:** User approved the survey note's recommendations ("Approved, use your recommendation and continue"). No floor/wall material combining rule exists; inventing one is a behavior change beyond the plan.
+- **How to undo:** Define a floor/wall material combining rule in requirements and change the frozen constants / wall reflection in a new phase.

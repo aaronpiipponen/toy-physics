@@ -2,7 +2,9 @@
 
 ## Next action
 
-Run the closing survey (SV, now `active`): dispatch one read-only `ops-scout` per area in parallel (bodies/render/docs; hash/narrowphase/solver; step order/tests/requirements), then ONE cross-check scout over all findings, then write the dated survey note myself under `findings/`. Then UT: start one `user-story-writer` child and wait for its completion message before reporting the suite ready.
+Spawn a fresh advancer in DETAIL ACTIVE mode for B4 (survey remediation). Require DETAIL READY, run the acceptance check, then implement. On B4 completion mark SV done, then UT (start `user-story-writer`, wait for completion, report suite ready and stop at that milestone).
+
+Survey accepted by user/driver ("Approved, use your recommendation and continue"): keep floor-as-default (A1), wake threshold 20 (B1), elastic walls; qualify req 21/25 wording in B4 so requirements, docs and code agree. Decisions recorded in `autonomous-decisions.md`.
 
 ## Current state
 
