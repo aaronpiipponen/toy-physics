@@ -62,8 +62,8 @@
 **Callers / wiring to update:**
 - `js/main.js` - imports `createCamera`, `createPointerTools`, `panCamera`, `zoomCamera`, `clampCamera`, `screenToWorld` from `./interaction.js` and `clampBodiesInside` from `./world.js`; drops its `createPointerDrag` import; supplies the three new camera hooks `mountApp` now calls.
 - `js/app.js` - every tool button goes through the one selection update; the camera buttons call the new hooks. No other caller of `mountApp` exists.
-- `js/render.js` - the only caller of `drawWorld` is the `js/main.js` frame loop, updated in step 8.
-- `check.mjs` - imports `ADD_BODY_RADIUS`, `ADD_CLOTH_COLUMNS`, `ADD_CLOTH_ROWS` from `./js/events.js`, the camera helpers and `nearestErasable` from `./js/interaction.js`, and `clampBodiesInside` from `./js/world.js`.
+- `js/render.js` - callers of `drawWorld` after this phase are the `js/main.js` frame loop, updated in step 8, and the new fake-context call in `check.mjs` from step 9.
+- `check.mjs` - imports `ADD_BODY_RADIUS`, `ADD_CLOTH_COLUMNS`, `ADD_CLOTH_ROWS` from `./js/events.js`, the camera helpers and `nearestErasable` from `./js/interaction.js`, `clampBodiesInside` from `./js/world.js`, and `drawWorld` from `./js/render.js` alongside the current `KIND_COLORS` import.
 
 **Config / schema / migrations:**
 - None. No config keys, schema or migrations. Retained records: none. The camera is view state in `js/main.js`, never stored on the world and never recorded as an event.

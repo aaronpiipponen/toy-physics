@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C1 (receipt `76186fe..52f2993`, all gates pass, browser drag gate passed, review pass 2 clean); then acceptance-check C2's detailing before its implementer.
+C2 implementer running (phase `phases/C2-tools-camera-and-touch.md`, acceptance-checked); on its receipt, spawn a fresh `phase-advancer` in `REVIEW AND ADVANCE` mode for C2.
 
 ## Current state
 
