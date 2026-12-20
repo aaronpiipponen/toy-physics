@@ -14,7 +14,7 @@ Type a name in **Slot name** and select **Save** to store the active scenario in
 
 **Saved slots** lists the stored slot names. Select a slot and select **Load** to rebuild the scenario stored in it.
 
-**Export** writes the active scenario to a JSON file download. **Import** opens a JSON scenario file and rebuilds the scenario it holds. Data with a bad shape or version shows an alert message in the **Scenarios** group without replacing the active scenario.
+**Export** writes the active scenario to a JSON file download. **Import** opens a JSON scenario file and rebuilds the scenario it holds. Data with a bad shape or version shows an alert message without replacing the active scenario.
 
 A saved scenario carries the paused or playing state, and **Load** restores that state. **Load** and **Import** do not change the selected preset.
 

@@ -44,6 +44,7 @@ function rebuild() {
   runPreset = selectedPreset;
   replayEvents = [];
   replayCursor = 0;
+  controller.setScenarioMessage("");
 }
 
 let world = null;
