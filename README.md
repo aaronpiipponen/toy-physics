@@ -31,7 +31,7 @@ The playground simulates a seeded soft-body and rigid-body scene directly from p
 
 ### Seeded scene
 
-The playground opens on a scene built from seed `1234` so every load starts from the same state. The scene holds a 10 by 6 cloth patch with a pinned top row and three falling circles. Each fixed 1/120 s tick advances the particles and bodies under gravity and damping, solves the cloth constraints over two substeps, and holds the scene inside the canvas floor and side walls. The canvas draws the floor, every constraint and particle, and each circle on every frame.
+The playground opens on a scene built with seed `1234` so every load starts from the same state. The scene holds a 10 by 6 cloth patch with a pinned top row and three falling circles. Each fixed 1/120 s tick advances the particles under gravity and damping and the bodies under gravity, solves the cloth constraints over two substeps, and holds the scene inside the canvas floor and side walls. The canvas draws the floor, every constraint and particle, and each circle on every frame.
 
 ### Fixed ticks and readout counters
 
@@ -39,7 +39,7 @@ Simulation speed follows elapsed time in fixed ticks and ignores the display fra
 
 ### Panel controls and responsive layout
 
-The control panel sits beside the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the `Reset` button. Buttons show pressed, hover, active and focus states, and the layout holds at desktop and phone width with controls at least 40 px tall.
+The control panel sits beside the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the `Reset` button. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
 
 ### Accessibility
 
@@ -66,7 +66,7 @@ Every control carries an accessible name and shows a visible focus outline. Coun
 
 ## Data and limits
 
-The page runs from plain files with no backend, network play or external assets. Simulation state lives in the page and is rebuilt from the seed on load and on `Reset`. All randomness comes from the one seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic from the seed. The scene is bounded by the canvas floor and side walls.
+The page runs from plain files with no backend, network play or external assets. Simulation state lives in the page and is rebuilt on load and on `Reset`. All randomness comes from the one seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic for a given seed. The scene is bounded by the canvas floor and side walls.
 
 ## Run your own copy
 
