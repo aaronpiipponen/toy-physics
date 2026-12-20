@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start A1's implementer (`phase_subagent` A1), then on its receipt run a fresh advancer with `REVIEW AND ADVANCE` for A1.
+Run `REVIEW AND ADVANCE` for A1 with a fresh advancer using the implementer receipt, then continue the loop.
 
 ## Current state
 
-The plan is scoped and A1 is detailed and accepted; A1 is `active`. No code is implemented yet.
+A1 is implemented and committed on `plan-a` (base `76186fe`, head `437e13e`); awaiting advancer review and advancement. A2 and A3 are planned.
 
 ## Learned rules

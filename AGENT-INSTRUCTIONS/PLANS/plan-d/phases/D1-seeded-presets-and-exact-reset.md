@@ -2,64 +2,159 @@
 
 **Status:** active.
 **Depends on:** none (starting tree at the seed `main` head).
-**Scope:** create `js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` where `build(world)` clears and fills one named scene, with five named presets (the starting opening, a cloth drape, a rope drop, a ball rain and a stack corner) and a `Stress` preset of 2,000 seeded circles through `makeFallingCircle`, each using only the world's seeded generator; add a preset `<select>` to the starting `scenarios` panel group in `index.html`, with the opening preset selected at page load; make Reset rebuild the selected preset through `createWorld(SEED, width, height)` plus its `build`; extend `check.mjs`.
+**Scope:** create `js/scenarios.js` exporting `PRESETS`, a list of `{ name, build }` where `build(world)` clears and fills one named scene, with six seeded presets in this order: `opening` (the starting opening scene), `cloth drape`, `rope drop`, `ball rain`, `stack corner` and `Stress`. Each build uses only the world's seeded generator where it places items randomly, and only the existing primitives `makeClothPatch`, `makeFallingCircle` and `createOpeningState`. Add a preset `<select id="preset-select">` to the starting `scenarios` panel group in `index.html`, with `opening` selected at page load. Make Reset rebuild the selected preset through `createWorld(SEED, width, height)` plus that preset's `build`. Extend `check.mjs`.
 **Gate level:** standard - user-visible scenario selection and exact reset behavior, no config or security seam; targeted headless determinism checks plus the fast gate and the browser load gate bound the risk.
-**Simplicity statement:** this phase handles preset builds and exact reset. It does not handle save slots, export, import, replay or scenario stats. Those belong to D2 and D3. No second scene-building path and no second body maker is added.
+**Simplicity statement:** this phase handles preset builds and exact reset. It does not handle save slots, export, import, replay or scenario stats. Those belong to D2 and D3. No second scene-building path, no second body maker and no rope maker are added. An unknown preset name throws an error instead of falling back to a default scene.
 
 **Current state (verified):**
-- `js/world.js` - `createWorld(seed, width, height)` builds the world with `nextId: 0`, `grab: null`, `recordedEvents: []`, `settings`, `particles`, `constraints` and `bodies`, and calls `createOpeningState(world)` before returning. `createOpeningState(world)` builds the opening cloth patch through `makeClothPatch` and three circles through `makeFallingCircle`.
-- `js/bodies.js` - `makeFallingCircle(world, position, radius, density = 1, material = "default")` appends a body with a fresh `id`.
-- `js/cloth.js` - `makeClothPatch(world, origin, columns, rows, spacing)` appends particles with fresh ids and structural constraints.
-- `index.html` - `header.hud` holds a `section.readout` with the counters and four `section.panel-group` elements with `data-group` `tools`, `toggles` (the Pause button), `scenarios` (the Reset button) and `camera`, with no preset selector.
-- `js/app.js` - `mountApp(document, hooks)` wires Pause and Reset through `hooks.onTogglePause(paused)` and `hooks.onReset()`.
-- `js/main.js` - `onReset` resizes the canvas and replaces `world` with `createWorld(SEED, canvas.width, canvas.height)`.
-- `check.mjs` - builds the opening state twice, checks ids, steps 600 ticks and asserts identical positions, then checks outlines, the grab pull and the `pin` and `unpin` events.
+- `js/world.js` - `createWorld(seed, width, height)` builds the world with `nextId: 0`, `grab: null`, `recordedEvents: []`, `settings`, `particles`, `constraints` and `bodies`, and calls `createOpeningState(world)` before returning. `createOpeningState(world)` calls `makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28)` and `makeFallingCircle` at `{ x: 200, y: 80 }` radius 18, `{ x: 320, y: 40 }` radius 14 and `{ x: 420, y: 120 }` radius 22, then returns the world. `SEED` is 1234.
+- `js/cloth.js` - `makeClothPatch(world, origin, columns, rows, spacing)` appends a grid of particles at `x = origin.x + column * spacing` and `y = origin.y + row * spacing` with fresh ids, pins row 0, and adds horizontal and vertical constraints of rest length equal to the initial distance. It returns the flat particle list. A one-column call makes a vertical chain whose top particle is pinned.
+- `js/bodies.js` - `makeFallingCircle(world, position, radius, density = 1, material = "default")` appends one circle body with a fresh id and returns it. The material must be `"default"`.
+- `js/rng.js` - `createRng(seed)` returns `{ next() }`, where `next()` returns a pseudo-random float in `[0, 1)`. The world exposes it as `world.rng`.
+- `index.html` - `header.hud` holds a `section.readout` with the counters and four `section.panel-group` elements with `data-group` `tools`, `toggles` (the Pause button), `scenarios` (only the `reset-button` Reset button) and `camera`. There is no preset selector.
+- `js/app.js` - `mountApp(document, hooks)` reads `#counter-tick`, `#counter-bodies`, `#counter-particles`, `#counter-constraints`, `#pause-button` and `#reset-button`, wires Pause through `hooks.onTogglePause(paused)` and Reset through `hooks.onReset()`, and returns `update(world)`.
+- `js/main.js` - imports `createWorld`, `stepWorld`, `FIXED_DT` and `SEED` from `./world.js`, `drawWorld` from `./render.js` and `mountApp` from `./app.js`. `onReset` calls `sizeCanvas()` and replaces `world` with `createWorld(SEED, canvas.width, canvas.height)`. The resize listener, frame loop and queue keep running unchanged.
+- `style.css` - styles `button` only. This phase adds no style rule.
+- `check.mjs` - builds the opening state twice, checks ids, steps 600 ticks and asserts identical positions, then checks outlines, the grab pull and the `pin` and `unpin` events, and prints `ok`.
 
 **Read first (do not invent):**
-- `docs/requirements.md` items 43, 44, 53 and 55.
-- `js/world.js`, `js/app.js`, `js/main.js`, `js/cloth.js`, `js/bodies.js`, `index.html` and `check.mjs` - the signatures above.
-- `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md`.
+- `docs/requirements.md` items 43, 44, 53 and 55 - the preset, opening selection, page-load run and determinism requirements.
+- `js/world.js` - `createWorld(seed, width, height)`, `createOpeningState(world)` and `SEED`.
+- `js/cloth.js` - `makeClothPatch(world, origin, columns, rows, spacing)`, its top-row pin and its constraint creation.
+- `js/bodies.js` - `makeFallingCircle(world, position, radius, density = 1, material = "default")`.
+- `js/rng.js` - `createRng(seed)` and `world.rng.next()`.
+- `js/app.js` - `mountApp(document, hooks)` and its `update(world)` return value.
+- `js/main.js` - the world variable, `sizeCanvas`, `onReset`, the resize listener and the frame loop.
+- `index.html` - the `header.hud` readout and the four `section.panel-group` groups.
+- `style.css` - the existing `button` and focus rules.
+- `check.mjs` - the existing top-level check script and its `snapshot(world)` helper.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md` - gates, the shared server lock and the hard invariants.
 
 **Build plan:**
-1. `js/scenarios.js` (create) - `PRESETS` with the six entries. Each `build(world)` clears particles, constraints and bodies, then fills the scene from `world.rng` through `makeClothPatch` and `makeFallingCircle`. The opening preset delegates to `createOpeningState` without a second copy of its placements. `Stress` places 2,000 circles at seeded positions inside the world.
-2. `index.html` - a labelled preset `<select>` in the `scenarios` group listing every preset, the opening preset selected at page load. `js/app.js` reports the selection through the existing hooks shape.
-3. `js/main.js` - Reset calls `createWorld(SEED, width, height)`, runs the selected preset's `build`, and keeps the tick counter at the built state; a change of selection rebuilds the same way.
-4. `check.mjs` - every preset builds twice with identical serialized positions, `Stress` builds exactly 2,000 bodies, and a reset after 600 ticks returns a selected preset other than the opening one to its tick zero positions.
 
-**Callers / wiring:**
-- `js/main.js` owns world creation and the frame loop. Reset and preset selection flow through `js/app.js` hooks.
-- `js/app.js` and `index.html` are shared with the interaction plan and change only through a coordinator resolution.
+1. `js/scenarios.js` (create) - export `PRESETS`, an array of six `{ name, build }` entries in this exact order and with these exact `name` strings: `"opening"`, `"cloth drape"`, `"rope drop"`, `"ball rain"`, `"stack corner"`, `"Stress"`. Import `createOpeningState` from `./world.js`, `makeClothPatch` from `./cloth.js` and `makeFallingCircle` from `./bodies.js`. Every `build(world)` clears the scene and resets ids before filling:
+   ```js
+   world.particles.length = 0;
+   world.constraints.length = 0;
+   world.bodies.length = 0;
+   world.nextId = 0;
+   ```
+   and returns `world`. It does not touch `seed`, `rng`, `tick`, `settings`, `width`, `height`, `grab` or `recordedEvents`. It does not reseed `world.rng`: callers pass a fresh `createWorld(SEED, width, height)` so the seeded sequence starts at the seed.
+   - `"opening"` - calls `createOpeningState(world)` and returns `world`. This delegates to the one definition of the opening placements in `js/world.js`: `makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28)` (60 particles, 104 constraints, top row pinned) plus `makeFallingCircle` at `{ x: 200, y: 80 }` radius 18, `{ x: 320, y: 40 }` radius 14 and `{ x: 420, y: 120 }` radius 22.
+   - `"cloth drape"` - calls `makeClothPatch(world, { x: 620, y: 60 }, 12, 8, 24)` and returns `world`. That is 96 particles and 172 constraints with the top row pinned. Its rightmost particle is at x 884 and its bottom row at y 228 on the 960 by 540 check world.
+   - `"rope drop"` - no rope maker exists in the tree, so the rope is a one-column chain through `makeClothPatch(world, { x: 480, y: 40 }, 1, 14, 22)` and returns `world`. That is 14 particles with 13 vertical constraints, with the top particle pinned by `makeClothPatch` and the chain hanging down to y 326 on the 960 by 540 check world.
+   - `"ball rain"` - 24 circles from `world.rng`. For `i` from 0 to 23, in this exact order, compute `radius = 10 + world.rng.next() * 10`, then `x = radius + world.rng.next() * Math.max(0, world.width - 2 * radius)`, then `y = radius + world.rng.next() * Math.max(0, world.height * 0.4 - radius)`, then call `makeFallingCircle(world, { x, y }, radius)`. Each circle makes exactly three `world.rng.next()` calls in radius, x, y order. Density and material take the defaults `1` and `"default"`.
+   - `"stack corner"` - 12 circles of radius 18 placed as a block in the bottom-left corner with no randomness. For `row` from 0 to 3 (outer loop), then `column` from 0 to 2 (inner loop), compute `x = 20 + column * 40` and `y = world.height - 20 - row * 40`, then call `makeFallingCircle(world, { x, y }, 18)`. The call order is row-major and fixes the ids. On the 960 by 540 check world the centers are x 20, 60, 100 and y 520, 480, 440, 400.
+   - `"Stress"` - 2,000 circles from `world.rng`. For `i` from 0 to 1999, in this exact order, compute `radius = 4 + world.rng.next() * 4`, then `x = radius + world.rng.next() * Math.max(0, world.width - 2 * radius)`, then `y = radius + world.rng.next() * Math.max(0, world.height - 2 * radius)`, then call `makeFallingCircle(world, { x, y }, radius)`. Each circle makes exactly three `world.rng.next()` calls in radius, x, y order. Each circle stays inside the world bounds when the world is at least twice its radius in each dimension. Density and material take the defaults.
+
+2. `index.html` (protected shared file) - inside the `section.panel-group` with `data-group="scenarios"`, add a labelled preset `<select>` ahead of the existing Reset button and keep the group element, `aria-label`, Reset button id and Reset button text unchanged. The exact markup inside that group is:
+   ```html
+   <label for="preset-select">Preset</label>
+   <select id="preset-select">
+     <option value="opening" selected>Opening</option>
+     <option value="cloth drape">Cloth drape</option>
+     <option value="rope drop">Rope drop</option>
+     <option value="ball rain">Ball rain</option>
+     <option value="stack corner">Stack corner</option>
+     <option value="Stress">Stress</option>
+   </select>
+   <button id="reset-button" type="button">Reset</button>
+   ```
+   The option values are the exact `PRESETS` names. The option labels are display text. The `selected` attribute on the `opening` option selects it at page load. `js/app.js` and `index.html` are protected shared files shared with the interaction plan. They change only after a coordinator resolution with the interaction plan, and this phase applies the markup above exactly after that resolution.
+
+3. `js/app.js` (protected shared file) - keep `mountApp(document, hooks)` and its returned `update(world)` function unchanged, and keep the Pause and Reset handlers and attributes unchanged. Add `const presetSelect = document.getElementById("preset-select");` and wire its `change` event to the new hook:
+   ```js
+   presetSelect.addEventListener("change", () => {
+     hooks.onPresetChange(presetSelect.value);
+   });
+   ```
+   The hooks object shape becomes `{ onReset(), onTogglePause(nextPaused), onPresetChange(name) }`. `onPresetChange` receives the selected option's `value`, which is one of the `PRESETS` names. Do not edit `js/app.js` before the coordinator resolution with the interaction plan, then apply exactly this change.
+
+4. `js/main.js` - add `import { PRESETS } from "./scenarios.js";`. Keep `sizeCanvas`, the resize listener, the frame loop, `update(world)` and `queueFrame` unchanged. Wire the preset selection and reset through one rebuild function with this exact shape:
+   ```js
+   sizeCanvas();
+   const presetSelect = document.getElementById("preset-select");
+   function buildPreset(name) {
+     const preset = PRESETS.find((entry) => entry.name === name);
+     if (!preset) throw new Error(`unknown preset: ${name}`);
+     return preset.build(createWorld(SEED, canvas.width, canvas.height));
+   }
+   let selectedPreset = presetSelect.value;
+   let world = buildPreset(selectedPreset);
+   let paused = false;
+   const update = mountApp(document, {
+     onReset() {
+       sizeCanvas();
+       world = buildPreset(selectedPreset);
+     },
+     onTogglePause(nextPaused) {
+       paused = nextPaused;
+     },
+     onPresetChange(name) {
+       selectedPreset = name;
+       sizeCanvas();
+       world = buildPreset(selectedPreset);
+     },
+   });
+   ```
+   Each rebuild calls `createWorld(SEED, canvas.width, canvas.height)`, which resets the seed, tick, grab and recorded events, then calls the selected preset's `build`, which clears the opening scene and fills the selected preset at tick 0. A selection change rebuilds through the same `sizeCanvas()` plus `buildPreset` path as Reset. Reset keeps the current `selectedPreset`. Pause behavior and the paused flag on rebuild stay as they are today. An unknown name throws.
+
+5. `check.mjs` (extend the existing script, no new test functions) - update the header comment to cover the seeded presets, then import `PRESETS` from `./scenarios.js` and add these checks while keeping the existing opening, id, outline, grab and event checks unchanged:
+   - Assert `PRESETS.map((preset) => preset.name)` equals `["opening", "cloth drape", "rope drop", "ball rain", "stack corner", "Stress"]`.
+   - For every preset, build two worlds from fresh `createWorld(SEED, 960, 540)` plus `preset.build(world)` and assert the particle and body counts match and `JSON.stringify(snapshot(first))` equals `JSON.stringify(snapshot(second))`. Also assert the `ids(first)` and `ids(second)` arrays match.
+   - Build one fresh world with the `Stress` build and assert `world.bodies.length === 2000`, `world.particles.length === 0` and `world.constraints.length === 0`.
+   - Build a fresh world with the `"cloth drape"` build, save its tick zero `snapshot`, step it 600 ticks, rebuild `"cloth drape"` from fresh `createWorld(SEED, 960, 540)`, and assert the rebuilt snapshot equals the saved tick zero snapshot and `rebuilt.tick === 0`.
+   - Keep the script's final `console.log("ok")`.
+
+**Callers / wiring to update:**
+- `index.html` `section.panel-group[data-group="scenarios"]` - add `#preset-select` with the six options and the opening option selected, after the coordinator resolution.
+- `js/app.js` `mountApp(document, hooks)` - read `#preset-select` and call `hooks.onPresetChange(presetSelect.value)` on change, after the coordinator resolution.
+- `js/main.js` `mountApp` call - supply `onPresetChange(name)`, import `PRESETS`, build the initial selected preset and rebuild through `buildPreset` on Reset and on selection change.
+- `check.mjs` - import `PRESETS` and add the preset determinism, `Stress` count and exact reset checks.
 
 **Config / schema:**
-- `serializeWorld(world)` and `deserializeWorld(data)` land with D2 beside `createWorld` in `js/world.js`. This phase adds no persisted record.
+- No config key, persisted record or migration. `serializeWorld(world)` and `deserializeWorld(data)` land with D2 beside `createWorld` in `js/world.js`. This phase adds no persisted record.
+- Retained records and their named consumer/owner: none.
 
 **Touched files:**
-- `js/scenarios.js` - created: the six preset builds.
-- `index.html` - changed: preset select in the `scenarios` group.
-- `js/app.js` - changed: preset selection wiring.
-- `js/main.js` - changed: reset and selection rebuild the selected preset.
+<!-- touched-files:start -->
+- `js/scenarios.js` - created: the `PRESETS` list with the six seeded preset builds.
+- `index.html` - changed: labelled preset select in the `scenarios` group, gated by the coordinator resolution.
+- `js/app.js` - changed: preset change hook wiring, gated by the coordinator resolution.
+- `js/main.js` - changed: import `PRESETS`, build the selected preset and rebuild on Reset and preset change.
 - `check.mjs` - changed: preset determinism, `Stress` count and exact reset assertions.
+- Adds: nothing
+<!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- Shared app-state files `js/app.js` and `index.html` change only through a coordinator resolution with the interaction plan.
-- Every body comes from `makeFallingCircle`; no preset builds a body object itself.
+- `js/app.js` and `index.html` are protected shared files shared with the interaction plan. They change only after a coordinator resolution with the interaction plan. Do not edit them before that resolution. Apply the exact contract in the build plan after it.
+- Every body comes from `makeFallingCircle`. No preset builds a body object itself.
+- Every cloth patch or rope chain comes from `makeClothPatch`. No preset builds a particle or constraint object itself, and no rope maker is added.
+- The opening preset delegates to `createOpeningState`. Its placements are not copied into `js/scenarios.js`.
+- All randomness comes from `js/rng.js` through `world.rng` under the world seed. No preset calls `Math.random` or reads time or external state.
 - No build step, backend, dependency, external asset or absolute path.
-- All randomness from `js/rng.js` under the world seed.
+- No save, load, export, import, replay or stats behavior in this phase.
 - Permanent comments never name a plan or a phase.
 
 **Tests:**
-- Adapt `check.mjs`: preset build determinism, the `Stress` body count and exact reset after 600 ticks. At most 3 new test functions; this phase adds none as test functions and extends the one script.
-- Fast gate: `node check.mjs`, `node --check` per `js/` file, `python3 -m py_compile serve.py`, `git diff --check`.
-- Conditional gate: browser load switching presets, because the panel and builds change.
+- New/changed/deleted: `check.mjs` - extended top-level checks for preset build determinism, the `Stress` body count and exact reset of `"cloth drape"` after 600 ticks. Zero new test functions. This phase adds no test files and deletes none.
+- Fast gate: `node check.mjs`, `node --check` once per changed `js/` file (`js/scenarios.js`, `js/app.js`, `js/main.js`), `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gates: browser load, because the page, a `js/` module and the panel change. Serve the root on port 8912 from `AGENT-INSTRUCTIONS/LOCAL/user-test.json` under the `toy-physics-serve` lock. The gate is required for completion.
+- Slow gate: none.
 
 **Acceptance test:**
-- Executor: agent. Run `node check.mjs` and confirm it prints `ok`. Serve the root with `python3 serve.py`, open the page, confirm the opening preset is selected, switch to each preset, and confirm the counters follow each build and Reset returns the selected preset to its tick zero state, with no console error.
+- **Executor:** agent.
+- Run `node check.mjs` and confirm it prints `ok`.
+- Take the `toy-physics-serve` lock and start `python3 serve.py --port 8912` in the worktree. Open `http://127.0.0.1:8912/` with browser tooling. Confirm the page loads with the `Opening` option selected, the simulation animates and the counters read bodies 3, particles 60, constraints 104 at tick 0. Confirm zero console errors.
+- Switch the preset select through `Cloth drape` (bodies 0, particles 96, constraints 172), `Rope drop` (bodies 0, particles 14, constraints 13), `Ball rain` (bodies 24, particles 0, constraints 0), `Stack corner` (bodies 12, particles 0, constraints 0) and `Stress` (bodies 2000, particles 0, constraints 0). Confirm the counters follow each build and the scene redraws. On `Cloth drape`, let the scene run, press Reset, and confirm the counters return to tick 0 with the same bodies, particles and constraints. Confirm zero console errors throughout.
+- Take a screenshot at desktop width and at phone width. Stop only the `serve.py` process this session started, by its own PID, while holding the lock.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements are satisfied.
-- [ ] `PRESETS` holds five named seeded builds and `Stress`, and the panel select lists them with the opening preset selected at load.
+- [ ] `PRESETS` holds the six named builds `opening`, `cloth drape`, `rope drop`, `ball rain`, `stack corner` and `Stress`, and the panel select lists them with `opening` selected at load.
 - [ ] Reset rebuilds the selected preset and reproduces tick zero positions exactly.
 - [ ] Named checks pass and the browser load switches presets.
+- [ ] Test budget respected: zero new test functions, `check.mjs` extended, and the verification receipt names functions added and deleted.
 - [ ] Safety commit on branch `plan-d` and a verification receipt.
 
-**Exit:** five named seeded presets and `Stress` build from the world seed, the panel selects among them, and reset reproduces the selected preset exactly.
+**Exit:** the six seeded presets build from the world seed through existing primitives, the panel selects among them, and Reset reproduces the selected preset exactly.

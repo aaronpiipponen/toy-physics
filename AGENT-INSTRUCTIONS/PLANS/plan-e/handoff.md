@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start E1's phase-implementer (`phase_subagent` with E1). When it returns, check its receipt, then start the REVIEW AND ADVANCE advancer.
+Await the REVIEW AND ADVANCE advancer's result for E1, then run the orchestrator acceptance check on the next active phase before its implementer.
 
 ## Current state
 
-Orchestrator acceptance check of `phases/E1-performance-counts-and-the-stress-preset.md` passed. No code is implemented yet. E1 is the active phase.
+E1 is implemented at commit `3fff71e` on branch `plan-e` with its receipt; its review and advancement are in progress.
 
 ## Learned rules
