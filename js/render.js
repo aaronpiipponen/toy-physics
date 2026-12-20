@@ -1,7 +1,7 @@
 // Canvas drawing of the world state.
 import { bodyOutline, MATERIALS } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Draw the floor, constraints, particles and falling circles. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";

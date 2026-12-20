@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, makeSoftBodyLoop, makeRope, pinParticle, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeSoftBodyLoop, makeRope, pinParticle, breakStretchedConstraints, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
@@ -35,7 +35,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, windX: 300, windY: 0 },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, windX: 300, windY: 0, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -141,8 +141,8 @@ function collideBodies(world) {
 
 /**
  * Advance the world by exactly one fixed tick. Each substep integrates particles, pulls the grab,
- * steps the falling bodies, solves cloth constraints `world.settings.constraintIterations` times
- * and clamps particles and bodies to the walls.
+ * steps the falling bodies, breaks constraints past the stretch limit, solves distance constraints
+ * `world.settings.constraintIterations` times and clamps particles and bodies to the walls.
  */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
@@ -150,6 +150,7 @@ export function stepWorld(world) {
     integrateParticles(world, dt);
     pullGrab(world);
     stepFallingBodies(world, dt);
+    breakStretchedConstraints(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

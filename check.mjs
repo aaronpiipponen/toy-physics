@@ -1,7 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, cloth settle, seeded placement, the soft-body loop, rope ends, wind, per-kind overrides, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, cloth drape and settle, seeded placement, the soft-body loop, rope ends, wind, per-kind overrides, tearing, per-kind pinning, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import { makeRope } from "./js/cloth.js";
+import { makeClothPatch, makeRope } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
@@ -33,6 +33,15 @@ if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle an
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const openingConstraints = first.constraints.length;
+if (first.particles.length !== 95) throw new Error(`opening world has ${first.particles.length} particles instead of 95`);
+if (first.constraints.length !== 146) {
+  throw new Error(`opening world has ${first.constraints.length} constraints instead of 146`);
+}
+if (first.bodies.length !== 3) throw new Error(`opening world has ${first.bodies.length} bodies instead of 3`);
+if (first.settings.stretchLimit !== 1.5) {
+  throw new Error(`default stretch limit is ${first.settings.stretchLimit} instead of 1.5`);
+}
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -52,6 +61,12 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+if (first.constraints.length !== openingConstraints) {
+  throw new Error(`default stretch limit removed ${openingConstraints - first.constraints.length} constraints`);
+}
+if (second.constraints.length !== openingConstraints) {
+  throw new Error(`default stretch limit removed ${openingConstraints - second.constraints.length} constraints on rebuild`);
+}
 const pinnedAtEnd = first.particles.find((particle) => particle.pinned);
 if (pinnedAtEnd.position.x !== pinnedAtZero.x || pinnedAtEnd.position.y !== pinnedAtZero.y) {
   throw new Error("a pinned particle moved from its tick-zero position");
@@ -65,6 +80,79 @@ for (const constraint of first.constraints) {
     throw new Error(`constraint length ${length} is more than 2 from rest ${constraint.rest}`);
   }
 }
+
+const draped = createWorld(SEED, 960, 540);
+draped.settings.windX = 0;
+draped.settings.windY = 0;
+draped.particles = [];
+draped.constraints = [];
+draped.bodies = [];
+const drapedPatch = makeClothPatch(draped, { x: 200, y: 60 }, 6, 6, 20);
+if (drapedPatch.length !== 36) throw new Error(`draped cloth patch has ${drapedPatch.length} particles instead of 36`);
+if (draped.constraints.length !== 60) {
+  throw new Error(`draped cloth patch has ${draped.constraints.length} constraints instead of 60`);
+}
+for (let tick = 0; tick < 600; tick += 1) {
+  stepWorld(draped);
+}
+if (draped.constraints.length !== 60) {
+  throw new Error(`draped cloth patch has ${draped.constraints.length} constraints instead of 60 after 600 ticks`);
+}
+for (const constraint of draped.constraints) {
+  const length = Math.hypot(
+    constraint.b.position.x - constraint.a.position.x,
+    constraint.b.position.y - constraint.a.position.y,
+  );
+  if (Math.abs(length - constraint.rest) > 2) {
+    throw new Error(`draped constraint length ${length} is more than 2 from rest ${constraint.rest}`);
+  }
+}
+const drapedPositions = draped.particles.map((particle) => ({ ...particle.position }));
+for (let tick = 0; tick < 120; tick += 1) {
+  stepWorld(draped);
+}
+for (let index = 0; index < draped.particles.length; index += 1) {
+  const particle = draped.particles[index];
+  const moved = Math.hypot(
+    particle.position.x - drapedPositions[index].x,
+    particle.position.y - drapedPositions[index].y,
+  );
+  if (!(moved < 0.01)) {
+    throw new Error(`draped particle ${index} moved ${moved} pixels over 120 settled ticks`);
+  }
+}
+
+const allTorn = createWorld(SEED, 960, 540);
+for (const [kind, expected] of [["cloth", 128], ["softBody", 10], ["rope", 8]]) {
+  const count = allTorn.constraints.filter(
+    (constraint) => constraint.a.kind === kind && constraint.b.kind === kind,
+  ).length;
+  if (count !== expected) throw new Error(`opening world has ${count} ${kind} constraints instead of ${expected}`);
+}
+if (allTorn.constraints.length !== 146) {
+  throw new Error(`opening world has ${allTorn.constraints.length} constraints instead of 146`);
+}
+allTorn.settings.stretchLimit = 0;
+stepWorld(allTorn);
+if (allTorn.constraints.length !== 0) {
+  throw new Error(`stretch limit 0 left ${allTorn.constraints.length} constraints instead of 0`);
+}
+
+const tear = createWorld(SEED, 960, 540);
+tear.particles = [];
+tear.constraints = [];
+tear.bodies = [];
+tear.settings.windX = 0;
+tear.settings.windY = 0;
+const tornRope = makeRope(tear, { x: 100, y: 100 }, 1, 20, true, true);
+if (tear.constraints.length !== 1) throw new Error(`test rope has ${tear.constraints.length} constraints instead of 1`);
+if (tear.constraints[0].rest !== 20) throw new Error(`test rope constraint rest is ${tear.constraints[0].rest} instead of 20`);
+tornRope[1].position.y = tornRope[0].position.y + 30;
+stepWorld(tear);
+if (tear.constraints.length !== 1) throw new Error("a constraint at the stretch limit broke");
+tornRope[1].position.y = tornRope[0].position.y + 30.1;
+stepWorld(tear);
+if (tear.constraints.length !== 0) throw new Error("a constraint past the stretch limit stayed");
 
 const loopWorld = createWorld(SEED, 960, 540);
 const softParticles = loopWorld.particles.filter((particle) => particle.kind === "softBody");
@@ -169,17 +257,28 @@ const constraintCount = grabbed.constraints.length;
 stepWorld(grabbed);
 if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
 if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
-const pinned = createWorld(SEED, 960, 540);
-const loose = pinned.particles.find((particle) => !particle.pinned);
-recordEvent(pinned, { type: "pin", targetId: loose.id });
-if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents[0].tick !== 0) {
-  throw new Error("pin event did not apply by id or was not recorded at its tick");
+const pinning = createWorld(SEED, 960, 540);
+for (const kind of ["cloth", "softBody", "rope"]) {
+  const held = pinning.particles.find((particle) => particle.kind === kind && !particle.pinned);
+  const heldPosition = { ...held.position };
+  const pinEvent = recordEvent(pinning, { type: "pin", targetId: held.id });
+  if (!held.pinned) throw new Error(`${kind} pin event did not pin the particle`);
+  if (pinEvent.tick !== pinning.tick || pinning.recordedEvents.at(-1) !== pinEvent) {
+    throw new Error(`${kind} pin event was not recorded at its tick`);
+  }
+  stepWorld(pinning);
+  if (held.position.x !== heldPosition.x || held.position.y !== heldPosition.y) {
+    throw new Error(`${kind} pinned particle moved from its pinned position`);
+  }
+  applyEvent(pinning, { tick: pinning.tick, type: "unpin", targetId: held.id });
+  if (held.pinned) throw new Error(`${kind} unpin event did not unpin the particle`);
 }
-applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
-if (loose.pinned) throw new Error("unpin event did not apply by id");
+if (pinning.recordedEvents.length !== 3) {
+  throw new Error(`pin events recorded ${pinning.recordedEvents.length} times instead of 3`);
+}
 let unknownThrew = false;
 try {
-  applyEvent(pinned, { tick: 0, type: "unknown" });
+  applyEvent(pinning, { tick: 0, type: "unknown" });
 } catch (error) {
   unknownThrew = error.message.startsWith("unknown event type");
 }

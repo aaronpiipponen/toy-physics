@@ -1,4 +1,4 @@
-// Cloth patches, soft-body loops, ropes and distance constraint solving for the world.
+// Cloth patches, soft-body loops, ropes, tearing and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
@@ -94,6 +94,20 @@ export function pinParticle(world, particle) {
 /** Unpin a particle so the step integrates it again. The world is the seam runtime tools pass. */
 export function unpinParticle(world, particle) {
   particle.pinned = false;
+}
+
+/**
+ * Remove every constraint in the world whose length exceeds its rest length times
+ * `world.settings.stretchLimit`. Modifies `world.constraints` in place.
+ */
+export function breakStretchedConstraints(world) {
+  for (let index = world.constraints.length - 1; index >= 0; index -= 1) {
+    const constraint = world.constraints[index];
+    const length = distance(constraint.a.position, constraint.b.position);
+    if (length > constraint.rest * world.settings.stretchLimit) {
+      world.constraints.splice(index, 1);
+    }
+  }
 }
 
 /** Satisfy every distance constraint in the world the given number of times. */
