@@ -14,7 +14,8 @@
 | B1 | Rigid bodies in the step core | done | standard | - | `phases/done/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | done | standard | B1 | `phases/done/B2-spatial-hash-and-sat-contacts.md` | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
 | B3 | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| P4 | Closing survey remediation | active | standard | B3 | `phases/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: SAT containment penetration and inline regression, docs and requirements wording, and the autonomous-decision record | gates green; survey remediation accepted |
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
@@ -54,6 +55,10 @@ Convex polygon bodies through one polygon maker, with their outline in `bodyOutl
 ### B3 - Impulse solver, friction and stacks
 
 The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held. `docs/bodies.md` describes rigid bodies, materials, collision and sleeping as built.
+
+### P4 - Closing survey remediation
+
+Fix the seven survey findings in `findings/closing-survey-2026-12-20.md`: the `js/sat.js` polygon-polygon containment penetration formula plus an inline `check.mjs` contained-square assertion (and optional reversed-argument call), the `docs/bodies.md` polygon-precondition, wall-response, floor-mechanics and positive-phrasing wordings, the `js/bodies.js` and `js/hash.js` comment wordings, the `docs/requirements.md` items 19, 21 and 25 wording, and the `autonomous-decisions.md` item 1 record. Zero new test functions and no behavior change beyond the containment formula.
 
 ## Cleanup
 
