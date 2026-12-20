@@ -1,6 +1,7 @@
 // Headless deterministic check for the opening world, ids, outlines, the grab pull, recorded events,
 // pinned particles, constraint settle, kind overrides, seeded placement, soft-body loops, ropes,
-// wind, tearing, pin and unpin of every particle kind, and a draped cloth settle.
+// wind, tearing, pin and unpin of every particle kind, release from rest on unpin, and a draped
+// cloth settle.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { makeClothPatch, makeRope, makeSoftBody } from "./js/cloth.js";
@@ -325,6 +326,38 @@ for (const kind of ["cloth", "soft", "rope"]) {
   if (target.position.x === held.x && target.position.y === held.y) {
     throw new Error(`unpinned ${kind} particle ${target.id} did not move`);
   }
+}
+
+const releaseWorld = createWorld(SEED, 960, 540);
+releaseWorld.settings.gravityY = 0;
+releaseWorld.settings.wind = { x: 0, y: 0 };
+const released = makeRope(releaseWorld, { x: 500, y: 200 }, 1, 10)[0];
+released.previous = { x: released.position.x - 10, y: released.position.y };
+const beforeMove = { ...released.position };
+stepWorld(releaseWorld);
+if (released.position.x === beforeMove.x) throw new Error("the rope particle did not move before pinning");
+recordEvent(releaseWorld, { type: "pin", targetId: released.id });
+if (!released.pinned) throw new Error("the pin event did not pin the moving rope particle");
+const pinHold = { ...released.position };
+for (let tick = 0; tick < 5; tick += 1) stepWorld(releaseWorld);
+if (released.position.x !== pinHold.x || released.position.y !== pinHold.y) {
+  throw new Error("the pinned moving rope particle did not hold its position");
+}
+if (released.previous.x === released.position.x && released.previous.y === released.position.y) {
+  throw new Error("the pinned rope particle does not retain its pre-pin previous position");
+}
+applyEvent(releaseWorld, { tick: releaseWorld.tick, type: "unpin", targetId: released.id });
+if (released.pinned) throw new Error("the unpin event did not unpin the rope particle");
+if (
+  released.previous === released.position ||
+  released.previous.x !== released.position.x ||
+  released.previous.y !== released.position.y
+) {
+  throw new Error("unpin did not copy the current position into previous");
+}
+stepWorld(releaseWorld);
+if (released.position.x !== pinHold.x || released.position.y !== pinHold.y) {
+  throw new Error("the unpinned rope particle did not start from rest");
 }
 
 const drape = createWorld(SEED, 960, 540);

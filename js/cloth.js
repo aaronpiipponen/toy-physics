@@ -84,9 +84,10 @@ export function pinParticle(world, particle) {
   particle.pinned = true;
 }
 
-/** Unpin a particle so the step integrates it again. The world is the seam runtime tools pass. */
+/** Unpin a particle so the step integrates it again from rest by copying its current position into `previous`. The world is the seam runtime tools pass. */
 export function unpinParticle(world, particle) {
   particle.pinned = false;
+  particle.previous = { ...particle.position };
 }
 
 /**
