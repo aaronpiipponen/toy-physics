@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A3r of plan-a.` Implementer receipt: unchanged head `1cd8853` (no repository file changed), fast gate pass, read-only contract checks pass. Relevant implementer comments: none (orchestrator removed the stale duplicate `phases/A2-soft-bodies-and-ropes.md` root copy). User-specific test result: not required.
+A3's detailed phase passed the acceptance check. Its implementer start is held by the coordinator (pair plan-a-coding-done+plan-b-B3; plan-a leads). Make the A3 `phase_subagent` call; if refused with COORDINATOR HOLD, report and end the turn.
 
 ## Current state
 
-A1, A2r, A4, A2 done. A3r is a no-code contract/verification resolution phase; awaiting review and advance. The advancer must compress A3r, flip its row to done, promote A3 to active and detail it fresh from current code on top of the A3r contract and shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-c-C2.md`. Pair plan-a-coding-done+plan-c-C2 is settled and closed. After A3 only SV, UT and REL remain.
+A1, A2r, A4, A2, A3r done. A3 is active and detailed in `phases/A3-tearing-pinning-and-cloth-checks.md`; acceptance check passed (tearing in `solveClothConstraints` via `settings.stretchLimit`, `stretchLimit: 8` in `createWorld`, render doc-comment fix, four inline check blocks, `docs/cloth.md`; no scope creep, 0 new test functions). After A3 only SV, UT and REL remain. A hold is armed for pair plan-a-coding-done+plan-b-B3: A3 adds `settings.stretchLimit` and check blocks, B3 rewires `stepWorld` and adds solver assertions; plan-a leads the settlement once the channel opens.
 
 ## Learned rules
