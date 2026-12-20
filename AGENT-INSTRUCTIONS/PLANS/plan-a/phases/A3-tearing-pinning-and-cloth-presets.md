@@ -1,68 +1,125 @@
 ## Phase A3 - Tearing, pinning and cloth presets
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** A2 (done, soft bodies and ropes) and the frozen contracts from A1, A2r and A4.
+**Scope:** break constraints stretched past `world.settings.stretchLimit` inside the existing constraint pass, prove runtime pin and unpin for particles of every kind, prove a cloth patch drapes and settles in `check.mjs`, correct the one stale `drawWorld` doc comment carried over from A2, and create `docs/cloth.md`. Do not add or reorder `stepWorld` calls, tools, camera, scenarios, serialization, presets or a second pin path.
+**Gate level:** standard - bounded DOM-free simulation behavior with one new settings default and a new docs page, with no durable state, security seam or cross-package contract. Targeted inline checks, the fast gate and the browser-load conditional gate bound the risk.
+**Simplicity statement:** tearing runs on every constraint in `world.constraints` as one removal check before the solve passes, with one scalar setting `settings.stretchLimit` in pixels past rest length and no per-kind or per-material tearing rules. Only extension past the limit breaks a constraint. Compression never breaks one, reconnection is never attempted, and no new particle maker, event type, tool, helper module or vector helper is added. No legacy or defensive code is deleted.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/cloth.js` - header `// Cloth patches, soft-body loops, ropes and distance constraint solving for the world.`; exports `makeClothPatch(world, origin, columns, rows, spacing)` (kind `"cloth"`, pinned top row, right and down structural constraints), `makeSoftBodyLoop(world, center, radius, count, pinTop)` (kind `"softbody"`, closed ring constraints, particle 0 at top), `makeRope(world, origin, count, spacing, pinFirst, pinLast)` (kind `"rope"`, vertical downward chain, `count - 1` constraints), `pinParticle(world, particle)` and `unpinParticle(world, particle)` (set and clear `particle.pinned`), and `solveClothConstraints(world, iterations)` (for each iteration and each constraint in `world.constraints`, pulls endpoints to `rest`: a pinned endpoint stays, both free move half each, both pinned are skipped). Imports `distance` from `./vec2.js`. There is no tearing yet.
+- `js/world.js` - `createWorld(seed, width, height)` builds the world literal with `settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: -200, y: 0 } }`; `createOpeningState(world)` adds two cloth patches, three falling circles, a pinned soft-body loop and a rope placed from `world.rng.next()`; `stepWorld(world)` runs each substep `integrateParticles`, `pullGrab`, `stepFallingBodies`, `solveClothConstraints(world, world.settings.constraintIterations)`, `collideParticles`, `collideBodies`. `integrateParticles` skips pinned particles, applies per-kind `gravityY`/`damping` overrides and wind, and reads `settings.wind`.
+- `js/events.js` - `recordEvent(world, event)` stamps the tick, appends to `world.recordedEvents` and calls `applyEvent`; `applyEvent` handles `"pin"` and `"unpin"` by finding the particle with `event.targetId` and calling `pinParticle` / `unpinParticle`. Unknown event types throw. This is the only runtime pin path and needs no change.
+- `js/render.js` - `drawWorld(ctx, world, width, height)` draws the floor, every `world.constraints` entry as a line, every `world.particles` entry as a dot (radius 3 pinned, 2 free) and every `world.bodies` entry through `bodyOutline`. Its doc comment on line 4 says "Draw the floor, cloth constraints, particles and falling circles." and is stale: it draws every constraint, every particle and every body.
+- `js/app.js` - `mountApp(document, hooks)` returns `update(world)`, which sets the constraint counter from `world.constraints.length`; removing constraints needs no app change.
+- `js/vec2.js` - exports `add`, `sub`, `scale`, `dot`, `length`, `distance`. No change in this phase.
+- `js/bodies.js` - `stepFallingBodies(world, dt)`, `makeFallingCircle`, `bodyOutline`, `wakeBody`, `MATERIALS`. No change in this phase.
+- `check.mjs` - single inline script with no test functions. Top-level helpers and names currently in use: `snapshot`, `first`, `second`, `ids`, `otherSeed`, `placed`, `loop`, `loopConstraints`, `visitedLoop`, `currentLoop`, `previousLoop`, `rope`, `ropeConstraints`, `loopTopStart`, `ropeTopStart`, `loopBottom`, `loopBottomStart`, `ropeBottomStart`, `rng`, `pinnedParticle`, `pinnedStart`, `a`, `b`, `outline`, `overridden`, `clothStart`, `clothAfter`, `windy`, `windParticle`, `windStartX`, `grabbed`, `body`, `point`, `constraintCount`, `pinned`, `loose`, `unknownThrew`, `freeWorld`, `freeRope`, `freeStart`, `topWorld`, `topRope`, `topStart`, `bottomWorld`, `bottomRope`, `bottomStart`. Imports `{ makeRope }` from `./js/cloth.js`; steps `first` and `second` 600 ticks, checks every constraint within 2 px of rest at tick 600, checks grab does not enter the constraint list, and checks pin and unpin events on one cloth particle's `pinned` flag. Ends with `console.log("ok");`.
+- `docs/` - holds only `requirements.md`; `docs/cloth.md` does not exist yet. `AGENT-INSTRUCTIONS/PLANS/plan-a/docs-pass.md` records `None.`
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `js/cloth.js` - the existing `solveClothConstraints(world, iterations)` loop, the `{ a, b, rest }` constraint shape and the `makeClothPatch`, `makeSoftBodyLoop`, `makeRope` signatures the checks reuse.
+- `js/world.js` - the `createWorld` settings object literal, `integrateParticles` pinned and per-kind handling, and the fixed substep call list in `stepWorld`.
+- `js/events.js` - `recordEvent` and `applyEvent` for `"pin"` and `"unpin"` by `targetId`.
+- `js/render.js` - the line 4 doc comment and what `drawWorld` actually loops over.
+- `js/app.js` - the constraint counter reading `world.constraints.length`.
+- `check.mjs` - existing variable names (listed under Current state), the 600-tick world loop and the scratch-world style of the rope end checks.
+- `js/vec2.js` - `distance(a, b)`; no new helper.
+- `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - rules for `docs/cloth.md` and the changed comments and header.
+- `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-WORKFLOW.md` - same-change docs rule.
+- `AGENT-INSTRUCTIONS/PLANS/plan-a/phases/done/A2-soft-bodies-and-ropes.md` - frozen maker signatures, opening loop and rope placement, and the `render.js` doc-comment carry-over.
+- `AGENT-INSTRUCTIONS/PLANS/plan-a/phases/done/A2r-wind-in-world-settings-and-particle-integration.md` - wind settings and fixed substep order.
+- `AGENT-INSTRUCTIONS/PLANS/plan-a/phases/done/A4-shared-world-base-and-serialization-seam-contract.md` - settings defaults live inside `createWorld`'s object literal; later settings keys such as A3's stretch limit join that same object literal; no base-world builder or serialization on this branch.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md` and `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-d-D3.md` - A3 adds no or reordered `stepWorld` calls, no `js/vec2.js` change and no serialization work; the merge pass unions settings defaults.
+- `docs/requirements.md` items 8, 9 and 14, and items 6 and 7 - tearing, runtime pin and unpin, the cloth drape and settle check, the loop and the rope.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `js/cloth.js`, header line 1 - change to `// Cloth patches, soft-body loops, ropes, distance constraint solving and constraint tearing for the world.`
+2. `js/cloth.js`, `solveClothConstraints(world, iterations)` - keep the signature and the solve behavior. Before the solve iterations of each call, remove in place from `world.constraints` every constraint whose current length exceeds `constraint.rest + world.settings.stretchLimit`, where the current length is `distance(constraint.a.position, constraint.b.position)`. Removal happens only for extension past the limit (compression never breaks a constraint), applies to every constraint regardless of the particles' `kind` or `pinned` state, and uses `world.settings.stretchLimit` directly with no hardcoded limit or fallback. A removed constraint is gone before that call's solve passes run, so the remaining constraints are the only ones solved and later `drawWorld` and counter reads no longer see it. Walk `world.constraints` so removal does not skip entries (for example iterate backwards and `splice`, or build the surviving array and assign it back). Update the doc comment to an imperative first sentence naming the solve passes and the break past `world.settings.stretchLimit`, and state that a constraint is removed from `world.constraints` when its length exceeds its rest length by more than that limit.
+3. `js/world.js`, `createWorld(seed, width, height)` - in the `settings` object literal, add `stretchLimit: 8,` after `wind: { x: -200, y: 0 },`. Change no other setting, field, import or call. Add one sentence to the `createWorld` doc comment: `settings.stretchLimit` is the stretch in pixels past a constraint's rest length at which the constraint breaks. Keep `createOpeningState` and `stepWorld` unchanged.
+4. `js/render.js`, line 4 doc comment on `drawWorld` (A2 carry-over) - replace the stale sentence with `/** Draw the floor, every constraint, every particle and every body. */`. Change no other line of the file and no drawing code.
+5. `check.mjs`, import line 4 - change `import { makeRope } from "./js/cloth.js";` to `import { makeClothPatch, makeRope, makeSoftBodyLoop } from "./js/cloth.js";`
+6. `check.mjs`, header line 1 - add constraint tearing, runtime pin and unpin and the cloth drape check to the listed checks.
+7. `check.mjs`, inline checks in the existing throw-on-failure style (0 test functions added; every new top-level name must avoid the names listed under Current state):
+   - **Opening constraints hold at the default limit.** Beside the `loopTopStart` record lines, before the 600-tick loop, add `const openingConstraintCount = first.constraints.length;`. After the existing 600-tick constraint-stretch check loop (`for (const constraint of first.constraints)`), add:
+     `if (first.constraints.length !== openingConstraintCount) throw new Error("opening constraints tore at the default stretch limit");`
+   - **Runtime pin and unpin for every kind.** Before `console.log("ok")`, add one scratch world and loop over one unpinned particle of each kind:
+     `const runtimeWorld = createWorld(SEED, 960, 540);` and
+     `const runtimeKinds = [runtimeWorld.particles.find((particle) => particle.kind === "cloth" && !particle.pinned), runtimeWorld.particles.find((particle) => particle.kind === "softbody" && !particle.pinned), runtimeWorld.particles.find((particle) => particle.kind === "rope" && !particle.pinned)];`
+     For each `particle` of `runtimeKinds`: call `recordEvent(runtimeWorld, { type: "pin", targetId: particle.id })`, record `const held = { x: particle.position.x, y: particle.position.y };`, call `stepWorld(runtimeWorld)`, and throw unless `particle.pinned` is true and its position equals `held` in x and y. Then call `recordEvent(runtimeWorld, { type: "unpin", targetId: particle.id })`, call `stepWorld(runtimeWorld)`, and throw unless `particle.pinned` is false and its position differs from `held` in x or y. Error messages name the particle's `kind`. Every chosen particle is unpinned at tick 0: a lower cloth row, a non-top soft-body loop particle and a non-first rope particle.
+   - **Tearing on every constraint kind and the configured limit.** Before `console.log("ok")`, after the pin block, build one cleared scratch world:
+     `const tearingWorld = createWorld(SEED, 960, 540);` then set `tearingWorld.particles.length = 0; tearingWorld.bodies.length = 0; tearingWorld.constraints.length = 0; tearingWorld.settings.wind = { x: 0, y: 0 };`.
+     Add one cloth patch, one loop and one rope through the existing makers: `const tearCloth = makeClothPatch(tearingWorld, { x: 40, y: 40 }, 2, 2, 20);`, `const tearLoop = makeSoftBodyLoop(tearingWorld, { x: 200, y: 100 }, 20, 3, false);`, `const tearRope = makeRope(tearingWorld, { x: 320, y: 40 }, 2, 20, false, false);`.
+     Displace one particle of each kind by 200 px in x and copy the new x into its `previous.x` so it starts at rest: `tearCloth[3]`, `tearLoop[2]` and `tearRope[1]`. Call `stepWorld(tearingWorld)`.
+     Define `const joined = (one, other) => tearingWorld.constraints.some((constraint) => (constraint.a === one && constraint.b === other) || (constraint.a === other && constraint.b === one));` and assert: `tearingWorld.constraints.length === 3`; the two unstretched cloth constraints `(tearCloth[0], tearCloth[1])` and `(tearCloth[0], tearCloth[2])` remain joined; the stretched cloth constraints `(tearCloth[1], tearCloth[3])` and `(tearCloth[2], tearCloth[3])` are gone; the unstretched loop constraint `(tearLoop[0], tearLoop[1])` remains while `(tearLoop[1], tearLoop[2])` and `(tearLoop[0], tearLoop[2])` are gone; the stretched rope constraint `(tearRope[0], tearRope[1])` is gone. Each failed assertion throws a distinct message naming the kind and whether a stretched constraint was kept or an unstretched one removed.
+     Then build `const stretchWorld = createWorld(SEED, 960, 540);`, clear its `particles`, `bodies` and `constraints` arrays, set `stretchWorld.settings.wind = { x: 0, y: 0 };` and `stretchWorld.settings.stretchLimit = 1000;`, add `const stretchRope = makeRope(stretchWorld, { x: 320, y: 40 }, 2, 20, false, false);`, displace `stretchRope[1]` by 200 px in x and copy the new x into its `previous.x`, call `stepWorld(stretchWorld)`, and throw unless `stretchWorld.constraints.length === 1` (a 200 px stretch under a 1000 px limit does not break).
+   - **Cloth drape and settle.** Before `console.log("ok")`, after the tearing block, build `const drapeWorld = createWorld(SEED, 390, 540); drapeWorld.settings.wind = { x: 0, y: 0 };`. Record `const drapeCloth = drapeWorld.particles.filter((particle) => particle.kind === "cloth");` and its tick-zero positions as `drapeStart`. Step `drapeWorld` 600 times with `stepWorld`. Throw unless at least one cloth particle's y is greater than its tick-zero y (the patches draped downward). For every constraint in `drapeWorld.constraints` whose two endpoints both have `kind === "cloth"`, throw unless `Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest) <= 2`. Record the cloth positions as `drapeSettled`, step `drapeWorld` 60 more times, and throw unless every cloth particle stays within 1 px in x and y of its `drapeSettled` position (the patches settled).
+8. `docs/cloth.md` - create one technical page following `DOCUMENTATION-STYLE-GUIDE.md`: one H1 in sentence case, a first paragraph of one self-contained sentence of at most 30 words with no links or formatting, H2 sections, plain prose and one settings table, no code fences needed, no links to pages that do not exist (only `docs/requirements.md` exists in `docs/`), no file paths unless clearest, no plan or history wording. The page states these verified facts:
+   - Ticks and substeps: a tick is 1/120 s and runs two substeps of 1/240 s each. In each substep, unpinned particles integrate under gravity, damping and wind, distance constraints are checked for tearing and solved, and particles clamp to the floor and side walls.
+   - Particle kinds: each particle is one of `cloth`, `softbody` or `rope`.
+   - A table of the world settings affecting particles with key, default and effect: `gravityY` default 900 px/s² downward acceleration on particles; `damping` default 0.99 multiplier on a particle's per-substep velocity; `wind` default `{ x: -200, y: 0 }` px/s² acceleration applied to every unpinned particle; `constraintIterations` default 3 solve passes per substep; `kinds` default `{}` mapping a particle kind to optional `gravityY` and `damping` values that replace the world values for that kind; `stretchLimit` default 8 px past rest length at which a constraint breaks.
+   - Pinned particles skip integration, are held in place by constraint solving (only the free endpoint moves) and are skipped by the wall and floor clamps. A particle that crosses a side wall or the floor is placed on it with no velocity across it.
+   - Distance constraints: each holds two particles at a rest length recorded when it is created. Each solve pass pulls the endpoints toward the rest length: with one pinned endpoint only the other moves, with both pinned neither moves, and with both free each moves half. A constraint whose length exceeds its rest length by more than `settings.stretchLimit` is removed from `world.constraints` before the solve passes of that substep. Tearing applies to every constraint in `world.constraints` and only to extension, not compression. A removed constraint is no longer solved, drawn or counted. A pointer grab is never a constraint, so tearing never removes a grab.
+   - Cloth patches: a grid of `cloth` particles at a spacing with constraints to the right and downward neighbors; the top row is pinned. The opening world holds two cloth patches of 10 columns by 6 rows at spacing 28, with top-left corners at (120, 60) and (120, 260).
+   - Soft-body loops: a closed ring of `softbody` particles around a center at a radius, with one constraint between each consecutive pair including the last to the first; each rest length is the initial chord, particle 0 sits at the top, and the top particle can be pinned. The opening world holds one loop of 10 particles at radius 24 with its top particle pinned; its center is drawn from the world seed in x 36 to 52 and y 432 to 448.
+   - Ropes: a vertical chain of `rope` particles downward from an origin at a spacing, with one constraint between consecutive particles and each end independently pinned or free. The opening world holds one rope of 8 particles at spacing 10 with its first end pinned and its last end free; its origin is drawn from the world seed in x 90 to 110 and y 420 to 440.
+   - Seeded placement: the opening world draws the loop center and rope origin from the one seeded generator under the world seed, so the same seed builds the same positions and another seed changes the loop and rope positions while the fixed cloth patch positions stay the same.
+   - Pinning: a particle can be pinned at its current position and unpinned at runtime by its id through recorded `pin` and `unpin` events; pinning sets `pinned` and unpinning clears it, and a pinned particle holds its position until unpinned. This works for particles of every kind.
+9. `docs/requirements.md` and `README.md` - no change. `AGENT-INSTRUCTIONS/PLANS/plan-a/docs-pass.md` - no change; nothing is deferred to the release.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/cloth.js` `solveClothConstraints(world, iterations)` - signature unchanged; only caller is `stepWorld` in `js/world.js`; no caller edit.
+- `js/world.js` `createWorld` - adds `settings.stretchLimit: 8` inside the existing settings object literal; no other wiring.
+- `world.constraints` readers - `drawWorld` in `js/render.js`, `update` in `js/app.js` and `solveClothConstraints` all read the current array, so removed constraints leave the drawing and the counter with no edit.
+- `pinParticle` and `unpinParticle` in `js/cloth.js` - callers are `applyEvent` in `js/events.js` only; unchanged.
+- `check.mjs:4` - named import `makeClothPatch, makeRope, makeSoftBodyLoop` from `./js/cloth.js`.
+- `js/render.js:4` - doc comment only.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- One new world settings key inside `createWorld`'s settings object literal: `stretchLimit: 8` (pixels past rest length). Scenarios save `settings` whole and do not validate other settings keys, so it round-trips with no schema or validator change. No migration.
+- Retained records and their named consumer/owner: none; no record, log or receipt is added.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/cloth.js` - changed: header line; `solveClothConstraints` removes constraints stretched past `world.settings.stretchLimit` before solving, with its doc comment.
+- `js/world.js` - changed: `settings.stretchLimit: 8` default in `createWorld` and one sentence in its doc comment.
+- `js/render.js` - changed: `drawWorld` doc comment only.
+- `check.mjs` - changed: import line, header line and inline checks for the opening constraint count, runtime pin and unpin for every kind, tearing and the configured stretch limit, and the cloth drape and settle.
+- `docs/cloth.md` - created: technical page describing particles, cloth, soft bodies, ropes, seeded placement, pinning and tearing.
+- Adds: `settings.stretchLimit` configuration key in `createWorld`'s settings object literal
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Do not add, remove or reorder any `stepWorld` substep call, and do not change `stepWorld`, `integrateParticles`, `pullGrab`, `stepFallingBodies`, `collideParticles` or `collideBodies`. Tearing runs inside the existing `solveClothConstraints` call.
+- Do not edit `js/bodies.js`, `js/vec2.js`, `js/events.js`, `js/app.js`, `js/main.js`, `index.html`, `style.css`, or any drawing code in `js/render.js`; only the line 4 doc comment in `js/render.js` changes.
+- Do not change any existing `createWorld` settings default or other field, `createOpeningState`, `makeClothPatch`, `makeSoftBodyLoop`, `makeRope`, `pinParticle` or `unpinParticle`. Do not add a second pin path, a second constraint pass, a second opening-scene builder, `createBaseWorld`, serialization, `js/scenarios.js`, presets, replay code, tools or camera.
+- Tearing reads only `world.constraints` and `world.settings.stretchLimit`. `world.grab` is not a constraint: do not write `world.grab` or add constraints for grabs.
+- All randomness stays in `world.rng`; this phase adds no random draw.
+- Do not hardcode a stretch value to make a check pass; the production check uses `world.settings.stretchLimit`. Do not add tests, test files or docs pages beyond the listed inline checks and `docs/cloth.md`.
+- No plan, phase or history wording in source comments or docs. Every changed header and doc comment states present behavior in one imperative sentence plus at most the facts the signature does not show. `docs/cloth.md` follows `DOCUMENTATION-STYLE-GUIDE.md`: no dashes as punctuation, no semicolons, no first person, no history wording, one H1, first paragraph one sentence of at most 30 words with no links or formatting.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` (single inline script, 0 new test functions added, 0 deleted, no test file added) - inline blocks from build step 7 cover the opening world keeping its constraint count at tick 600 at the default limit, runtime pin and unpin holding and releasing a particle of each kind through `recordEvent`/`stepWorld`, a 200 px stretch breaking exactly the stretched cloth, soft-body loop and rope constraints in `world.constraints` while unstretched ones stay, a 200 px stretch under a raised `settings.stretchLimit` keeping the constraint, and a wind-free cloth patch draping and settling with every cloth constraint within 2 px of rest and no cloth particle moving more than 1 px over the next 60 ticks. Existing checks stay unchanged apart from the added opening constraint-count capture and the import line.
+- Fast gate: `node check.mjs`, `node --check` on every `js/*.js` file and `check.mjs`, `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gates: browser load is required because `js/cloth.js`, `js/world.js`, `js/render.js` and `check.mjs` change. Run it as `AGENT-INSTRUCTIONS/LOCAL/gates.md` states under the `toy-physics-serve` lock with `python3 serve.py --port 8912`, a captured own server PID and the stop-and-confirm release: at desktop width 1280x800 and phone width 390x844 confirm the page loads with zero console errors, the tick, bodies, particles and constraints counters move, the constraints counter stays at 225 as the scene runs (no opening constraint tears at the default stretch limit), and a saved screenshot at each width shows the opening cloth patches, soft-body loop and rope inside the canvas drawn by the existing `drawWorld` (the reference element, no new style). Agent generation is not triggered.
+- Slow gate (>2 minutes): none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** not required.
+- Not required - automated phase gates prove acceptance. The browser-load conditional gate above is the visual proof of the opening scene at desktop and phone width.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
+- [ ] `solveClothConstraints(world, iterations)` in `js/cloth.js` removes every constraint in `world.constraints` whose length exceeds `rest + world.settings.stretchLimit` before the solve passes, using no hardcoded limit, breaking only on extension and touching every kind; remaining constraints solve as before.
+- [ ] `createWorld`'s settings object literal carries `stretchLimit: 8` beside the other defaults, and `createWorld`'s doc comment states the setting; no other settings default changed.
+- [ ] `js/render.js` line 4 doc comment states that `drawWorld` draws the floor, every constraint, every particle and every body; no other line of `js/render.js` changed.
+- [ ] `check.mjs` new inline checks pass for opening constraint count, runtime pin and unpin for cloth, softbody and rope particles, tearing on every constraint kind, the raised stretch limit and the cloth drape and settle; existing checks pass unchanged.
+- [ ] Test budget respected (REPO-RULES §3a); receipt reports 0 test functions added and 0 deleted. Any line counts are observations, not gates.
+- [ ] `docs/cloth.md` exists and states every fact in build step 8 accurately against current code, follows the style guide, has one H1 and no plan or history wording; `docs/requirements.md` and `README.md` stay accurate and unchanged; no page refers to a plan.
+- [ ] Fast phase gate and the browser-load conditional gate from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; no slow gate exists. The browser server started under the `toy-physics-serve` lock was stopped with its captured PID and the lock released.
+- [ ] `stepWorld`, `integrateParticles`, `pullGrab`, `stepFallingBodies`, `js/bodies.js`, `js/vec2.js`, `js/events.js`, `js/app.js`, `js/main.js`, `index.html`, `style.css`, `js/cloth.js` makers and pin helpers, and `createOpeningState` are unchanged.
 - [ ] Safety commit.
 - [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/A3-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] On passing evidence: compress this file into `phases/done/A3-tearing-pinning-and-cloth-presets.md` (frozen contract only) and flip the `full-plan.md` A3 status row to `done`. The next row is the closing survey `SV`, which has no phase document; leave its `ready` status and report readiness to the orchestrator instead of detailing a phase.
 
-**Exit:** <observable end state>.
+**Exit:** constraints of every kind in `world.constraints` break when stretched past `world.settings.stretchLimit` (default 8 px), particles of every kind pin and unpin at runtime through the existing event helpers, a cloth patch drapes and settles within the stated tolerances, `docs/cloth.md` describes the particle core, cloth, soft bodies, ropes, pinning and tearing, and the gates are green.
