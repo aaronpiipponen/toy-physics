@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the A2r implementer for the detailed, accepted conformance phase `phases/A2r-shared-step-core-conformance.md`. When it returns, run `REVIEW AND ADVANCE` for A2r, which re-details A2 fresh citing the shared design.
+`REVIEW AND ADVANCE` advancer for A2r is running; it should compress A2r, and re-detail A2 fresh citing `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`.
 
 ## Current state
 
-A1 is done and compressed. Pair plan-a-A2+plan-b-B2 is settled and the channel is closed; shared design at `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`. A2r is active (no-code conformance phase) and passed the orchestrator acceptance check. A2 is planned with its old phase file to be replaced by fresh re-detail after A2r.
+A1 and A2r are implemented (A2r no-code conformance, unchanged head `6767717`, conformance confirmed with no mismatch). The pair plan-a-A2+plan-b-B2 channel is closed and its shared design is at `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`. A2 is planned and needs fresh re-detailing citing that design; the stale `phases/A2-soft-bodies-and-ropes.md` header still says active.
 
 ## Learned rules
