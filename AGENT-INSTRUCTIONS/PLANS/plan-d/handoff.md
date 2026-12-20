@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start D1's implementer with `phase_subagent`, then handle its receipt or any coordinator hold.
+Wait for the D1 review to return, then reach the held D2 implementer start and make the held `phase_subagent` call.
 
 ## Current state
 
-The plan is scoped and D1 is active. The re-detailed `phases/D1-seeded-presets-and-exact-reset.md` passed the orchestrator acceptance check. Its protected shared-file edits (`js/app.js` and `index.html`) remain gated on a coordinator resolution with the interaction plan. No code is implemented yet.
+D1 is implemented at `e56f176` with a green receipt (fast gate and browser load gate, no user-specific test). A fresh advancer is reviewing and advancing D1. Pair `plan-d-D2+plan-c-C2` is under a coordinator hold for D2; D1 is not held. No code beyond D1 is implemented.
 
 ## Learned rules
