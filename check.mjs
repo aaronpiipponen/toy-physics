@@ -1,8 +1,9 @@
 // Headless deterministic check for the opening world, ids, outlines, the grab pull, recorded events,
-// pinned particles, constraint settle and kind overrides.
+// pinned particles, constraint settle, kind overrides, seeded placement, soft-body loops, ropes and
+// wind.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
+import { makeRope } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { distance } from "./js/vec2.js";
@@ -21,6 +22,23 @@ if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle an
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const seededPlacement = (world) =>
+  JSON.stringify(
+    world.particles
+      .filter((particle) => particle.kind === "soft" || particle.kind === "rope")
+      .map((particle) => [particle.kind, particle.position.x, particle.position.y]),
+  );
+const placement = seededPlacement(first);
+if (
+  !first.particles.some((particle) => particle.kind === "soft") ||
+  !first.particles.some((particle) => particle.kind === "rope")
+) {
+  throw new Error("opening world lacks a soft body or a rope");
+}
+if (placement !== seededPlacement(second)) throw new Error("seeded placement differs between two builds");
+if (placement === seededPlacement(createWorld(SEED + 1, 960, 540))) {
+  throw new Error("seeded placement did not change with the seed");
+}
 const pinnedAtStart = first.particles
   .filter((particle) => particle.pinned)
   .map((particle) => ({ id: particle.id, position: { ...particle.position } }));
@@ -55,13 +73,15 @@ for (const constraint of first.constraints) {
   if (stretch > 2) throw new Error(`constraint stretched ${stretch} pixels from its rest length at tick ${first.tick}`);
 }
 const overridden = createWorld(SEED, 960, 540);
-const clothParticles = overridden.particles.filter((particle) => particle.kind === "cloth");
-if (clothParticles.length === 0 || clothParticles.length !== overridden.particles.length) {
-  throw new Error("opening particles do not all carry kind cloth");
+const openingKinds = new Set(overridden.particles.map((particle) => particle.kind));
+if (!["cloth", "soft", "rope"].every((kind) => openingKinds.has(kind))) {
+  throw new Error("opening world does not carry cloth, soft and rope particles");
 }
+const clothParticles = overridden.particles.filter((particle) => particle.kind === "cloth");
 const clothAtStart = clothParticles.map((particle) => ({ id: particle.id, position: { ...particle.position } }));
 const worldGravity = overridden.settings.gravityY;
 overridden.settings.kinds = { cloth: { gravityY: 0 } };
+overridden.settings.wind = { x: 0, y: 0 };
 stepWorld(overridden);
 if (overridden.settings.gravityY !== worldGravity) throw new Error("kind override changed the world gravity");
 for (const start of clothAtStart) {
@@ -70,6 +90,90 @@ for (const start of clothAtStart) {
     throw new Error(`cloth particle ${start.id} moved under a zero gravity override`);
   }
 }
+const softParticles = first.particles.filter((particle) => particle.kind === "soft");
+const softSet = new Set(softParticles);
+const softConstraints = first.constraints.filter(
+  (constraint) => softSet.has(constraint.a) && softSet.has(constraint.b),
+);
+if (softParticles.length < 3 || softConstraints.length !== softParticles.length) {
+  throw new Error("soft body is not a closed loop of internal constraints");
+}
+const appearances = new Map(softParticles.map((particle) => [particle, 0]));
+for (const constraint of softConstraints) {
+  if (!softSet.has(constraint.a) || !softSet.has(constraint.b)) {
+    throw new Error("a soft-body constraint has a non-soft endpoint");
+  }
+  appearances.set(constraint.a, appearances.get(constraint.a) + 1);
+  appearances.set(constraint.b, appearances.get(constraint.b) + 1);
+}
+for (const [particle, count] of appearances) {
+  if (count !== 2) throw new Error(`soft-body particle ${particle.id} appears in ${count} constraints`);
+}
+
+const ropeParticles = first.particles.filter((particle) => particle.kind === "rope");
+if (ropeParticles.length < 2) throw new Error("opening rope has fewer than two particles");
+if (!ropeParticles[0].pinned) throw new Error("opening rope start is not pinned");
+if (ropeParticles[ropeParticles.length - 1].pinned) throw new Error("opening rope end is pinned");
+const ropeSet = new Set(ropeParticles);
+const ropeConstraints = first.constraints.filter(
+  (constraint) => ropeSet.has(constraint.a) && ropeSet.has(constraint.b),
+);
+if (ropeConstraints.length !== ropeParticles.length - 1) {
+  throw new Error("rope chain does not have one constraint between each adjacent pair");
+}
+for (let index = 0; index + 1 < ropeParticles.length; index += 1) {
+  const next = ropeParticles[index + 1];
+  const linked = ropeConstraints.some(
+    (constraint) =>
+      (constraint.a === ropeParticles[index] && constraint.b === next) ||
+      (constraint.a === next && constraint.b === ropeParticles[index]),
+  );
+  if (!linked) throw new Error(`rope particles ${index} and ${index + 1} are not constrained together`);
+}
+
+const ropeWorld = createWorld(SEED, 960, 540);
+const freeRope = makeRope(ropeWorld, { x: 700, y: 100 }, 4, 12);
+if (freeRope.length !== 4 || freeRope.some((particle) => particle.kind !== "rope" || particle.pinned)) {
+  throw new Error("a free rope particle is not an unpinned rope particle");
+}
+const freeSet = new Set(freeRope);
+const freeConstraints = ropeWorld.constraints.filter(
+  (constraint) => freeSet.has(constraint.a) && freeSet.has(constraint.b),
+);
+if (freeConstraints.length !== 3) throw new Error("a free rope of four particles has no three chain constraints");
+for (let index = 0; index + 1 < freeRope.length; index += 1) {
+  const next = freeRope[index + 1];
+  const linked = freeConstraints.some(
+    (constraint) =>
+      (constraint.a === freeRope[index] && constraint.b === next) ||
+      (constraint.a === next && constraint.b === freeRope[index]),
+  );
+  if (!linked) throw new Error(`free rope particles ${index} and ${index + 1} are not chained`);
+}
+const endPinnedRope = makeRope(ropeWorld, { x: 800, y: 100 }, 3, 12, false, true);
+if (endPinnedRope[0].pinned || !endPinnedRope[2].pinned) {
+  throw new Error("a rope pinned only at its end has the wrong pins");
+}
+
+const windy = createWorld(SEED, 960, 540);
+windy.settings.kinds = { rope: { gravityY: 0 } };
+windy.settings.wind = { x: 0, y: 0 };
+const drifting = makeRope(windy, { x: 700, y: 200 }, 3, 10);
+const driftStart = drifting.map((particle) => ({ ...particle.position }));
+stepWorld(windy);
+for (let index = 0; index < drifting.length; index += 1) {
+  if (drifting[index].position.x !== driftStart[index].x || drifting[index].position.y !== driftStart[index].y) {
+    throw new Error(`rope particle ${index} moved under zero wind and zero gravity`);
+  }
+}
+windy.settings.wind = { x: 300, y: 150 };
+stepWorld(windy);
+for (let index = 0; index < drifting.length; index += 1) {
+  if (!(drifting[index].position.x > driftStart[index].x && drifting[index].position.y > driftStart[index].y)) {
+    throw new Error(`rope particle ${index} did not move along the wind`);
+  }
+}
+
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
 
