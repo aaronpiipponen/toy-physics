@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the A4 implementer (`phase_subagent` A4), then on its receipt run a fresh advancer `REVIEW AND ADVANCE` for A4. After A4 is done, SV returns for user acceptance; UT follows SV.
+Run `REVIEW AND ADVANCE` for A4 with a fresh advancer using the A4 implementer receipt. After A4 is done, return SV for user acceptance; then start the UT user-story writer when reaching the user test.
 
 ## Current state
 
-A1, A2r, A3r done; A2, A3 not applicable. Closing survey note at `findings/closing-survey-2026-12-20.md`. SV is planned while remediation phase A4 is active, detailed and accepted at `phases/A4-survey-remediation-headless-checks-and-cloth-wording.md`. Code head `3e8fb32`.
+A1, A2r, A3r done; A2, A3 not applicable. SV closing survey note exists and remediation A4 is implemented at code head `86b7aeb` (base `3e8fb32`), awaiting advancer review/advancement. UT and REL ready.
 
 ## Learned rules

@@ -1,0 +1,3 @@
+# Save and load a named slot
+
+The **Slot** field names a scenario saved in the browser. **Save** stores the current scene under that name, and **Load** rebuilds the saved scene at the current canvas size and restores whether it was paused or playing. Your goal is to save a scene under a chosen name, change the scene and its paused state, load the slot back and confirm the scene, its counters, its elapsed tick and the **Pause** or **Play** state all return. Also check the messages for empty and missing slot names, that slot names ignore surrounding spaces, that saving under the same name replaces the slot, and that **Load** leaves the **Preset** selection alone so **Reset** rebuilds the selected preset.
