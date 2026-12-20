@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, cloth settle, pin, per-kind override, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, cloth settle, soft body, rope, seeded placement, pin, per-kind override, wind, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -57,8 +57,89 @@ for (const constraint of first.constraints) {
   }
 }
 
+const soft = first.particles.filter((particle) => particle.kind === "soft");
+const rope = first.particles.filter((particle) => particle.kind === "rope");
+if (soft.length !== 8) throw new Error(`expected 8 soft-body particles, found ${soft.length}`);
+if (rope.length !== 8) throw new Error(`expected 8 rope particles, found ${rope.length}`);
+const hasConstraint = (a, b) =>
+  first.constraints.some(
+    (constraint) =>
+      (constraint.a === a && constraint.b === b) || (constraint.a === b && constraint.b === a),
+  );
+for (let index = 0; index < 8; index += 1) {
+  if (!hasConstraint(soft[index], soft[(index + 1) % 8])) {
+    throw new Error(`soft-body ring constraint ${index} is missing`);
+  }
+  if (!hasConstraint(soft[index], soft[(index + 2) % 8])) {
+    throw new Error(`soft-body brace constraint ${index} is missing`);
+  }
+}
+for (let index = 0; index < 7; index += 1) {
+  if (!hasConstraint(rope[index], rope[index + 1])) {
+    throw new Error(`rope chain constraint ${index} is missing`);
+  }
+}
+const pinnedSoft = soft.filter((particle) => particle.pinned);
+if (pinnedSoft.length !== 1) throw new Error(`expected one pinned soft-body particle, found ${pinnedSoft.length}`);
+if (!rope[0].pinned) throw new Error("rope start end is not pinned");
+for (const particle of rope.slice(1)) {
+  if (particle.pinned) throw new Error(`rope particle ${particle.id} is pinned`);
+}
+
+const otherSeed = createWorld(SEED + 1, 960, 540);
+const seededIndices = first.particles
+  .map((particle, index) => (particle.kind === "soft" || particle.kind === "rope" ? index : -1))
+  .filter((index) => index >= 0);
+if (seededIndices.length === 0) throw new Error("the opening state has no seeded soft-body or rope particles");
+const seededMoved = seededIndices.some(
+  (index) =>
+    JSON.stringify(start.particles[index]) !== JSON.stringify(otherSeed.particles[index].position),
+);
+if (!seededMoved) throw new Error("seeded soft-body and rope placement matched an adjacent seed");
+
+function windDeltas(direction, strength) {
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.wind = { direction, strength };
+  world.constraints = [];
+  const before = snapshot(world);
+  stepWorld(world);
+  return world.particles.map((particle, index) => ({
+    pinned: particle.pinned,
+    dx: particle.position.x - before.particles[index].x,
+    dy: particle.position.y - before.particles[index].y,
+  }));
+}
+
+for (const [direction, axis, otherAxis] of [
+  [0, "x", "y"],
+  [Math.PI / 2, "y", "x"],
+]) {
+  const slow = windDeltas(direction, 1000);
+  const fast = windDeltas(direction, 2000);
+  const reference = slow.find((particle) => !particle.pinned);
+  if (reference === undefined) throw new Error("wind check has no unpinned particle");
+  const axisDelta = reference[`d${axis}`];
+  if (!(axisDelta > 0)) throw new Error(`wind along ${axis} did not push particles forward`);
+  for (let index = 0; index < slow.length; index += 1) {
+    if (slow[index].pinned) continue;
+    const delta = slow[index][`d${axis}`];
+    const fastDelta = fast[index][`d${axis}`];
+    if (Math.abs(delta - axisDelta) > 1e-9) {
+      throw new Error(`wind delta along ${axis} differs between particles at index ${index}`);
+    }
+    if (Math.abs(fastDelta - delta * 2) > 1e-9) {
+      throw new Error(`wind strength did not double the delta along ${axis} at index ${index}`);
+    }
+    if (Math.abs(slow[index][`d${otherAxis}`]) > 1e-9 || Math.abs(fast[index][`d${otherAxis}`]) > 1e-9) {
+      throw new Error(`wind leaked into ${otherAxis} at index ${index}`);
+    }
+  }
+}
+
 const overridden = createWorld(SEED, 960, 540);
 overridden.settings.kinds.cloth = { gravityY: 0 };
+overridden.settings.wind = { direction: 0, strength: 0 };
 const clothStart = snapshot(overridden);
 const clothParticles = overridden.particles.filter((particle) => particle.kind === "cloth");
 if (!clothParticles.some((particle) => !particle.pinned)) throw new Error("override check has no unpinned cloth particle");

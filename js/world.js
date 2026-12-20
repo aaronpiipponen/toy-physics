@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeSoftBody, makeRope, pinParticle, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
@@ -24,7 +24,10 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional
- * `{ gravityY, damping }` overrides that replace the world values for that kind.
+ * `{ gravityY, damping }` overrides that replace the world values for that kind. `settings.wind`
+ * sets the wind acceleration applied to every unpinned particle: `direction` is an angle in
+ * radians from +x in screen coordinates, so 0 blows right and `Math.PI / 2` blows down, and
+ * `strength` is the acceleration in px/s².
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -36,7 +39,13 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {} },
+    settings: {
+      gravityY: 900,
+      damping: 0.99,
+      constraintIterations: 3,
+      kinds: {},
+      wind: { direction: 0, strength: 60 },
+    },
     particles: [],
     constraints: [],
     bodies: [],
@@ -45,10 +54,13 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patches and falling circles. */
+/** Populate a world with the seeded opening cloth patches, soft body, rope and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 120, y: 260 }, 8, 6, 28);
+  const soft = makeSoftBody(world, { x: 700 + world.rng.next() * 40, y: 120 + world.rng.next() * 40 }, 34, 8);
+  pinParticle(world, soft.reduce((top, particle) => (particle.position.y < top.position.y ? particle : top)));
+  makeRope(world, { x: 560 + world.rng.next() * 40, y: 70 + world.rng.next() * 20 }, 8, 20, true, false);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
@@ -56,11 +68,13 @@ export function createOpeningState(world) {
 }
 
 /**
- * Integrate verlet particles for one substep with gravity and damping. A particle takes the
- * gravity and damping overrides in `settings.kinds[particle.kind]` when present, else the world
- * values.
+ * Integrate verlet particles for one substep with gravity, damping and the wind acceleration from
+ * `settings.wind`. A particle takes the gravity and damping overrides in
+ * `settings.kinds[particle.kind]` when present, else the world values.
  */
 function integrateParticles(world, dt) {
+  const windX = Math.cos(world.settings.wind.direction) * world.settings.wind.strength * dt * dt;
+  const windY = Math.sin(world.settings.wind.direction) * world.settings.wind.strength * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const override = world.settings.kinds[particle.kind];
@@ -71,8 +85,8 @@ function integrateParticles(world, dt) {
     const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windX;
+    particle.position.y += vy + gravityStep + windY;
   }
 }
 
