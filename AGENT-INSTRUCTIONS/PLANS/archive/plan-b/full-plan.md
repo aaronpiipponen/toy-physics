@@ -18,7 +18,7 @@
 | P4 | Closing survey remediation | done | standard | B3 | `phases/done/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: SAT containment penetration and inline regression, docs and requirements wording, and the autonomous-decision record | gates green; survey remediation accepted |
 | UT | User test | done | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | P5 | User test remediation | done | standard | UT | `phases/done/P5-user-test-remediation.md` | user test problems P1 and P2 are fixed: the opening cloth patch visibly animates and a visible floor line shows settled circles fully within the canvas | gates green; browser check shows the cloth animating and the floor line and circles fully visible at desktop and phone widths |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
