@@ -1,7 +1,8 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, stepWorld, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { advanceClock, recordStepMs } from "./clock.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -32,7 +33,18 @@ addEventListener("resize", () => {
 });
 
 let lastTime = null;
-let accumulator = 0;
+const clock = { accumulator: 0 };
+const stepStats = { stepMs: 0, samples: [] };
+const FRAME_RATE_SAMPLES = 30;
+const frameTimes = [];
+
+function currentFps(time) {
+  frameTimes.push(time);
+  if (frameTimes.length > FRAME_RATE_SAMPLES + 1) frameTimes.shift();
+  if (frameTimes.length < 2) return 0;
+  const span = (frameTimes[frameTimes.length - 1] - frameTimes[0]) / 1000;
+  return span > 0 ? (frameTimes.length - 1) / span : 0;
+}
 
 function frame() {
   const time = performance.now();
@@ -40,17 +52,15 @@ function frame() {
   const elapsed = Math.min(0.25, (time - lastTime) / 1000);
   lastTime = time;
   if (!paused) {
-    accumulator += elapsed;
-    let ticks = 0;
-    while (accumulator >= FIXED_DT && ticks < 5) {
+    advanceClock(clock, elapsed, () => {
+      const start = performance.now();
       stepWorld(world);
-      accumulator -= FIXED_DT;
-      ticks += 1;
-    }
-    if (accumulator >= FIXED_DT) accumulator = 0;
+      recordStepMs(stepStats, performance.now() - start);
+    });
   }
+  const fps = currentFps(time);
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world);
+  update(world, stepStats.stepMs, fps);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.
