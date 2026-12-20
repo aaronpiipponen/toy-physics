@@ -56,7 +56,7 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patches, falling circles, soft-body loop and rope. */
+/** Populate a world with two fixed-position cloth patches, three fixed-position falling circles, and a seeded soft-body loop and rope. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 120, y: 260 }, 10, 6, 28);

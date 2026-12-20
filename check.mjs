@@ -296,10 +296,17 @@ if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y ==
   }
 }
 {
+  // Lift every unpinned cloth particle 12 px with wind set to zero. The patches drape back down and settle within a 0.1 px rest-length and next-tick tolerance.
   const drapeWorld = createWorld(SEED, 960, 540);
   drapeWorld.settings.wind = { x: 0, y: 0 };
+  const drapeCloth = drapeWorld.particles.filter((particle) => particle.kind === "cloth");
+  for (const particle of drapeCloth) {
+    if (particle.pinned) continue;
+    particle.position.y -= 12;
+    particle.previous.y = particle.position.y;
+  }
+  const drapeStart = drapeCloth.map((particle) => ({ ...particle.position }));
   for (let tick = 0; tick < 600; tick += 1) stepWorld(drapeWorld);
-  const clothParticles = drapeWorld.particles.filter((particle) => particle.kind === "cloth");
   const clothConstraints = drapeWorld.constraints.filter(
     (constraint) => constraint.a.kind === "cloth" && constraint.b.kind === "cloth",
   );
@@ -310,11 +317,17 @@ if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y ==
       throw new Error("draped cloth constraint did not settle at its rest length");
     }
   }
-  const settledPositions = clothParticles.map((particle) => ({ ...particle.position }));
+  for (let index = 0; index < drapeCloth.length; index += 1) {
+    if (drapeCloth[index].pinned) continue;
+    if (!(drapeCloth[index].position.y > drapeStart[index].y + 10)) {
+      throw new Error("draped cloth particle did not move down toward its rest position");
+    }
+  }
+  const settledPositions = drapeCloth.map((particle) => ({ ...particle.position }));
   stepWorld(drapeWorld);
-  for (let index = 0; index < clothParticles.length; index += 1) {
-    const movedX = Math.abs(clothParticles[index].position.x - settledPositions[index].x);
-    const movedY = Math.abs(clothParticles[index].position.y - settledPositions[index].y);
+  for (let index = 0; index < drapeCloth.length; index += 1) {
+    const movedX = Math.abs(drapeCloth[index].position.x - settledPositions[index].x);
+    const movedY = Math.abs(drapeCloth[index].position.y - settledPositions[index].y);
     if (movedX > 0.1 || movedY > 0.1) throw new Error("draped cloth did not settle");
   }
 }
