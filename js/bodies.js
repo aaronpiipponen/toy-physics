@@ -280,34 +280,24 @@ function floorSupportPoint(body) {
 }
 
 /**
- * Resolve a rigid body's contact with the floor at its lowest support point and return true when
- * the body's support touches the floor. A body whose support reaches the floor is placed on it.
- * The contact point's normal velocity bounces with the floor restitution when the reflected upward
- * speed reaches the rest speed, and stops otherwise. The normal and tangential contact impulses act
- * at the contact offset, with friction bounded by the Coulomb limit, and change the body's linear
- * and angular velocity together.
+ * Return a contact between a rigid body and the static floor when the body's lowest support reaches
+ * the floor, or null otherwise. The contact normal points from the body toward the floor below it,
+ * the contact's `b` partner is null for the static floor, and the contact uses the floor friction,
+ * restitution and rest speed. The body's position and velocity are unchanged.
  */
-function resolveFloorContact(world, body) {
+function floorContact(world, body) {
   const support = floorSupportPoint(body);
-  const r = { x: support.x - body.position.x, y: support.y - body.position.y };
-  if (support.y < world.height) return false;
-  body.position.y -= support.y - world.height;
-  const downward = body.velocity.y + body.angularVelocity * r.x;
-  if (downward <= 0) return true;
-  const reflected = FLOOR_RESTITUTION * downward;
-  const bounce = reflected >= REST_SPEED ? reflected : 0;
-  const normalImpulse = (downward + bounce) / (1 / body.mass + (r.x * r.x) / body.inertia);
-  const contactVelocityX = body.velocity.x - body.angularVelocity * r.y;
-  const maxFriction = FLOOR_FRICTION * normalImpulse;
-  const tangentialEffectiveMass = 1 / (1 / body.mass + (r.y * r.y) / body.inertia);
-  const friction = Math.max(
-    -maxFriction,
-    Math.min(maxFriction, -tangentialEffectiveMass * contactVelocityX),
-  );
-  body.velocity.x += friction / body.mass;
-  body.velocity.y -= normalImpulse / body.mass;
-  body.angularVelocity += (r.x * -normalImpulse - r.y * friction) / body.inertia;
-  return true;
+  if (support.y < world.height) return null;
+  return {
+    a: body,
+    b: null,
+    normal: { x: 0, y: 1 },
+    penetration: support.y - world.height,
+    points: [support],
+    friction: FLOOR_FRICTION,
+    restitution: FLOOR_RESTITUTION,
+    restSpeed: REST_SPEED,
+  };
 }
 
 /**
@@ -326,13 +316,15 @@ function resolveSideWalls(world, body) {
 }
 
 /**
- * Integrate every awake rigid body for one substep under gravity and damping, resolve its floor and
+ * Integrate every awake rigid body for one substep under gravity and damping, build its floor and
  * side-wall contact, rebuild `world.contacts` from the spatial hash candidate pairs and their
  * separating axis contacts with their material pair friction and restitution, wake sleeping bodies
- * contacted by a moving body, solve the contacts, and update the sleep state of supported bodies.
+ * contacted by a moving body, solve the floor and body contacts together, and update the sleep state
+ * of supported bodies.
  */
 export function stepRigidBodies(world, dt) {
   const damping = world.settings.damping;
+  const floorContacts = [];
   const supported = new Set();
   for (const body of world.bodies) {
     if (body.sleeping) continue;
@@ -343,7 +335,11 @@ export function stepRigidBodies(world, dt) {
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
-    if (resolveFloorContact(world, body)) supported.add(body);
+    const floor = floorContact(world, body);
+    if (floor !== null) {
+      floorContacts.push(floor);
+      supported.add(body);
+    }
     resolveSideWalls(world, body);
   }
   const outlines = new Map();
@@ -376,6 +372,6 @@ export function stepRigidBodies(world, dt) {
       wakeBody(contact.b);
     }
   }
-  solveContacts(world);
+  solveContacts(world, floorContacts);
   updateSleep(world, dt, supported);
 }
