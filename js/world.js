@@ -1,7 +1,9 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { bodyBounds, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { findCandidatePairs } from "./hash.js";
+import { satContact } from "./sat.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -23,7 +25,7 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `contacts` holds the narrowphase contacts of the last substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -39,6 +41,7 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
   };
   createOpeningState(world);
   return world;
@@ -107,19 +110,29 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and above the floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    const bounds = bodyBounds(body);
+    if (bounds.minX < 0) {
+      body.position.x -= bounds.minX;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (bounds.maxX > world.width) {
+      body.position.x -= bounds.maxX - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (bounds.maxY > world.height) {
+      body.position.y -= bounds.maxY - world.height;
     }
+  }
+}
+
+/** Detect narrowphase contacts for the candidate pairs of the world's bodies and store them. */
+function detectBodyContacts(world) {
+  world.contacts = [];
+  for (const pair of findCandidatePairs(world.bodies)) {
+    const contact = satContact(pair.a, pair.b);
+    if (contact !== null) world.contacts.push(contact);
   }
 }
 
@@ -130,6 +143,7 @@ export function stepWorld(world) {
     integrateParticles(world, dt);
     pullGrab(world);
     stepRigidBodies(world, dt);
+    detectBodyContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
