@@ -18,6 +18,9 @@ export const GRAB_EASE = 0.25;
 /** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
 export const GRAB_PULL_RATE = 12;
 
+/** Return the gap in pixels between the world floor and the bottom of the canvas. */
+export const FLOOR_INSET = 48;
+
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
@@ -35,7 +38,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, windX: 300, windY: 0, stretchLimit: 1.5 },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, windX: 300, windY: 0, windGust: 0.6, windPeriod: 4, stretchLimit: 1.5 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -61,13 +64,16 @@ export function createOpeningState(world) {
 
 /**
  * Integrate verlet particles for one substep with gravity, damping and wind. Wind adds
- * `wind * dt * dt` to the position delta. A particle's kind may carry `gravityY` or `damping`
- * overrides in `world.settings.kinds`, and each defined override replaces the world value for that
- * particle, including zero.
+ * `windX * gust * dt * dt` to the x position delta and `windY * gust * dt * dt` to the y delta,
+ * where gust is `1 + windGust * sin(2π * tick / (120 * windPeriod))` and is shared by both
+ * substeps of a tick. A particle's kind may carry `gravityY` or `damping` overrides in
+ * `world.settings.kinds`, and each defined override replaces the world value for that particle,
+ * including zero.
  */
 function integrateParticles(world, dt) {
-  const windStepX = world.settings.windX * dt * dt;
-  const windStepY = world.settings.windY * dt * dt;
+  const gust = 1 + world.settings.windGust * Math.sin((world.tick * FIXED_DT * Math.PI * 2) / world.settings.windPeriod);
+  const windStepX = world.settings.windX * gust * dt * dt;
+  const windStepY = world.settings.windY * gust * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const override = world.settings.kinds[particle.kind] ?? {};
@@ -107,11 +113,12 @@ function pullGrab(world) {
 
 /** Clamp particles inside the world walls and floor. */
 function collideParticles(world) {
+  const floorY = world.height - FLOOR_INSET;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    if (particle.position.y > world.height) {
-      particle.position.y = world.height;
-      particle.previous.y = world.height;
+    if (particle.position.y > floorY) {
+      particle.position.y = floorY;
+      particle.previous.y = floorY;
     }
     if (particle.position.x < 0) {
       particle.position.x = 0;
@@ -123,8 +130,9 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and above the floor. */
 function collideBodies(world) {
+  const floorY = world.height - FLOOR_INSET;
   for (const body of world.bodies) {
     if (body.position.x - body.radius < 0) {
       body.position.x = body.radius;
@@ -133,8 +141,8 @@ function collideBodies(world) {
       body.position.x = world.width - body.radius;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (body.position.y + body.radius > floorY) {
+      body.position.y = floorY - body.radius;
     }
   }
 }
@@ -149,7 +157,7 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepFallingBodies(world, dt, world.height - FLOOR_INSET);
     breakStretchedConstraints(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);

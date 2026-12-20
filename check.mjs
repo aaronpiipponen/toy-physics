@@ -35,8 +35,8 @@ const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 const openingConstraints = first.constraints.length;
 if (first.particles.length !== 95) throw new Error(`opening world has ${first.particles.length} particles instead of 95`);
-if (first.constraints.length !== 146) {
-  throw new Error(`opening world has ${first.constraints.length} constraints instead of 146`);
+if (first.constraints.length !== 151) {
+  throw new Error(`opening world has ${first.constraints.length} constraints instead of 151`);
 }
 if (first.bodies.length !== 3) throw new Error(`opening world has ${first.bodies.length} bodies instead of 3`);
 if (first.settings.stretchLimit !== 1.5) {
@@ -78,6 +78,58 @@ for (const constraint of first.constraints) {
   );
   if (Math.abs(length - constraint.rest) > 2) {
     throw new Error(`constraint length ${length} is more than 2 from rest ${constraint.rest}`);
+  }
+}
+const softAt600 = first.particles.filter((particle) => particle.kind === "softBody");
+const softXsAt600 = softAt600.map((particle) => particle.position.x);
+const softYsAt600 = softAt600.map((particle) => particle.position.y);
+const spanXAt600 = Math.max(...softXsAt600) - Math.min(...softXsAt600);
+const spanYAt600 = Math.max(...softYsAt600) - Math.min(...softYsAt600);
+if (!(spanXAt600 >= 30 && spanYAt600 >= 30)) {
+  throw new Error(`soft-body ring at tick 600 spans ${spanXAt600} by ${spanYAt600} instead of at least 30 by 30`);
+}
+for (const body of first.bodies) {
+  if (!(body.position.y + body.radius < first.height - 1)) {
+    throw new Error(`body ${body.id} is clipped by the bottom canvas edge`);
+  }
+}
+const loopBottomX = softAt600[5].position.x;
+const ropeEndX = first.particles.filter((particle) => particle.kind === "rope").at(-1).position.x;
+const clothBottomAt600 = first.particles.filter((particle) => particle.kind === "cloth").slice(50, 60);
+const clothBottomMeanAt600 = clothBottomAt600.reduce((sum, particle) => sum + particle.position.x, 0) / clothBottomAt600.length;
+for (let tick = 0; tick < 240; tick += 1) {
+  stepWorld(first);
+}
+const softAt840 = first.particles.filter((particle) => particle.kind === "softBody");
+const softXsAt840 = softAt840.map((particle) => particle.position.x);
+const softYsAt840 = softAt840.map((particle) => particle.position.y);
+const spanXAt840 = Math.max(...softXsAt840) - Math.min(...softXsAt840);
+const spanYAt840 = Math.max(...softYsAt840) - Math.min(...softYsAt840);
+if (!(spanXAt840 >= 30 && spanYAt840 >= 30)) {
+  throw new Error(`soft-body ring at tick 840 spans ${spanXAt840} by ${spanYAt840} instead of at least 30 by 30`);
+}
+if (!(Math.abs(softAt840[5].position.x - loopBottomX) > 5)) {
+  throw new Error("soft-body loop bottom did not move between tick 600 and tick 840");
+}
+const ropeEndAt840 = first.particles.filter((particle) => particle.kind === "rope").at(-1).position.x;
+if (!(Math.abs(ropeEndAt840 - ropeEndX) > 10)) {
+  throw new Error("rope free end did not move between tick 600 and tick 840");
+}
+const clothBottomAt840 = first.particles.filter((particle) => particle.kind === "cloth").slice(50, 60);
+const clothBottomMeanAt840 = clothBottomAt840.reduce((sum, particle) => sum + particle.position.x, 0) / clothBottomAt840.length;
+if (!(Math.abs(clothBottomMeanAt840 - clothBottomMeanAt600) > 10)) {
+  throw new Error("larger cloth patch bottom row did not move between tick 600 and tick 840");
+}
+if (first.constraints.length !== 151) {
+  throw new Error(`first world has ${first.constraints.length} constraints at tick 840 instead of 151`);
+}
+for (const constraint of first.constraints) {
+  const length = Math.hypot(
+    constraint.b.position.x - constraint.a.position.x,
+    constraint.b.position.y - constraint.a.position.y,
+  );
+  if (Math.abs(length - constraint.rest) > 2) {
+    throw new Error(`constraint length ${length} at tick 840 is more than 2 from rest ${constraint.rest}`);
   }
 }
 
@@ -123,14 +175,14 @@ for (let index = 0; index < draped.particles.length; index += 1) {
 }
 
 const allTorn = createWorld(SEED, 960, 540);
-for (const [kind, expected] of [["cloth", 128], ["softBody", 10], ["rope", 8]]) {
+for (const [kind, expected] of [["cloth", 128], ["softBody", 15], ["rope", 8]]) {
   const count = allTorn.constraints.filter(
     (constraint) => constraint.a.kind === kind && constraint.b.kind === kind,
   ).length;
   if (count !== expected) throw new Error(`opening world has ${count} ${kind} constraints instead of ${expected}`);
 }
-if (allTorn.constraints.length !== 146) {
-  throw new Error(`opening world has ${allTorn.constraints.length} constraints instead of 146`);
+if (allTorn.constraints.length !== 151) {
+  throw new Error(`opening world has ${allTorn.constraints.length} constraints instead of 151`);
 }
 allTorn.settings.stretchLimit = 0;
 stepWorld(allTorn);
@@ -160,12 +212,16 @@ if (softParticles.length !== 10) throw new Error(`soft-body loop has ${softParti
 const softConstraints = loopWorld.constraints.filter(
   (constraint) => constraint.a.kind === "softBody" && constraint.b.kind === "softBody",
 );
-if (softConstraints.length !== 10) {
-  throw new Error(`soft-body loop has ${softConstraints.length} constraints instead of 10`);
+if (softConstraints.length !== 15) {
+  throw new Error(`soft-body loop has ${softConstraints.length} constraints instead of 15`);
 }
 for (const particle of softParticles) {
   const links = softConstraints.filter((constraint) => constraint.a === particle || constraint.b === particle).length;
-  if (links !== 2) throw new Error(`soft-body particle ${particle.id} touches ${links} loop constraints instead of 2`);
+  if (links !== 3) throw new Error(`soft-body particle ${particle.id} touches ${links} loop constraints instead of 3`);
+}
+const longSoftConstraints = softConstraints.filter((constraint) => constraint.rest > 30);
+if (longSoftConstraints.length !== 5) {
+  throw new Error(`soft-body loop has ${longSoftConstraints.length} cross-loop constraints instead of 5`);
 }
 const pinnedSoft = softParticles.filter((particle) => particle.pinned);
 if (pinnedSoft.length !== 1) throw new Error(`soft-body loop has ${pinnedSoft.length} pinned particles instead of 1`);

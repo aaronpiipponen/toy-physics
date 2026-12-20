@@ -8,9 +8,9 @@ The simulation advances verlet particles in fixed ticks of 1/120 second with two
 
 ## Movement and walls
 
-In each substep, gravity and wind add acceleration to every unpinned particle and damping scales its position delta. `settings.kinds` maps a kind to optional `gravityY` and `damping` overrides that replace the world values for that kind, including a zero value. Wind adds `windX * dt * dt` to the x position delta and `windY * dt * dt` to the y position delta of an unpinned particle. Wind does not act on bodies.
+In each substep, gravity and wind add acceleration to every unpinned particle and damping scales its position delta. `settings.kinds` maps a kind to optional `gravityY` and `damping` overrides that replace the world values for that kind, including a zero value. Wind adds `windX * gust * dt * dt` to the x position delta and `windY * gust * dt * dt` to the y position delta of an unpinned particle, with `gust = 1 + windGust * sin(2π * tick / (120 * windPeriod))` shared by both substeps of a tick. Wind does not act on bodies.
 
-Unpinned particles clamp to the floor and side walls. Pinned particles are not integrated, are not moved by constraints and are not clamped.
+The floor sits 48 pixels above the bottom of the world, and the renderer draws its line there. Unpinned particles clamp to the floor and side walls. Pinned particles are not integrated, are not moved by constraints and are not clamped.
 
 ## Cloth patches
 
@@ -18,7 +18,7 @@ A cloth patch is a grid of particles with structural constraints between horizon
 
 ## Soft-body loops
 
-A soft-body loop is a ring of particles with constraints between each particle and the next, wrapping from the last particle back to the first. The opening soft-body loop has 10 particles and pins its top particle.
+A soft-body loop is a ring of particles with constraints between each particle and the next, wrapping from the last particle back to the first. The loop adds internal constraints joining particles halfway around the loop, one per opposite pair for an even count and one per particle for an odd count. The opening soft-body loop has 10 particles and 15 constraints and pins its top particle.
 
 ## Ropes
 
@@ -44,6 +44,8 @@ A constraint breaks when its current length is greater than its rest length time
 | `damping` | 0.99 per substep | Scales each unpinned particle's position delta per substep. |
 | `constraintIterations` | 3 solver passes per substep | Number of solver passes in each substep. |
 | `kinds` | empty | Maps a kind to optional `gravityY` and `damping` overrides. |
-| `windX` | 300 pixels per second squared | Horizontal wind acceleration applied to unpinned particles. |
-| `windY` | 0 pixels per second squared | Vertical wind acceleration applied to unpinned particles. |
+| `windX` | 300 pixels per second squared | Base horizontal wind acceleration applied to unpinned particles, scaled by the gust factor. |
+| `windY` | 0 pixels per second squared | Base vertical wind acceleration applied to unpinned particles, scaled by the gust factor. |
+| `windGust` | 0.6 | Amount by which the sinusoidal gust factor varies wind strength around 1. |
+| `windPeriod` | 4 seconds | Period of the wind gust. |
 | `stretchLimit` | 1.5 times rest length | A constraint breaks when its length exceeds its rest length times this value. |

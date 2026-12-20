@@ -15,7 +15,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 7. A rope holds particles in a chain, and a rope carries pinned or free ends.
 8. A constraint breaks when its stretch passes a stated stretch limit.
 9. A runtime action pins a particle at its current position and a runtime action unpins a particle.
-10. A wind force applies to particles in the direction and strength set in world settings.
+10. A wind force applies to particles in the direction and strength set in world settings, and the periodic gust's strength fraction and period are also world settings.
 11. Particles collide with the floor and with the side walls of the world.
 12. Seeded placement puts particles and bodies at positions from the world seed.
 13. A saved scenario carries the state of every constraint, including its endpoints and rest length.

@@ -33,14 +33,14 @@ export function wakeBody(body) {
   body.sleeping = false;
 }
 
-/** Apply gravity to falling circles for one step and bounce them on the floor. */
-export function stepFallingBodies(world, dt) {
+/** Apply gravity to falling circles for one step and bounce them on the floor at height `floorY` in pixels. */
+export function stepFallingBodies(world, dt, floorY) {
   for (const body of world.bodies) {
     body.velocity.y += world.settings.gravityY * dt;
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (body.position.y + body.radius > floorY) {
+      body.position.y = floorY - body.radius;
       body.velocity.y = -body.velocity.y * 0.5;
       if (Math.abs(body.velocity.y) < 1) body.velocity.y = 0;
     }

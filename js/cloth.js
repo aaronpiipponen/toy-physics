@@ -36,7 +36,7 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
   return grid.flat();
 }
 
-/** Append a ring of unpinned soft-body particles around a center with closed-loop constraints to the world and return the particles in loop order. */
+/** Append a ring of unpinned soft-body particles around a center with closed-loop constraints and cross-loop internal constraints to the world and return the particles in loop order. */
 export function makeSoftBodyLoop(world, center, count, radius) {
   const particles = [];
   for (let index = 0; index < count; index += 1) {
@@ -58,6 +58,13 @@ export function makeSoftBodyLoop(world, center, count, radius) {
   for (let index = 0; index < count; index += 1) {
     const a = particles[index];
     const b = particles[(index + 1) % count];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  const half = Math.floor(count / 2);
+  const crossCount = count % 2 === 0 ? half : count;
+  for (let index = 0; index < crossCount; index += 1) {
+    const a = particles[index];
+    const b = particles[(index + half) % count];
     world.constraints.push({ a, b, rest: distance(a.position, b.position) });
   }
   return particles;
