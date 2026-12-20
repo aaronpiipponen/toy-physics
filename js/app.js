@@ -4,7 +4,9 @@
  * Mount the HUD and buttons and return the app controller. update(world) writes the four counter
  * values from the world. setPaused(paused) sets the Pause button label and aria-pressed, then
  * calls hooks.onTogglePause with the same value. setSelectedTool(tool) sets aria-pressed on each
- * tool button to true only for the button whose data-tool matches tool.
+ * tool button to true only for the button whose data-tool matches tool. Mount calls
+ * setSelectedTool(null) once and calls setPaused(false) once, so mounting makes one
+ * hooks.onTogglePause(false) notification.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -43,6 +45,7 @@ export function mountApp(document, hooks) {
   });
 
   setSelectedTool(null);
+  setPaused(false);
 
   function update(world) {
     tick.textContent = String(world.tick);
