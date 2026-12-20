@@ -40,7 +40,7 @@ At the start of each call, the solve removes a constraint from `world.constraint
 
 ## Opening scene
 
-`createWorld(seed, width, height)` in `js/world.js` calls `createOpeningState`. The opening state holds two cloth patches with pinned top rows, one of 10 columns and six rows at `{ x: 120, y: 60 }` with spacing 28 and one of eight columns and six rows at `{ x: 120, y: 260 }` with spacing 28. It holds one seeded soft-body loop with count 8, radius 34 and center near x 700 to 740 and y 120 to 160, whose top particle is pinned, one seeded rope with count 8, spacing 20 and origin near x 560 to 600 and y 70 to 90, whose start end is pinned, and three falling circles. Soft-body and rope positions come from `world.rng`, the generator `createRng(seed)` returns in `js/rng.js`. The opening state holds three bodies, 124 particles and 209 constraints.
+`createWorld(seed, width, height)` in `js/world.js` calls `createOpeningState`. The opening state holds two cloth patches with pinned top rows, one of 10 columns and six rows at `{ x: 120, y: 60 }` with spacing 28 and one of eight columns and six rows at `{ x: 120, y: 260 }` with spacing 28. It holds one seeded soft-body loop with count eight, radius 34 and center near x 700 to 740 and y 120 to 160, whose top particle is pinned, one seeded rope with count eight, spacing 20 and origin near x 560 to 600 and y 70 to 90, whose start end is pinned, and three falling circles. Soft-body and rope positions come from `world.rng`, the generator `createRng(seed)` returns in `js/rng.js`. The opening state holds three bodies, 124 particles and 209 constraints.
 
 ## Headless checks
 
