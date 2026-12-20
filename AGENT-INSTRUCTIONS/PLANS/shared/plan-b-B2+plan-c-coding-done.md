@@ -14,7 +14,7 @@ merge resolves textual conflicts by this design.
   other's assertions before the release merge.
 - The merged import list is the union of live imports, de-duplicated. It follows the existing
   `plan-a-A2+plan-b-B2` design section 4 for shared imports: one bodies import
-  `{ bodyOutline, makeFallingCircle, makePolygonBody }`, one import from each of `js/world.js`,
+  `{ bodyOutline, makeFallingCircle, makePolygonBody, MATERIALS }`, one import from each of `js/world.js`,
   `js/events.js`, `js/rng.js`, `js/interaction.js`, `js/camera.js`, `js/render.js`, `js/trails.js`,
   `js/spatial-hash.js` and `js/narrowphase.js`, and no side-effect `import "./js/cloth.js";`.
 - Plan-c's branch-local `check.mjs` keeps its own side-effect cloth import until the release merge.
@@ -49,7 +49,7 @@ merge resolves textual conflicts by this design.
   the existing `collideParticles(world)` and `collideBodies(world)` helpers.
 - Plan-b B2 does not edit `js/world.js`. Plan-b B3 owns generalizing `collideBodies(world)` so it
   clamps both circle and polygon bodies inside `world.width` and `world.height` through
-  `bodyOutline`, keeping the same no-argument helper shape and using `world.width`/`world.height`
+  `bodyOutline`, keeping the same `collideBodies(world)` signature and using `world.width`/`world.height`
   directly. It does not depend on `body.radius` for polygons and adds no second resize path.
 - The release merge combines plan-c's `resizeWorld` with plan-b B3's generalized `collideBodies`;
   `resizeWorld` then works for polygon bodies without a branch-local copy. Neither branch edits the
@@ -61,8 +61,9 @@ merge resolves textual conflicts by this design.
 
 - Plan-c C3: edits `js/trails.js` (create), `js/interaction.js`, `js/render.js`, `js/app.js`,
   `js/main.js`, `index.html`, `style.css`, `check.mjs` and `docs/interaction.md` (create) as its
-  phase specifies. It adds trail and keyboard assertions and the three additional color constants to
-  its own `check.mjs`, does not edit `js/bodies.js`, `js/world.js` or `js/vec2.js`, and does not
+  phase specifies. It adds trail assertions and the extended drawing-color check (the three
+  additional color constants) to its own `check.mjs`, with keyboard controls proven by the browser
+  load gate, does not edit `js/bodies.js`, `js/world.js` or `js/vec2.js`, and does not
   merge or remove plan-b assertions.
 - Plan-b B2: edits `js/bodies.js`, creates `js/spatial-hash.js` and `js/narrowphase.js`, and edits
   `check.mjs` with B2 assertions only; does not edit `js/world.js`, `js/vec2.js`, `js/render.js` or

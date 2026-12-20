@@ -1,68 +1,90 @@
 ## Phase E5 - Finished presentation at desktop and phone width
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** E4. E4 froze the labelled panel markup (`h2.group-label` and `aria-labelledby`), the sidebar layout and palette, the 40 px control rule, the `[aria-pressed="true"]` state and the selector-only presentation boundary.
+**Scope:** one presentation pass over the page at 960 by 540 and 390 by 844: give the panel a visible edge against the canvas, remove the doubled divider between the readout and the first group, give group headings and counter labels the accent color while counter values stay the primary text color, and add hover and active visual response to controls while keeping the pressed fill. It fixes the visible presentation clauses of item 71 and preserves the panel, state, text-size and phone-width guarantees of items 35, 38, 64 and 65. E5 adds no feature, changes no behavior, changes no markup or JavaScript, and touches no docs or tests.
+**Gate level:** standard - stylesheet presentation rules with no durable state, backend, config or migration; the fast gate and the browser load gate with measured computed values and screenshots bound the risk.
+**Simplicity statement:** this phase changes only `style.css`, by adding one panel edge border, removing the readout's own bottom rule and padding so the first group's top rule is the single divider, recoloring headings and counter labels with the existing accent color, and adding hover and active rules on `button, select, input` using the existing palette. It adds no transition, animation, keyframe, shadow, new color, control, listener, markup, behavior, layout framework or docs page. Controls that other plans add later inherit the same look and states by element selector; this phase names no control id or `data-group`. The world, renderer and opening scene are not touched, so scene content stays as the tree renders it.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `style.css` - `* { box-sizing: border-box; }` makes the sidebar width include borders and padding. `body` is a row flex container with `#232434` background and `#ececf2` text. `.hud` is a column flex container with `flex: 0 0 25%`, `gap: 12px`, `padding: 10px 12px` and `font-size: 13px`; at `max-width: 600px` it is `flex: 0 0 33.333%`, `padding: 10px 6px` and `font-size: 12px`. `.hud` has no border or distinct background, so it meets the canvas on the same `#232434` fill with no visible edge. `.readout` has `padding-bottom: 10px` and `border-bottom: 1px solid #4a4c6b`, while every `.panel-group` has `padding-top: 10px` and `border-top: 1px solid #4a4c6b`; the 12 px `.hud` gap leaves two parallel rules between the readout and the Tools group, where the `#readout` bottom rule sits at y = 131 and the Tools top rule sits at y = 143 at 960 by 540. `.group-label` is `margin: 0; font-size: 13px; font-weight: 600; color: #ececf2; white-space: nowrap;`, and the phone query reduces it to 12 px. `.counter` is `font-size: 13px; white-space: nowrap;` in `#ececf2`; `.counter output` sets only `font-variant-numeric: tabular-nums`, so labels and values share one color and one weight. `button, select, input` share `font: inherit; padding: 6px 14px; border: 1px solid #4a4c6b; border-radius: 6px; color: #ececf2; background: #2e3045; cursor: pointer; min-height: 40px;`. `[aria-pressed="true"]` sets `background: #5a1e9c; border-color: #a98ae0; color: #ececf2;`. `button:focus-visible, select:focus-visible, input:focus-visible` keeps `outline: 2px solid #a98ae0; outline-offset: 2px`. No rule styles `:hover` or `:active` on any control, so a pointer over or press on an unpressed control gives no visual change.
+- `index.html` - `header.hud` holds `section.readout` (`aria-label="Readout"`, six stacked `span.counter` elements with a text label and `output` value) and four `section.panel-group` elements for `tools`, `toggles`, `scenarios` and `camera`, each with a first-child `h2.group-label` and `aria-labelledby` pointing at it. `toggles` holds `#pause-button` (`aria-pressed="false"`) and `scenarios` holds `#reset-button`; `tools` and `camera` hold only their label on this branch. `main.stage` holds `canvas#scene`. No markup change is needed.
+- `js/app.js` - line 1 is one present-tense header sentence after E4. `mountApp(document, hooks, initiallyPaused = false)` returns `{ update, setPaused }`, writes the six counters and toggles the Pause text and `aria-pressed`. No behavior or header change is needed.
+- `js/main.js` - owns the reduced-motion paused start, `mountApp` destructuring and frame loop; `js/world.js` and `js/render.js` draw the fixed opening scene and floor line. No change is needed in this phase.
+- `check.mjs` - checks deterministic world behavior, clock batching, step mean and accessible control names in `index.html`; it reads no stylesheet and asserts no visual rule. The two buttons keep their text.
+- `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` - no accepted reference element exists yet. The palette in `style.css` (`#232434` background, `#2e3045` control fill, `#4a4c6b` borders, `#ececf2` primary text, `#a98ae0` accent) and the pressed fill `#5a1e9c` are the color reference. Contrast in the palette supports the change: `#a98ae0` on `#232434` is 5.39, `#ececf2` on `#232434` is 12.99, `#ececf2` on `#4a4c6b` is 7.03, and `#ececf2` on `#5a1e9c` is 8.5.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `docs/requirements.md` - item 71 (finished interface, coherent spacing and color, controls that visibly respond, a scene that reads clearly at a glance) and items 35, 38, 64 and 65 (control state, labelled grouped panel, panel and control bounds, text size and readout).
+- `style.css` - all 111 lines; the palette, `*` box-sizing rule, sidebar widths, borders, control rule, pressed rule, focus rule and phone query above.
+- `index.html` - the readout, four labelled groups and two buttons; unchanged in this phase.
+- `js/app.js` - line 1 and the mount wiring; read-only in this phase.
+- `AGENT-INSTRUCTIONS/PLANS/plan-e/phases/done/E4-grouped-panel-and-visible-control-states.md` - the frozen panel, palette, sizing and selector boundary this phase preserves.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-E4+plan-d-D2.md` - sections 1 and 2 for the panel markup and styling boundary that D2 controls rely on.
+- `AGENT-INSTRUCTIONS/BUILDING/UI-BUILDING.md` - the reuse, motion-parity, layout-stability, feedback and objective-proof rules for the presentation change.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate, browser load gate, the `python3 serve.py --port 8912` server rule and the `toy-physics-serve` lock.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `style.css`, `.hud` - add `border-right: 1px solid #4a4c6b;` to the existing rule and keep every other value (`display: flex; flex-direction: column; gap: 12px; flex: 0 0 25%; padding: 10px 12px; font-size: 13px;`). Because `* { box-sizing: border-box; }`, the border stays inside the 25% sidebar width and makes the panel a visibly bounded region against the canvas. Keep the phone query's `flex: 0 0 33.333%; padding: 10px 6px; font-size: 12px;` unchanged.
+2. `style.css`, `.readout` - change the rule from `display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid #4a4c6b;` to `display: flex; flex-direction: column; gap: 4px;`. Remove the readout's bottom border and bottom padding so the Tools group's existing `border-top` is the one rule separating the six counters from the first group at the same 12 px gap and 10 px group padding used between groups. Keep every `.panel-group` rule unchanged.
+3. `style.css`, `.group-label` and `.counter` - set `color: #a98ae0;` on `.group-label`, add `letter-spacing: 0.06em; text-transform: uppercase;` and keep `margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap;`. Set `color: #a98ae0;` on `.counter` and keep `font-size: 13px; white-space: nowrap;`. Extend `.counter output` to `color: #ececf2; font-variant-numeric: tabular-nums;` so labels sit in the accent color and numeric values stay in primary text color. Keep the phone query's 12 px rules for `.counter` and `.group-label` unchanged.
+4. `style.css`, control hover and active states - keep the `button, select, input` rule and its `min-height: 40px` unchanged. Add after it:
+   - `button:hover, select:hover, input:hover { border-color: #a98ae0; }` so a pointer over a control changes its border from `#4a4c6b` to the accent while its fill stays `#2e3045`.
+   - `button:active, select:active, input:active { background: #4a4c6b; border-color: #a98ae0; }` so a pointer press changes an unpressed control's fill to `#4a4c6b` with the accent border.
+   - Change the pressed rule selector to `[aria-pressed="true"], [aria-pressed="true"]:active` with its existing `background: #5a1e9c; border-color: #a98ae0; color: #ececf2;` so a pressed control keeps its `#5a1e9c` fill while pressed by the pointer. Keep `button:focus-visible, select:focus-visible, input:focus-visible` with `outline: 2px solid #a98ae0; outline-offset: 2px` unchanged. Do not add `transition`, `animation` or a new color; the state changes apply directly.
+5. No other file changes. `index.html`, `js/app.js`, `js/main.js`, `js/world.js`, `js/render.js`, `check.mjs` and `docs/` stay as they are. The panel keeps every group label, group id, `aria-labelledby`, button id, output and counter.
+6. Verify from current source with the fast gate and the browser load gate, measure the computed values listed in `Tests`, and save the four screenshots listed in the `Acceptance test`.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `style.css` - the `.hud`, `.readout`, `.group-label`, `.counter`, `.counter output`, new hover and active rules, and the pressed rule; these selectors apply to the current Pause and Reset buttons and to controls later plans add inside `section.panel-group`.
+- `index.html` - no markup change; its `header.hud`, `section.readout`, `section.panel-group`, `h2.group-label`, `button` and `output` elements are what the stylesheet rules target.
+- `js/app.js` - no change; `mountApp` writes the Pause text and `aria-pressed` value the pressed rule styles.
+- No JavaScript caller, import, event listener or exported symbol changes. `index.html`, `style.css`, `js/app.js` and `js/main.js` overlap parallel edits by other plans and are resolved at merge.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No config key, stored state, migration or retained record is added.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `style.css` - changed: panel right border, single readout-to-group divider, accent group labels and counter labels with primary-colored counter values, control hover and active rules, and pressed active preservation.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- No build step, backend, dependency, external asset or absolute path.
+- Keep presentation by selector: groups by `section.panel-group`, state by `[aria-pressed="true"]`, controls by `button`, `select`, `input`; never name a control id or a `data-group` value in `style.css`.
+- Use only the palette colors `#232434`, `#2e3045`, `#4a4c6b`, `#ececf2`, `#a98ae0` and the pressed fill `#5a1e9c`. Do not add another color, shadow, gradient, filter or transition.
+- Preserve the E4 frozen contract: each `section.panel-group` keeps its `h2.group-label` as first child and `aria-labelledby`; `section.readout` keeps `aria-label="Readout"` and six counters; controls stay at least 40 px tall with at least 8 px gaps; panel width stays at most one quarter of the viewport on desktop and one third at phone width; every counter and group label stays at least 12 px, `white-space: nowrap`, inside the panel content box; the phone query stays `@media (max-width: 600px)`; the focus outline values stay unchanged.
+- Do not change any JavaScript behavior, E1 clock, step timing, frame rate, counters, E2 reduced-motion paused start, E4r `mountApp` return shape, `check.mjs`, world, renderer, opening scene, camera or presets. Do not add a control, listener or state.
+- Do not add a test function or test file (REPO-RULES §3a); do not edit `docs/` or `README.md` (E3 owns the README).
+- Permanent comments and headers follow the documentation style and never name a plan or a phase. This phase adds no comment.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none. Zero new test functions, zero deleted.
+- Fast gate: `node check.mjs`, `node --check` once per `js/` file (10 files), `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gates: browser load gate, because `style.css` changes. Run it at desktop 960 by 540 and phone 390 by 844 on port 8912 under the `toy-physics-serve` lock. Objective proof at both widths: `.hud` computed `border-right` is `1px solid rgb(74, 76, 107)`, and panel width is at most 240 px at 960 by 540 and 130 px at 390 by 844 with `#scene` area larger than `.hud` area; `document.documentElement.scrollWidth === window.innerWidth`; `.readout` computed `border-bottom-style` is `none` and `padding-bottom` is `0px`, and the first `.panel-group` computed `border-top` is `1px solid rgb(74, 76, 107)`, so one divider stands between readout and Tools; `.group-label` computed color is `rgb(169, 138, 224)`, `text-transform` is `uppercase`, `letter-spacing` is `0.06em`, and font size is at least 12 px; `.counter` computed color is `rgb(169, 138, 224)`, `.counter output` color is `rgb(236, 236, 242)`, both counter and label font sizes are at least 12 px, `white-space` is `nowrap`, and every counter and label has `scrollWidth <= clientWidth` with its rect inside the panel content box; on each button, hovering changes computed `border-color` to `rgb(169, 138, 224)` while fill stays `rgb(46, 48, 69)`, pressing the pointer down changes computed background to `rgb(74, 76, 107)` and border to `rgb(169, 138, 224)`, and releasing restores the `#2e3045` fill and `#4a4c6b` border; with Pause showing `aria-pressed="true"`, computed background is `rgb(90, 30, 156)` and border is `rgb(169, 138, 224)` both at rest and while held, and clicking Pause twice returns to `Pause` with `aria-pressed="false"` and the unpressed colors; Pause, Reset, `.hud` and group bounding rects do not move or resize across hover, pointer press, and the two Pause toggles; zero console errors and the counters advance. The `select` and `input` state selectors are verified from the stylesheet source because those elements are not in the current markup. Save and inspect the desktop and phone screenshots, and state what each shows.
+- Slow gate: none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+1. Run `node check.mjs` and confirm it prints `ok`; run `node --check` once per `js/` file, `python3 -m py_compile serve.py` and `git diff --check` and confirm all pass.
+2. Under the `toy-physics-serve` lock, start `python3 serve.py --port 8912` from the plan-e worktree with its own PID captured, and stop only that PID while holding the lock.
+3. Open the page at 960 by 540. Confirm zero console errors and advancing counters. Confirm the measure values in `Tests`: panel right border, single readout-to-Tools divider, accent group and counter labels with primary color counter values, 12 px or larger one-line counters and labels without clipping or horizontal scroll, panel width at most 240 px, canvas area larger than panel area, every control 40 px tall with at least 8 px gaps, hover border, active fill, and pressed Pause fill `#5a1e9c` border `#a98ae0` at rest and while held. Toggle Pause twice and confirm the bounding rects stay fixed and the unpressed colors return. Save `/tmp/opencode/plan-e-e5-desktop.png` (running, unpressed) and `/tmp/opencode/plan-e-e5-desktop-paused.png` (Pause showing `Play` and `aria-pressed="true"`).
+4. Open the page at 390 by 844. Confirm zero console errors, panel width at most 130 px, canvas area larger than panel area, no horizontal scroll (`scrollWidth === innerWidth`), controls at least 40 px tall and non-overlapping with at least 8 px gaps, and every counter and group label at 12 px with no wrap, clip or overflow inside the panel content box. Save `/tmp/opencode/plan-e-e5-phone.png` (running, unpressed) and `/tmp/opencode/plan-e-e5-phone-paused.png` (paused). Open all four screenshots with the image reader and confirm each shows a bounded sidebar, one rule between readout and each group, accent headings and counter labels with readable values, responding controls, and the rendered cloth, particles, bodies and floor line on the canvas.
+5. Stop the server PID and confirm port 8912 no longer listens before releasing the lock. The user test suite belongs to the later `UT` milestone; E5 records what the four screenshots show in its receipt.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/E5-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `style.css` carries the `.hud` right border, the single readout-to-group divider, accent `.group-label` and `.counter` color with `#ececf2` `.counter output` values, hover and active rules on `button, select, input`, and the pressed active rule; no new color, transition or animation exists.
+- [ ] Selector-only presentation holds: no CSS rule names a control id or a `data-group` value; the palette and pressed fill are unchanged.
+- [ ] E4 bounds and text rules hold at 960 by 540 and 390 by 844: panel width at most one quarter and one third, canvas area larger, controls at least 40 px with at least 8 px gaps, counters and labels at least 12 px on one line without clip, wrap or horizontal scroll.
+- [ ] Controls visibly respond to hover and pointer press with the measured palette states, the pressed Pause control keeps `#5a1e9c` and `#a98ae0` at rest and while held, and Pause toggles twice with no bounding box movement.
+- [ ] E1 counters, E2 focus outline values and reduced-motion paused start, and E4r `mountApp` return shape still pass; no JavaScript, markup, renderer, world, `check.mjs` or docs change.
+- [ ] Test budget respected (REPO-RULES §3a): zero new test functions added; the receipt reports functions added and deleted.
+- [ ] Fast phase gate and the browser load gate pass; no slow gate; the four screenshots are saved and inspected.
+- [ ] No named `docs/` pages are stale or wrong; no docs change is required in this phase.
+- [ ] Safety commit on branch `plan-e` and a revision-bound verification receipt.
+- [ ] On passing evidence compress this file into `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` and flip the `full-plan.md` status row to `done`.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote and detail the next phase.
 
-**Exit:** <observable end state>.
+**Exit:** at 960 by 540 and 390 by 844 the panel is visually bounded against the canvas, separated from the readout and each group by one rule, headings and counter labels use the accent color with primary-colored values, controls visibly respond on hover and press while the pressed Pause control keeps its purple fill and accent border, every E4 layout, size, state and behavior guarantee still holds, and four inspected screenshots record the running and paused page at both widths.

@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn `phase-advancer` in `REVIEW AND ADVANCE` for D2r with its receipt, then continue the loop.
+Attempt the D3 implementer start (`phase_subagent` D3); the coordinator coding-done hold for the plan-a-A2/plan-d pair may refuse it, in which case stop and report.
 
 ## Current state
 
-D2r is implemented on branch `plan-d` at `6364eb6` (base `9cb027c`), verification receipt passed (fast gate, browser load gate at desktop and phone widths). D1 done, D2 planned (to be detailed fresh after D2r), D3 planned.
+D1, D2r and D2 are done (`6364eb6` on branch `plan-d`). D3 is active and detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`, passed the orchestrator acceptance check. D3 is the last implementation phase; SV/UT/REL remain ready. A coordinator hold is armed for the plan-a-A2/plan-d-coding-done pair, plan-d leading the settlement; no shared design exists yet.
 
 ## Learned rules

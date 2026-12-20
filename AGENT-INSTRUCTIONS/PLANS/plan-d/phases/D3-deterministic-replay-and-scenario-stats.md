@@ -72,7 +72,7 @@
 - `js/app.js` - changed: wires `#replay-button` to `hooks.onReplay()` with `#scenario-error` reporting and updates the header and `mountApp` doc comment.
 - `js/main.js` - changed: adds `runPreset` tracking, clears it on load or import and adds the `onReplay` hook using `replayRecord` and `replayScenario`.
 - `check.mjs` - changed: adds the inline recorded-event replay and repeated-replay assertions; existing checks stay.
-- `docs/scenarios.md` - created: user page describing presets, saving, export and import, replay and the readout.
+- `docs/scenarios.md` - created: technical page describing presets, saving, export and import, replay and the readout.
 - Adds: nothing
 <!-- touched-files:end -->
 
