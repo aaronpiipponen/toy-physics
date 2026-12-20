@@ -1,0 +1,9 @@
+## Phase A4 - Closing survey remediation
+
+Frozen contract. The step doc comment, headless script assertions and documentation coverage below hold for later phases.
+
+- `js/world.js`, `stepWorld` doc comment states that each substep solves the world's distance constraints `settings.constraintIterations` times alongside integration, grab pull, falling-body step and wall clamps. No runtime behavior changed.
+- `check.mjs` stays one script with zero test functions and asserts: opening counts of 3 bodies, 124 particles and 209 constraints with the 10 by 6 and 8 by 6 cloth patch layouts and pinned top rows; a cloth damping override replacing world damping while a missing `gravityY` override falls back to world gravity, an unoverridden rope applying world damping, and world `gravityY` and `damping` staying unchanged; wind giving pinned particles zero displacement; tearing with a stretch limit of 2 removing 8 of 23 fixture constraints including a both-pinned constraint, with every remaining constraint within 1e-6 pixels of rest; soft-body and rope unpins applying and recording through `recordEvent`, while cloth unpin and unknown event rejection use `applyEvent`.
+- `docs/cloth.md` pinning section states that pinned particles skip integration and the particle wall clamp, and that a pointer grab in `world.grab` moves its particle target even when the target is pinned. Its headless checks list matches the script assertions.
+- The A2 and A3 frozen-contract wording matches the tested behavior, the closing survey note records the remediation outcome, and `AGENT-INSTRUCTIONS/LOCAL/project.md` Documentation slot names `docs/cloth.md`.
+- No behavior, settings, opening placement, step order, rendering or UI changed. Imports in `check.mjs` add `FIXED_DT` and `SUBSTEPS` from `js/world.js`; no production signature, settings shape or event contract changed.
