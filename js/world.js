@@ -27,7 +27,8 @@ export const GRAB_PULL_RATE = 12;
  * overrides, and an absent kind or field falls back to the world gravity and damping.
  * `settings.constraintIterations` is the number of constraint solver passes per substep.
  * `settings.wind` is a wind acceleration in pixels per second squared applied to every unpinned
- * particle.
+ * particle. `settings.stretchLimit` is the multiple of a constraint's rest length at which the
+ * constraint breaks.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -39,7 +40,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 120, y: 0 } },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 120, y: 0 }, stretchLimit: 2 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -138,10 +139,12 @@ function collideBodies(world) {
 }
 
 /**
- * Advance the world by exactly one fixed tick. Each substep integrates particles with gravity and
- * damping from `settings.kinds` overrides or the world values, pulls a grab, steps falling bodies,
- * satisfies constraints with `settings.constraintIterations` passes, then clamps particles and
- * bodies against the world walls and floor.
+ * Advance the world by exactly one fixed tick. Each substep integrates particles with gravity,
+ * damping and wind from `settings.kinds` gravity and damping overrides or the world values and
+ * `settings.wind`, pulls a grab, steps falling bodies, breaks constraints past
+ * `settings.stretchLimit` and satisfies the remaining constraints with
+ * `settings.constraintIterations` passes, then clamps particles and bodies against the world walls
+ * and floor.
  */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
