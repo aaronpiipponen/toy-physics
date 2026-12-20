@@ -3,7 +3,7 @@
 /** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
 export const MATERIALS = { default: { color: "#ececf2" } };
 
-/** Append one falling circle with zero velocity, a fresh world id and an awake state to the world and return it. Density and material default to 1 and "default"; an unknown material throws. */
+/** Append one falling circle with zero velocity, a fresh world id and an awake state to the world and return it. Density and material default to 1 and "default". An unknown material throws. */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
   const body = {

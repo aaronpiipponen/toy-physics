@@ -70,7 +70,7 @@ export function makeSoftBodyLoop(world, center, count, radius) {
   return particles;
 }
 
-/** Append a rope of particles hanging below a start point with optional pinned start and end to the world and return the particles from the start end to the free end. */
+/** Append a rope of particles hanging below a start point with optional pinned start and end to the world and return the particles in order from the start end to the far end. */
 export function makeRope(world, start, segments, spacing, pinStart = false, pinEnd = false) {
   const particles = [];
   for (let index = 0; index <= segments; index += 1) {

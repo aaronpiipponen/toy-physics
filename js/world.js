@@ -24,7 +24,7 @@ export const FLOOR_INSET = 48;
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
- * is the grabbed particle or body object; it is transient input state, never part of a saved
+ * is the grabbed particle or body object. It is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes.
  */
@@ -47,7 +47,7 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patches, soft-body loop, rope and falling circles. */
+/** Populate a world with the opening cloth patches, seeded soft-body loop and rope, and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 20, y: 60 }, 4, 4, 24);
@@ -91,7 +91,7 @@ function integrateParticles(world, dt) {
 
 /**
  * Pull the grabbed target toward the grab point for one substep. A particle moves part of the way
- * with no velocity left over. A body is woken and its velocity eases toward the point; its position
+ * with no velocity left over. A body is woken and its velocity eases toward the point. Its position
  * is never set, so it stays a live body.
  */
 function pullGrab(world) {
