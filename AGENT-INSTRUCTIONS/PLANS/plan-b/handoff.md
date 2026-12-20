@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/B1-rigid-bodies-in-the-step-core.md`, then start B1's implementer.
+Start the B1 implementer for the detailed, accepted phase `phases/B1-rigid-bodies-in-the-step-core.md`.
 
 ## Current state
 
-The plan is scoped, and the initial active phase B1 is detailed in `phases/B1-rigid-bodies-in-the-step-core.md`. No code is implemented yet.
+The plan is scoped. B1 is active, detailed in `phases/B1-rigid-bodies-in-the-step-core.md`, and passed the orchestrator acceptance check. No code is implemented yet.
 
 ## Learned rules

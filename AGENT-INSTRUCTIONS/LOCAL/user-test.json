@@ -1,8 +1,11 @@
 {
   "_comment": "Settings for /user-test in the toy physics seed. The run is browser-only against the local static server. The plan orchestrator starts that server from the plan worktree while it holds the `toy-physics-serve` lock, with the port in this file's `base_url` before /user-test runs. Start the server with its own PID captured: run `cd <worktree>` on its own line and then `python3 serve.py --port <port> > <log> 2>&1 & pid=$!`, or run `(cd <worktree> && exec python3 serve.py --port <port>) > <log> 2>&1 & pid=$!`. A `cd <worktree> && python3 serve.py --port <port> &` list runs in a subshell and `$!` is the subshell PID, so stopping it leaves `serve.py` running. After `kill \"$pid\"`, confirm the port no longer listens with `ss -ltn` or a failing `curl` before releasing the lock. If the port still answers, the listener is not yours: do not kill it, record its port and PID from `ss -ltnp` when visible, and report it. `base_url` is the address the tester sessions open. `max_pairs` is the tested maximum number of story pairs in flight, and `min_free_gib` is the MemAvailable floor in GiB. `settle_ms` is how long a page-changing browser action waits for the settled page. `locks` names the shared resources every run takes; every name must be in workspace.json `resources`.",
-  "base_url": "http://127.0.0.1:8911/",
+  "base_url": "http://127.0.0.1:8912/",
   "max_pairs": 2,
   "min_free_gib": 4,
   "settle_ms": 1500,
-  "locks": ["fleet", "toy-physics-serve"]
+  "locks": [
+    "fleet",
+    "toy-physics-serve"
+  ]
 }
