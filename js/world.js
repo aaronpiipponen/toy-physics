@@ -56,8 +56,8 @@ export function createOpeningState(world) {
 
 /**
  * Integrate verlet particles for one substep with gravity and damping. A particle's kind may carry
- * `gravityY` or `damping` overrides in `world.settings.kinds`; each override replaces the world
- * value for that particle when it is defined, including zero.
+ * `gravityY` or `damping` overrides in `world.settings.kinds`, and each defined override replaces
+ * the world value for that particle, including zero.
  */
 function integrateParticles(world, dt) {
   for (const particle of world.particles) {
