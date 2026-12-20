@@ -2,10 +2,10 @@
 
 ## Next action
 
-`REVIEW AND ADVANCE` advancer for A1 is running.
+A2 implementer start attempted while phase A2 is held for pair plan-a-A2+plan-b-B2; awaiting channel open / coordinator settlement (plan-a leads).
 
 ## Current state
 
-A1 implementer returned a complete receipt on `76186fe..6767717` (two commits: implementation `8f577c5`, comment-only `6767717`). All fast gates and the browser load gate passed; no user-specific test required. The advancer is reviewing A1 and will report its next-phase handoff or a decision request.
+A1 is done and compressed to `phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md`. A2 is detailed at `phases/A2-soft-bodies-and-ropes.md` and its orchestrator acceptance check passed. The coordinator armed a HOLD for pair plan-a-A2+plan-b-B2; the A2 `phase_subagent` call was refused and recorded the stop.
 
 ## Learned rules
