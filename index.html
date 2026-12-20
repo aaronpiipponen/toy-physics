@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
+<section class="panel" aria-label="Controls">
   <section class="readout" aria-label="Readout">
     <span class="counter">tick <output id="counter-tick">0</output></span>
     <span class="counter">step <output id="counter-step">0</output></span>
@@ -16,15 +16,21 @@
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <span class="panel-label" aria-hidden="true">Tools</span>
+  </section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
+    <span class="panel-label" aria-hidden="true">Toggles</span>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+    <span class="panel-label" aria-hidden="true">Scenarios</span>
     <button id="reset-button" type="button">Reset</button>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
-</header>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <span class="panel-label" aria-hidden="true">Camera</span>
+  </section>
+</section>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
 </main>

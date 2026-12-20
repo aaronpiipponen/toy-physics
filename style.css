@@ -11,41 +11,75 @@ body {
 
 body {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   font-family: system-ui, sans-serif;
   color: #ececf2;
   background: #232434;
 }
 
-.hud {
+.panel {
+  flex: 0 0 24%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 12px;
+  border-right: 1px solid #4a4c6b;
+  overflow-y: auto;
 }
 
-.readout,
+@media (max-width: 600px) {
+  .panel {
+    flex-basis: 33%;
+    padding: 8px 6px;
+  }
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .panel-group {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #4a4c6b;
+}
+
+.panel-label {
+  font-size: 13px;
+  color: #a3a4b8;
+  white-space: nowrap;
 }
 
 .counter {
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .counter output {
   font-variant-numeric: tabular-nums;
 }
 
-button {
+button,
+select,
+input {
   font: inherit;
   padding: 6px 14px;
   border: 1px solid #4a4c6b;
   border-radius: 6px;
   color: #ececf2;
   background: #2e3045;
+  min-height: 40px;
+  max-width: 100%;
   cursor: pointer;
+}
+
+[aria-pressed="true"] {
+  background: #5a1e9c;
+  border-color: #a98ae0;
 }
 
 button:focus-visible,
@@ -58,6 +92,7 @@ input:focus-visible {
 .stage {
   flex: 1;
   min-height: 0;
+  min-width: 0;
 }
 
 #scene {
