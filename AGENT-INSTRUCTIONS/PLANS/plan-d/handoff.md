@@ -2,10 +2,10 @@
 
 ## Next action
 
-Review and advance D2: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `674f8bd..843f0f5`.
+D3 is active and held under coordinator pair `plan-a-coding-done+plan-d-D3`; the D3 phase document passed the orchestrator acceptance check. Await the coordinator channel/resolution before implementing D3.
 
 ## Current state
 
-D1 and D2r are done. D2 implementation completed at commit `843f0f5` (base `674f8bd`) with a clean review loop and green fast and browser gates. D3 is held under coordinator pair `plan-a-coding-done+plan-d-D3`; continue to its implementer start to record the stop.
+D1, D2r and D2 are done. D3 is detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`, active, and held pending the plan-a settlement.
 
 ## Learned rules

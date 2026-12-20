@@ -2,11 +2,11 @@
 
 ## Next action
 
-E5 detailed phase passed the orchestrator acceptance check. Start E5's implementer on `phases/E5-finished-presentation-at-desktop-and-phone-width.md`.
+E5 was implemented at `52a4381`. A fresh advancer is reviewing and advancing phase E5 of plan-e.
 
 ## Current state
 
-E1, E2, E4 and E4r are done. E5 is active and detailed. E3 remains planned; SV, UT and REL follow.
+E1, E2, E4 and E4r are done. E5 is implemented and under review. E3 remains planned; SV, UT and REL follow.
 
 ## Learned rules
 
