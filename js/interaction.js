@@ -55,8 +55,9 @@ export function nearestGrabbable(world, point) {
  * Create the canvas drag controller. `setActive(true)` attaches the pointer handlers and
  * `setActive(false)` detaches them and records the release of a drag in progress. A press over a
  * grabbable target records `{ type: "grab", targetId, point }`, each held move records
- * `{ type: "move", point }` and the release records `{ type: "release" }`. The handlers call only
- * `recordEvent` and read the current world through `getWorld()`.
+ * `{ type: "move", point }` and the release records `{ type: "release" }`. A drag ends without
+ * recording an event when `getWorld()` returns a different world than the one that recorded its
+ * grab. The handlers call only `recordEvent` and read the current world through `getWorld()`.
  */
 export function createPointerDrag(canvas, getWorld) {
   let active = false;
@@ -70,10 +71,11 @@ export function createPointerDrag(canvas, getWorld) {
     };
   }
 
-  function endDrag(pointerId) {
+  function finishDrag(recordRelease) {
+    const { pointerId } = drag;
     drag = null;
     if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
-    recordEvent(getWorld(), { type: "release" });
+    if (recordRelease) recordEvent(getWorld(), { type: "release" });
   }
 
   function onPointerDown(event) {
@@ -82,7 +84,7 @@ export function createPointerDrag(canvas, getWorld) {
     const point = worldPoint(event, world);
     const target = nearestGrabbable(world, point);
     if (target === null) return;
-    drag = { pointerId: event.pointerId, targetId: target.id };
+    drag = { pointerId: event.pointerId, targetId: target.id, world };
     canvas.setPointerCapture(event.pointerId);
     recordEvent(world, { type: "grab", targetId: target.id, point });
   }
@@ -90,12 +92,17 @@ export function createPointerDrag(canvas, getWorld) {
   function onPointerMove(event) {
     if (drag === null || event.pointerId !== drag.pointerId) return;
     const world = getWorld();
+    if (world !== drag.world) {
+      // A reset creates a fresh world with a null grab, so a held drag ends without recording an event.
+      finishDrag(false);
+      return;
+    }
     recordEvent(world, { type: "move", point: worldPoint(event, world) });
   }
 
   function onPointerEnd(event) {
     if (drag === null || event.pointerId !== drag.pointerId) return;
-    endDrag(event.pointerId);
+    finishDrag(getWorld() === drag.world);
   }
 
   function setActive(nextActive) {
@@ -108,10 +115,7 @@ export function createPointerDrag(canvas, getWorld) {
       canvas.addEventListener("pointercancel", onPointerEnd);
       return;
     }
-    if (drag !== null) {
-      const { pointerId } = drag;
-      endDrag(pointerId);
-    }
+    if (drag !== null) finishDrag(getWorld() === drag.world);
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", onPointerEnd);
