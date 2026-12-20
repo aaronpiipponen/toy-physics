@@ -1,0 +1,1 @@
+The physics playground is meant to feel like a finished tool rather than a bare set of working controls. The goal is to judge the whole interface at desktop size (960 by 540) and phone width (390 by 844): coherent spacing and colour, a scene that reads clearly at a glance, controls that visibly respond, and no visible presentation defects.

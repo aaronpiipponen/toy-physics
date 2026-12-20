@@ -1,0 +1,1 @@
+The same physics playground should hold up at a phone-sized window, where the side panel is narrow and touch replaces the mouse. The goal is to confirm that at 390 by 844 the layout still fits without sideways scrolling, no controls overlap, the canvas remains the largest visible area, labels and counters stay legible and unclipped, and the controls can be tapped.

@@ -1,0 +1,1 @@
+The Readout section is the page's fixed report of tick, step time, frame rate and object counts. The goal is to confirm that the readout stays in one fixed place and remains easy to read at both desktop width (960 by 540) and phone width (390 by 844), with no clipping or wrapping as its numbers grow and change.

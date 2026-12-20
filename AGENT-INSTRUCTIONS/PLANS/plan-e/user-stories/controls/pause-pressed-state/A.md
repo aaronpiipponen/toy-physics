@@ -1,0 +1,1 @@
+The Pause button both stops and starts the simulation and shows whether the simulation is currently paused. The goal is to confirm that a paused page makes that state obvious on the button itself — the label switches to Play with a pressed appearance — and that clicking it again returns the button to its normal state and resumes the scene.

@@ -1,0 +1,1 @@
+Every control on the playground page should look alive when a pointer moves over it or presses it: the surface and border change on hover, and pressing gives an immediate accent-coloured response. The goal is to confirm this visual feedback across the controls at desktop size and that it never shifts the layout; on a touch screen the tap response is what matters.

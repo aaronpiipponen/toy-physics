@@ -1,0 +1,1 @@
+When the browser or operating system asks for reduced motion, the playground should respect it by starting with the simulation already paused. The goal is to confirm that the page loads in the paused state — showing Play with the pressed appearance and a tick that does not advance — and that the visitor can still choose to start the simulation with one click.
