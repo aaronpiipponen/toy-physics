@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, rigid body mass and floor contact, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
@@ -40,6 +40,18 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
+const droppedWorld = createWorld(SEED, 960, 540);
+const dropped = makeFallingCircle(droppedWorld, { x: 700, y: 60 }, 20, 3);
+const expectedMass = 3 * Math.PI * 20 * 20;
+const expectedInertia = 0.5 * expectedMass * 20 * 20;
+if (Math.abs(dropped.mass - expectedMass) > 1e-9 || Math.abs(dropped.inertia - expectedInertia) > 1e-9) {
+  throw new Error("circle mass or inertia does not follow the disc formulas");
+}
+for (let tick = 0; tick < 600; tick += 1) stepWorld(droppedWorld);
+if (Math.abs(dropped.position.y - (droppedWorld.height - dropped.radius)) > 1e-6) {
+  throw new Error("dropped circle did not settle one radius above the floor");
+}
 
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
