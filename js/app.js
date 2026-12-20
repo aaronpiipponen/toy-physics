@@ -4,7 +4,8 @@
  * Mount the HUD, buttons and scenario controls and return the app controller. `update(world)`
  * writes the four counters from the world, `setPaused(paused)` sets the Pause button label and
  * `aria-pressed` to the new state then reports it through `hooks.onTogglePause(paused)`,
- * `setSlots(names)` replaces the saved-slot select options and disables the select and Load
+ * `setSelectedPreset(name)` writes the Preset selector, `setSlots(names)` replaces the saved-slot
+ * select options with one disabled `No saved slots` option and disables the select and Load
  * button when no names are given, and `setScenarioMessage(text)` shows or hides the alert text.
  * Mount calls `setPaused(false)` once, the only `hooks.onTogglePause` call during mount.
  */
@@ -57,9 +58,23 @@ export function mountApp(document, hooks) {
     importInput.value = "";
     if (file) hooks.onImportScenario(file);
   });
+  function setSelectedPreset(name) {
+    presetSelect.value = name;
+  }
   function setSlots(names) {
     const previous = slotSelect.value;
     slotSelect.replaceChildren();
+    if (names.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No saved slots";
+      option.disabled = true;
+      option.selected = true;
+      slotSelect.appendChild(option);
+      slotSelect.disabled = true;
+      loadSlotButton.disabled = true;
+      return;
+    }
     for (const name of names) {
       const option = document.createElement("option");
       option.value = name;
@@ -69,11 +84,10 @@ export function mountApp(document, hooks) {
     if (names.includes(previous)) {
       slotSelect.value = previous;
     } else {
-      slotSelect.selectedIndex = names.length === 0 ? -1 : 0;
+      slotSelect.selectedIndex = 0;
     }
-    const empty = names.length === 0;
-    slotSelect.disabled = empty;
-    loadSlotButton.disabled = empty;
+    slotSelect.disabled = false;
+    loadSlotButton.disabled = false;
   }
   function setScenarioMessage(text) {
     scenarioMessage.textContent = text;
@@ -86,5 +100,5 @@ export function mountApp(document, hooks) {
     constraints.textContent = String(world.constraints.length);
   }
   setPaused(false);
-  return { update, setPaused, setSlots, setScenarioMessage };
+  return { update, setPaused, setSelectedPreset, setSlots, setScenarioMessage };
 }

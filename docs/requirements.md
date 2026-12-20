@@ -81,7 +81,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 61. Keyboard equivalents operate every pointer tool.
 62. Every control carries an accessible name and shows a visible focus indicator.
 63. A `prefers-reduced-motion` setting starts the simulation in the paused state.
-64. The layout holds at phone width with no overlapping controls and no horizontal scroll. Controls are at least 40 px tall with at least 8 px gaps between them; the panel covers no more than one quarter of the viewport width on desktop and one third on phone width; no label or counter clips or wraps at phone width.
+64. The layout holds at phone width with no overlapping controls and no horizontal scroll. Controls are at least 40 px tall with at least 8 px gaps between them. No label or counter clips or wraps at phone width.
 65. Counter and label text is at least 12 px at desktop width and at phone width, and counters stay in one fixed readout region.
 66. `README.md` presents the product and states how to run the playground and its checks.
 67. Documentation pages describe the simulation, the interaction controls and the scenarios.

@@ -9,37 +9,54 @@
 <body>
 <header class="hud">
   <section class="readout" aria-label="Readout">
-    <span class="counter">tick <output id="counter-tick">0</output></span>
-    <span class="counter">bodies <output id="counter-bodies">0</output></span>
-    <span class="counter">particles <output id="counter-particles">0</output></span>
-    <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    <span class="panel-label">Readout</span>
+    <div class="group-row">
+      <span class="counter">tick <output id="counter-tick">0</output></span>
+      <span class="counter">bodies <output id="counter-bodies">0</output></span>
+      <span class="counter">particles <output id="counter-particles">0</output></span>
+      <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    </div>
   </section>
   <section class="panel-group" data-group="tools" aria-label="Tools"></section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
-    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <span class="panel-label">Toggles</span>
+    <div class="group-row">
+      <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    </div>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
-    <label for="preset-select">Preset</label>
-    <select id="preset-select">
-      <option value="Opening" selected>Opening</option>
-      <option value="Cloth drape">Cloth drape</option>
-      <option value="Rope drop">Rope drop</option>
-      <option value="Ball rain">Ball rain</option>
-      <option value="Stack corner">Stack corner</option>
-      <option value="Stress">Stress</option>
-    </select>
-    <button id="reset-button" type="button">Reset</button>
-    <button id="replay-button" type="button">Replay</button>
-    <label for="slot-name-input">Slot name</label>
-    <input id="slot-name-input" type="text" autocomplete="off">
-    <button id="save-slot-button" type="button">Save</button>
-    <label for="slot-select">Saved slots</label>
-    <select id="slot-select" disabled></select>
-    <button id="load-slot-button" type="button" disabled>Load</button>
-    <button id="export-button" type="button">Export</button>
-    <label for="import-input">Import</label>
-    <input id="import-input" type="file" accept=".json,application/json">
-    <span id="scenario-message" role="alert" hidden></span>
+    <span class="panel-label">Scenarios</span>
+    <div class="group-row">
+      <div class="field">
+        <label for="preset-select">Preset</label>
+        <select id="preset-select">
+          <option value="Opening" selected>Opening</option>
+          <option value="Cloth drape">Cloth drape</option>
+          <option value="Rope drop">Rope drop</option>
+          <option value="Ball rain">Ball rain</option>
+          <option value="Stack corner">Stack corner</option>
+          <option value="Stress">Stress</option>
+        </select>
+      </div>
+      <button id="reset-button" type="button">Reset</button>
+      <button id="replay-button" type="button">Replay</button>
+      <div class="field">
+        <label for="slot-name-input">Slot name</label>
+        <input id="slot-name-input" type="text" autocomplete="off">
+        <button id="save-slot-button" type="button">Save</button>
+      </div>
+      <div class="field">
+        <label for="slot-select">Saved slots</label>
+        <select id="slot-select" disabled></select>
+        <button id="load-slot-button" type="button" disabled>Load</button>
+      </div>
+      <button id="export-button" type="button">Export</button>
+      <div class="field">
+        <label for="import-input">Import</label>
+        <input id="import-input" type="file" accept=".json,application/json">
+      </div>
+      <span id="scenario-message" role="alert" hidden></span>
+    </div>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera"></section>
 </header>

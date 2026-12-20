@@ -93,11 +93,92 @@ for (const preset of PRESETS) {
 
 const stress = buildPreset(PRESETS.find((preset) => preset.name === "Stress"), 960, 540);
 if (stress.bodies.length !== 2000) throw new Error(`Stress built ${stress.bodies.length} bodies`);
+{
+  const stressStart = snapshot(stress);
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(stress);
+  let maxBodyDisplacement = 0;
+  for (let index = 0; index < stress.bodies.length; index += 1) {
+    const body = stress.bodies[index];
+    const start = stressStart.bodies[index];
+    maxBodyDisplacement = Math.max(
+      maxBodyDisplacement,
+      Math.hypot(body.position.x - start.x, body.position.y - start.y),
+    );
+    if (
+      body.position.x < 0 ||
+      body.position.x > 960 ||
+      body.position.y < 0 ||
+      body.position.y > 540
+    ) {
+      throw new Error("a Stress body left the world bounds");
+    }
+  }
+  if (maxBodyDisplacement < 20) {
+    throw new Error(`Stress bodies moved ${maxBodyDisplacement} px in 600 ticks`);
+  }
+}
 
 const resetPreset = PRESETS.find((preset) => preset.name === "Cloth drape");
 const built = buildPreset(resetPreset, 960, 540);
 const tickZero = snapshot(built);
 for (let tick = 0; tick < 600; tick += 1) stepWorld(built);
+{
+  let maxParticleDisplacement = 0;
+  for (let index = 0; index < built.particles.length; index += 1) {
+    const position = built.particles[index].position;
+    const start = tickZero.particles[index];
+    maxParticleDisplacement = Math.max(
+      maxParticleDisplacement,
+      Math.hypot(position.x - start.x, position.y - start.y),
+    );
+  }
+  if (maxParticleDisplacement < 20) {
+    throw new Error(`Cloth drape moved ${maxParticleDisplacement} px in 600 ticks`);
+  }
+}
+{
+  const ropePreset = PRESETS.find((preset) => preset.name === "Rope drop");
+  const rope = buildPreset(ropePreset, 960, 540);
+  if (rope.particles.length !== 18) {
+    throw new Error(`Rope drop built ${rope.particles.length} particles`);
+  }
+  const ropeStart = snapshot(rope);
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(rope);
+  let maxRopeDisplacement = 0;
+  for (let index = 0; index < rope.particles.length; index += 1) {
+    const position = rope.particles[index].position;
+    const start = ropeStart.particles[index];
+    maxRopeDisplacement = Math.max(
+      maxRopeDisplacement,
+      Math.hypot(position.x - start.x, position.y - start.y),
+    );
+  }
+  if (maxRopeDisplacement < 20) {
+    throw new Error(`Rope drop moved ${maxRopeDisplacement} px in 600 ticks`);
+  }
+}
+{
+  const stackPreset = PRESETS.find((preset) => preset.name === "Stack corner");
+  const stack = buildPreset(stackPreset, 960, 540);
+  if (stack.bodies.length !== 8) {
+    throw new Error(`Stack corner built ${stack.bodies.length} bodies`);
+  }
+  const stackStart = snapshot(stack);
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(stack);
+  if (JSON.stringify(snapshot(stack)) !== JSON.stringify(stackStart)) {
+    throw new Error("Stack corner bodies moved during 600 ticks");
+  }
+  for (const stackBody of stack.bodies) {
+    if (
+      stackBody.position.x < 0 ||
+      stackBody.position.x > 960 ||
+      stackBody.position.y < 0 ||
+      stackBody.position.y > 540
+    ) {
+      throw new Error("a Stack corner body left the world bounds");
+    }
+  }
+}
 const rebuilt = buildPreset(resetPreset, 960, 540);
 if (rebuilt.tick !== 0) throw new Error("a rebuilt preset did not start at tick zero");
 if (JSON.stringify(tickZero) !== JSON.stringify(snapshot(rebuilt))) {
@@ -270,13 +351,21 @@ for (const [label, mutate] of badRecordCases) {
   if (!threw) throw new Error(`deserializeWorld did not throw for ${label}`);
 }
 
-const scenarioRecord = serializeScenario(savedWorld, true);
-if (scenarioRecord.paused !== true || scenarioRecord.version !== 1) {
-  throw new Error("serializeScenario did not carry the paused state beside the world record");
+const scenarioRecord = serializeScenario(savedWorld, true, "Opening");
+if (
+  scenarioRecord.paused !== true ||
+  scenarioRecord.version !== 1 ||
+  scenarioRecord.preset !== "Opening"
+) {
+  throw new Error("serializeScenario did not carry the paused state and preset beside the world record");
 }
 const loadedScenario = deserializeScenario(JSON.parse(JSON.stringify(scenarioRecord)), 960, 540);
-if (loadedScenario.paused !== true || loadedScenario.world.tick !== savedWorld.tick) {
-  throw new Error("deserializeScenario did not round trip the paused state and world");
+if (
+  loadedScenario.paused !== true ||
+  loadedScenario.world.tick !== savedWorld.tick ||
+  loadedScenario.preset !== "Opening"
+) {
+  throw new Error("deserializeScenario did not round trip the paused state, preset and world");
 }
 const missingPaused = JSON.parse(JSON.stringify(scenarioRecord));
 delete missingPaused.paused;
@@ -294,6 +383,26 @@ try {
   badPausedThrew = error instanceof Error && error.message.length > 0;
 }
 if (!badPausedThrew) throw new Error("deserializeScenario accepted a non-boolean paused flag");
+{
+  const unknownPresetRecord = JSON.parse(JSON.stringify(scenarioRecord));
+  unknownPresetRecord.preset = "Missing preset";
+  let unknownPresetThrew = false;
+  try {
+    deserializeScenario(unknownPresetRecord, 960, 540);
+  } catch (error) {
+    unknownPresetThrew = error instanceof Error && error.message.length > 0;
+  }
+  if (!unknownPresetThrew) throw new Error("deserializeScenario accepted an unknown preset name");
+  const missingPresetRecord = JSON.parse(JSON.stringify(scenarioRecord));
+  delete missingPresetRecord.preset;
+  let missingPresetThrew = false;
+  try {
+    deserializeScenario(missingPresetRecord, 960, 540);
+  } catch (error) {
+    missingPresetThrew = error instanceof Error && error.message.length > 0;
+  }
+  if (!missingPresetThrew) throw new Error("deserializeScenario accepted a record with no preset");
+}
 const replayLive = buildPreset(PRESETS.find((preset) => preset.name === "Opening"), 960, 540);
 const replayLoose = replayLive.particles.find((particle) => !particle.pinned);
 recordEvent(replayLive, { type: "pin", targetId: replayLoose.id });

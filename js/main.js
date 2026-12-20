@@ -67,7 +67,7 @@ const controller = mountApp(document, {
     }
     localStorage.setItem(
       SLOT_PREFIX + trimmed,
-      JSON.stringify(serializeScenario(world, paused)),
+      JSON.stringify(serializeScenario(world, paused, selectedPreset)),
     );
     controller.setSlots(listSlotNames());
     controller.setScenarioMessage("");
@@ -85,7 +85,7 @@ const controller = mountApp(document, {
     }
   },
   onExportScenario() {
-    const json = JSON.stringify(serializeScenario(world, paused));
+    const json = JSON.stringify(serializeScenario(world, paused, selectedPreset));
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
@@ -94,6 +94,7 @@ const controller = mountApp(document, {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 0);
+    controller.setScenarioMessage("Exported scenario.json.");
   },
   onImportScenario(file) {
     importFile(file);
@@ -125,8 +126,9 @@ async function importFile(file) {
 }
 
 /**
- * Replace the live world with a validated scenario record and restore its paused state through the
- * controller. A validation error leaves the world, paused state and accumulator untouched.
+ * Replace the live world with a validated scenario record, set the selected preset and Preset
+ * selector to the record's preset and restore its paused state through the controller. A
+ * validation error leaves the world, selected preset, paused state and accumulator untouched.
  */
 function applyScenario(data) {
   sizeCanvas();
@@ -136,6 +138,8 @@ function applyScenario(data) {
   runPreset = null;
   replayEvents = [];
   replayCursor = 0;
+  selectedPreset = loaded.preset;
+  controller.setSelectedPreset(loaded.preset);
   controller.setPaused(loaded.paused);
   controller.setScenarioMessage("");
 }
