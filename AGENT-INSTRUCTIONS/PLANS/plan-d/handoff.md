@@ -2,10 +2,10 @@
 
 ## Next action
 
-Review and advance D3r4: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `70c14e2..70c14e2`. If accepted, the next row is the closing survey `SV` (ready, no phase document).
+Detail active remediation phase P1: fresh `phase-advancer` in `DETAIL ACTIVE` mode from the closing survey note `findings/2026-12-20-closing-survey.md` (findings 1-5).
 
 ## Current state
 
-D1, D2r, D2, D3r, D3r2, D3r3, D3 and D3r4 are done; the worktree is clean at `70c14e2`. Pair `plan-d-coding-done+plan-c-C2` is settled and closed. `SV`, `UT` and `REL` remain.
+All implementation and resolution phases are done at `70c14e2`. The closing survey note is written; `SV` is planned pending acceptance and its remediation `P1` is active with no phase file. The survey fixes are: `docs/scenarios.md` Opening/seed and slot-name trimming wording; duplicate particle/body id rejection in `deserializeWorld`; loaded constraint-count assertion and generic extra plain-field round-trip assertion in `check.mjs`.
 
 ## Learned rules
