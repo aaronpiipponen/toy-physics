@@ -34,4 +34,4 @@
 **Guarantees later phases rely on:**
 - `js/app.js` calls `setPaused(false)` once at mount through the single paused path. `update(world)` keeps its four counters and plan-d's branch keeps its numeric accumulator.
 - The merge-target controller, state, markup, style and check contract above, the `replayLoose` distinct-identifier rule and the D3 re-detail basis are frozen for the fresh D3 detail and the release merge.
-- D3 is left `planned` with its phase file `-`, to be promoted and re-detailed fresh on plan-d's branch from the shared design and current code.
+- D3 is detailed fresh on plan-d's branch from the merge-target contract above, the shared design and current code.
