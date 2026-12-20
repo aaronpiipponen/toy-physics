@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn the B3 phase-implementer for `phases/B3-impulse-solver-friction-and-stacks.md` on branch `plan-b`.
+Run the B3 review-and-advance advancer with receipt head `ba1b131` (base `ef4d8ab`), then start the closing survey (`SV`) per the cleanup skill.
 
 ## Current state
 
-B1 done (`0972b71`), B2 done (`ef4d8ab`), and the stale detailed `phases/B1-*.md` duplicate removed. B3 is active and detailed; orchestrator acceptance check passed (solver impulses/ordering/sleep/grab and docs match the plan; body-side `js/world.js` calls covered by `autonomous-decisions.md` item 1; 0 new test functions; no slow gates). B3 is the last implementation phase; `SV` and `UT` follow with no phase documents.
+B1 done (`0972b71`), B2 done (`ef4d8ab`), B3 implemented on branch `plan-b` at `ba1b131`. Receipt reports fast gate and browser load gate green at desktop and phone widths, 0 new test functions, two reviewer passes with no remaining finding, docs/bodies.md read and verified, no user-specific test required. Implementer reports one deviation for the advancer to adjudicate/freeze: `solveContacts` runs two impulse passes per substep (single pass failed the stack settle/sleep assertion), documented in `docs/bodies.md`.
 
 ## Learned rules
