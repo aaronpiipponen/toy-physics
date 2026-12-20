@@ -31,7 +31,7 @@
 
 **Build plan:**
 1. `js/interaction.js` - extend the interaction module and update its header to `// Pointer interaction: outline containment, target lookup, pointer tools, recorded pointer events and camera movement.`
-   - Keep `outlineContains(outline, point)` unchanged.
+   - Keep `outlineContains(outline, point)` behavior unchanged. Correct its doc comment to state that it returns true when the point lies inside or on the boundary of a circle outline or of a convex polygon outline, and throws on any other outline kind. This resolves the C1 carry-over comment mismatch with no behavior change.
    - Replace the lookup body of `nearestGrabbable(world, point)` with one private lookup used by both exported lookups. `nearestGrabbable(world, point)` keeps skipping pinned particles. Add `export function nearestErasable(world, point)`, which returns the nearest particle within 24 pixels including pinned particles, else the nearest containing body outline by outline center, else `null`. Both scans keep `world.particles` then `world.bodies` order, call `outlineContains(bodyOutline(body), point)` for bodies, and use strict `<` distance comparison so the earlier item wins a tie; the center point used for body distance is `outline.center` for a circle or the vertex average for a polygon. Keep the private lookup out of the exports.
    - Add camera constants and pure helpers: `export const CAMERA_PAN_STEP = 80;` (CSS pixels), `export const CAMERA_ZOOM_FACTOR = 1.25;`, `export const CAMERA_MIN_ZOOM = 0.25;`, `export const CAMERA_MAX_ZOOM = 4;`. A camera is `{ x, y, zoom }`: `x` and `y` are the world coordinates of the canvas top-left corner and `zoom` scales world units to CSS pixels, with the starting camera `{ x: 0, y: 0, zoom: 1 }`. `export function panCamera(camera, direction)` mutates `camera`: `"left"` adds `-CAMERA_PAN_STEP / camera.zoom` to `camera.x`, `"right"` adds `CAMERA_PAN_STEP / camera.zoom`, `"up"` adds `-CAMERA_PAN_STEP / camera.zoom` to `camera.y`, `"down"` adds `CAMERA_PAN_STEP / camera.zoom`; any other direction throws `Error("unknown pan direction: <direction>")`. `export function zoomCamera(camera, direction)` mutates `camera.zoom`: `"in"` multiplies by `CAMERA_ZOOM_FACTOR`, `"out"` divides by `CAMERA_ZOOM_FACTOR`, clamped to `CAMERA_MIN_ZOOM` and `CAMERA_MAX_ZOOM`; any other direction throws `Error("unknown zoom direction: <direction>")`. Zoom keeps `camera.x` and `camera.y` unchanged, so the world point at the canvas top-left stays fixed.
    - Change `createPointerDrag(canvas, getWorld)` to `createPointerDrag(canvas, getWorld, getTool, getCamera)`. `getTool()` returns `"drag"`, `"addBody"`, `"addCloth"` or `"erase"`; `getCamera()` returns the current `{ x, y, zoom }` camera. Map a pointer event to world coordinates as `x = (event.clientX - rect.left) / camera.zoom + camera.x`, `y = (event.clientY - rect.top) / camera.zoom + camera.y`, where `rect = canvas.getBoundingClientRect()`. These are CSS pixel coordinates and match world coordinates; the backing-store ratio is never read here.
@@ -77,11 +77,11 @@
 
 **Touched files:**
 <!-- touched-files:start -->
-- `js/interaction.js` - changed: shared target lookup with `nearestErasable`, camera constants and `panCamera`/`zoomCamera`, four-argument `createPointerDrag` with tool branches, camera inverse mapping and `pointercancel`; header updated.
+- `js/interaction.js` - changed: shared target lookup with `nearestErasable`, camera constants and `panCamera`/`zoomCamera`, four-argument `createPointerDrag` with tool branches, camera inverse mapping and `pointercancel`; header and `outlineContains` doc comment corrected from C1 carry-over.
 - `js/events.js` - changed: `addBody`, `addCloth` and `erase` cases, imports and header/doc comment updates.
 - `js/world.js` - changed: exported `fitBodiesInWorld` clamp and `bodyOutline` import.
 - `js/render.js` - changed: `drawWorld` signature, device-ratio and camera transform, floor from world bounds.
-- `js/app.js` - changed: generic tool selection with `onToolChange` and camera buttons with `onPan`/`onZoom`; Pause/Reset/update unchanged; header updated.
+- `js/app.js` - changed: generic tool selection with `onToolChange` and camera buttons with `onPan`/`onZoom`; Pause/Reset/update unchanged; header rewritten to include tool and camera wiring (resolves the C1 carry-over stale header).
 - `js/main.js` - changed: CSS/device-ratio canvas sizing, view state, camera and tool state, new hooks, four-argument pointer drag, resize fit and draw call.
 - `index.html` - changed: Add body, Add cloth and Erase buttons in the `tools` group; six pan and zoom buttons in the `camera` group.
 - `style.css` - changed: `touch-action: none` on `#scene` only.
@@ -122,6 +122,7 @@
 - [ ] Camera pan moves the view by 80 CSS pixels and zoom scales by 1.25 around the fixed top-left world point within the stated bounds; render and pointer math use the same inverse transform.
 - [ ] `sizeCanvas` backs the canvas at the device pixel ratio while world and pointer coordinates stay in CSS pixels; resize keeps `camera.zoom`, clamps every body inside the resized world through `fitBodiesInWorld`, and draw calls use the new `drawWorld` signature.
 - [ ] `index.html` adds only the listed tool and camera buttons; `js/app.js` keeps Pause, Reset, `mountApp(document, hooks)`, `update(world)` and `onReset`/`onTogglePause` unchanged while adding `onToolChange`, `onPan` and `onZoom`; `style.css` changes only `#scene` `touch-action`.
+- [ ] The two C1 carry-over comment fixes are applied in `js/interaction.js` and `js/app.js` with no behavior change and no extra tests.
 - [ ] Named checks pass, and the browser acceptance records desktop and phone loads, scripted pointer and touch actions, camera and resize checks and screenshots with zero console errors.
 - [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted and zero new test functions. Any line counts are observations, not gates.
 - [ ] Fast phase gate and the browser-load conditional gate from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; no slow gate is required.

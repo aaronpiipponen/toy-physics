@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the A2r implementer (`phase_subagent` A2r). The pair `plan-a-A2+plan-b-coding-done` is closed and the channel shut.
+Run `REVIEW AND ADVANCE` for A2r with a fresh advancer using the A2r implementer receipt; then handle the next row after A2r.
 
 ## Current state
 
-A1 is done. A2r (resolution phase for A2) is detailed and accepted at `phases/A2r-soft-bodies-and-ropes.md`, active. A2 sits planned behind it, and A3 is planned. No A2 code exists yet.
+A1 is done. A2r is implemented on `plan-a` at head `d1113e8` (base `437e13e`) and awaits advancer review/advancement. A2 remains planned behind A2r; A3 is planned.
 
 ## Learned rules
