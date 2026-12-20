@@ -29,6 +29,16 @@
       <option>Stress</option>
     </select>
     <button id="reset-button" type="button">Reset</button>
+    <label for="slot-name">Slot name</label>
+    <input id="slot-name" type="text" aria-label="Slot name">
+    <button id="save-button" type="button">Save</button>
+    <label for="slot-select">Saved slot</label>
+    <select id="slot-select"><option value="">None saved</option></select>
+    <button id="load-button" type="button">Load</button>
+    <button id="export-button" type="button">Export</button>
+    <button id="import-button" type="button">Import</button>
+    <input id="import-file" type="file" accept=".json,application/json" aria-label="Import scenario file" hidden>
+    <p id="scenario-error" role="alert" hidden></p>
   </section>
   <section class="panel-group" data-group="camera" aria-label="Camera"></section>
 </header>
