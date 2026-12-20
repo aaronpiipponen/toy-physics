@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A4 of plan-a.` Implementer receipt: unchanged head `cbab5b3` (no repository file changed), fast gate pass, read-only contract checks pass. Relevant implementer comments: none. User-specific test result: not required.
+Spawn the A2 implementer with `phase_subagent` (`A2` is active). A2's fresh detail passed the acceptance check.
 
 ## Current state
 
-A1, A2r done. A4 is a no-code contract/verification phase; the implementer already compressed it to `phases/done/A4-shared-world-base-and-serialization-seam-contract.md` and flipped its row to done, leaving A2 `planned` with no phase file. The advancer must verify the receipt, promote A2 and detail it fresh from current code; A3 planned; SV, UT and REL follow. Pair plan-a-coding-done+plan-d-D3 is settled and closed; shared design at `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-d-D3.md`.
+A1, A2r, A4 done. A2 is active and detailed in `phases/A2-soft-bodies-and-ropes.md`; acceptance check passed (ring-loop `makeSoftBodyLoop`, vertical `makeRope`, seeded opening loop and rope in `createOpeningState`, inline check assertions; grounded in current code, no scope creep, 0 new test functions). A3 planned; SV, UT and REL follow. Pairs A2+B2 and coding-done+D3 are settled and closed.
 
 ## Learned rules
