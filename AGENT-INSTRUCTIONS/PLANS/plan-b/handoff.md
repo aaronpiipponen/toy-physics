@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the B2 implementer for the detailed, accepted phase `phases/B2-spatial-hash-and-sat-contacts.md`. A coordinator hold is armed for B2 (pair plan-a-A2+plan-b-B2); the start call is expected to be refused with COORDINATOR HOLD and records the stop.
+Start the B2r implementer for the detailed, accepted resolution phase `phases/B2r-shared-step-core-conformance.md`.
 
 ## Current state
 
-B1 is done (`phases/done/B1-rigid-bodies-in-the-step-core.md`, commit `1d1457085784ca8924e95e985a029bee13d91b61`). B2 is active, detailed in `phases/B2-spatial-hash-and-sat-contacts.md`, and passed the orchestrator acceptance check: it adds the polygon maker, generalized outline floor contact, `js/spatial-hash.js`, `js/narrowphase.js`, and transient `world.contacts`, leaves the shared `js/world.js` and `js/vec2.js` untouched, stays within the test budget (0 new test functions, extends `check.mjs`), and records no durable data.
+B1 is done (`phases/done/B1-rigid-bodies-in-the-step-core.md`, commit `1d1457085784ca8924e95e985a029bee13d91b61`). The A2+B2 overlap with plan-a is settled in `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`; the release merge-resolution pass owns the `js/world.js` target combination and the `check.mjs` assertion-block merge. B2r is active (no-code conformance) and passed the orchestrator acceptance check. B2 is `planned`, to be re-detailed fresh citing the shared design after B2r.
 
 ## Learned rules
