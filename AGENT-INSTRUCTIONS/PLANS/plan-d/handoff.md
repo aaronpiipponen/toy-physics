@@ -2,10 +2,10 @@
 
 ## Next action
 
-Waiting for the user's `/user-test` run. On return, read the merged list in `user-stories/report.md`, incorporate approved problems (add remediation phases for approved non-interactive problems), then mark UT done.
+Detail active remediation phase P2: fresh `phase-advancer` in `DETAIL ACTIVE` mode from `user-stories/report.md` problems P1-P14.
 
 ## Current state
 
-All implementation/resolution phases, P1 and SV are done at head `9d17d0f`. UT is `ready` at `user-stories/` with the suite written. The user-test server is running from the plan-d worktree on port 8912 (PID in `/tmp/opencode/plan-d-serve.pid`, log `/tmp/opencode/plan-d-serve.log`) and this session holds `toy-physics-serve`. `REL` is `ready`.
+All implementation/resolution phases, survey remediation P1 and SV are done at head `9d17d0f`. The user test report `user-stories/report.md` lists 14 problems P1-P14; the user declared every problem real and non-interactive and asked for one remediation phase. `UT` is done; `P2` is active with no phase file; `REL` is `ready`. User-test server and lock were cleaned up.
 
 ## Learned rules

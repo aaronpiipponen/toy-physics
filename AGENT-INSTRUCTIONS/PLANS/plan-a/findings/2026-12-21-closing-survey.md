@@ -43,7 +43,7 @@ One remediation phase `P1` is added for the in-scope fixes: findings 1, 2 and 3 
 
 ## Final browser load
 
-The final browser load on the surveyed head `dcb5732` is recorded in the A3 passing browser-load gate under the `toy-physics-serve` lock: desktop and phone widths loaded with moving counters (`138` particles, `225` constraints), zero console errors and inspected screenshots, and the own server PID was stopped and the port confirmed free before the lock was released. The orchestrator's own survey browser-load attempt queued for the same lock while plan-d's user test held it; the worktree and head are unchanged from the A3 gate receipt.
+The orchestrator ran the final browser load on surveyed head `dcb5732` with `serve.py --port 8913` under the held `toy-physics-serve` lock because port `8912` was still answering from a listener pid `4144992` that this session did not start and must not stop (recorded for the harness owners; the `serve.py` process was not serving this worktree). Desktop 1280x800 moved the tick counter from 141 to 323 and phone 390x844 from 143 to 323, with zero console errors and zero page errors, `3` bodies, `138` particles and `225` constraints, no horizontal scroll at phone width, and both screenshots inspected showing the two wind-sheared cloth patches, the pinned soft-body loop and rope, and the three circles. The own server PID `33452` was stopped, port `8913` confirmed refused, and the lock released. The A3 gate receipt at the same head records the same passing load at port `8912` when that port was free.
 
 ## Evidence commands
 
