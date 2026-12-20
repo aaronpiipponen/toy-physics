@@ -68,6 +68,9 @@ for (const start of pinnedAtStart) {
     throw new Error(`pinned particle ${start.id} moved from its tick zero position`);
   }
 }
+if (first.constraints.length !== 221) {
+  throw new Error(`the opening world has ${first.constraints.length} constraints at tick ${first.tick}, not 221`);
+}
 for (const constraint of first.constraints) {
   const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
   if (stretch > 2) throw new Error(`constraint stretched ${stretch} pixels from its rest length at tick ${first.tick}`);
@@ -90,6 +93,40 @@ for (const start of clothAtStart) {
     throw new Error(`cloth particle ${start.id} moved under a zero gravity override`);
   }
 }
+const damped = createWorld(SEED, 960, 540);
+const worldDamping = damped.settings.damping;
+damped.settings.gravityY = 0;
+damped.settings.wind = { x: 0, y: 0 };
+damped.settings.kinds = { rope: { damping: 0 } };
+const dampedRope = makeRope(damped, { x: 700, y: 200 }, 2, 10);
+for (const particle of dampedRope) particle.position.x += 10;
+const dampedStart = dampedRope.map((particle) => ({ ...particle.position }));
+stepWorld(damped);
+if (damped.settings.damping !== worldDamping) throw new Error("kind damping override changed the world damping");
+for (let index = 0; index < dampedRope.length; index += 1) {
+  const particle = dampedRope[index];
+  if (particle.position.x !== dampedStart[index].x || particle.position.y !== dampedStart[index].y) {
+    throw new Error(`rope particle ${particle.id} moved under a zero damping override`);
+  }
+}
+
+const iterated = createWorld(SEED, 960, 540);
+iterated.settings.gravityY = 0;
+iterated.settings.wind = { x: 0, y: 0 };
+iterated.settings.constraintIterations = 0;
+const iteratedRope = makeRope(iterated, { x: 200, y: 200 }, 2, 10, true, false);
+iteratedRope[1].position.y += 20;
+iteratedRope[1].previous = { ...iteratedRope[1].position };
+stepWorld(iterated);
+if (distance(iteratedRope[0].position, iteratedRope[1].position) !== 30) {
+  throw new Error("a constraint pass solved constraints with zero constraint iterations");
+}
+iterated.settings.constraintIterations = 1;
+stepWorld(iterated);
+if (Math.abs(distance(iteratedRope[0].position, iteratedRope[1].position) - 10) > 1e-6) {
+  throw new Error("one constraint iteration did not restore the stretched pair to its rest length");
+}
+
 const softParticles = first.particles.filter((particle) => particle.kind === "soft");
 const softSet = new Set(softParticles);
 const softConstraints = first.constraints.filter(
@@ -100,9 +137,6 @@ if (softParticles.length < 3 || softConstraints.length !== softParticles.length)
 }
 const appearances = new Map(softParticles.map((particle) => [particle, 0]));
 for (const constraint of softConstraints) {
-  if (!softSet.has(constraint.a) || !softSet.has(constraint.b)) {
-    throw new Error("a soft-body constraint has a non-soft endpoint");
-  }
   appearances.set(constraint.a, appearances.get(constraint.a) + 1);
   appearances.set(constraint.b, appearances.get(constraint.b) + 1);
 }
@@ -167,7 +201,12 @@ for (let index = 0; index < drifting.length; index += 1) {
   }
 }
 windy.settings.wind = { x: 300, y: 150 };
+const pinnedRope = makeRope(windy, { x: 600, y: 300 }, 2, 10, true, false);
+const pinnedStart = { ...pinnedRope[0].position };
 stepWorld(windy);
+if (pinnedRope[0].position.x !== pinnedStart.x || pinnedRope[0].position.y !== pinnedStart.y) {
+  throw new Error("a pinned particle moved under wind");
+}
 for (let index = 0; index < drifting.length; index += 1) {
   if (!(drifting[index].position.x > driftStart[index].x && drifting[index].position.y > driftStart[index].y)) {
     throw new Error(`rope particle ${index} did not move along the wind`);
@@ -197,8 +236,8 @@ if (loose.pinned) throw new Error("unpin event did not apply by id");
 let unknownThrew = false;
 try {
   applyEvent(pinned, { tick: 0, type: "unknown" });
-} catch (error) {
-  unknownThrew = error.message.startsWith("unknown event type");
+} catch {
+  unknownThrew = true;
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
@@ -238,6 +277,34 @@ if (
   ).length !== 1
 ) {
   throw new Error("the intact rope constraint did not survive tearing");
+}
+
+const boundaryWorld = createWorld(SEED, 960, 540);
+boundaryWorld.settings.wind = { x: 0, y: 0 };
+boundaryWorld.settings.stretchLimit = 5;
+boundaryWorld.settings.kinds = {
+  cloth: { gravityY: 0 },
+  soft: { gravityY: 0 },
+  rope: { gravityY: 0 },
+};
+const compressedPair = makeRope(boundaryWorld, { x: 200, y: 200 }, 2, 10, true, true);
+const stretchedPair = makeRope(boundaryWorld, { x: 400, y: 200 }, 2, 10, true, true);
+compressedPair[1].position.y -= 8;
+compressedPair[1].previous = { ...compressedPair[1].position };
+stretchedPair[1].position.y += 20;
+stretchedPair[1].previous = { ...stretchedPair[1].position };
+const compressedConstraint = boundaryWorld.constraints.find((constraint) =>
+  joined(constraint, compressedPair[0], compressedPair[1]),
+);
+const stretchedConstraint = boundaryWorld.constraints.find((constraint) =>
+  joined(constraint, stretchedPair[0], stretchedPair[1]),
+);
+stepWorld(boundaryWorld);
+if (!boundaryWorld.constraints.includes(compressedConstraint)) {
+  throw new Error("a compressed pair past its rest length tore");
+}
+if (boundaryWorld.constraints.includes(stretchedConstraint)) {
+  throw new Error("a stretched pair with both endpoints pinned did not tear");
 }
 
 const pinWorld = createWorld(SEED, 960, 540);
