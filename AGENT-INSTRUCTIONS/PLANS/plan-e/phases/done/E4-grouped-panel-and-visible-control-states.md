@@ -12,7 +12,7 @@
 
 **Invariants kept:**
 - Presentation addresses selectors only: groups by `section.panel-group`, labels by `.panel-label`, state by `[aria-pressed="true"]`, controls by element (`button`, `select`, `input`). `style.css` names no control id or class.
-- One paused path: `js/app.js` code, `js/main.js`, `js/clock.js`, the Pause button attributes and `hooks.onTogglePause` are unchanged. No JavaScript layout measurement or resize listener exists.
+- One paused path: `js/app.js` code, `js/main.js`, `js/clock.js`, the Pause button attributes and `hooks.onTogglePause` are unchanged. The canvas sizing and resize listener are the starting ones in `js/main.js`; this phase adds no JavaScript layout measurement or resize listener.
 - The panel is at most one quarter of the viewport width at desktop and one third at phone width, and the canvas is larger than the panel at both widths.
 - Counter and label text is at least 12 px, non-wrapping and unclipped at phone width; controls are at least 40 px tall with at least 8 px gaps.
 - No build step, backend, dependency, external asset or absolute path. No permanent comment names a plan or a phase.
