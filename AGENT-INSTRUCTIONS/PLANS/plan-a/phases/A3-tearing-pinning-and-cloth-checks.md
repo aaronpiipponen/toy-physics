@@ -181,7 +181,7 @@
 
 **Tests:**
 - New/changed/deleted: `check.mjs` - no test function added or deleted; adds four bare-scoped inline assertion blocks for the default opening stretch limit, runtime pin and unpin for every particle kind, tearing on every constraint kind plus raised-limit survival, and wind-free cloth drape and settle. Existing assertions stay unchanged. Functions added: 0, deleted: 0 (REPO-RULES §3a).
-- Fast gate: `node check.mjs` (prints `ok`), `node --check js/*.js check.mjs`, `python3 -m py_compile serve.py`, `git diff --check`; re-read every changed file.
+- Fast gate: `node check.mjs` (prints `ok`), `for file in js/*.js check.mjs; do node --check "$file" || exit 1; done` (one `node --check` per `js/` file and `check.mjs`), `python3 -m py_compile serve.py`, `git diff --check`; re-read every changed file.
 - Conditional gates: Browser load is required because `js/world.js`, `js/cloth.js` and `js/render.js` change. With the `toy-physics-serve` lock held, start the server from this worktree with its own PID captured on port `8912` from `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, open `http://127.0.0.1:8912/` in available browser tooling (the `playwright` CLI is installed), confirm the counters move, confirm zero console errors, and inspect a desktop-width and a phone-width screenshot. Stop only the server PID started in this session, confirm the port no longer answers with `ss -ltn` or a failing `curl`, and release the lock. Never kill by port, process name or `pkill`. Agent generation gate is not triggered (no agent or instruction files change). No other conditional gate.
 - Slow gate: none.
 
