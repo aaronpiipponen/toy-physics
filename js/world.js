@@ -26,6 +26,8 @@ export const GRAB_PULL_RATE = 12;
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
  * `damping` overrides that replace the world values for that kind. `settings.wind` is a wind
  * acceleration `{ x, y }` in world units per second squared applied to unpinned particles.
+ * `settings.stretchLimit` is the excess length in world units beyond a constraint's rest length
+ * above which the constraint pass removes the constraint.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -37,7 +39,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 300, y: 0 } },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 300, y: 0 }, stretchLimit: 24 },
     particles: [],
     constraints: [],
     bodies: [],

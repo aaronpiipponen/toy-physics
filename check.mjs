@@ -1,9 +1,9 @@
 // Headless deterministic check for the opening world, ids, outlines, the grab pull, recorded events,
-// pinned particles, constraint settle, kind overrides, seeded placement, soft-body loops, ropes and
-// wind.
+// pinned particles, constraint settle, kind overrides, seeded placement, soft-body loops, ropes,
+// wind, tearing, pin and unpin of every particle kind, and a draped cloth settle.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import { makeRope } from "./js/cloth.js";
+import { makeClothPatch, makeRope, makeSoftBody } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { distance } from "./js/vec2.js";
@@ -201,4 +201,94 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+
+const joined = (constraint, first, second) =>
+  (constraint.a === first && constraint.b === second) || (constraint.a === second && constraint.b === first);
+const tearWorld = createWorld(SEED, 960, 540);
+tearWorld.settings.wind = { x: 0, y: 0 };
+tearWorld.settings.stretchLimit = 5;
+tearWorld.settings.kinds = { cloth: { gravityY: 0 }, soft: { gravityY: 0 }, rope: { gravityY: 0 } };
+const stretchLoop = makeSoftBody(tearWorld, { x: 300, y: 320 }, 16, 4);
+const intactRope = makeRope(tearWorld, { x: 800, y: 100 }, 2, 10);
+stretchLoop[0].position.y -= 40;
+stretchLoop[0].previous = { ...stretchLoop[0].position };
+const tearCount = tearWorld.constraints.length;
+stepWorld(tearWorld);
+if (tearWorld.constraints.length !== tearCount - 2) {
+  throw new Error("tearing did not remove exactly two constraints past the stretch limit");
+}
+const loopSet = new Set(stretchLoop);
+const loopConstraints = tearWorld.constraints.filter(
+  (constraint) => loopSet.has(constraint.a) && loopSet.has(constraint.b),
+);
+if (loopConstraints.length !== 2) throw new Error("tearing did not leave two soft-loop constraints");
+if (loopConstraints.some((constraint) => constraint.a === stretchLoop[0] || constraint.b === stretchLoop[0])) {
+  throw new Error("a torn soft-loop constraint touching the stretched particle remains");
+}
+if (
+  !loopConstraints.some((constraint) => joined(constraint, stretchLoop[1], stretchLoop[2])) ||
+  !loopConstraints.some((constraint) => joined(constraint, stretchLoop[2], stretchLoop[3]))
+) {
+  throw new Error("the remaining soft-loop constraints do not link particles 1 to 2 and 2 to 3");
+}
+const intactSet = new Set(intactRope);
+if (
+  tearWorld.constraints.filter(
+    (constraint) => intactSet.has(constraint.a) && intactSet.has(constraint.b),
+  ).length !== 1
+) {
+  throw new Error("the intact rope constraint did not survive tearing");
+}
+
+const pinWorld = createWorld(SEED, 960, 540);
+for (let tick = 0; tick < 10; tick += 1) stepWorld(pinWorld);
+for (const kind of ["cloth", "soft", "rope"]) {
+  const target = pinWorld.particles.find((particle) => particle.kind === kind && !particle.pinned);
+  if (target === undefined) throw new Error(`the opening world has no unpinned ${kind} particle`);
+  recordEvent(pinWorld, { type: "pin", targetId: target.id });
+  if (!target.pinned) throw new Error(`the pin event did not pin a ${kind} particle`);
+  const held = { ...target.position };
+  for (let tick = 0; tick < 10; tick += 1) stepWorld(pinWorld);
+  if (!target.pinned || target.position.x !== held.x || target.position.y !== held.y) {
+    throw new Error(`pinned ${kind} particle ${target.id} did not hold its position`);
+  }
+  applyEvent(pinWorld, { tick: pinWorld.tick, type: "unpin", targetId: target.id });
+  if (target.pinned) throw new Error(`the unpin event did not unpin a ${kind} particle`);
+  for (let tick = 0; tick < 10; tick += 1) stepWorld(pinWorld);
+  if (target.position.x === held.x && target.position.y === held.y) {
+    throw new Error(`unpinned ${kind} particle ${target.id} did not move`);
+  }
+}
+
+const drape = createWorld(SEED, 960, 540);
+drape.settings.wind = { x: 0, y: 0 };
+const drapePatch = makeClothPatch(drape, { x: 600, y: 40 }, 8, 6, 20);
+for (let tick = 0; tick < 600; tick += 1) stepWorld(drape);
+const drapeSet = new Set(drapePatch);
+const drapeConstraints = drape.constraints.filter(
+  (constraint) => drapeSet.has(constraint.a) && drapeSet.has(constraint.b),
+);
+for (const constraint of drapeConstraints) {
+  const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
+  if (stretch > 2) {
+    throw new Error(`draped cloth constraint stretched ${stretch} pixels from its rest length`);
+  }
+}
+for (let row = 0; row < 6; row += 1) {
+  for (let column = 0; column < 8; column += 1) {
+    const particle = drapePatch[row * 8 + column];
+    if (
+      column + 1 < 8 &&
+      !drapeConstraints.some((constraint) => joined(constraint, particle, drapePatch[row * 8 + column + 1]))
+    ) {
+      throw new Error(`draped cloth is missing the horizontal constraint at row ${row} column ${column}`);
+    }
+    if (
+      row + 1 < 6 &&
+      !drapeConstraints.some((constraint) => joined(constraint, particle, drapePatch[(row + 1) * 8 + column]))
+    ) {
+      throw new Error(`draped cloth is missing the vertical constraint at row ${row} column ${column}`);
+    }
+  }
+}
 console.log("ok");
