@@ -1,6 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the world state, ids, presets, exact reset, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { PRESETS } from "./js/scenarios.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -65,4 +66,33 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+for (const preset of PRESETS) {
+  const left = createWorld(SEED, 960, 540);
+  preset.build(left);
+  const right = createWorld(SEED, 960, 540);
+  preset.build(right);
+  if (JSON.stringify(snapshot(left)) !== JSON.stringify(snapshot(right))) {
+    throw new Error(`preset ${preset.name} built different positions`);
+  }
+}
+const stress = PRESETS.find((preset) => preset.name === "Stress");
+if (stress === undefined) throw new Error("Stress preset is missing");
+const stressWorld = createWorld(SEED, 960, 540);
+stress.build(stressWorld);
+if (stressWorld.bodies.length !== 2000) {
+  throw new Error(`Stress built ${stressWorld.bodies.length} bodies instead of 2000`);
+}
+const resetPreset = PRESETS.find((preset) => preset.name !== PRESETS[0].name);
+const moved = createWorld(SEED, 960, 540);
+resetPreset.build(moved);
+const resetTickZero = snapshot(moved);
+for (let tick = 0; tick < 600; tick += 1) stepWorld(moved);
+const rebuilt = createWorld(SEED, 960, 540);
+resetPreset.build(rebuilt);
+if (
+  rebuilt.tick !== 0 ||
+  JSON.stringify(snapshot(rebuilt)) !== JSON.stringify(resetTickZero)
+) {
+  throw new Error(`reset did not reproduce the ${resetPreset.name} tick zero positions`);
+}
 console.log("ok");

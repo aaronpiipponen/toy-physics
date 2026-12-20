@@ -8,6 +8,7 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const presetSelect = document.getElementById("preset-select");
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
@@ -17,6 +18,9 @@ export function mountApp(document, hooks) {
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
+  });
+  presetSelect.addEventListener("change", () => {
+    hooks.onSelectPreset(presetSelect.value);
   });
   return function update(world) {
     tick.textContent = String(world.tick);
