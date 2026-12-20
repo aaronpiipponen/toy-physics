@@ -19,7 +19,7 @@
 | A5 | User-review remediation: unpin releases particles at rest | done | standard | A4 | `phases/done/A5-unpin-releases-particles-at-rest.md` | unpinning a particle clears its pre-pin velocity so it resumes from rest | gates green and the unpin-at-rest assertion passes |
 | UT | User test | done | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | A6 | User-test remediation: responsive opening scene, braced soft body and sustained wind sway | done | standard | A5 | `phases/done/A6-user-test-remediation-responsive-opening-scene-braced-soft-body-and-sustained-wind-sway.md` | the user-test problems P1-P5 are fixed: opening layouts fit phone and desktop widths with both patches side by side, the soft body stays a closed ring, and wind-blown items keep swaying | gates green, browser load at desktop and phone widths, and check.mjs passes |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
