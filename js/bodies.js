@@ -1,9 +1,26 @@
-// Rigid circle and convex polygon bodies, their mass and inertia, and their floor contact for the world.
+// Rigid circle and convex polygon bodies, their materials, collision setup, floor and wall contact, and sleeping for the world.
 import { candidatePairs } from "./spatialHash.js";
 import { contactBetween } from "./sat.js";
+import { solveContacts } from "./solver.js";
 
-/** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
-export const MATERIALS = { default: { color: "#ececf2" } };
+/** Return the materials a body may name, keyed by name. Each entry carries the material's display color, friction coefficient and restitution. */
+export const MATERIALS = {
+  default: { color: "#ececf2", friction: 0.4, restitution: 0.2 },
+  rubber: { color: "#f0a35e", friction: 0.8, restitution: 0.6 },
+  ice: { color: "#7fd4f0", friction: 0.1, restitution: 0.05 },
+};
+
+/** Return the contact friction as the geometric mean of two materials' friction coefficients and the restitution as the larger of their restitution values, throwing `unknown material: <name>` for an unknown material name. */
+function materialContact(materialA, materialB) {
+  if (!(materialA in MATERIALS)) throw new Error(`unknown material: ${materialA}`);
+  if (!(materialB in MATERIALS)) throw new Error(`unknown material: ${materialB}`);
+  const a = MATERIALS[materialA];
+  const b = MATERIALS[materialB];
+  return {
+    friction: Math.sqrt(a.friction * b.friction),
+    restitution: Math.max(a.restitution, b.restitution),
+  };
+}
 
 /** Friction coefficient and restitution of a rigid body's contact with the floor. */
 const FLOOR_FRICTION = 0.4;
@@ -15,11 +32,20 @@ const REST_SPEED = 1;
 /** Vertices within this vertical distance of the lowest support share the floor contact. */
 const FLOOR_SUPPORT_EPSILON = 1e-6;
 
+/** Maximum linear speed in world units per second of a supported body that can sleep. */
+const SLEEP_LINEAR_SPEED = 1;
+
+/** Maximum angular speed in radians per second of a supported body that can sleep. */
+const SLEEP_ANGULAR_SPEED = 0.1;
+
+/** Time in seconds a supported slow body must rest before it sleeps. */
+const SLEEP_TIME = 0.5;
+
 /**
- * Append one rigid circle with zero velocity, zero angle, zero angular velocity, a fresh world id
- * and an awake state to the world and return it. Mass is density times the disc area and inertia is
- * half the mass times the radius squared. Density and material default to 1 and "default". An
- * unknown material throws.
+ * Append one rigid circle with zero velocity, zero angle, zero angular velocity, a zero rest timer,
+ * a fresh world id and an awake state to the world and return it. Mass is density times the disc
+ * area and inertia is half the mass times the radius squared. Density and material default to 1
+ * and "default". An unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
@@ -38,19 +64,20 @@ export function makeFallingCircle(world, position, radius, density = 1, material
     mass,
     inertia,
     sleeping: false,
+    restTime: 0,
   };
   world.bodies.push(body);
   return body;
 }
 
 /**
- * Append one rigid convex polygon with zero velocity, zero angle, zero angular velocity, a fresh
- * world id and an awake state to the world and return it. Points are local vertices relative to
- * position and may arrive in either winding. The stored vertices are recentered on the polygon
- * centroid in positive winding. Mass is density times the polygon area and inertia is the
- * density-weighted polygon formula. Density and material default to 1 and "default". An unknown
- * material, fewer than three points, zero signed area or a vertex set that is not strictly convex
- * throws.
+ * Append one rigid convex polygon with zero velocity, zero angle, zero angular velocity, a zero
+ * rest timer, a fresh world id and an awake state to the world and return it. Points are local
+ * vertices relative to position and may arrive in either winding. The stored vertices are
+ * recentered on the polygon centroid in positive winding. Mass is density times the polygon area
+ * and inertia is the density-weighted polygon formula. Density and material default to 1 and
+ * "default". An unknown material, fewer than three points, zero signed area or a vertex set that is
+ * not strictly convex throws.
  */
 export function makePolygon(world, position, points, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
@@ -123,6 +150,7 @@ export function makePolygon(world, position, points, density = 1, material = "de
     mass,
     inertia,
     sleeping: false,
+    restTime: 0,
   };
   world.bodies.push(body);
   return body;
@@ -179,9 +207,52 @@ export function bodyBounds(body) {
   throw new Error(`no bounds for outline kind ${outline.kind}`);
 }
 
-/** Wake a body so it integrates again. */
+/** Wake a body and reset its rest timer so it settles before sleeping again. */
 export function wakeBody(body) {
   body.sleeping = false;
+  body.restTime = 0;
+}
+
+/** Return true when a body's linear speed exceeds `wakeSpeed` or its angular speed exceeds `SLEEP_ANGULAR_SPEED`. */
+function isMoving(body, wakeSpeed) {
+  return (
+    Math.hypot(body.velocity.x, body.velocity.y) > wakeSpeed ||
+    Math.abs(body.angularVelocity) > SLEEP_ANGULAR_SPEED
+  );
+}
+
+/**
+ * Update each body's sleep state and rest timer. A body supported by the floor or a contact and
+ * moving no faster than `SLEEP_LINEAR_SPEED` or `SLEEP_ANGULAR_SPEED` sleeps after `SLEEP_TIME`
+ * seconds of rest with zero linear and angular velocity. The grabbed target stays awake with a
+ * reset rest timer, and a sleeping body stays asleep until woken.
+ */
+function updateSleep(world, dt, supported) {
+  const grabbed = world.grab === null ? null : world.grab.target;
+  for (const body of world.bodies) {
+    if (body === grabbed) {
+      body.sleeping = false;
+      body.restTime = 0;
+      continue;
+    }
+    if (body.sleeping) continue;
+    const linearSpeed = Math.hypot(body.velocity.x, body.velocity.y);
+    if (
+      supported.has(body) &&
+      linearSpeed <= SLEEP_LINEAR_SPEED &&
+      Math.abs(body.angularVelocity) <= SLEEP_ANGULAR_SPEED
+    ) {
+      body.restTime += dt;
+      if (body.restTime >= SLEEP_TIME) {
+        body.sleeping = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+      }
+    } else {
+      body.restTime = 0;
+    }
+  }
 }
 
 /**
@@ -209,19 +280,20 @@ function floorSupportPoint(body) {
 }
 
 /**
- * Resolve a rigid body's contact with the floor at its lowest support point. A body whose support
- * reaches the floor is placed on it. The contact point's normal velocity bounces with the floor
- * restitution when the reflected upward speed reaches the rest speed, and stops otherwise. The
- * normal and tangential contact impulses act at the contact offset, with friction bounded by the
- * Coulomb limit, and change the body's linear and angular velocity together.
+ * Resolve a rigid body's contact with the floor at its lowest support point and return true when
+ * the body's support touches the floor. A body whose support reaches the floor is placed on it.
+ * The contact point's normal velocity bounces with the floor restitution when the reflected upward
+ * speed reaches the rest speed, and stops otherwise. The normal and tangential contact impulses act
+ * at the contact offset, with friction bounded by the Coulomb limit, and change the body's linear
+ * and angular velocity together.
  */
 function resolveFloorContact(world, body) {
   const support = floorSupportPoint(body);
   const r = { x: support.x - body.position.x, y: support.y - body.position.y };
-  if (support.y < world.height) return;
+  if (support.y < world.height) return false;
   body.position.y -= support.y - world.height;
   const downward = body.velocity.y + body.angularVelocity * r.x;
-  if (downward <= 0) return;
+  if (downward <= 0) return true;
   const reflected = FLOOR_RESTITUTION * downward;
   const bounce = reflected >= REST_SPEED ? reflected : 0;
   const normalImpulse = (downward + bounce) / (1 / body.mass + (r.x * r.x) / body.inertia);
@@ -235,6 +307,7 @@ function resolveFloorContact(world, body) {
   body.velocity.x += friction / body.mass;
   body.velocity.y -= normalImpulse / body.mass;
   body.angularVelocity += (r.x * -normalImpulse - r.y * friction) / body.inertia;
+  return true;
 }
 
 /**
@@ -253,13 +326,16 @@ function resolveSideWalls(world, body) {
 }
 
 /**
- * Integrate every rigid body for one substep under gravity and damping, resolve its floor and
- * side-wall contact, and rebuild `world.contacts` from the spatial hash candidate pairs and their
- * separating axis contacts.
+ * Integrate every awake rigid body for one substep under gravity and damping, resolve its floor and
+ * side-wall contact, rebuild `world.contacts` from the spatial hash candidate pairs and their
+ * separating axis contacts with their material pair friction and restitution, wake sleeping bodies
+ * contacted by a moving body, solve the contacts, and update the sleep state of supported bodies.
  */
 export function stepRigidBodies(world, dt) {
   const damping = world.settings.damping;
+  const supported = new Set();
   for (const body of world.bodies) {
+    if (body.sleeping) continue;
     body.velocity.x *= damping;
     body.velocity.y *= damping;
     body.angularVelocity *= damping;
@@ -267,7 +343,7 @@ export function stepRigidBodies(world, dt) {
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
-    resolveFloorContact(world, body);
+    if (resolveFloorContact(world, body)) supported.add(body);
     resolveSideWalls(world, body);
   }
   const outlines = new Map();
@@ -276,14 +352,30 @@ export function stepRigidBodies(world, dt) {
   for (const [a, b] of candidatePairs(world.bodies, bodyBounds)) {
     const contact = contactBetween(outlines.get(a.id), outlines.get(b.id));
     if (contact !== null) {
+      const { friction, restitution } = materialContact(a.material, b.material);
       contacts.push({
         a,
         b,
         normal: contact.normal,
         penetration: contact.penetration,
         points: contact.points,
+        friction,
+        restitution,
       });
+      supported.add(a);
+      supported.add(b);
     }
   }
   world.contacts = contacts;
+  // One substep of gravity on a pressed body is not motion.
+  const wakeSpeed = SLEEP_LINEAR_SPEED + Math.abs(world.settings.gravityY) * dt;
+  for (const contact of contacts) {
+    if (contact.a.sleeping && !contact.b.sleeping && isMoving(contact.b, wakeSpeed)) {
+      wakeBody(contact.a);
+    } else if (contact.b.sleeping && !contact.a.sleeping && isMoving(contact.a, wakeSpeed)) {
+      wakeBody(contact.b);
+    }
+  }
+  solveContacts(world);
+  updateSleep(world, dt, supported);
 }

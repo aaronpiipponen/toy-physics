@@ -1,7 +1,7 @@
-// Headless deterministic check for ids, outlines, masses, floor settle, the grab pull, recorded events, polygon bodies, spatial hash pairs and SAT contacts.
+// Headless deterministic check for ids, outlines, masses, floor settle, the grab pull, recorded events, polygon bodies, spatial hash pairs, SAT contacts, materials, the impulse solver, stacks, sleeping and held-body collisions.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import { bodyOutline, bodyBounds, makeFallingCircle, makePolygon } from "./js/bodies.js";
+import { bodyOutline, bodyBounds, makeFallingCircle, makePolygon, MATERIALS } from "./js/bodies.js";
 import { candidatePairs, CELL_SIZE } from "./js/spatialHash.js";
 import { contactBetween } from "./js/sat.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -211,5 +211,137 @@ const separatedA = makeFallingCircle(satWorld, { x: 0, y: 0 }, 10);
 const separatedB = makeFallingCircle(satWorld, { x: 30, y: 0 }, 10);
 if (contactBetween(bodyOutline(separatedA), bodyOutline(separatedB)) !== null) {
   throw new Error("separated circles returned a contact");
+}
+const CONTACT_TOLERANCE = 0.5;
+const materialNames = Object.keys(MATERIALS);
+const materialColors = materialNames.map((name) => MATERIALS[name].color);
+if (new Set(materialColors).size !== materialColors.length) {
+  throw new Error("material colors are not pairwise distinct");
+}
+if (materialColors.includes("#232434")) {
+  throw new Error("a material color matches the page background");
+}
+const solverWorld = createWorld(SEED, 960, 540);
+solverWorld.bodies.length = 0;
+solverWorld.settings.gravityY = 0;
+const solverPolygon = makePolygon(solverWorld, { x: 200, y: 100 }, square);
+const solverCircle = makeFallingCircle(solverWorld, { x: 186, y: 106 }, 10);
+solverCircle.velocity.x = 60;
+const twinWorld = createWorld(SEED, 960, 540);
+twinWorld.bodies.length = 0;
+twinWorld.settings.gravityY = 0;
+const twinPolygon = makePolygon(twinWorld, { x: 200, y: 100 }, square);
+const twinCircle = makeFallingCircle(twinWorld, { x: 186, y: 106 }, 10);
+twinCircle.velocity.x = 60;
+stepWorld(solverWorld);
+stepWorld(twinWorld);
+if (solverPolygon.angularVelocity === 0 || solverPolygon.angle === 0) {
+  throw new Error("off-center impulse did not change the polygon angle and angular velocity");
+}
+if (!(solverCircle.velocity.x < 40)) {
+  throw new Error("contact did not slow the circle below 40");
+}
+for (let solverTick = 0; solverTick < 59; solverTick += 1) {
+  stepWorld(solverWorld);
+  stepWorld(twinWorld);
+}
+const twinPairs = [
+  [solverPolygon, twinPolygon],
+  [solverCircle, twinCircle],
+];
+for (const [solvedBody, twinBody] of twinPairs) {
+  if (
+    solvedBody.position.x !== twinBody.position.x ||
+    solvedBody.position.y !== twinBody.position.y ||
+    solvedBody.velocity.x !== twinBody.velocity.x ||
+    solvedBody.velocity.y !== twinBody.velocity.y ||
+    solvedBody.angle !== twinBody.angle ||
+    solvedBody.angularVelocity !== twinBody.angularVelocity ||
+    solvedBody.sleeping !== twinBody.sleeping
+  ) {
+    throw new Error("identical twin worlds diverged after 60 ticks");
+  }
+}
+const rubberWorld = createWorld(SEED, 960, 540);
+rubberWorld.bodies.length = 0;
+rubberWorld.settings.gravityY = 0;
+const rubberLeft = makeFallingCircle(rubberWorld, { x: 100, y: 100 }, 10, 1, "rubber");
+const rubberRight = makeFallingCircle(rubberWorld, { x: 119, y: 100 }, 10, 1, "rubber");
+rubberLeft.velocity.x = 20;
+rubberRight.velocity.x = -20;
+const iceWorld = createWorld(SEED, 960, 540);
+iceWorld.bodies.length = 0;
+iceWorld.settings.gravityY = 0;
+const iceLeft = makeFallingCircle(iceWorld, { x: 100, y: 100 }, 10, 1, "ice");
+const iceRight = makeFallingCircle(iceWorld, { x: 119, y: 100 }, 10, 1, "ice");
+iceLeft.velocity.x = 20;
+iceRight.velocity.x = -20;
+stepWorld(rubberWorld);
+stepWorld(iceWorld);
+const rubberSeparation = rubberRight.velocity.x - rubberLeft.velocity.x;
+const iceSeparation = iceRight.velocity.x - iceLeft.velocity.x;
+if (!(rubberSeparation > iceSeparation + 10)) {
+  throw new Error("rubber pair does not separate faster than the ice pair by more than 10");
+}
+
+const stackWorld = createWorld(SEED, 960, 540);
+stackWorld.bodies.length = 0;
+const stackBottom = makePolygon(stackWorld, { x: 200, y: stackWorld.height - 10 }, square);
+const stackMiddle = makePolygon(stackWorld, { x: 200, y: stackWorld.height - 30 }, square);
+const stackTop = makePolygon(stackWorld, { x: 200, y: stackWorld.height - 50 }, square);
+const stackBoxes = [stackBottom, stackMiddle, stackTop];
+for (let stackTick = 0; stackTick < 600; stackTick += 1) stepWorld(stackWorld);
+for (const stackBox of stackBoxes) {
+  if (Math.abs(stackBox.position.x - 200) > 0.5) {
+    throw new Error("stack box drifted sideways");
+  }
+}
+if (Math.abs(stackBottom.position.y - stackMiddle.position.y - 20) > 0.5) {
+  throw new Error("bottom and middle stack boxes are not one box height apart");
+}
+if (Math.abs(stackMiddle.position.y - stackTop.position.y - 20) > 0.5) {
+  throw new Error("middle and top stack boxes are not one box height apart");
+}
+if (Math.abs(bodyBounds(stackBottom).maxY - stackWorld.height) > 0.5) {
+  throw new Error("stack bottom is not on the floor");
+}
+if (!stackBoxes.every((stackBox) => stackBox.sleeping)) {
+  throw new Error("stack boxes did not all sleep");
+}
+const stackDrop = makeFallingCircle(stackWorld, { x: 200, y: stackWorld.height - 90 }, 8);
+stackDrop.velocity.y = 120;
+let stackWoke = false;
+for (let dropTick = 0; dropTick < 120; dropTick += 1) {
+  stepWorld(stackWorld);
+  if (stackBoxes.some((stackBox) => !stackBox.sleeping)) {
+    stackWoke = true;
+    break;
+  }
+}
+if (!stackWoke) {
+  throw new Error("falling circle did not wake a sleeping stack box");
+}
+
+const heldWorld = createWorld(SEED, 960, 540);
+heldWorld.bodies.length = 0;
+const heldCircle = makeFallingCircle(heldWorld, { x: 200, y: heldWorld.height - 10 }, 10);
+const pushedCircle = makeFallingCircle(heldWorld, { x: 260, y: heldWorld.height - 10 }, 10);
+heldWorld.grab = { target: heldCircle, point: { x: 500, y: heldWorld.height - 10 } };
+let heldContactTicks = 0;
+for (let heldTick = 0; heldTick < 400; heldTick += 1) {
+  stepWorld(heldWorld);
+  if (heldCircle.sleeping) {
+    throw new Error("grabbed circle slept while held");
+  }
+  const heldContact = contactBetween(bodyOutline(heldCircle), bodyOutline(pushedCircle));
+  if (heldContact !== null) {
+    if (heldContact.penetration > CONTACT_TOLERANCE) {
+      throw new Error("grabbed circle overlapped past the contact tolerance");
+    }
+    heldContactTicks += 1;
+  }
+}
+if (heldContactTicks === 0) {
+  throw new Error("grabbed circle never contacted the other circle");
 }
 console.log("ok");
