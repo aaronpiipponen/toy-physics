@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start A4's implementer with `phase_subagent` for `A4`. After its receipt, spawn a fresh `phase-advancer` in REVIEW AND ADVANCE mode. Do not start a shadow session or release.
+Run the A4 `REVIEW AND ADVANCE` phase-advancer. After A4 is accepted and compressed, mark UT done per the user's direction, update the counters-move story's expected constraint count to 151, and report the plan ready for release (do not start release).
 
 ## Current state
 
-The user test finished and the merged report at `user-stories/report.md` lists six real non-interactive problems: P1 soft-body loop collapses into a straight strand, P2 rope hangs static, P3 loop settles static, P4 cloth patches settle static, P5 opening discs clipped by the bottom edge, and P6 canvas visually frozen. The user required one remediation phase, A4, detailed in `phases/A4-user-test-scene-remediation.md` and accepted after removing its reference to the orchestrator-only decision record. `SV` is done and `UT` stays ready until A4 is done. The UT server was stopped and the `toy-physics-serve` lock released so A4's browser gate can take it. `docs-pass.md` records the documentation deferrals accepted by the user for release.
+A4's implementer finished at head `940b4cf` on branch `plan-a` with a passing receipt: fast gate and browser load at desktop and phone widths, counters 3/95/151, loop ring span 47 by 48 px, visible motion, circles clear of the canvas bottom, Pause/Play/Reset working, zero console errors. A4 is awaiting independent review and advancement by a fresh phase-advancer. The UT server is stopped and no lock is held.
 
 ## Learned rules

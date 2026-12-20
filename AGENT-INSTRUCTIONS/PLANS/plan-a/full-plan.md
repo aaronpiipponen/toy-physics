@@ -16,7 +16,7 @@
 | A3 | Tearing, pinning and cloth presets | done | standard | A2 | `phases/done/A3-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| A4 | User-test scene remediation | active | standard | A3 | `phases/A4-user-test-scene-remediation.md` | the opening scene stays visibly in motion, the soft-body loop holds its closed ring, the rope and patches sway in the wind, and no opening object is clipped by the canvas edge | gates green, the reported browser behavior is fixed |
+| A4 | User-test scene remediation | done | standard | A3 | `phases/done/A4-user-test-scene-remediation.md` | the opening scene stays visibly in motion, the soft-body loop holds its closed ring, the rope and patches sway in the wind, and no opening object is clipped by the canvas edge | gates green, the reported browser behavior is fixed |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
