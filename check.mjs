@@ -1,4 +1,6 @@
-// Headless check for the world state, ids, outlines, grab pull, events and fixed tick clock.
+// Headless check for the world state, ids, outlines, grab pull, events, fixed tick clock and
+// control names in index.html.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, FIXED_DT } from "./js/world.js";
 import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
@@ -110,5 +112,23 @@ for (let value = 1; value <= 70; value += 1) {
 }
 if (stats.samples.length !== 60 || stats.stepMs !== 40.5) {
   throw new Error("step mean does not keep the last 60 samples");
+}
+
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const controlTags = [...html.matchAll(/<(button|select|input)\b([^>]*)>/gi)];
+if (controlTags.length === 0) throw new Error("index.html contains no control elements");
+for (const match of controlTags) {
+  const tagName = match[1].toLowerCase();
+  const labelMatch = /\baria-label\s*=\s*(["'])(.*?)\1/i.exec(match[2]);
+  const ariaLabel = labelMatch ? labelMatch[2].trim() : "";
+  let text = "";
+  if (tagName === "button") {
+    const after = html.slice(match.index + match[0].length);
+    const end = after.search(/<\/button\s*>/i);
+    if (end !== -1) text = after.slice(0, end).replace(/<[^>]*>/g, "").trim();
+  }
+  if (ariaLabel === "" && text === "") {
+    throw new Error(`index.html ${tagName} has no accessible name`);
+  }
 }
 console.log("ok");

@@ -2,7 +2,9 @@
 
 /**
  * Mount the HUD and buttons and return the counter update function. The update function takes
- * the world, the mean step time in milliseconds and the frame rate.
+ * the world, the mean step time in milliseconds and the frame rate. When the document view
+ * matches a reduced-motion preference, mounting starts paused and applies that state to the
+ * Pause button and the onTogglePause hook.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -13,16 +15,20 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
-  let paused = false;
-  pauseButton.addEventListener("click", () => {
-    paused = !paused;
+  let paused = document.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function applyPaused(nextPaused) {
+    paused = nextPaused;
     pauseButton.textContent = paused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(paused));
     hooks.onTogglePause(paused);
+  }
+  pauseButton.addEventListener("click", () => {
+    applyPaused(!paused);
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
+  applyPaused(paused);
   return function update(world, stepMs, fpsRate) {
     tick.textContent = String(world.tick);
     step.textContent = stepMs.toFixed(2);
