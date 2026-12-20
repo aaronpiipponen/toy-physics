@@ -2,11 +2,11 @@
 
 ## Next action
 
-E6 was implemented at `fc6b18a`. A fresh advancer is reviewing and advancing phase E6 of plan-e; after E6 is done, the plan is ready for the release milestone (`REL` ready, user runs `/release`).
+Plan-e is ready for the release milestone. All rows before `REL` are done (`SV`, `UT`, remediation `E6` and its resolution `E6r`; implementation phases E1, E2, E4, E4r, E5, E3, E3r). The user starts the release in a separate session with `/release`; I do not start it.
 
 ## Current state
 
-E1, E2, E4, E4r, E5, E3, SV, E3r, UT and E6r are done. E6 is implemented and under review. REL remains ready. Branch head `fc6b18a`.
+`REL` is `ready` with no phase document. Branch head `478a52c` (E6 implementation `fc6b18a` plus README wording correction `478a52c`), clean worktree, all gates green. User-test report at `user-stories/report.md`; P1-P4 remediated in E6. `docs-pass.md` is `None.`. Shared designs for plan-c and plan-d overlaps are under `AGENT-INSTRUCTIONS/PLANS/shared/`.
 
 ## Learned rules
 
