@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn REVIEW AND ADVANCE for C4; then write the dated closing survey note in `findings/` (using the four area returns, cross-check, C4 remediation result, plan-record cleanups, and the final browser load evidence at head), update handoff, and report survey results to the user for acceptance. After the user accepts the survey, mark SV done, start the `user-story-writer` for UT, mark UT done and send one closing message, then stop before release.
+Await the user's acceptance of the closing survey note `findings/2026-12-21-closing-survey.md`. On acceptance: mark SV `done`; start one `user-story-writer` for UT (suite under `user-stories/`), wait for its completion, mark UT `done` in full-plan.md, send one closing message, and stop before release (never run `/user-test` or start release).
 
 ## Current state
 
-Branch `plan-c` head `0309d17` (C4 implemented). C1, C2r..C2r6, C2, C3, C4 done/implemented. SV `planned`; UT and REL `ready`. Survey area/cross-check returns in `findings/sv-2026-12-21-*.md`. Plan-record cleanups D1/D2/D3 done. C4 browser-load gate passed at 0309d17 desktop 1280x800 and phone 360x640 with zero console errors; paused Erase removed the erased trail immediately; screenshots in `/tmp/opencode/plan-c-c4-*.png`. C4 implementer noted minor outside-scope comment drift in `js/events.js:6-7` and `js/world.js:24-25` mentioning replay/saved-scenario behavior absent on branch (inherited starting-tree comments; note in survey out-of-scope list).
+Branch `plan-c` head `0309d17`, clean worktree. C1, C2r..C2r6, C2, C3, C4 done. SV `planned` pending user acceptance of the survey note; survey remediation C4 done and verified (fast gate + browser load at 0309d17 desktop/phone, zero console errors). UT and REL `ready`. Survey area and cross-check returns plus final note in `findings/`. Plan-record cleanups D1/D2/D3 done. Out-of-scope/user-review list recorded in the survey note.
 
 ## Learned rules
 
@@ -19,10 +19,4 @@ Branch `plan-c` head `0309d17` (C4 implemented). C1, C2r..C2r6, C2, C3, C4 done/
 
 ## Out-of-scope findings noted for later
 
-- `js/events.js` `recordEvent` appends before `applyEvent`, so rejected events stay logged (starting-tree behavior).
-- `js/bodies.js` `stepFallingBodies` ignores `sleeping` (rigid-body plan item 25).
-- `js/world.js` `createOpeningState` literal positions vs seeded-scene comment (item 12).
-- `js/events.js:6-7` and `js/world.js:24-25` inherited comments mention replay/saved-scenario behavior absent on branch.
-- plan-d done D3r4 file passes full viewport.height without C2r5's FLOOR_BAND_HEIGHT reduction; release merge pass.
-- Stats toggle hidden-readout reflow moves the Stats button (polish/release layout).
-- `check.mjs` merged palette/check union should include E6 floor band `#3a3c5a`; plan-d/keyboard non-string-case/24px boundary coverage nits; onReset accumulator zeroing at merge; Math.max(1) guard vs literal wording; aria-pressed visual styling and other docs pages belong to polish/other plans; LOCAL/project.md stale.
+- See `findings/2026-12-21-closing-survey.md` out-of-scope/user-review list (starting-tree findings, polish layout items, plan-d D3r4 viewport-height merge item, check-union palette `#3a3c5a`, coverage nits, LOCAL/project.md stale).
