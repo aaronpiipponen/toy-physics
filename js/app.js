@@ -1,6 +1,6 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and control panel wiring. An on toggle or a selected tool carries aria-pressed="true".
 
-/** Mount the HUD and buttons and return the world counter update function. */
+/** Mount the HUD and control panel and return the counter update and paused-state setters. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
   const bodies = document.getElementById("counter-bodies");
@@ -22,10 +22,16 @@ export function mountApp(document, hooks) {
   dragButton.addEventListener("click", () => {
     dragButton.setAttribute("aria-pressed", "true");
   });
-  return function update(world) {
+  function update(world) {
     tick.textContent = String(world.tick);
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
-  };
+  }
+  function setPaused(nextPaused) {
+    paused = nextPaused;
+    pauseButton.textContent = nextPaused ? "Play" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(nextPaused));
+  }
+  return { update, setPaused };
 }
