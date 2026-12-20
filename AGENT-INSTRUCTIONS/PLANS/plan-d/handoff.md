@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the P2 implementer: `phase_subagent` with phase `P2`.
+Review and advance P2: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `9d17d0f..fb0fde6`. After P2 is accepted, all rows before `REL` are done; report the plan ready for the release session.
 
 ## Current state
 
-All prior phases, P1 survey remediation and UT are done. `user-stories/report.md` problems P1-P14 are accepted as real and non-interactive. P2 is active, detailed in `phases/P2-user-test-remediation.md`, and passed the orchestrator acceptance check; autonomous decisions recorded in `autonomous-decisions.md`. `REL` is `ready` after P2.
+All phases before P2 and UT are done. P2 implementation completed at commit `fb0fde6` (base `9d17d0f`) with green fast and browser gates; P2 is active detailed at `phases/P2-user-test-remediation.md`. `REL` is `ready`.
 
 ## Learned rules
