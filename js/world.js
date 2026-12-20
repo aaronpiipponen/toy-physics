@@ -24,7 +24,7 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `{ gravityY,
- * damping }` overrides; a kind or field absent from it uses the world gravity and damping values.
+ * damping }` overrides. A kind or field absent from it uses the world gravity and damping values.
  */
 export function createWorld(seed, width, height) {
   const world = {

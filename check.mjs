@@ -1,5 +1,5 @@
 // Headless deterministic check for the opening world, its ids, outlines, grab pull, recorded
-// events, cloth pinning and settling and per-kind overrides.
+// events and per-kind overrides, including cloth pinning and settling.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { distance } from "./js/vec2.js";
