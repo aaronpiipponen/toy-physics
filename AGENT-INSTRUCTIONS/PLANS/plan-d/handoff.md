@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the D1 re-detail to return `DETAIL READY`, then re-run the acceptance check.
+Start D1's implementer with `phase_subagent`, then handle its receipt or any coordinator hold.
 
 ## Current state
 
-The plan is scoped and D1 is active. The first D1 detail did not pass acceptance: preset compositions and the `js/app.js`/`index.html` wiring were left under-specified, and those shared files still require a coordinator resolution. A fresh advancer is re-detailing D1. No code is implemented yet.
+The plan is scoped and D1 is active. The re-detailed `phases/D1-seeded-presets-and-exact-reset.md` passed the orchestrator acceptance check. Its protected shared-file edits (`js/app.js` and `index.html`) remain gated on a coordinator resolution with the interaction plan. No code is implemented yet.
 
 ## Learned rules
