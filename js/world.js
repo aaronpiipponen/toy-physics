@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { makeFallingCircle, stepFallingBodies, bodyOutline, outlineBounds, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -120,6 +120,24 @@ function collideBodies(world) {
     if (body.position.y + body.radius > world.height) {
       body.position.y = world.height - body.radius;
     }
+  }
+}
+
+/**
+ * Resize the world to the given width and height and translate each body's position so its
+ * outline bounds lie inside `[0, width] × [0, height]`. A body crossing the origin shifts right or
+ * down by the negative bound, otherwise a body crossing the far edge shifts left or up by the
+ * overshoot. Only `width`, `height` and each body's `position` are written.
+ */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const body of world.bodies) {
+    const bounds = outlineBounds(bodyOutline(body));
+    if (bounds.minX < 0) body.position.x -= bounds.minX;
+    else if (bounds.maxX > width) body.position.x -= bounds.maxX - width;
+    if (bounds.minY < 0) body.position.y -= bounds.minY;
+    else if (bounds.maxY > height) body.position.y -= bounds.maxY - height;
   }
 }
 

@@ -1,4 +1,4 @@
-// Falling circle bodies with a floor bounce for the world.
+// Falling circle bodies with outlines, bounds and a floor bounce for the world.
 
 /** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
 export const MATERIALS = { default: { color: "#ececf2" } };
@@ -26,6 +26,35 @@ export function bodyOutline(body) {
     return { kind: "circle", center: { x: body.position.x, y: body.position.y }, radius: body.radius };
   }
   throw new Error(`no outline for body kind ${body.kind}`);
+}
+
+/**
+ * Return the axis-aligned bounds of an outline as `{ minX, maxX, minY, maxY }`: center ± radius for
+ * a circle, the point extremes over `points` for a polygon, and a throw for any other outline kind.
+ */
+export function outlineBounds(outline) {
+  if (outline.kind === "circle") {
+    return {
+      minX: outline.center.x - outline.radius,
+      maxX: outline.center.x + outline.radius,
+      minY: outline.center.y - outline.radius,
+      maxY: outline.center.y + outline.radius,
+    };
+  }
+  if (outline.kind === "polygon") {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const point of outline.points) {
+      if (point.x < minX) minX = point.x;
+      if (point.x > maxX) maxX = point.x;
+      if (point.y < minY) minY = point.y;
+      if (point.y > maxY) maxY = point.y;
+    }
+    return { minX, maxX, minY, maxY };
+  }
+  throw new Error(`no bounds for outline kind ${outline.kind}`);
 }
 
 /** Wake a body so it integrates again. */

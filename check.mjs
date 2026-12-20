@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state, ids, outlines, pointer lookup, drag events and colors.
+// Headless deterministic check for the opening world state, ids, outlines, outline bounds, pointer lookup, drag events, colors and world resize.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, resizeWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline, MATERIALS } from "./js/bodies.js";
+import { bodyOutline, outlineBounds, MATERIALS } from "./js/bodies.js";
 import { KIND_COLORS } from "./js/render.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { nearestGrabbable, outlineContains } from "./js/interaction.js";
@@ -149,5 +149,74 @@ const colors = [
 ];
 if (new Set(colors).size !== colors.length) {
   throw new Error("kind, material and background colors are not pairwise distinct");
+}
+const outlinePolygon = {
+  kind: "polygon",
+  points: [
+    { x: 4, y: -3 },
+    { x: 12, y: 5 },
+    { x: -2, y: 8 },
+  ],
+};
+const polygonBounds = outlineBounds(outlinePolygon);
+if (
+  polygonBounds.minX !== -2 ||
+  polygonBounds.maxX !== 12 ||
+  polygonBounds.minY !== -3 ||
+  polygonBounds.maxY !== 8
+) {
+  throw new Error("outlineBounds returned wrong polygon bounds");
+}
+let unknownOutlineThrew = false;
+try {
+  outlineBounds({ kind: "unknown" });
+} catch {
+  unknownOutlineThrew = true;
+}
+if (!unknownOutlineThrew) throw new Error("outlineBounds accepted an unknown outline kind");
+const resized = createWorld(SEED, 960, 540);
+const resizedBodyCount = resized.bodies.length;
+const resizedBodyIds = resized.bodies.map((body) => body.id);
+const resizedBodyFields = resized.bodies.map((body) => {
+  const fields = { ...body };
+  delete fields.position;
+  return JSON.stringify(fields);
+});
+const hadContacts = "contacts" in resized;
+const contactsBefore = JSON.stringify(resized.contacts);
+const hadCandidatePairs = "candidatePairs" in resized;
+const candidatePairsBefore = JSON.stringify(resized.candidatePairs);
+resizeWorld(resized, 200, 100);
+if (resized.width !== 200 || resized.height !== 100) {
+  throw new Error("resizeWorld did not set the world width and height");
+}
+if (resized.bodies.length !== resizedBodyCount) {
+  throw new Error("resizeWorld added or removed a body");
+}
+for (const [index, body] of resized.bodies.entries()) {
+  if (body.id !== resizedBodyIds[index]) throw new Error("resizeWorld changed the body list");
+  const bodyBounds = outlineBounds(bodyOutline(body));
+  if (
+    bodyBounds.minX < -1e-9 ||
+    bodyBounds.maxX > 200 + 1e-9 ||
+    bodyBounds.minY < -1e-9 ||
+    bodyBounds.maxY > 100 + 1e-9
+  ) {
+    throw new Error(`resized body ${body.id} lies outside the resized world`);
+  }
+  const fields = { ...body };
+  delete fields.position;
+  if (JSON.stringify(fields) !== resizedBodyFields[index]) {
+    throw new Error(`resizeWorld changed a non-position field of body ${body.id}`);
+  }
+}
+if (("contacts" in resized) !== hadContacts || JSON.stringify(resized.contacts) !== contactsBefore) {
+  throw new Error("resizeWorld changed the contacts field");
+}
+if (
+  ("candidatePairs" in resized) !== hadCandidatePairs ||
+  JSON.stringify(resized.candidatePairs) !== candidatePairsBefore
+) {
+  throw new Error("resizeWorld changed the candidatePairs field");
 }
 console.log("ok");
