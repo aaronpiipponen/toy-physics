@@ -23,7 +23,8 @@
 2. `js/cloth.js` - add `export function makeRope(world, origin, count, spacing, pinnedStart = false, pinnedEnd = false)` beside `makeSoftBodyLoop`. For each `index` from 0 to `count - 1`, place the particle at `{ x: origin.x + index * spacing, y: origin.y }` with `{ id: world.nextId++, kind: "rope", position, previous: { ...position }, pinned: (index === 0 && pinnedStart) || (index === count - 1 && pinnedEnd) }`, and append a constraint between each consecutive pair `index` and `index + 1` with `rest: distance(a.position, b.position)`. Return the particles array. Pinned ends use `particle.pinned`, the field `pinParticle`, `unpinParticle` and `solveClothConstraints` read. Document that `count` is at least 2 and that the first parameter pins the particle at `origin`.
 3. `js/world.js` - import `makeSoftBodyLoop`, `makeRope` and `pinParticle` from `./cloth.js`. In `createWorld`, add `wind: { x: -200, y: 0 }` to `settings`; wind is an acceleration in pixels per second squared. In `integrateParticles`, keep the pinned skip and the per-kind override reads, then add `world.settings.wind.x * dt * dt` to the x position increment and `(gravityY + world.settings.wind.y) * dt * dt` to the y position increment. Wind therefore accelerates every unpinned particle of every kind; pinned particles stay still. Update the `createWorld` and `integrateParticles` doc comments to state `settings.wind`.
 4. `js/world.js` - in `createOpeningState`, after the two `makeClothPatch` calls, add the soft-body loop: `const loop = makeSoftBodyLoop(world, { x: 60 + world.rng.next() * 16, y: 100 + world.rng.next() * 20 }, 10, 28);` then `pinParticle(world, loop[0]);`. Add the rope: `makeRope(world, { x: 130 + world.rng.next() * 110, y: 420 }, 6, 20, true, false);`. Keep the two patches and the three falling circles unchanged. Update the `createOpeningState` doc comment to name the soft-body loop and rope. The ranges keep the loop (center x 60 to 76, radius 28, center y 100 to 120) left of the patches at x 120, and the rope (origin x 130 to 240, length 100, origin y 420) below the second patch at y 400 and inside a 390 px wide world; both hang from one pinned particle.
-5. `check.mjs` - update the header sentence. In the zero-gravity override block, add `overridden.settings.wind = { x: 0, y: 0 };` beside `overridden.settings.kinds.cloth = { gravityY: 0 };` so that block isolates gravity from the default wind, and keep the `overridden.settings.gravityY !== 900` assertion. Add these assertions to the same script:
+5. `js/render.js` - update the `drawWorld` doc comment to `Draw the floor, constraints, particles and bodies.` because `world.constraints` now holds soft-body and rope constraints as well as cloth constraints. Drawing is unchanged.
+6. `check.mjs` - update the header sentence and delete the unused side-effect import `import "./js/cloth.js";` (`js/world.js` imports that module and it has no top-level side effects). In the zero-gravity override block, add `overridden.settings.wind = { x: 0, y: 0 };` beside `overridden.settings.kinds.cloth = { gravityY: 0 };` so that block isolates gravity from the default wind, and keep the `overridden.settings.gravityY !== 900` assertion. Add these assertions to the same script:
    - the opening `first` world has at least one `softBody` particle and one `rope` particle, and the opening rope's first particle is pinned while its last particle is unpinned;
    - `createWorld(SEED + 1, 960, 540)` gives its `softBody` and `rope` particles tick-zero positions different from the `SEED` world's, proving placement comes from the seed;
    - on a `createWorld(SEED, 960, 540)` world with `settings.gravityY = 0`, an unpinned particle's x is smaller after one `stepWorld` call than at tick zero, proving the negative x wind moves unpinned particles along its direction. The existing 600-tick determinism, pinned-particle, constraint-within-2-px, grab and recorded-event assertions keep running against the enlarged opening state and the default wind.
@@ -31,9 +32,9 @@
 **Callers / wiring to update:**
 - `js/world.js` `createOpeningState` - the one caller of the two new makers; it pins the loop's top particle through `pinParticle`.
 - `js/main.js` - calls `createWorld` and `stepWorld`; no signature change.
-- `js/render.js` - draws `world.constraints` and `world.particles`; no change.
+- `js/render.js` - `drawWorld` doc comment updated to name constraints and bodies; drawing code unchanged.
 - `js/events.js` - continues to apply `pin` and `unpin` through `pinParticle` and `unpinParticle`; no change.
-- `check.mjs` - imports `createWorld`, `stepWorld`, `SEED` from `./js/world.js`; the adapted assertions use the existing imports.
+- `check.mjs` - removes the unused cloth side-effect import and imports `createWorld`, `stepWorld`, `SEED` from `./js/world.js`; the adapted assertions use the existing imports.
 
 **Config / schema / migrations:**
 - `settings.wind` joins the world settings as `{ x, y }` in pixels per second squared, default `{ x: -200, y: 0 }`. The scenarios side saves `settings` whole. `settings.kinds` is unchanged.
@@ -43,7 +44,8 @@
 <!-- touched-files:start -->
 - `js/cloth.js` - changed: file header, `makeSoftBodyLoop` and `makeRope`.
 - `js/world.js` - changed: `settings.wind`, wind acceleration in `integrateParticles`, the opening soft-body loop and rope, doc comments.
-- `check.mjs` - changed: wind-zeroed override block, soft-body and rope presence, rope pinned/free ends, seed-dependent placement and wind-direction assertions.
+- `js/render.js` - changed: `drawWorld` doc comment names constraints and bodies.
+- `check.mjs` - changed: unused cloth import removed, wind-zeroed override block, soft-body and rope presence, rope pinned/free ends, seed-dependent placement and wind-direction assertions.
 - Adds: configuration key `settings.wind` with `x` and `y`.
 <!-- touched-files:end -->
 

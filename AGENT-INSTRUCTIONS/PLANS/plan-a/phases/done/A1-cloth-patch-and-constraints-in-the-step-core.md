@@ -8,4 +8,4 @@
 - `stepWorld` keeps the A1 substep order and calls `solveClothConstraints(world, world.settings.constraintIterations)` once each substep.
 - The opening state holds two cloth patches at origins `{ x: 120, y: 60 }` and `{ x: 120, y: 260 }`, each 10 columns by 6 rows at spacing 28 with the top row pinned.
 - `check.mjs` covers unique repeatable ids, the pinned particle holding its tick-zero position, every constraint within 2 px of its rest length after 600 ticks, and a zero-gravity `cloth` override leaving cloth particles at their tick-zero positions while world gravity stays 900.
-- `js/vec2.js` is unchanged by this plan so far.
+- `js/vec2.js` helpers are unchanged by A1.
