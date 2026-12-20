@@ -34,7 +34,7 @@
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md`, `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` and `AGENT-INSTRUCTIONS/BUILDING/UI-BUILDING.md`.
 
 **Build plan:**
-1. `js/camera.js` (create) - a DOM-free module starting with the header `// Camera pan, zoom and world-to-screen coordinate mapping.`. Export:
+1. `js/camera.js` (create) - a DOM-free module starting with the header `// Camera pan, zoom and screen-to-world coordinate mapping.`. Export:
    - `CAMERA_PAN_STEP = 80` (screen pixels per pan press at zoom 1), `CAMERA_ZOOM_FACTOR = 1.25`, `CAMERA_MIN_ZOOM = 0.25`, `CAMERA_MAX_ZOOM = 4`.
    - `createCamera(width, height)` returning `{ center: { x: width / 2, y: height / 2 }, zoom: 1 }`.
    - `panCamera(camera, direction)` mutating `camera.center` by `CAMERA_PAN_STEP / camera.zoom` world units: `"left"` subtracts from `x`, `"right"` adds to `x`, `"up"` subtracts from `y`, `"down"` adds to `y` (world y grows downward); any other direction throws `new Error(\`no pan direction ${direction}\`)`. Return nothing.
@@ -50,7 +50,7 @@
 4. `js/interaction.js`:
    - Correct the `outlineContains` doc comment on line 7 to state that the point lies inside the circle outline or inside or on the edge of the convex polygon outline, and change the `nearestGrabbable` doc comment on line 33 from "24 pixels" to "24 world units". No behavior change.
    - Add `export function nearestErasable(world, point)` returning the nearest particle (pinned or free) within 24 world units of `point`, else the containing body whose outline center is nearest, else `null`. Share the particle and body scans with `nearestGrabbable` through one private helper so the 24-unit radius and body priority are written once; `nearestGrabbable` keeps its behavior of skipping pinned particles, and `nearestErasable` includes pinned particles. Doc comment states the rule.
-   - Change `createPointerDrag(canvas, getWorld)` to `createPointerDrag(canvas, getWorld, getCamera, getTool)` and update its doc comment to state that it registers pointer handlers for the active tool, recording drag, move, release, add body, add cloth or erase events through `recordEvent` and handling mouse and touch pointers. Import `screenToWorld` from `./camera.js`. Keep pointer events as the single input path for mouse and touch.
+   - Change `createPointerDrag(canvas, getWorld)` to `createPointerDrag(canvas, getWorld, getCamera, getTool)` and update its doc comment to state that it registers pointer handlers for the active tool, recording `grab`, `move` and `release` events for the drag tool and `addBody`, `addCloth` or `erase` events for the other tools through `recordEvent`, and handling mouse and touch pointers. Import `screenToWorld` from `./camera.js`. Keep pointer events as the single input path for mouse and touch.
    - `toWorldPoint(event)` uses `canvas.getBoundingClientRect()` CSS pixels: `{ x: event.clientX - rect.left, y: event.clientY - rect.top }`, then `screenToWorld(point, getCamera(), rect.width, rect.height)`. It does not use `canvas.width` or `canvas.height` for pointer mapping.
    - In `pointerdown`: if `activePointerId !== null`, return. Read `world = getWorld()`, `point = toWorldPoint(event)` and `tool = getTool()`. For `"drag"`, keep the C1 behavior with `nearestGrabbable(world, point)`, set `activePointerId = event.pointerId`, call `canvas.setPointerCapture(event.pointerId)` and record `{ type: "grab", targetId: target.id, point }`; return without recording when the target is `null`. For `"addBody"` record `{ type: "addBody", point }`. For `"addCloth"` record `{ type: "addCloth", point }`. For `"erase"`, find `nearestErasable(world, point)` and record `{ type: "erase", targetId: target.id }` when it is not `null`. Any other tool name throws `new Error(\`unknown tool ${tool}\`)`. Only the drag tool sets `activePointerId`.
    - In `pointermove`: ignore other pointers; record `{ type: "move", point: toWorldPoint(event) }` for the active drag pointer.
@@ -81,7 +81,7 @@
 11. Documentation: no `docs/` page is created, updated or deleted in this phase. `docs/requirements.md` already describes this behavior and `docs/interaction.md` belongs to C3. No `README.md` change.
 
 **Callers / wiring to update:**
-- `js/main.js` - `sizeCanvas()` callers (initial size, Reset, `resize` listener) use the returned `{ width, height }` and world creation uses `view.width, view.height`; add camera, active tool, new hooks, resize fit and the five-argument `drawWorld` call; update the `createPointerDrag` call to pass four getters.
+- `js/main.js` - `sizeCanvas()` callers (initial size, Reset, `resize` listener) use the returned `{ width, height }` and world creation uses `view.width, view.height`; add camera, active tool, new hooks, resize fit and the five-argument `drawWorld` call; update the `createPointerDrag` call to pass the canvas and the three getters `getWorld`, `getCamera` and `getTool`.
 - `js/render.js` - `drawWorld`'s caller `js/main.js:54` passes `camera`; the only other importer is `check.mjs:8`, which imports `KIND_COLORS` and does not read the doc comment or change.
 - `js/interaction.js` - `createPointerDrag`'s only caller `js/main.js:28` passes the canvas and the three getters `getWorld`, `getCamera` and `getTool`; `nearestGrabbable` and `outlineContains` callers in `check.mjs` and internal lookups keep working; `js/main.js` imports `fitBodiesInWorld` and `js/events.js` imports `makeFallingCircle`, `wakeBody`, `makeClothPatch`, which are existing exports.
 - `js/app.js` - reads the ten control button ids from `index.html` (the existing `#drag-button` plus the nine new ids in step 7) and invokes `hooks.onToolChange`, `hooks.onPan` and `hooks.onZoom`; `check.mjs` reads no app listener.
@@ -97,13 +97,13 @@
 - `js/camera.js` - created: camera constants, `createCamera`, `panCamera`, `zoomCamera` and `screenToWorld`.
 - `js/bodies.js` - changed: export `fitBodiesInWorld(world)` clamping bodies inside the world bounds.
 - `js/events.js` - changed: `addBody`, `addCloth` and `erase` cases, the added-item constants and imports, and the `applyEvent` doc comment.
-- `js/interaction.js` - changed: `outlineContains` comment fix, `nearestErasable`, shared nearest-search helper and camera/tool-aware `createPointerDrag(canvas, getWorld, getCamera, getTool)` with `pointercancel`.
+- `js/interaction.js` - changed: `outlineContains` and `nearestGrabbable` comment fixes, `nearestErasable`, shared nearest-search helper and camera/tool-aware `createPointerDrag(canvas, getWorld, getCamera, getTool)` with the matching doc comment and `pointercancel`.
 - `js/render.js` - changed: `drawWorld(ctx, world, width, height, camera)` camera transform, world-coordinate floor and the final camera-inclusive doc comment.
 - `js/app.js` - changed: tool selection and camera pan/zoom listeners calling `onToolChange`, `onPan` and `onZoom`; combined header and return shape unchanged.
 - `index.html` - changed: `Add body`, `Add cloth`, `Erase` tool buttons and six camera pan/zoom buttons in the existing `tools` and `camera` groups.
 - `style.css` - changed: `touch-action: none;` on `#scene`.
-- `js/main.js` - changed: device-ratio backing store with CSS-pixel view, camera, active tool, resize fit, new hooks, `drawWorld` camera argument and four-getter pointer drag.
-- `check.mjs` - changed: appended imports and tools, erasable, camera and resize-fit assertion blocks; existing assertions kept; one final `console.log("ok");`.
+- `js/main.js` - changed: device-ratio backing store with CSS-pixel view, camera, active tool, resize fit, new hooks, `drawWorld` camera argument and camera- and tool-aware pointer drag taking the canvas and three getters.
+- `check.mjs` - changed: updated line-1 coverage header, appended imports and tools, erasable, camera and resize-fit assertion blocks; existing assertions kept; one final `console.log("ok");`.
 - Adds: nothing
 <!-- touched-files:end -->
 
@@ -112,7 +112,7 @@
 - Erasing a particle removes only that particle and the constraints that reference it, clears a grab on the erased item and calls `wakeBody` on every remaining body. No constraints, particles or bodies outside the erased item and its constraints are removed.
 - Keep the combined `js/app.js` header and `{ update, setPaused }` return shape; Pause, Reset and `update` counters behave as C2r left them. Do not change or move the `scenarios` group, readout, `toggles` group, Pause or Reset controls; do not add scenario hooks.
 - `index.html` ids and labels match step 7 exactly. Tool buttons carry `aria-pressed` true only for the selected tool and false for the others; camera buttons carry no `aria-pressed`. Do not add panel styling or CSS beyond `#scene { touch-action: none; }`.
-- The `drawWorld` doc comment is exactly `/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark through the camera. */`; all source comments state current behavior only, name no plan or history, and follow `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`.
+- The `drawWorld` doc comment is exactly `/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark through the camera. */`. The changed comments and header names in steps 3, 4 and 10 state current behavior only, name no plan or history, and follow `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`.
 - No build step, backend, dependency or external asset; every asset stays on a relative path. All simulation randomness stays in the seeded generator and fixed ticks; tool events use no randomness.
 - Fluid simulation and cloth self-collision stay out of the playground. No new configuration key, persisted record, migration, telemetry or storage.
 - `check.mjs` stays one script: keep every existing assertion, add zero new test functions, do not reuse or redeclare plan-a's locals, use only the plan-c locals named in step 10, and keep one final `console.log("ok")`. Do not reference `pinned`.
@@ -133,7 +133,7 @@
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a for `standard` are satisfied.
-- [ ] `js/camera.js` exports the stated constants and five functions; `panCamera` and `zoomCamera` mutate the camera as stated and throw on unknown directions.
+- [ ] `js/camera.js` exports the stated constants and four functions; `panCamera` and `zoomCamera` mutate the camera as stated and throw on unknown directions.
 - [ ] `addBody`, `addCloth` and `erase` apply through `applyEvent`; `erase` removes an erased particle's constraints, clears a grab on the erased item and wakes every remaining body through `wakeBody`.
 - [ ] Pointer input maps through `screenToWorld`, handles drag, add body, add cloth and erase by the active tool, handles touch pointers with `touch-action: none` and records `release` on `pointerup` and `pointercancel`. No handler writes a world field directly.
 - [ ] `drawWorld` draws through the camera with the exact final doc comment; `sizeCanvas()` backs the canvas at the device pixel ratio and returns CSS-pixel dimensions; `fitBodiesInWorld` keeps every body inside the resized world while keeping world scale.
