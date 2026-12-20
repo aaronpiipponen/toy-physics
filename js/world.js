@@ -150,8 +150,8 @@ function collideBodies(world) {
 
 /**
  * Advance the world by exactly one fixed tick. Each substep runs particle integration, pulls the
- * grab, steps falling bodies, solves cloth constraints `settings.constraintIterations` times and
- * clamps particles and bodies to the walls.
+ * grab, steps falling bodies, solves the world's distance constraints `settings.constraintIterations`
+ * times and clamps particles and bodies to the walls.
  */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;

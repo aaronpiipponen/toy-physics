@@ -1,6 +1,6 @@
 // Headless deterministic check for the opening world state, ids, outlines, cloth drape and settle, constraint tearing, soft body, rope, seeded placement, per-kind pin and unpin, per-kind override, wind, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, SEED, FIXED_DT, SUBSTEPS } from "./js/world.js";
 import { makeClothPatch, makeSoftBody, makeRope, unpinParticle } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -21,6 +21,36 @@ if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle an
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+if (first.bodies.length !== 3 || first.particles.length !== 124 || first.constraints.length !== 209) {
+  throw new Error(
+    `opening state counts differ from 3 bodies, 124 particles and 209 constraints: ${first.bodies.length}, ${first.particles.length}, ${first.constraints.length}`,
+  );
+}
+for (let row = 0; row < 6; row += 1) {
+  for (let column = 0; column < 10; column += 1) {
+    const particle = first.particles[column + row * 10];
+    if (
+      particle.kind !== "cloth" ||
+      JSON.stringify(particle.position) !== JSON.stringify({ x: 120 + column * 28, y: 60 + row * 28 }) ||
+      particle.pinned !== (row === 0)
+    ) {
+      throw new Error(`first cloth patch particle at row ${row} column ${column} does not match the layout`);
+    }
+  }
+  for (let column = 0; column < 8; column += 1) {
+    const particle = first.particles[60 + column + row * 8];
+    if (
+      particle.kind !== "cloth" ||
+      JSON.stringify(particle.position) !== JSON.stringify({ x: 120 + column * 28, y: 260 + row * 28 }) ||
+      particle.pinned !== (row === 0)
+    ) {
+      throw new Error(`second cloth patch particle at row ${row} column ${column} does not match the layout`);
+    }
+  }
+}
+if (!(first.particles[60].position.y > first.particles[50].position.y)) {
+  throw new Error("second cloth patch does not hang below the first patch");
+}
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -145,12 +175,21 @@ tornPatch[3].previous = { x: 460, y: 120 };
 const tornSoft = makeSoftBody(tearing, { x: 700, y: 150 }, 30, 8);
 tornSoft[0].position = { x: 800, y: 150 };
 tornSoft[0].previous = { x: 800, y: 150 };
+const pinnedRope = makeRope(tearing, { x: 100, y: 300 }, 2, 10, true, true);
+if (!pinnedRope.every((particle) => particle.pinned)) {
+  throw new Error("both-pinned rope fixture is not fully pinned");
+}
+pinnedRope[1].position = { x: 100, y: 330 };
+pinnedRope[1].previous = { x: 100, y: 330 };
 stepWorld(tearing);
 if (tearing.constraints.length !== 15) {
   throw new Error(`expected 15 constraints after tearing, found ${tearing.constraints.length}`);
 }
 if (hasConstraintIn(tearing.constraints, tornRope[0], tornRope[1])) {
   throw new Error("stretched rope constraint did not tear");
+}
+if (hasConstraintIn(tearing.constraints, pinnedRope[0], pinnedRope[1])) {
+  throw new Error("stretched both-pinned rope constraint did not tear");
 }
 if (
   hasConstraintIn(tearing.constraints, tornPatch[2], tornPatch[3]) ||
@@ -173,14 +212,19 @@ const keptConstraint = tearing.constraints.find(
     (constraint.a === keptRope[1] && constraint.b === keptRope[0]),
 );
 if (keptConstraint === undefined) throw new Error("unstretched rope constraint tore");
-if (Math.abs(distance(keptConstraint.a.position, keptConstraint.b.position) - 10) > 1e-6) {
-  throw new Error("unstretched rope constraint is not satisfied at rest length 10");
-}
 if (
   !hasConstraintIn(tearing.constraints, tornPatch[0], tornPatch[1]) ||
   !hasConstraintIn(tearing.constraints, tornPatch[0], tornPatch[2])
 ) {
   throw new Error("cloth-patch constraint at rest length 20 tore");
+}
+for (const constraint of tearing.constraints) {
+  const current = distance(constraint.a.position, constraint.b.position);
+  if (Math.abs(current - constraint.rest) > 1e-6) {
+    throw new Error(
+      `remaining ${constraint.a.kind} constraint length ${current} is outside 1e-6 of rest ${constraint.rest}`,
+    );
+  }
 }
 
 const seededIndices = first.particles
@@ -217,8 +261,20 @@ for (const [direction, axis, otherAxis] of [
   if (reference === undefined) throw new Error("wind check has no unpinned particle");
   const axisDelta = reference[`d${axis}`];
   if (!(axisDelta > 0)) throw new Error(`wind along ${axis} did not push particles forward`);
+  const windDeltaPinned = slow.some((particle) => particle.pinned);
+  if (!windDeltaPinned) throw new Error("wind check has no pinned particle");
   for (let index = 0; index < slow.length; index += 1) {
-    if (slow[index].pinned) continue;
+    if (slow[index].pinned) {
+      if (
+        Math.abs(slow[index].dx) > 1e-9 ||
+        Math.abs(slow[index].dy) > 1e-9 ||
+        Math.abs(fast[index].dx) > 1e-9 ||
+        Math.abs(fast[index].dy) > 1e-9
+      ) {
+        throw new Error(`wind leaked into pinned particle at index ${index}`);
+      }
+      continue;
+    }
     const delta = slow[index][`d${axis}`];
     const fastDelta = fast[index][`d${axis}`];
     if (Math.abs(delta - axisDelta) > 1e-9) {
@@ -248,6 +304,37 @@ for (const particle of clothParticles) {
   }
 }
 
+const damped = createWorld(SEED, 960, 540);
+damped.settings.wind = { direction: 0, strength: 0 };
+damped.settings.kinds.cloth = { damping: 0 };
+damped.constraints = [];
+const dampedCloth = damped.particles.find((particle) => particle.kind === "cloth" && !particle.pinned);
+const dampedRope = damped.particles.find((particle) => particle.kind === "rope" && !particle.pinned);
+if (dampedCloth === undefined || dampedRope === undefined) {
+  throw new Error("damping override check has no unpinned cloth or rope particle");
+}
+const clothOrigin = { ...dampedCloth.position };
+const ropeOrigin = { ...dampedRope.position };
+dampedCloth.previous = { x: dampedCloth.position.x - 10, y: dampedCloth.position.y };
+dampedRope.previous = { x: dampedRope.position.x - 10, y: dampedRope.position.y };
+stepWorld(damped);
+const dampedDt = FIXED_DT / SUBSTEPS;
+if (Math.abs(dampedCloth.position.x - clothOrigin.x) > 1e-9) {
+  throw new Error("cloth damping override did not replace the world damping");
+}
+const clothExpectedY = clothOrigin.y + damped.settings.gravityY * dampedDt * dampedDt * SUBSTEPS;
+if (Math.abs(dampedCloth.position.y - clothExpectedY) > 1e-9) {
+  throw new Error("cloth with a damping-only override did not fall under world gravity");
+}
+const worldDamping = damped.settings.damping;
+const ropeExpectedX = ropeOrigin.x + 10 * worldDamping + 10 * worldDamping * worldDamping;
+if (Math.abs(dampedRope.position.x - ropeExpectedX) > 1e-9) {
+  throw new Error("rope without an override did not apply world damping");
+}
+if (damped.settings.damping !== 0.99) {
+  throw new Error("cloth damping override changed the world damping");
+}
+
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
 const point = { x: body.position.x + 200, y: body.position.y };
@@ -275,8 +362,17 @@ for (const kind of ["soft", "rope"]) {
   if (target.position.x !== held.x || target.position.y !== held.y) {
     throw new Error(`pinned ${kind} particle moved during a step`);
   }
-  applyEvent(pinWorld, { tick: pinWorld.tick, type: "unpin", targetId: target.id });
+  const unpinned = recordEvent(pinWorld, { type: "unpin", targetId: target.id });
   if (target.pinned) throw new Error(`${kind} unpin event did not unpin its particle`);
+  if (pinWorld.recordedEvents.length !== 2) {
+    throw new Error(`${kind} unpin event was not recorded on the event list`);
+  }
+  if (pinWorld.recordedEvents[1] !== unpinned) {
+    throw new Error(`${kind} unpin event is not the second recorded event`);
+  }
+  if (unpinned.type !== "unpin" || unpinned.tick !== pinWorld.tick || unpinned.tick !== 1) {
+    throw new Error(`${kind} unpin event has the wrong type or tick`);
+  }
 }
 let unknownThrew = false;
 try {
