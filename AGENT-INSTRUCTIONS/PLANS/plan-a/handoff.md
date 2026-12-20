@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`, then start A1's implementer.
+Start A1's implementer (`phase_subagent` for A1), then advance A1 with a fresh `phase-advancer` when the implementer returns.
 
 ## Current state
 
-The plan is scoped, and the initial active phase A1 is detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`. No code is implemented yet.
+The plan is scoped. A1 has passed the orchestrator acceptance check: the phase document matches the plan intent and repo rules; the shared `js/world.js` edits are the ones the plan explicitly assigns to A1. No code is implemented yet. No autonomous decisions recorded.
 
 ## Learned rules
