@@ -8,8 +8,8 @@ const STEP_SAMPLE_COUNT = 60;
 
 /**
  * Add the elapsed time in seconds to clock.accumulator and call stepOnce once per whole FIXED_DT,
- * up to MAX_CATCHUP_TICKS times. When the cap is reached, reset the accumulator to zero and drop
- * the leftover time. Return the number of ticks run.
+ * up to MAX_CATCHUP_TICKS times. When the cap is reached and the accumulator still holds a whole
+ * FIXED_DT, reset it to zero. Return the number of ticks run.
  */
 export function advanceClock(clock, elapsedSeconds, stepOnce) {
   clock.accumulator += elapsedSeconds;
