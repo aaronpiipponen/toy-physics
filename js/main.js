@@ -15,16 +15,20 @@ function sizeCanvas() {
 
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
-let paused = false;
-const update = mountApp(document, {
-  onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const update = mountApp(
+  document,
+  {
+    onReset() {
+      sizeCanvas();
+      world = createWorld(SEED, canvas.width, canvas.height);
+    },
+    onTogglePause(nextPaused) {
+      paused = nextPaused;
+    },
   },
-  onTogglePause(nextPaused) {
-    paused = nextPaused;
-  },
-});
+  paused,
+);
 
 addEventListener("resize", () => {
   sizeCanvas();

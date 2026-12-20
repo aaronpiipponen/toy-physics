@@ -1,4 +1,5 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events and the fixed-tick clock.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock and the accessible names in the page markup.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, FIXED_DT } from "./js/world.js";
 import { MAX_CATCHUP_TICKS, advanceClock, recordStepMs } from "./js/clock.js";
@@ -111,5 +112,19 @@ if (Math.abs(stats.stepMs - 2) > 1e-9) throw new Error("recordStepMs rolling mea
 for (let value = 4; value <= 70; value += 1) recordStepMs(stats, value);
 if (stats.samples.length !== 60) throw new Error("recordStepMs kept more than 60 samples");
 if (Math.abs(stats.stepMs - 40.5) > 1e-9) throw new Error("recordStepMs did not drop samples past 60");
+
+const page = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+for (const match of page.matchAll(/<(button|select|input)\b([^>]*)>/gi)) {
+  const tag = match[1].toLowerCase();
+  const labelMatch = match[2].match(/\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  const label = labelMatch ? (labelMatch[1] ?? labelMatch[2]).trim() : "";
+  let text = "";
+  if (tag !== "input") {
+    const rest = page.slice(match.index + match[0].length);
+    const close = rest.search(new RegExp(`</${tag}\\s*>`, "i"));
+    if (close !== -1) text = rest.slice(0, close).replace(/<[^>]*>/g, "").trim();
+  }
+  if (!label && !text) throw new Error(`control <${tag}> has neither text nor an aria-label`);
+}
 
 console.log("ok");
