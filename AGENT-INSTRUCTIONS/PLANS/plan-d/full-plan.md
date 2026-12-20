@@ -12,6 +12,7 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | D1 | Seeded presets and exact reset | done | standard | - | `phases/done/D1-seeded-presets-and-exact-reset.md` | five named presets and `Stress` build from the seed and reset reproduces the selected preset's tick zero | gates green, browser load switches presets |
+| D2r | Shared app controls contract | active | standard | D1 | `phases/D2r-shared-app-controls-contract.md` | `mountApp` returns `{ update, setPaused }` and `js/main.js` drives the counters through `controls.update(world)` with no feature change | gates green, browser load shows unchanged controls and counters |
 | D2 | Save, load, export and import | planned | standard | D1 | - | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
 | D3 | Deterministic replay and scenario stats | planned | standard | D2 | - | replay from a replay record reproduces positions at a tick | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
