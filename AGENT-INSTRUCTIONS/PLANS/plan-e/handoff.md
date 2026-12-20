@@ -2,11 +2,11 @@
 
 ## Next action
 
-E6 detailed phase passed the orchestrator acceptance check. Start E6's implementer on `phases/E6-user-test-remediation.md`.
+E6 was implemented at `fc6b18a`. A fresh advancer is reviewing and advancing phase E6 of plan-e; after E6 is done, the plan is ready for the release milestone (`REL` ready, user runs `/release`).
 
 ## Current state
 
-E1, E2, E4, E4r, E5, E3, SV, E3r, UT and E6r are done. E6 is active and detailed; REL remains ready. Branch head `3896203`.
+E1, E2, E4, E4r, E5, E3, SV, E3r, UT and E6r are done. E6 is implemented and under review. REL remains ready. Branch head `fc6b18a`.
 
 ## Learned rules
 

@@ -1,68 +1,106 @@
 ## Phase C2r6 - Shared replay, tools and camera contract
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** C2r5, C2r4, C2r3, C2r2, C2r and C1 (`phases/done/`), and the shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-d-coding-done+plan-c-C2.md`. Earlier shared designs referenced by that design remain in force.
+**Scope:** branch-local no-code contract and verification phase on branch `plan-c` at head `6515d5e`. It confirms plan-c's branch has no plan-d code and that C2's detail is compatible with the shared design, records the frozen merge-target contract and the replay, tools and camera merge boundary, and assigns all merge-only work to the release merge-resolution pass. It changes no repository file and makes no branch commit; its gates are the fast gate and read-only branch confirmation only, with no browser-load gate. It sets C2 to `planned` with its phase file cleared, removes the superseded `phases/C2-tools-camera-and-touch.md`, and leaves C2 to be re-detailed fresh after this phase.
+**Gate level:** minimal - no code, test, configuration, markup, stylesheet, docs or branch change; the fast gate on the unchanged head and read-only branch confirmation prove the branch state and the contract.
+**Simplicity statement:** this phase writes no product code and resolves no merge itself. It records only the contract the shared design fixes for the release merge and for C2's fresh re-detail. Cross-branch integration checks run at the release merge because they need both branches' landed code.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- Branch `plan-c` is at `6515d5ee3ee54b77fe60e50c07356183c46164be` with a clean worktree. C2r5 is implemented and done (`phases/done/C2r5-shared-floor-band-camera-and-panel-contract.md`). C2 is detailed at `phases/C2-tools-camera-and-touch.md` but not implemented. There is no plan-d code: no `js/scenarios.js`, no `js/camera.js`, no `docs/scenarios.md`, no replay state, no scenario controls beyond Reset, and no `js/clock.js`.
+- `js/main.js` - `sizeCanvas()` returns nothing and sets `canvas.width`/`canvas.height`; `world = createWorld(SEED, canvas.width, canvas.height)`; `createPointerDrag(canvas, () => world)`; `paused` and `selectedTool` module state; `mountApp` hooks are `onReset`, `onTogglePause` and `onSelectTool`; the resize listener calls `sizeCanvas()` and sets `world.width`/`world.height` directly; `frame()` steps the fixed-tick numeric accumulator, calls `drawWorld(ctx, world, canvas.width, canvas.height)` and ends with `controller.update(world)`. There is no `viewport` object, camera, `resizeWorld` call, pointer tools, `runPreset`, `replayEvents` or `replayCursor`.
+- `js/app.js` - line 1 header `// HUD counters, tool, Pause and Reset button wiring and the app controller setters.`; `mountApp(document, hooks)` returns `{ update, setPaused, setSelectedTool }`; `update(world)` writes the four counters; `setPaused(paused)` normalizes `Boolean`, writes the Pause label `Pause`/`Play` and `aria-pressed`, then calls `hooks.onTogglePause(nextPaused)`; `setSelectedTool(tool)` writes tool-button `aria-pressed` true only for `data-tool === tool`; the `[data-group="tools"] button` click loop calls `hooks.onSelectTool(pressed ? null : toolButton.dataset.tool)`. Mount calls `setSelectedTool(null)` once and `setPaused(false)` once; no camera loop, no `setSlots`, no `setScenarioMessage`, no scenario wiring.
+- `js/events.js` - exports `recordEvent(world, event)` and `applyEvent(world, event)`; `applyEvent` handles `pin`, `unpin`, `grab`, `move` and `release`, uses private `findParticle` and `findTarget`, and throws on any other type or missing target id. There is no `applyReplayEvents`, `addBody`, `addCloth` or `erase` case.
+- `js/render.js` - `KIND_COLORS` (constraint `#7ccf9a`, free particle `#5bb8e8`, pinned particle `#f0a54b`), `GRAB_MARK_COLOR = "#a98ae0"`, and four-argument `drawWorld(ctx, world, width, height)` that clears the canvas itself and draws the floor line at `height - 1`; no camera argument or transform.
+- `js/interaction.js` - exports `outlineContains(outline, point)`, `nearestGrabbable(world, point)` and `createPointerDrag(canvas, getWorld)` returning `{ setActive(active) }`; no `nearestErasable`, no `createPointerTools`.
+- `js/bodies.js` and `js/world.js` - `outlineBounds(outline)` and `resizeWorld(world, width, height)` from C2r3 are present; `world.settings` is `{ gravityY: 900, damping: 0.99, constraintIterations: 3 }` with no `kinds`, `wind` or `stretchLimit`.
+- `index.html` - the `tools` group holds only `#drag-button`; `toggles` holds `#pause-button`; `scenarios` holds only `#reset-button`; `camera` is empty; `readout` holds the four counters. `style.css` has no `touch-action` on `#scene`. `check.mjs` - one top-level script with no test functions, with the shared starting assertions, C1/C2r blocks and C2r3 outline-bounds and world-resize blocks; it has no plan-d preset, serialization or replay block and no camera, erase-lookup or add/erase event block.
+- `docs/` holds only `docs/requirements.md`; `docs-pass.md` is `None.`.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-d-coding-done+plan-c-C2.md` - the frozen shared design for this pair; its earlier shared designs stay in force.
+- `AGENT-INSTRUCTIONS/PLANS/plan-c/full-plan.md` - the plan's binding design rules and phase status table.
+- `../plan-d/js/main.js`, `../plan-d/js/events.js`, `../plan-d/js/app.js`, `../plan-d/index.html`, `../plan-d/check.mjs`, `../plan-d/js/scenarios.js`, `../plan-d/js/world.js` and `../plan-d/docs/scenarios.md` at branch `plan-d` head `70c14e2` - plan-d's landed D3 code that the merge target reconciles; read from the sibling worktree `../plan-d`.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/done/D3-deterministic-replay-and-scenario-stats.md` - the frozen replay contract.
+- `AGENT-INSTRUCTIONS/PLANS/plan-c/phases/C2-tools-camera-and-touch.md` and `phases/done/C2r5-shared-floor-band-camera-and-panel-contract.md` - C2's current detail and the branch renderer, frame entry, stylesheet and controller contract it builds on.
+- `js/main.js`, `js/app.js`, `js/events.js`, `js/render.js`, `js/interaction.js`, `js/world.js`, `index.html`, `style.css` and `check.mjs` - plan-c's current implementation named in the contract.
+
+**C2 detail compatibility (verified):**
+- The detailed C2 on branch `plan-c` adds `js/camera.js` (transient `{ offsetX, offsetY, zoom }`, `PAN_STEP` 60, `ZOOM_FACTOR` 1.25, zoom clamped to `[0.5, 4]`, `createCamera`, `resetCamera`, `screenToWorld`, `dispatchCameraAction`), the `addBody`, `addCloth` and `erase` cases in `js/events.js`, `nearestErasable` and `createPointerTools` in `js/interaction.js` replacing `createPointerDrag`, five-argument `drawWorld(ctx, world, width, height, camera)` with camera save/translate/scale/restore and no clearing, the DPR backing store and `{ width, height, dpr }` `viewport`, camera, pointer tools, reset view, caller clearing and DPR transform in `js/main.js`, camera button wiring in `js/app.js`, Add body/Add cloth/Erase and the six camera buttons in `index.html`, `touch-action: none` on `#scene` in `style.css`, and its camera, erase-lookup and add/erase event assertions in `check.mjs`. It creates no `docs/` page.
+- It keeps plan-c's branch shapes required by this design: `update(world)` with four counters, the `{ update, setPaused, setSelectedTool }` controller with one mount `setPaused(false)` and one tool sync, `viewport.height` for the initial build, reset and `resizeWorld` with no `FLOOR_BAND_HEIGHT`, the branch floor at `height - 1`, `js/main.js` as the sole product caller of `resizeWorld`, and no plan-d scenario, replay or `docs/scenarios.md` work. It adds no `js/world.js` or `js/bodies.js` edit and no plan-a or plan-b code.
+- It is compatible with the shared design because its tool/camera controls, camera wiring, DPR viewport, pointer tools and event cases sit inside the same `js/app.js`, `js/main.js`, `js/events.js`, `index.html`, `style.css` and `check.mjs` seams that the release merge unions with plan-d's scenario and replay work. After C2r6, C2 is re-detailed fresh from current code and this contract; the old C2 detail is removed and not patched.
+
+**Frozen contract (merge target and replay, tools and camera boundary):**
+- **App controller (`js/app.js`):** at the release merge `mountApp(document, hooks)` returns the union controller `{ update, setPaused, setSelectedTool, setSlots, setScenarioMessage }`: plan-e's six-counter `update(world, stepMs, fpsRate)` and `update`/`setPaused` body at the full release merge, plan-c's `setSelectedTool`, plan-d's `setSlots` and `setScenarioMessage`.
+  - One paused path: `setPaused(paused)` normalizes `Boolean`, writes the Pause label `Pause`/`Play` and `aria-pressed`, then calls `hooks.onTogglePause(nextPaused)`. Mount calls `setSelectedTool(null)` once and `setPaused(initialPaused)` once (plan-e's reduced-motion value at the full release merge); there is only that one `hooks.onTogglePause` mount call. Pause click stays aria-derived.
+  - One tool sync: `setSelectedTool(tool)` writes tool-button `aria-pressed` true only for the button whose `data-tool === tool`; the `[data-group="tools"] button` click loop calls `hooks.onSelectTool(pressed ? null : toolButton.dataset.tool)`.
+  - One camera loop: `[data-group="camera"] button` clicks call `hooks.onCameraAction(cameraButton.dataset.cameraAction)`.
+  - Hooks union: `onReset`, `onSelectPreset`, `onTogglePause`, `onSaveScenario`, `onLoadScenario`, `onExportScenario`, `onImportScenario`, `onReplayScenario`, `onSelectTool`, `onCameraAction`.
+  - Plan-d's preset select, Reset, Replay, save/load/export/import and `#scenario-message` wiring stays in the same `mountApp`, in one wiring path; plan-c's tool/camera wiring is the only other loop. On plan-d's branch alone the controller stays as implemented. On plan-c's branch alone C2 keeps its own controller with `setSelectedTool` and the single mount `setPaused(false)` per C2r2.
+- **State owner and frame loop (`js/main.js`):** one module state owner at merge: plan-c's `viewport = sizeCanvas()` returning `{ width, height, dpr }`, `camera = createCamera()`, `selectedTool`, `pointerTools = createPointerTools(canvas, () => world, () => camera, () => viewport)`; plan-d's `selectedPreset`, `world`, `paused`, `lastTime`, `accumulator`, `runPreset`, `replayEvents`, `replayCursor`; and plan-e's `clock`/`stepStats`/`fps` at the full release merge. Plan-c's numeric accumulator/clock is the one accumulator.
+  - **Viewport discipline:** every path that needs new viewport dimensions assigns `viewport = sizeCanvas()` before reading `viewport.width`/`viewport.height`: initial startup, `rebuild()`, `applyScenario()`, `onReplayScenario()` and the resize listener. No bare `sizeCanvas()` followed by `canvas.width`/`canvas.height` remains in the merged tree. After C2, `canvas.width`/`canvas.height` are DPR backing-store pixels, never world dimensions.
+  - `rebuild()` is the one preset rebuild path (initial load, Reset, preset selection): `viewport = sizeCanvas()`, find `selectedPreset` in `PRESETS` (throw `unknown preset: <name>` when absent), `world = createWorld(SEED, viewport.width, viewport.height)`, `preset.build(world)`, `accumulator = 0`, `runPreset = selectedPreset`, `replayEvents = []`, `replayCursor = 0`, `controller.setScenarioMessage("")`.
+  - `onReset()` calls `rebuild(); resetCamera(camera);`. `resetCamera` runs only there.
+  - `applyScenario(data)` does `viewport = sizeCanvas()`, validates through `deserializeScenario(data, viewport.width, viewport.height)`, replaces `world`, sets `accumulator = 0`, `runPreset = null`, `replayEvents = []`, `replayCursor = 0`, restores paused only through `controller.setPaused(loaded.paused)` and clears the message. It leaves `selectedPreset`, `camera` and `selectedTool` unchanged. A validation throw leaves the live world, paused state, `runPreset`, queue, accumulator, camera and tool untouched.
+  - `onReplayScenario()` keeps D3's behavior with the viewport: when `runPreset === null` it shows `Reset the scenario before replaying.` through `controller.setScenarioMessage(...)` (the existing `role="alert"` element, never a browser dialog) and changes nothing. Otherwise it builds `record = { seed: world.seed, preset: runPreset, events: applied + pending }` with applied `world.recordedEvents` copies followed by `replayEvents.slice(replayCursor)` copies, does `viewport = sizeCanvas()`, replaces `world` with `replayScenario(record, viewport.width, viewport.height, 0)`, sets `replayEvents = record.events`, `replayCursor = 0`, `accumulator = 0`, clears the message, and leaves `paused`, `camera`, `selectedTool` and `runPreset` unchanged.
+  - `onSelectTool(tool)` sets `selectedTool = tool`, calls `pointerTools.setTool(selectedTool)` and `controller.setSelectedTool(selectedTool)`.
+  - `onCameraAction(action)` calls `dispatchCameraAction(camera, action, viewport)`.
+  - Resize listener: `viewport = sizeCanvas(); resizeWorld(world, viewport.width, viewport.height);`.
+  - Startup keeps plan-d's `rebuild(); controller.setSlots(listSlotNames());` after `mountApp`, with `viewport`/`camera`/`pointerTools` created before hooks run.
+  - Frame loop: inside the fixed-tick step loop before each `stepWorld(world)`, run `replayCursor = applyReplayEvents(world, replayEvents, replayCursor);` (at the full plan-e merge, inside `advanceClock`'s timed step callback). After stepping, clear the backing store under the identity transform, set the DPR transform, call `drawWorld(ctx, world, viewport.width, viewport.height, camera)`, and finish with `controller.update(world)` on plan-d/plan-c branches (`controller.update(world, stepStats.stepMs, fps)` at the full plan-e merge).
+  - Plan-d's branch alone keeps its current `canvas.width`/`canvas.height` main and no camera or tools. Plan-c's branch alone keeps its C2 main and no replay or scenario state.
+- **Events (`js/events.js`):** the union in `applyEvent`: plan-c's `addBody`, `addCloth` and `erase` cases (with their private helpers such as `findTarget`) beside plan-d's `recordEvent`, `applyEvent` and `applyReplayEvents(world, events, cursor)`. `applyReplayEvents` stays generic: it calls `recordEvent` for each due event at the current tick with no type switch, so `addBody`, `addCloth` and `erase` events replay automatically at their ticks. Event record shapes stay `{ tick, type, point }` for `addBody`/`addCloth` and `{ tick, type, targetId }` for `erase`.
+- **Panel and styles (`index.html`, `style.css`):** plan-e's panel wrapper, visible `Readout` label, six counters and `.panel-label` spans per the existing shared designs at the full release merge. The `tools` group holds plan-c's Drag, Add body, Add cloth and Erase buttons; `camera` holds plan-c's six camera buttons; `toggles` holds Pause; `scenarios` holds plan-d's controls in plan-d's order with Replay directly after Reset (Preset label/select, Reset, Replay, slot label/input/Save, Saved slots label/select/Load, Export, Import label/input, scenario-message). Plan-d's `<label for>` controls keep their accessible names; `#scenario-message` stays the one alert surface. Plan-c's only CSS change is `touch-action: none` on `#scene`; plan-d adds no CSS and plan-c adds no plan-d controls on its branch.
+- **Checks (`check.mjs`):** one top-level script with no test functions. Merged content is the union of the shared starting assertions once, plan-b/plan-a/plan-e blocks per existing designs, plan-d's preset/reset, `Opening` serialization fixture and replay block (`replayLive`, `replayLoose`, `replayRecord`, `replayed`), and plan-c C2's camera, erase-lookup and add/erase event blocks. No assertion or expected value is deleted or weakened; independent worlds stay isolated; the merged line-1 header names all covered checks.
+  - **Name isolation:** plan-c C2's new top-level names must not collide with plan-d's existing identifiers or import bindings: `snapshot`, `first`, `second`, `ids`, `rng`, `a`, `b`, `outline`, `grabbed`, `body`, `point`, `constraintCount`, `pinned`, `loose`, `unknownThrew`, `presetNames`, `buildPreset`, `stress`, `resetPreset`, `built`, `tickZero`, `rebuilt`, `savedPreset`, `savedWorld`, `transientTarget`, `savedRecord`, `savedParticleIds`, `parsedRecord`, `loadedWorld`, `badRecordCases`, `scenarioRecord`, `loadedScenario`, `missingPaused`, `pausedThrew`, `badPausedThrew`, `replayLive`, `replayLoose`, `replayRecord`, `replayed`, and the imports `createRng`, `createWorld`, `stepWorld`, `SEED`, `serializeWorld`, `deserializeWorld`, `bodyOutline`, `recordEvent`, `applyEvent`, `PRESETS`, `serializeScenario`, `deserializeScenario`, `replayScenario`, `applyReplayEvents` (plus plan-c's existing names). The release merge pass may rename a colliding name inside one block without touching assertions. Plan-d D3 adds no further top-level names.
+- **Merge-only release assignment:** the release merge-resolution pass integrates both branches into the target shapes above, including the viewport substitution in `rebuild()`, `applyScenario()`, `onReplayScenario()` and the resize listener, the merged frame loop and controller, the `js/events.js` union, the merged panel and styles, the `check.mjs` union and name-collision cleanup, and cross-branch verification that D3 rebuild/apply/replay use `viewport.width`/`viewport.height`, that replay applies `addBody`, `addCloth` and `erase` events, and that the merged `check.mjs` union passes. Cross-branch verification of the floor band under the camera transform and `resizeWorld` and the D3 replay use of `viewport` also belongs to that pass. This phase does not run that merge.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. Confirm branch `plan-c` is at `6515d5ee3ee54b77fe60e50c07356183c46164be` with a clean worktree, and read-only inspect `js/main.js`, `js/app.js`, `js/events.js`, `js/render.js`, `js/interaction.js`, `js/world.js`, `index.html`, `style.css`, `check.mjs` and `docs/` against the current state above. Confirm no plan-d file (`js/scenarios.js`, `docs/scenarios.md`) and no plan-d replay, scenario, `runPreset`, `replayEvents` or `replayCursor` code is present. Record any drift as a finding instead of editing.
+2. Read the detailed `phases/C2-tools-camera-and-touch.md` and confirm its steps and assertions match the compatibility section above and the shared design's target shapes. Record the frozen contract and merge-only release assignment above.
+3. Set the `full-plan.md` C2 row to `planned`, clear its `Phase file` to `-`, set its `Depends on` to `C2r6`, set this C2r6 row to `active` with `Phases/C2r6-shared-replay-tools-and-camera-contract.md`, and remove the superseded `phases/C2-tools-camera-and-touch.md` without patching it. Do not change the C2r5 or earlier rows, `C3`, `SV`, `UT` or `REL`.
+4. Confirm no repository file is created, changed or deleted by this phase, and make no branch commit. Run the fast gate on the unchanged head and record the verification receipt with base equal to head: `node check.mjs`, `node --check` for every file in `js/` and for `check.mjs`, `python3 -m py_compile serve.py`, and `git diff --check`; confirm `git status --short` is empty. Do not run the browser-load gate.
+5. On the completion checklist below, flip this row to done, compress this file into `phases/done/C2r6-shared-replay-tools-and-camera-contract.md` (frozen contract only), and leave C2 `planned` with its `Phase file` `-` for `REVIEW AND ADVANCE` to promote and detail fresh.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- None on branch `plan-c`; the branch stays at its landed C2r5 code.
+- At the release merge, the wiring points are the ones named in the frozen contract: `js/main.js` imports and hooks for `camera.js`, `interaction.js`, `world.js` `resizeWorld`, `events.js` `applyReplayEvents`, `scenarios.js` `replayScenario` and the merged app controller; `js/app.js` scenario hooks plus tool and camera loops (`{ update, setPaused, setSelectedTool, setSlots, setScenarioMessage }`); `js/events.js` event union; `index.html` plan-d scenario controls after plan-c's tool and camera buttons; `style.css` `touch-action: none` on `#scene`; `check.mjs` imports and assertion union. The release merge-resolution pass owns them.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No configuration key, schema, migration, storage key or package is added. `world.recordedEvents` stays the single owner of recorded input; C2's new event records carry only `{ tick, type, point }` or `{ tick, type, targetId }`; replay records are in-memory `{ seed, preset, events }`; camera state is transient `{ offsetX, offsetY, zoom }` in `js/main.js`, never stored on `world` or `world.settings`.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- No repository file is created, changed or deleted on branch `plan-c`.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Do not change any repository file, test, docs page, configuration or dependency in this phase, and make no branch commit, merge, rebase or cherry-pick.
+- Do not pull plan-d code into branch `plan-c`, add `js/scenarios.js`, scenario or replay controls, `docs/scenarios.md`, `applyReplayEvents` or `replayScenario` wiring here.
+- Do not alter C2r5's `outlineBounds`/`resizeWorld`, C1/C2r/C2r2/C2r3 controller and tool contracts, `js/render.js`'s current four-argument renderer, or `check.mjs`'s existing assertions.
+- Do not treat the old `phases/C2-tools-camera-and-touch.md` as patched; it is removed and C2 is re-detailed fresh after this phase.
+- Do not run the browser-load gate in this phase; no page, `js/` module, stylesheet or server file changes. Do not mark `SV` or any other row done, and do not implement the release merge.
+- Keep no history or review narration in permanent files; this phase changes none.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none; zero test functions added or deleted. `check.mjs` is unchanged and stays one top-level script with no test functions.
+- Fast gate: `node check.mjs`; `node --check` for every file in `js/` and for `check.mjs`; `python3 -m py_compile serve.py`; `git diff --check`; `git status --short` empty.
+- Conditional gates: none. The browser-load gate is not triggered because no page, `js/` module, stylesheet or server file changes; agent generation is not triggered because no agent file, model assignment or generator changes.
+- Slow gate (>2 minutes): none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** not required - the fast gate on the unchanged head and read-only branch confirmation prove acceptance.
 
 **Completion checklist (gate):**
-- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/C2r6-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Gate level `minimal` requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
+- [ ] Branch `plan-c` is at `6515d5ee3ee54b77fe60e50c07356183c46164be` with a clean worktree and no repository file changed by this phase.
+- [ ] The current state above matches the source on the branch: C2r5 is done, no plan-d file or code is present, and C2's detail is compatible with the shared design.
+- [ ] The frozen merge-target contract and the merge-only release-assignment boundary are recorded, including the viewport discipline in `rebuild()`, `applyScenario()`, `onReplayScenario()` and the resize listener, the events union with plan-c's `addBody`/`addCloth`/`erase` beside `applyReplayEvents`, the `js/main.js` and `js/app.js` union, the panel/CSS target, and the check union with name isolation.
+- [ ] `full-plan.md` shows C2r6 `active`, C2 `planned` with `Phase file` `-` and `Depends on` `C2r6`, the superseded C2 detail removed, and every other row unchanged.
+- [ ] Fast gate passes on the unchanged head; receipt base equals head; no browser-load, other conditional or slow gate applies.
+- [ ] Test budget respected (REPO-RULES §3a): zero test functions added or deleted; `check.mjs` unchanged.
+- [ ] No repository file, docs page, config key, retained record or dependency changed and no branch commit made.
+- [ ] On passing evidence: compress this file into `phases/done/C2r6-shared-replay-tools-and-camera-contract.md` (frozen contract only) and flip the `full-plan.md` C2r6 row to `done`, leaving C2 `planned` with its phase file cleared for fresh re-detail.
 
-**Exit:** <observable end state>.
+**Exit:** plan-c's branch at `6515d5e` has no plan-d code and C2's detail is confirmed compatible; the frozen merge-target contract for the app controller, state owner and frame loop, events, panel/styles, checks and release merge-resolution assignment is recorded; no repository file changed and no branch commit was made; C2 is `planned` with its phase file cleared for fresh re-detail.
