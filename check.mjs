@@ -1,6 +1,8 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world, its ids, outlines, grab pull, recorded
+// events, cloth pinning and settling and per-kind overrides.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { distance } from "./js/vec2.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -19,6 +21,8 @@ if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle an
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const pinnedParticle = first.particles.find((particle) => particle.pinned);
+const pinnedStart = { ...pinnedParticle.position };
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);
@@ -38,6 +42,31 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
+if (pinnedParticle.position.x !== pinnedStart.x || pinnedParticle.position.y !== pinnedStart.y) {
+  throw new Error("a pinned particle moved from its tick zero position");
+}
+for (const constraint of first.constraints) {
+  const span = distance(constraint.a.position, constraint.b.position);
+  const error = Math.abs(span - constraint.rest);
+  if (error > 2) {
+    throw new Error(`constraint length differs from rest by ${error} px at tick ${first.tick}`);
+  }
+}
+
+const overridden = createWorld(SEED, 960, 540);
+overridden.settings.kinds.cloth = { gravityY: 0 };
+const clothStart = overridden.particles
+  .filter((particle) => particle.kind === "cloth")
+  .map((particle) => ({ ...particle.position }));
+if (clothStart.length === 0) throw new Error("opening state has no cloth particles");
+stepWorld(overridden);
+const clothAfter = overridden.particles.filter((particle) => particle.kind === "cloth");
+for (let index = 0; index < clothAfter.length; index += 1) {
+  if (JSON.stringify(clothAfter[index].position) !== JSON.stringify(clothStart[index])) {
+    throw new Error(`cloth particle ${index} moved under its zero gravity override`);
+  }
+}
+if (overridden.settings.gravityY !== 900) throw new Error("cloth gravity override changed the world gravity");
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
 
