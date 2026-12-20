@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the B2r implementer for the detailed, accepted resolution phase `phases/B2r-shared-step-core-conformance.md`.
+Start the B2r `phase-advancer` in REVIEW AND ADVANCE mode.
 
 ## Current state
 
-B1 is done (`phases/done/B1-rigid-bodies-in-the-step-core.md`, commit `1d1457085784ca8924e95e985a029bee13d91b61`). The A2+B2 overlap with plan-a is settled in `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`; the release merge-resolution pass owns the `js/world.js` target combination and the `check.mjs` assertion-block merge. B2r is active (no-code conformance) and passed the orchestrator acceptance check. B2 is `planned`, to be re-detailed fresh citing the shared design after B2r.
+B2r's implementer returned a clean read-only conformance receipt on the unchanged head `1d1457085784ca8924e95e985a029bee13d91b61`: conformance reads match the shared design (`AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`), worktree clean, `git diff --check` clean, no file changed, no tests required, no user-specific test. A new coordinator hold is armed for pair plan-b-B2+plan-c-coding-done: B2 overlaps plan-c's completed `check.mjs`, `js/world.js` and palette work; plan-c leads. The hold stops only B2's implementer start, so the B2r advancer proceeds; when B2 is detailed I make the held `phase_subagent` call for B2 and follow the refusal.
 
 ## Learned rules

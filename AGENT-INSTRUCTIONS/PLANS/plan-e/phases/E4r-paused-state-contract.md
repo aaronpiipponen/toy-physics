@@ -1,7 +1,7 @@
 ## Phase E4r - Paused state contract
 
 **Status:** active.
-**Depends on:** E1 and E2. E1 froze the frame loop, clock state and `update(world, stepMs, frameRate)` counter writing in `js/main.js`. E2 added `initiallyPaused` to `mountApp(document, hooks, initiallyPaused = false)`, the one local `paused` flag, the local display updater and the reduced-motion initial value in `js/main.js`.
+**Depends on:** E1 and E2. E1 froze the frame loop and clock state in `js/main.js` and the `update(world, stepMs, frameRate)` counter writing in `js/app.js`. E2 added `initiallyPaused` to `mountApp(document, hooks, initiallyPaused = false)`, the one local `paused` flag, the local display updater and the reduced-motion initial value in `js/main.js`.
 **Scope:** converge `js/app.js` and `js/main.js` on the shared paused-state contract agreed for pair plan-e-E4+plan-d-D2: `mountApp(document, hooks, initiallyPaused = false)` returns `{ update, setPaused }`, `update(world, stepMs, frameRate)` stays unchanged, `setPaused(paused)` sets the local paused state, refreshes the Pause button text and `aria-pressed` through the one local display updater and calls `hooks.onTogglePause(paused)`, and the Pause button click uses the same updater and hook through `setPaused`. `js/main.js` destructures `const { update, setPaused } = mountApp(document, hooks, paused)` with the E2 reduced-motion initial `paused` value. This phase covers only the paused-state contract in those two browser modules. Panel markup, the stylesheet, `check.mjs`, and save, load, export and import behavior stay outside this phase.
 **Gate level:** standard - a small behavior-preserving wiring change in two browser modules, with no durable state, schema, configuration or migration; the fast gate and the browser load gate prove the Pause display, the hook and the frame loop stay in step.
 **Simplicity statement:** this phase changes one returned value and adds one local setter in `js/app.js`, then reads that returned object in `js/main.js`. It adds no save, load, export or import behavior, no new control, listener or style, no second paused flag, no second display updater and no defensive check. `js/main.js` has no caller for `setPaused` on this branch; the shared return shape carries the setter for the plan-d branch and the release merge, and the Pause click already exercises the same setter and hook path here. No legacy or fallback path is added or kept.
@@ -16,7 +16,7 @@
 - `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-E4+plan-d-D2.md` - sections 3 and 4 give the exact contract above and the merge boundary.
 - `js/app.js` - the 38-line module above; `mountApp` signature, `paused`, `showPaused`, the Pause and Reset listeners and the returned `update`.
 - `js/main.js` - the 88-line module above; the mount call, the `paused` flag, the `onTogglePause` hook and the `update` call.
-- `docs/requirements.md` - items 54, 60 and 63: paused or playing state survives a save and load round trip (the consumer of `setPaused` in D2's load and import), frame rate and fixed-tick timing, and reduced motion starting paused.
+- `docs/requirements.md` - items 54, 60 and 63: paused or playing state survives a save and load round trip (the consumer of `setPaused` in D2's load and import), the frame-rate counter and catch-up cap, and reduced motion starting paused.
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate, browser load gate, the `toy-physics-serve` lock and the server start and stop rule.
 - `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - `base_url` port 8912 used by the browser load gate.
 
