@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the D1 review to return, then reach the held D2 implementer start and make the held `phase_subagent` call.
+Attempt the held D2 implementer start to record that plan-d stopped at the coordinator hold, then follow the `COORDINATOR HOLD` message.
 
 ## Current state
 
-D1 is implemented at `e56f176` with a green receipt (fast gate and browser load gate, no user-specific test). A fresh advancer is reviewing and advancing D1. Pair `plan-d-D2+plan-c-C2` is under a coordinator hold for D2; D1 is not held. No code beyond D1 is implemented.
+D1 is done and compressed at `e56f176`. D2 remains planned and cannot be detailed until the shared settlement with plan-c (`plan-d-D2+plan-c-C2`) exists. The pair is under a coordinator hold. No D2 implementation has started.
 
 ## Learned rules
