@@ -1,11 +1,19 @@
-// Headless deterministic check for the opening world state, ids, outlines, outline bounds, pointer lookup, drag events, camera actions and mapping, erase lookup, add and erase events, colors and world resize.
+// Headless deterministic check for the opening world state, ids, outlines, outline bounds, pointer lookup, drag events, camera actions and mapping, erase lookup, add and erase events, colors, world resize, trail history, overlay colors and keyboard shortcuts.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, resizeWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline, outlineBounds, MATERIALS } from "./js/bodies.js";
-import { KIND_COLORS } from "./js/render.js";
+import { KIND_COLORS, TRAIL_COLOR, COLLISION_SHAPE_COLOR } from "./js/render.js";
 import { recordEvent, applyEvent } from "./js/events.js";
-import { nearestGrabbable, nearestErasable, outlineContains } from "./js/interaction.js";
+import {
+  nearestGrabbable,
+  nearestErasable,
+  outlineContains,
+  applyPointTool,
+  toggleGrabAt,
+} from "./js/interaction.js";
+import { createTrails, recordTrails, TRAIL_LENGTH } from "./js/trails.js";
+import { resolveKeyAction } from "./js/keyboard.js";
 import {
   createCamera,
   resetCamera,
@@ -412,4 +420,160 @@ try {
   eraseMissingThrew = true;
 }
 if (!eraseMissingThrew) throw new Error("an erase event with an unknown target id did not throw");
+const overlayPalette = [
+  TRAIL_COLOR,
+  COLLISION_SHAPE_COLOR,
+  KIND_COLORS.constraint,
+  KIND_COLORS.freeParticle,
+  KIND_COLORS.pinnedParticle,
+  MATERIALS.default.color,
+  "#232434",
+  "#a3a4b8",
+  "#a98ae0",
+];
+if (TRAIL_COLOR !== "#8c90b8") throw new Error("TRAIL_COLOR does not match its stated value");
+if (COLLISION_SHAPE_COLOR !== "#ff4d6d") {
+  throw new Error("COLLISION_SHAPE_COLOR does not match its stated value");
+}
+if (new Set(overlayPalette).size !== overlayPalette.length) {
+  throw new Error("overlay and scene colors are not pairwise distinct");
+}
+
+if (TRAIL_LENGTH !== 48) throw new Error("TRAIL_LENGTH does not match its stated value");
+const trailWorld = createWorld(SEED, 960, 540);
+const trailStore = createTrails();
+const trailBody = trailWorld.bodies[0];
+const trailParticle = trailWorld.particles[0];
+recordTrails(trailStore, trailWorld);
+const trailBodyTrail = trailStore.get(trailBody.id);
+const trailParticleTrail = trailStore.get(trailParticle.id);
+if (
+  trailBodyTrail === undefined ||
+  trailBodyTrail.length !== 1 ||
+  trailBodyTrail[0].x !== trailBody.position.x ||
+  trailBodyTrail[0].y !== trailBody.position.y
+) {
+  throw new Error("recordTrails did not start the body trail at its current position");
+}
+if (
+  trailParticleTrail === undefined ||
+  trailParticleTrail.length !== 1 ||
+  trailParticleTrail[0].x !== trailParticle.position.x ||
+  trailParticleTrail[0].y !== trailParticle.position.y
+) {
+  throw new Error("recordTrails did not start the particle trail at its current position");
+}
+for (let index = 0; index < TRAIL_LENGTH + 5; index += 1) {
+  stepWorld(trailWorld);
+  recordTrails(trailStore, trailWorld);
+}
+for (const positions of trailStore.values()) {
+  if (positions.length !== TRAIL_LENGTH) {
+    throw new Error("recordTrails did not cap a trail at TRAIL_LENGTH positions");
+  }
+}
+if (
+  trailBodyTrail.length !== TRAIL_LENGTH ||
+  trailBodyTrail[TRAIL_LENGTH - 1].x !== trailBody.position.x ||
+  trailBodyTrail[TRAIL_LENGTH - 1].y !== trailBody.position.y
+) {
+  throw new Error("the body trail did not end at the body's current position");
+}
+if (
+  trailParticleTrail.length !== TRAIL_LENGTH ||
+  trailParticleTrail[TRAIL_LENGTH - 1].x !== trailParticle.position.x ||
+  trailParticleTrail[TRAIL_LENGTH - 1].y !== trailParticle.position.y
+) {
+  throw new Error("the particle trail did not end at the particle's current position");
+}
+recordEvent(trailWorld, { type: "erase", targetId: trailBody.id });
+recordTrails(trailStore, trailWorld);
+const trailDroppedBody = trailStore.has(trailBody.id);
+if (trailDroppedBody) throw new Error("recordTrails kept the trail of an erased body");
+if (!trailStore.has(trailParticle.id)) {
+  throw new Error("recordTrails dropped the trail of a remaining particle");
+}
+
+const keyboardCases = [
+  [" ", "togglePause"],
+  [".", "step"],
+  ["r", "reset"],
+  ["g", "grab"],
+  ["b", "addBody"],
+  ["c", "addCloth"],
+  ["e", "erase"],
+  ["R", "reset"],
+];
+for (const keyboardCase of keyboardCases) {
+  if (resolveKeyAction({ key: keyboardCase[0] }) !== keyboardCase[1]) {
+    throw new Error(`resolveKeyAction did not map key ${JSON.stringify(keyboardCase[0])}`);
+  }
+}
+const keyboardIgnoredCases = [
+  { key: "x" },
+  { key: "r", repeat: true },
+  { key: "r", ctrlKey: true },
+  { key: "r", metaKey: true },
+  { key: "r", altKey: true },
+  { key: "r", target: { tagName: "INPUT" } },
+  { key: "r", target: { tagName: "TEXTAREA" } },
+  { key: "r", target: { tagName: "SELECT" } },
+  { key: "r", target: { isContentEditable: true } },
+];
+for (const keyboardCase of keyboardIgnoredCases) {
+  if (resolveKeyAction(keyboardCase) !== null) {
+    throw new Error(`resolveKeyAction did not ignore ${JSON.stringify(keyboardCase)}`);
+  }
+}
+
+const keyboardActionWorld = createWorld(SEED, 960, 540);
+const keyboardActionBody = keyboardActionWorld.bodies[2];
+toggleGrabAt(keyboardActionWorld, keyboardActionBody.position);
+if (
+  keyboardActionWorld.grab === null ||
+  keyboardActionWorld.grab.target !== keyboardActionBody ||
+  keyboardActionWorld.recordedEvents[keyboardActionWorld.recordedEvents.length - 1].type !== "grab" ||
+  keyboardActionWorld.recordedEvents[keyboardActionWorld.recordedEvents.length - 1].targetId !==
+    keyboardActionBody.id
+) {
+  throw new Error("toggleGrabAt did not record a grab on the body at the point");
+}
+toggleGrabAt(keyboardActionWorld, keyboardActionBody.position);
+if (keyboardActionWorld.grab !== null) throw new Error("toggleGrabAt did not release the active grab");
+if (
+  keyboardActionWorld.recordedEvents
+    .slice(-2)
+    .map((event) => event.type)
+    .join(",") !== "grab,release"
+) {
+  throw new Error("toggleGrabAt did not record grab then release");
+}
+const keyboardPointWorld = createWorld(SEED, 960, 540);
+const keyboardToolPoint = { x: 500, y: 300 };
+const keyboardBodyCount = keyboardPointWorld.bodies.length;
+applyPointTool(keyboardPointWorld, keyboardToolPoint, "addBody");
+const keyboardToolBody = keyboardPointWorld.bodies[keyboardPointWorld.bodies.length - 1];
+if (
+  keyboardPointWorld.bodies.length !== keyboardBodyCount + 1 ||
+  keyboardToolBody.position.x !== keyboardToolPoint.x ||
+  keyboardToolBody.position.y !== keyboardToolPoint.y ||
+  keyboardPointWorld.recordedEvents[keyboardPointWorld.recordedEvents.length - 1].type !== "addBody"
+) {
+  throw new Error("applyPointTool did not record and apply addBody at the point");
+}
+applyPointTool(keyboardPointWorld, keyboardToolPoint, "erase");
+if (
+  keyboardPointWorld.bodies.includes(keyboardToolBody) ||
+  keyboardPointWorld.bodies.length !== keyboardBodyCount ||
+  keyboardPointWorld.recordedEvents[keyboardPointWorld.recordedEvents.length - 1].type !== "erase"
+) {
+  throw new Error("applyPointTool did not record and apply erase at the point");
+}
+let keyboardUnknownThrew = false;
+try {
+  applyPointTool(keyboardPointWorld, { x: 10, y: 10 }, "drag");
+} catch (error) {
+  keyboardUnknownThrew = error.message.startsWith("unknown point tool:");
+}
+if (!keyboardUnknownThrew) throw new Error("an unknown point tool did not throw");
 console.log("ok");

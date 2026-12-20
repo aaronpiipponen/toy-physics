@@ -78,6 +78,42 @@ function outlineCenter(outline) {
 }
 
 /**
+ * Record an `addBody`, `addCloth` or `erase` event for a point tool at a world point. Does nothing
+ * when `erase` has no target at the point. Throws `unknown point tool: <tool>` for any other tool.
+ */
+export function applyPointTool(world, point, tool) {
+  if (tool === "addBody") {
+    recordEvent(world, { type: "addBody", point });
+    return;
+  }
+  if (tool === "addCloth") {
+    recordEvent(world, { type: "addCloth", point });
+    return;
+  }
+  if (tool === "erase") {
+    const target = nearestErasable(world, point);
+    if (target === null) return;
+    recordEvent(world, { type: "erase", targetId: target.id });
+    return;
+  }
+  throw new Error(`unknown point tool: ${tool}`);
+}
+
+/**
+ * Record a `release` event when a grab is active, otherwise record a `grab` event on the nearest
+ * grabbable target at the point. Does nothing when no target is grabbable there.
+ */
+export function toggleGrabAt(world, point) {
+  if (world.grab !== null) {
+    recordEvent(world, { type: "release" });
+    return;
+  }
+  const target = nearestGrabbable(world, point);
+  if (target === null) return;
+  recordEvent(world, { type: "grab", targetId: target.id, point });
+}
+
+/**
  * Attach pointer tool handlers to the canvas and return a controller whose setTool(tool) chooses
  * the tool for the next pointer press; null, "drag", "addBody", "addCloth" and "erase" are valid,
  * and any other tool throws. Pointer presses map CSS viewport pixels through the camera to world
@@ -111,20 +147,7 @@ export function createPointerTools(canvas, getWorld, getCamera, getViewport) {
       if (typeof canvas.setPointerCapture === "function") canvas.setPointerCapture(event.pointerId);
       return;
     }
-    if (tool === "addBody") {
-      recordEvent(world, { type: "addBody", point });
-      return;
-    }
-    if (tool === "addCloth") {
-      recordEvent(world, { type: "addCloth", point });
-      return;
-    }
-    if (tool === "erase") {
-      const target = nearestErasable(world, point);
-      if (target === null) return;
-      recordEvent(world, { type: "erase", targetId: target.id });
-      return;
-    }
+    applyPointTool(world, point, tool);
   }
 
   function onPointerMove(event) {

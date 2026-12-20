@@ -10,6 +10,12 @@ export const KIND_COLORS = {
 
 const GRAB_MARK_COLOR = "#a98ae0";
 
+/** Color of the trail lines drawn for recent particle and body positions. */
+export const TRAIL_COLOR = "#8c90b8";
+
+/** Color of the collision-shape outlines drawn for each body. */
+export const COLLISION_SHAPE_COLOR = "#ff4d6d";
+
 function traceOutline(ctx, outline) {
   ctx.beginPath();
   if (outline.kind === "circle") {
@@ -80,5 +86,38 @@ export function drawWorld(ctx, world, width, height, camera) {
     ctx.fill();
   }
   markGrabbedTarget(ctx, world);
+  ctx.restore();
+}
+
+/** Draw every trail with at least two positions as one stroked path under the camera view. The caller clears the canvas. */
+export function drawTrails(ctx, trails, camera) {
+  ctx.save();
+  ctx.translate(camera.offsetX, camera.offsetY);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.strokeStyle = TRAIL_COLOR;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const positions of trails.values()) {
+    if (positions.length < 2) continue;
+    ctx.moveTo(positions[0].x, positions[0].y);
+    for (let index = 1; index < positions.length; index += 1) {
+      ctx.lineTo(positions[index].x, positions[index].y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Draw each body's collision outline stroke under the camera view. The caller clears the canvas. */
+export function drawCollisionShapes(ctx, world, camera) {
+  ctx.save();
+  ctx.translate(camera.offsetX, camera.offsetY);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.strokeStyle = COLLISION_SHAPE_COLOR;
+  ctx.lineWidth = 2;
+  for (const body of world.bodies) {
+    traceOutline(ctx, bodyOutline(body));
+    ctx.stroke();
+  }
   ctx.restore();
 }

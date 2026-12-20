@@ -1,13 +1,16 @@
-// HUD counters, tool, camera, Pause and Reset button wiring and the app controller setters.
+// HUD counters, tool, camera, toggle, Pause and Reset button wiring and the app controller setters.
 
 /**
  * Mount the HUD and buttons and return the app controller. update(world) writes the four counter
  * values from the world. setPaused(paused) sets the Pause button label and aria-pressed, then
  * calls hooks.onTogglePause with the same value. setSelectedTool(tool) sets aria-pressed on each
- * tool button to true only for the button whose data-tool matches tool. Camera buttons call
- * hooks.onCameraAction with their data-camera-action value. Mount calls setSelectedTool(null)
- * once and calls setPaused(false) once, so mounting makes one hooks.onTogglePause(false)
- * notification.
+ * tool button to true only for the button whose data-tool matches tool. setToggle(name, on) sets
+ * aria-pressed on the toggle button whose data-toggle matches name, sets the readout's hidden
+ * attribute for the stats toggle, and throws `unknown toggle: <name>` for an unknown name. Camera
+ * buttons call hooks.onCameraAction with their data-camera-action value. Toggle buttons call
+ * hooks.onToggle with their data-toggle value and the next on state. Mount calls
+ * setSelectedTool(null) once and calls setPaused(false) once, so mounting makes one
+ * hooks.onTogglePause(false) notification.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -18,6 +21,8 @@ export function mountApp(document, hooks) {
   const resetButton = document.getElementById("reset-button");
   const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
   const cameraButtons = [...document.querySelectorAll('[data-group="camera"] button')];
+  const readout = document.querySelector(".readout");
+  const toggleButtons = [...document.querySelectorAll('[data-group="toggles"] button[data-toggle]')];
 
   function setPaused(paused) {
     const nextPaused = Boolean(paused);
@@ -32,6 +37,14 @@ export function mountApp(document, hooks) {
     }
   }
 
+  function setToggle(name, on) {
+    const toggleButton = toggleButtons.find((button) => button.dataset.toggle === name);
+    if (toggleButton === undefined) throw new Error(`unknown toggle: ${name}`);
+    const nextOn = Boolean(on);
+    toggleButton.setAttribute("aria-pressed", String(nextOn));
+    if (name === "stats") readout.hidden = !nextOn;
+  }
+
   for (const toolButton of toolButtons) {
     toolButton.addEventListener("click", () => {
       const pressed = toolButton.getAttribute("aria-pressed") === "true";
@@ -41,6 +54,12 @@ export function mountApp(document, hooks) {
   for (const cameraButton of cameraButtons) {
     cameraButton.addEventListener("click", () => {
       hooks.onCameraAction(cameraButton.dataset.cameraAction);
+    });
+  }
+  for (const toggleButton of toggleButtons) {
+    toggleButton.addEventListener("click", () => {
+      const pressed = toggleButton.getAttribute("aria-pressed") === "true";
+      hooks.onToggle(toggleButton.dataset.toggle, !pressed);
     });
   }
   pauseButton.addEventListener("click", () => {
@@ -61,5 +80,5 @@ export function mountApp(document, hooks) {
     constraints.textContent = String(world.constraints.length);
   }
 
-  return { update, setPaused, setSelectedTool };
+  return { update, setPaused, setSelectedTool, setToggle };
 }

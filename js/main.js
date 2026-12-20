@@ -1,9 +1,11 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED, resizeWorld } from "./world.js";
-import { drawWorld } from "./render.js";
+import { drawWorld, drawTrails, drawCollisionShapes } from "./render.js";
 import { mountApp } from "./app.js";
-import { createCamera, resetCamera, dispatchCameraAction } from "./camera.js";
-import { createPointerTools } from "./interaction.js";
+import { createCamera, resetCamera, dispatchCameraAction, screenToWorld } from "./camera.js";
+import { createPointerTools, applyPointTool, toggleGrabAt } from "./interaction.js";
+import { createTrails, recordTrails } from "./trails.js";
+import { createKeyboardControls } from "./keyboard.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -24,10 +26,23 @@ let paused = false;
 let selectedTool = null;
 const camera = createCamera();
 const pointerTools = createPointerTools(canvas, () => world, () => camera, () => viewport);
-const controller = mountApp(document, {
+const toggles = { trails: false, collisionShapes: false, stats: true };
+let trails = createTrails();
+
+function stepAndRecord() {
+  stepWorld(world);
+  recordTrails(trails, world);
+}
+
+function viewCentreWorld() {
+  return screenToWorld(camera, { x: viewport.width / 2, y: viewport.height / 2 });
+}
+
+const hooks = {
   onReset() {
     viewport = sizeCanvas();
     world = createWorld(SEED, viewport.width, viewport.height);
+    trails = createTrails();
     resetCamera(camera);
   },
   onTogglePause(nextPaused) {
@@ -40,6 +55,38 @@ const controller = mountApp(document, {
   },
   onCameraAction(action) {
     dispatchCameraAction(camera, action, viewport);
+  },
+  onToggle(name, on) {
+    controller.setToggle(name, on);
+    toggles[name] = on;
+  },
+};
+
+const controller = mountApp(document, hooks);
+
+for (const [name, on] of Object.entries(toggles)) controller.setToggle(name, on);
+
+createKeyboardControls(window, {
+  togglePause() {
+    controller.setPaused(!paused);
+  },
+  step() {
+    stepAndRecord();
+  },
+  reset() {
+    hooks.onReset();
+  },
+  grab() {
+    toggleGrabAt(world, viewCentreWorld());
+  },
+  addBody() {
+    applyPointTool(world, viewCentreWorld(), "addBody");
+  },
+  addCloth() {
+    applyPointTool(world, viewCentreWorld(), "addCloth");
+  },
+  erase() {
+    applyPointTool(world, viewCentreWorld(), "erase");
   },
 });
 
@@ -60,7 +107,7 @@ function frame() {
     accumulator += elapsed;
     let ticks = 0;
     while (accumulator >= FIXED_DT && ticks < 5) {
-      stepWorld(world);
+      stepAndRecord();
       accumulator -= FIXED_DT;
       ticks += 1;
     }
@@ -69,7 +116,9 @@ function frame() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+  if (toggles.trails) drawTrails(ctx, trails, camera);
   drawWorld(ctx, world, viewport.width, viewport.height, camera);
+  if (toggles.collisionShapes) drawCollisionShapes(ctx, world, camera);
   controller.update(world);
 }
 
