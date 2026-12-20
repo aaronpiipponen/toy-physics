@@ -1,6 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock and step timing.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, FIXED_DT, SEED } from "./js/world.js";
+import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -65,4 +66,41 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+
+const single = createWorld(SEED, 960, 540);
+const batched = createWorld(SEED, 960, 540);
+const singleClock = { accumulator: 0 };
+const batchedClock = { accumulator: 0 };
+for (let frame = 0; frame < 600; frame += 1) {
+  advanceClock(singleClock, FIXED_DT, () => stepWorld(single));
+}
+for (let frame = 0; frame < 300; frame += 1) {
+  advanceClock(batchedClock, 2 * FIXED_DT, () => stepWorld(batched));
+}
+if (single.tick !== 600 || batched.tick !== 600) {
+  throw new Error(`tick count differs across frame batches: ${single.tick} and ${batched.tick}`);
+}
+const singleSnapshot = snapshot(single);
+const batchedSnapshot = snapshot(batched);
+if (JSON.stringify(singleSnapshot) !== JSON.stringify(batchedSnapshot)) {
+  throw new Error("positions differ across frame batches at the same tick");
+}
+
+const cappedClock = { accumulator: 0 };
+let cappedTicks = 0;
+const cappedRan = advanceClock(cappedClock, 0.25, () => {
+  cappedTicks += 1;
+});
+if (cappedRan !== MAX_CATCHUP_TICKS || cappedTicks !== MAX_CATCHUP_TICKS) {
+  throw new Error("a 0.25 second frame did not run exactly MAX_CATCHUP_TICKS ticks");
+}
+if (cappedClock.accumulator !== 0) throw new Error("the leftover accumulator was not dropped at the cap");
+
+const oneSample = { stepMs: 0, samples: [] };
+recordStepMs(oneSample, 3);
+if (oneSample.stepMs !== 3) throw new Error("the first step sample did not set the mean");
+const stepStats = { stepMs: 0, samples: [] };
+for (let value = 1; value <= 100; value += 1) recordStepMs(stepStats, value);
+if (stepStats.samples.length !== 60) throw new Error("step samples past 60 were not dropped");
+if (Math.abs(stepStats.stepMs - 70.5) > 1e-9) throw new Error("the rolling step mean is wrong");
 console.log("ok");
