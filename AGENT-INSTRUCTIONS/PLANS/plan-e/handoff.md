@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run E4's `REVIEW AND ADVANCE` advancer on receipt `6341587..2996bcf`; then run the acceptance check on the E5 detail before starting E5's implementer.
+Attempt the E5 implementer call; a coordinator HOLD ARMED (pair plan-c-C3+plan-e-coding-done, I lead) says plan-e is coding-done for the overlap and the coordinator stops me at the next status change or phase start. Make the E5 `phase_subagent` call to record the stop and follow its refusal.
 
 ## Current state
 
-E1, E2, E4r and E4 are implemented; E4's receipt returned at commit `2996bcf` (base `6341587`): fast gates and desktop/phone browser load passed with measured panel/canvas/control/label/pressed-state bounds, review clean, zero new test functions. Its USER-SPECIFIC TEST REQUIRED declaration was treated as not required because E4's Acceptance test is agent-executed and passed with objective browser evidence and the user's standing direction says not to wait on them to run commands. Pair plan-e-E4+plan-d-D2 and pair plan-a-A2+plan-e-coding-done are settled and closed. E4's review-and-advance step is starting; E5 is the next planned row.
+E1, E2, E4r and E4 are done and compressed. E5 is detailed at `phases/E5-finished-presentation-at-desktop-and-phone-width.md` and accepted by the orchestrator. Pairs plan-e-E4+plan-d-D2 and plan-a-A2+plan-e-coding-done are settled and closed. Pair plan-c-C3+plan-e-coding-done is armed (overlap in `mountApp`, `js/main.js`, panel markup/counters and `check.mjs`; plan-e's side is already implemented and no remaining plan-e phase touches it). The held E5 `phase_subagent` call is being made to record the stop.
 
 ## Learned rules
