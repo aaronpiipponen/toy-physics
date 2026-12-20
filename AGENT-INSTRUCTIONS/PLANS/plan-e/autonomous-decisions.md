@@ -2,4 +2,5 @@
 
 Routine decisions taken under the user's autonomous-mode instruction for the approved scope.
 
-- E1 acceptance check passed as written: the phase adds `js/clock.js` (`MAX_CATCHUP_TICKS`, `advanceClock`, `recordStepMs`), wires step timing and frame rate through the starting frame loop and readout, extends `check.mjs` with batching independence, the catch-up cap and the rolling mean, and adds no timing assertions, no config, no durable state and no extra test functions. Its scope covers requirements items 37, 59 and 60. Spawn E1's implementer.
+- E2 acceptance check passed as written: the phase extends the existing `button:focus-visible` selector to `select` and `input`, adds `initiallyPaused` to `mountApp` and starts paused from `prefers-reduced-motion` through the existing paused state, adds the inline accessible-name check over `index.html` (no new test functions), and keeps panel grouping, sizing, clipping, transitions and docs for E4, E5 and E3. Its scope covers requirements items 62, 63 and the page-level clauses of item 64. Spawn E2's implementer.
+- Coordinator hold armed for pair plan-e-E4+plan-d-D2: I lead the settlement; continue the loop normally up to E4's implementer start, make the held `phase_subagent` call there, and follow the hold refusal.
