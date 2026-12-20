@@ -13,8 +13,8 @@
 |---|---|---|---|---|---|---|---|
 | B1 | Rigid bodies in the step core | done | standard | - | `phases/done/B1-rigid-bodies-in-the-step-core.md` | every body is a rigid circle from `makeFallingCircle`, integrates in the one body step and rests on the floor with friction | gates green, browser load shows the rigid circles at rest |
 | B2 | Spatial hash and SAT contacts | done | standard | B1 | `phases/done/B2-spatial-hash-and-sat-contacts.md` | candidate pairs come from the hash and grow linearly with body count, and contacts come from SAT | gates green |
-| B3r | Impulse solver, friction and stacks | active | standard | B2 | `phases/B3r-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
-| B3 | Impulse solver, friction and stacks | planned | standard | B2 | - | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
+| B3r | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3r-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
+| B3 | Impulse solver, friction and stacks | not applicable | standard | B2 | - | delivered by B3r | - |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
