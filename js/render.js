@@ -25,14 +25,18 @@ function traceOutline(ctx, outline) {
   throw new Error(`no outline kind ${outline.kind}`);
 }
 
-/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark. */
-export function drawWorld(ctx, world, width, height) {
+/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark through the camera. */
+export function drawWorld(ctx, world, width, height, camera) {
   ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.center.x, -camera.center.y);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, world.height - 1);
+  ctx.lineTo(world.width, world.height - 1);
   ctx.stroke();
   ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
@@ -72,4 +76,5 @@ export function drawWorld(ctx, world, width, height) {
     }
     ctx.stroke();
   }
+  ctx.restore();
 }

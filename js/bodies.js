@@ -33,6 +33,14 @@ export function wakeBody(body) {
   body.sleeping = false;
 }
 
+/** Move every body inside the world bounds so its center lies between its radius and the world width or height minus its radius on each axis. Bodies already inside keep their position and velocity. */
+export function fitBodiesInWorld(world) {
+  for (const body of world.bodies) {
+    body.position.x = Math.min(world.width - body.radius, Math.max(body.radius, body.position.x));
+    body.position.y = Math.min(world.height - body.radius, Math.max(body.radius, body.position.y));
+  }
+}
+
 /** Apply gravity to falling circles for one step and bounce them on the floor. */
 export function stepFallingBodies(world, dt) {
   for (const body of world.bodies) {

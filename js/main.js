@@ -1,5 +1,7 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { fitBodiesInWorld } from "./bodies.js";
+import { createCamera, panCamera, zoomCamera } from "./camera.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import { createPointerDrag } from "./interaction.js";
@@ -9,28 +11,50 @@ const ctx = canvas.getContext("2d");
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  const ratio = window.devicePixelRatio || 1;
+  const width = Math.max(1, Math.floor(box.width));
+  const height = Math.max(1, Math.floor(box.height));
+  canvas.width = Math.max(1, Math.floor(width * ratio));
+  canvas.height = Math.max(1, Math.floor(height * ratio));
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { width, height };
 }
 
-sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let view = sizeCanvas();
+let world = createWorld(SEED, view.width, view.height);
+fitBodiesInWorld(world);
 let paused = false;
+let activeTool = "drag";
+let camera = createCamera(view.width, view.height);
 const controls = mountApp(document, {
   onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    view = sizeCanvas();
+    world = createWorld(SEED, view.width, view.height);
+    fitBodiesInWorld(world);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
+  onToolChange(tool) {
+    activeTool = tool;
+  },
+  onPan(direction) {
+    panCamera(camera, direction);
+  },
+  onZoom(direction) {
+    zoomCamera(camera, direction);
+  },
 });
-createPointerDrag(canvas, () => world);
+createPointerDrag(canvas, () => world, () => camera, () => activeTool);
 
 addEventListener("resize", () => {
-  sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  const previous = view;
+  view = sizeCanvas();
+  camera.center.x += (view.width - previous.width) / (2 * camera.zoom);
+  camera.center.y += (view.height - previous.height) / (2 * camera.zoom);
+  world.width = view.width;
+  world.height = view.height;
+  fitBodiesInWorld(world);
 });
 
 let lastTime = null;
@@ -51,7 +75,7 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  drawWorld(ctx, world, view.width, view.height, camera);
   controls.update(world);
 }
 

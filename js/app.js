@@ -9,6 +9,20 @@ export function mountApp(document, hooks) {
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
   const dragButton = document.getElementById("drag-button");
+  const toolButtons = [
+    [dragButton, "drag"],
+    [document.getElementById("add-body-button"), "addBody"],
+    [document.getElementById("add-cloth-button"), "addCloth"],
+    [document.getElementById("erase-button"), "erase"],
+  ];
+  const cameraButtons = [
+    [document.getElementById("pan-left-button"), "pan", "left"],
+    [document.getElementById("pan-right-button"), "pan", "right"],
+    [document.getElementById("pan-up-button"), "pan", "up"],
+    [document.getElementById("pan-down-button"), "pan", "down"],
+    [document.getElementById("zoom-in-button"), "zoom", "in"],
+    [document.getElementById("zoom-out-button"), "zoom", "out"],
+  ];
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
@@ -19,9 +33,20 @@ export function mountApp(document, hooks) {
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
-  dragButton.addEventListener("click", () => {
-    dragButton.setAttribute("aria-pressed", "true");
-  });
+  for (const [button, tool] of toolButtons) {
+    button.addEventListener("click", () => {
+      for (const [otherButton, otherTool] of toolButtons) {
+        otherButton.setAttribute("aria-pressed", String(otherTool === tool));
+      }
+      hooks.onToolChange(tool);
+    });
+  }
+  for (const [button, kind, direction] of cameraButtons) {
+    button.addEventListener("click", () => {
+      if (kind === "pan") hooks.onPan(direction);
+      else hooks.onZoom(direction);
+    });
+  }
   function update(world) {
     tick.textContent = String(world.tick);
     bodies.textContent = String(world.bodies.length);

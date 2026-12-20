@@ -1,10 +1,11 @@
-// Pointer drag interaction: outline containment, grabbable lookup and recorded pointer events.
+// Pointer interaction: outline containment, grabbable and erasable lookup, and recorded drag and tool pointer events.
 import { bodyOutline } from "./bodies.js";
+import { screenToWorld } from "./camera.js";
 import { recordEvent } from "./events.js";
 
 const PARTICLE_GRAB_RADIUS = 24;
 
-/** Return true when the point lies inside the circle outline or on the convex polygon outline. Throws on any other outline kind. */
+/** Return true when the point lies inside the circle outline or inside or on the edge of the convex polygon outline. Throws on any other outline kind. */
 export function outlineContains(outline, point) {
   if (outline.kind === "circle") {
     const dx = point.x - outline.center.x;
@@ -30,12 +31,25 @@ export function outlineContains(outline, point) {
   throw new Error(`no containment test for outline kind ${outline.kind}`);
 }
 
-/** Return the nearest unpinned particle within 24 pixels of the point, else the containing body whose outline center is nearest, else null. */
+/** Return the nearest unpinned particle within 24 world units of the point, else the containing body whose outline center is nearest, else null. */
 export function nearestGrabbable(world, point) {
+  const particle = nearestParticle(world, point, false);
+  if (particle !== null) return particle;
+  return nearestContainingBody(world, point);
+}
+
+/** Return the nearest particle, pinned or free, within 24 world units of the point, else the containing body whose outline center is nearest, else null. */
+export function nearestErasable(world, point) {
+  const particle = nearestParticle(world, point, true);
+  if (particle !== null) return particle;
+  return nearestContainingBody(world, point);
+}
+
+function nearestParticle(world, point, includePinned) {
   let bestParticle = null;
   let bestDistance = Infinity;
   for (const particle of world.particles) {
-    if (particle.pinned) continue;
+    if (particle.pinned && !includePinned) continue;
     const dx = particle.position.x - point.x;
     const dy = particle.position.y - point.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -44,7 +58,10 @@ export function nearestGrabbable(world, point) {
       bestDistance = distance;
     }
   }
-  if (bestParticle !== null) return bestParticle;
+  return bestParticle;
+}
+
+function nearestContainingBody(world, point) {
   let bestBody = null;
   let bestCenterDistance = Infinity;
   for (const body of world.bodies) {
@@ -76,27 +93,47 @@ function outlineCenter(outline) {
   throw new Error(`no center for outline kind ${outline.kind}`);
 }
 
-/** Register pointer drag listeners on the canvas, recording grab, move and release events on the world returned by getWorld. */
-export function createPointerDrag(canvas, getWorld) {
+/** Register pointer handlers for the active tool on the canvas, recording grab, move and release events for the drag tool and addBody, addCloth or erase events for the other tools through recordEvent, for mouse and touch pointers. */
+export function createPointerDrag(canvas, getWorld, getCamera, getTool) {
   let activePointerId = null;
 
   function toWorldPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: (event.clientX - rect.left) * (canvas.width / rect.width),
-      y: (event.clientY - rect.top) * (canvas.height / rect.height),
-    };
+    const width = Math.max(1, Math.floor(rect.width));
+    const height = Math.max(1, Math.floor(rect.height));
+    const x = (event.clientX - rect.left) * (width / rect.width);
+    const y = (event.clientY - rect.top) * (height / rect.height);
+    return screenToWorld({ x, y }, getCamera(), width, height);
   }
 
   canvas.addEventListener("pointerdown", (event) => {
     if (activePointerId !== null) return;
     const world = getWorld();
     const point = toWorldPoint(event);
-    const target = nearestGrabbable(world, point);
-    if (target === null) return;
-    activePointerId = event.pointerId;
-    canvas.setPointerCapture(event.pointerId);
-    recordEvent(world, { type: "grab", targetId: target.id, point });
+    const tool = getTool();
+    if (tool === "drag") {
+      const target = nearestGrabbable(world, point);
+      if (target === null) return;
+      activePointerId = event.pointerId;
+      canvas.setPointerCapture(event.pointerId);
+      recordEvent(world, { type: "grab", targetId: target.id, point });
+      return;
+    }
+    if (tool === "addBody") {
+      recordEvent(world, { type: "addBody", point });
+      return;
+    }
+    if (tool === "addCloth") {
+      recordEvent(world, { type: "addCloth", point });
+      return;
+    }
+    if (tool === "erase") {
+      const target = nearestErasable(world, point);
+      if (target === null) return;
+      recordEvent(world, { type: "erase", targetId: target.id });
+      return;
+    }
+    throw new Error(`unknown tool ${tool}`);
   });
 
   canvas.addEventListener("pointermove", (event) => {
@@ -105,6 +142,12 @@ export function createPointerDrag(canvas, getWorld) {
   });
 
   canvas.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== activePointerId) return;
+    recordEvent(getWorld(), { type: "release" });
+    activePointerId = null;
+  });
+
+  canvas.addEventListener("pointercancel", (event) => {
     if (event.pointerId !== activePointerId) return;
     recordEvent(getWorld(), { type: "release" });
     activePointerId = null;
