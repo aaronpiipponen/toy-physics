@@ -16,8 +16,9 @@ function sizeCanvas() {
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
 let paused = false;
+let selectedTool = null;
 const drag = createPointerDrag(canvas, () => world);
-const update = mountApp(document, {
+const controller = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = createWorld(SEED, canvas.width, canvas.height);
@@ -26,7 +27,9 @@ const update = mountApp(document, {
     paused = nextPaused;
   },
   onSelectTool(tool) {
-    drag.setActive(tool === "drag");
+    selectedTool = tool;
+    drag.setActive(selectedTool === "drag");
+    controller.setSelectedTool(selectedTool);
   },
 });
 
@@ -55,7 +58,7 @@ function frame() {
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world);
+  controller.update(world);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.

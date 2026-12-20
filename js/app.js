@@ -1,6 +1,11 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters, tool, Pause and Reset button wiring and the app controller setters.
 
-/** Mount the HUD and buttons and return the world counter update function. */
+/**
+ * Mount the HUD and buttons and return the app controller. update(world) writes the four counter
+ * values from the world. setPaused(paused) sets the Pause button label and aria-pressed, then
+ * calls hooks.onTogglePause with the same value. setSelectedTool(tool) sets aria-pressed on each
+ * tool button to true only for the button whose data-tool matches tool.
+ */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
   const bodies = document.getElementById("counter-bodies");
@@ -9,31 +14,42 @@ export function mountApp(document, hooks) {
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
   const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
-  let paused = false;
-  let selectedTool = null;
+
+  function setPaused(paused) {
+    const nextPaused = Boolean(paused);
+    pauseButton.textContent = nextPaused ? "Play" : "Pause";
+    pauseButton.setAttribute("aria-pressed", String(nextPaused));
+    hooks.onTogglePause(nextPaused);
+  }
+
+  function setSelectedTool(tool) {
+    for (const toolButton of toolButtons) {
+      toolButton.setAttribute("aria-pressed", String(toolButton.dataset.tool === tool));
+    }
+  }
+
   for (const toolButton of toolButtons) {
-    toolButton.setAttribute("aria-pressed", "false");
     toolButton.addEventListener("click", () => {
-      selectedTool = selectedTool === toolButton ? null : toolButton;
-      for (const candidate of toolButtons) {
-        candidate.setAttribute("aria-pressed", String(candidate === selectedTool));
-      }
-      hooks.onSelectTool(selectedTool === null ? null : selectedTool.dataset.tool);
+      const pressed = toolButton.getAttribute("aria-pressed") === "true";
+      hooks.onSelectTool(pressed ? null : toolButton.dataset.tool);
     });
   }
   pauseButton.addEventListener("click", () => {
-    paused = !paused;
-    pauseButton.textContent = paused ? "Play" : "Pause";
-    pauseButton.setAttribute("aria-pressed", String(paused));
-    hooks.onTogglePause(paused);
+    const paused = pauseButton.getAttribute("aria-pressed") === "true";
+    setPaused(!paused);
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
-  return function update(world) {
+
+  setSelectedTool(null);
+
+  function update(world) {
     tick.textContent = String(world.tick);
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
-  };
+  }
+
+  return { update, setPaused, setSelectedTool };
 }
