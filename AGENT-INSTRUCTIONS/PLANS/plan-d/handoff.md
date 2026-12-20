@@ -2,10 +2,10 @@
 
 ## Next action
 
-Report the closing survey results (`findings/2026-12-20-closing-survey.md`) for user acceptance; after acceptance mark SV done, start the `user-story-writer` for UT, and wait for its completion message.
+Waiting for the user's `/user-test` run. On return, read the merged list in `user-stories/report.md`, incorporate approved problems (add remediation phases for approved non-interactive problems), then mark UT done.
 
 ## Current state
 
-All implementation/resolution phases and survey remediation P1 are done at head `9d17d0f`. The closing survey note is written and P1 fixed findings 1-5. `SV` is `planned` pending user acceptance; `UT` is `ready` with no phase document; `REL` is `ready`.
+All implementation/resolution phases, P1 and SV are done at head `9d17d0f`. UT is `ready` at `user-stories/` with the suite written. The user-test server is running from the plan-d worktree on port 8912 (PID in `/tmp/opencode/plan-d-serve.pid`, log `/tmp/opencode/plan-d-serve.log`) and this session holds `toy-physics-serve`. `REL` is `ready`.
 
 ## Learned rules
