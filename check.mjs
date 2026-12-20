@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, rigid-body mass, inertia and floor rest, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline } from "./js/bodies.js";
+import { bodyOutline, makeFallingCircle } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
 function snapshot(world) {
@@ -40,6 +40,18 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+for (const body of first.bodies) {
+  const expectedMass = body.density * Math.PI * body.radius * body.radius;
+  const expectedInertia = 0.5 * expectedMass * body.radius * body.radius;
+  if (Math.abs(body.mass - expectedMass) > 1e-9) throw new Error(`body ${body.id} mass does not follow density times disc area`);
+  if (Math.abs(body.inertia - expectedInertia) > 1e-9) throw new Error(`body ${body.id} inertia does not follow the disc formula`);
+  if (Math.abs(body.position.y - (540 - body.radius)) > 1e-6) throw new Error(`body ${body.id} did not settle one radius above the floor`);
+}
+const denseWorld = createWorld(SEED, 960, 540);
+const dense = makeFallingCircle(denseWorld, { x: 100, y: 100 }, 10, 2);
+if (Math.abs(dense.mass - 2 * Math.PI * 100) > 1e-9 || Math.abs(dense.inertia - 0.5 * dense.mass * 100) > 1e-9) {
+  throw new Error("density argument does not set mass and inertia");
+}
 
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
