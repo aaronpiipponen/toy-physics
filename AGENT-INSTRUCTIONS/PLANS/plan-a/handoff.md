@@ -2,10 +2,10 @@
 
 ## Next action
 
-A2 implementer start attempted while phase A2 is held for pair plan-a-A2+plan-e-coding-done (plan-e leads); awaiting the channel / coordinator settlement.
+Start the A2r2 implementer for the detailed, accepted no-code conformance phase `phases/A2r2-shared-check-conformance.md`. When it returns, run `REVIEW AND ADVANCE` for A2r2, which promotes A2 and re-details it fresh citing both shared designs.
 
 ## Current state
 
-A1 and A2r are done and compressed. A2 is active and freshly detailed at `phases/A2-soft-bodies-and-ropes.md` citing `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`; the orchestrator acceptance check passed. The coordinator armed a HOLD for pair plan-a-A2+plan-e-coding-done (overlap on `check.mjs` opening/imports with plan-e's landed E2 clock assertions); the A2 `phase_subagent` call was refused and recorded the stop. Deferred comment fixes are recorded in `docs-pass.md`.
+A1, A2r and the pair plan-a-A2+plan-e-coding-done channel are done; both shared designs are written (`PLANS/shared/plan-a-A2+plan-b-B2.md` and `PLANS/shared/plan-a-A2+plan-e-coding-done.md`) and both pair holds are released. A2 was reset to planned with its Phase file cleared. A2r2 is active and passed the orchestrator acceptance check. Deferred comment fixes are recorded in `docs-pass.md`.
 
 ## Learned rules
