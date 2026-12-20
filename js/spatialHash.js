@@ -1,34 +1,8 @@
 // Spatial hash broadphase over body outline bounds.
-import { bodyOutline } from "./bodies.js";
+import { bodyOutline, outlineBounds } from "./bodies.js";
 
 /** Width and height in world pixels of one spatial hash cell. */
 export const CELL_SIZE = 48;
-
-/** Return the axis-aligned bounds of an outline. Throws for an outline kind other than circle or polygon. */
-function outlineBounds(outline) {
-  if (outline.kind === "circle") {
-    return {
-      minX: outline.center.x - outline.radius,
-      maxX: outline.center.x + outline.radius,
-      minY: outline.center.y - outline.radius,
-      maxY: outline.center.y + outline.radius,
-    };
-  }
-  if (outline.kind === "polygon") {
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (const point of outline.points) {
-      if (point.x < minX) minX = point.x;
-      if (point.x > maxX) maxX = point.x;
-      if (point.y < minY) minY = point.y;
-      if (point.y > maxY) maxY = point.y;
-    }
-    return { minX, maxX, minY, maxY };
-  }
-  throw new Error(`no bounds for outline kind ${outline.kind}`);
-}
 
 /**
  * Rebuild the spatial hash from the body outlines, replace `world.candidatePairs` and return it. Each
