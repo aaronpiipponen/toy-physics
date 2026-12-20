@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the C1 review-and-advance result, run the acceptance check on the C2 handoff, then start C2's advancer, keeping in mind the coordinator hold on C2 (pair with plan-d D2).
+Reach the coordinator hold at C2's implementer start: call `phase_subagent` for C2; on the COORDINATOR HOLD refusal, stop and end the turn until the channel opens.
 
 ## Current state
 
-C1 is implemented at `4628c7b` on branch `plan-c` and its implementer verification receipt is in hand. A fresh advancer is reviewing and advancing C1. The coordinator armed a hold on C2 (pair plan-d-D2+plan-c-C2); C2's implementer start must reach that hold when the loop gets there. The coordinator hold defect is recorded in `findings/coordinator-hold-active-phase-2026-12-20.md`.
+C1 is done and compressed; its receipt is `76186fe..4628c7b`. C2 is active and detailed in `phases/C2-tools-camera-and-touch.md`; the orchestrator acceptance check passed. The coordinator armed a hold on C2 with plan-d D2 (`plan-d-D2+plan-c-C2`), and plan-d leads the settlement. The coordinator hold defect and shared-file fallback are in `findings/coordinator-hold-active-phase-2026-12-20.md` and `autonomous-decisions.md`.
 
 ## Learned rules
