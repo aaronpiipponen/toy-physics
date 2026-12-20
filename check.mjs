@@ -68,7 +68,7 @@ try {
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
-const square = {
+const outlineSquare = {
   kind: "polygon",
   points: [
     { x: 10, y: 10 },
@@ -77,8 +77,8 @@ const square = {
     { x: 10, y: 30 },
   ],
 };
-if (!outlineContains(square, { x: 20, y: 20 })) throw new Error("polygon outline does not contain an interior point");
-if (outlineContains(square, { x: 40, y: 20 })) throw new Error("polygon outline contains an outside point");
+if (!outlineContains(outlineSquare, { x: 20, y: 20 })) throw new Error("polygon outline does not contain an interior point");
+if (outlineContains(outlineSquare, { x: 40, y: 20 })) throw new Error("polygon outline contains an outside point");
 
 const lookup = { nextId: 0, particles: [], bodies: [] };
 const freeParticle = { id: 100, position: { x: 300, y: 300 }, previous: { x: 300, y: 300 }, pinned: false };
