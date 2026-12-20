@@ -26,7 +26,8 @@ export const GRAB_PULL_RATE = 12;
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to its `{ gravityY, damping }`
  * overrides, and an absent kind or field falls back to the world gravity and damping.
  * `settings.constraintIterations` is the number of constraint solver passes per substep.
- * `settings.wind` is a wind acceleration in pixels per second squared applied to every piece.
+ * `settings.wind` is a wind acceleration in pixels per second squared applied to every unpinned
+ * particle.
  */
 export function createWorld(seed, width, height) {
   const world = {
