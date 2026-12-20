@@ -6,6 +6,9 @@ import { mountApp } from "./app.js";
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+/** Blank canvas strip in pixels below the world floor so the floor line stays visible. */
+const FLOOR_MARGIN = 24;
+
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(box.width));
@@ -13,12 +16,12 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, canvas.width, canvas.height - FLOOR_MARGIN);
 let paused = false;
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, canvas.width, canvas.height - FLOOR_MARGIN);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -28,7 +31,7 @@ const update = mountApp(document, {
 addEventListener("resize", () => {
   sizeCanvas();
   world.width = canvas.width;
-  world.height = canvas.height;
+  world.height = canvas.height - FLOOR_MARGIN;
 });
 
 let lastTime = null;

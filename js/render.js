@@ -7,8 +7,8 @@ export function drawWorld(ctx, world, width, height) {
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, world.height);
+  ctx.lineTo(width, world.height);
   ctx.stroke();
   ctx.strokeStyle = "#ececf2";
   ctx.lineWidth = 1;

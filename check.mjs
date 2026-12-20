@@ -27,6 +27,26 @@ if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle an
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
+const clothWorld = createWorld(SEED, 960, 540);
+const openingPinned = clothWorld.particles.filter((particle) => particle.pinned);
+const corner = clothWorld.particles[0];
+const freeParticle = clothWorld.particles[1];
+const freeStart = { x: freeParticle.position.x, y: freeParticle.position.y };
+if (
+  openingPinned.length !== 1 ||
+  !corner.pinned ||
+  corner.position.x !== 120 ||
+  corner.position.y !== 60
+) {
+  throw new Error("opening cloth patch is not pinned at its top-left corner");
+}
+for (let tick = 0; tick < 60; tick += 1) stepWorld(clothWorld);
+if (!(freeParticle.position.y > freeStart.y + 1)) {
+  throw new Error("opening cloth patch did not move under gravity");
+}
+if (corner.position.x !== 120 || corner.position.y !== 60) {
+  throw new Error("opening cloth corner moved");
+}
 for (let tick = 0; tick < 600; tick += 1) {
   stepWorld(first);
   stepWorld(second);

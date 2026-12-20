@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, solveClothConstraints, unpinParticle } from "./cloth.js";
 import {
   bodyBounds,
   makeFallingCircle,
@@ -54,9 +54,13 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/**
+ * Populate a world with the seeded opening cloth patch, anchored by its top-left particle, and
+ * three falling circles.
+ */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  const patch = makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  for (const particle of patch.slice(1, 10)) unpinParticle(world, particle);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
