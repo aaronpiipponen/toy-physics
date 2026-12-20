@@ -15,7 +15,7 @@
 - `js/app.js` - `update(world)` prints `world.tick`, `world.bodies.length`, `world.particles.length` and `world.constraints.length` in the counters.
 - `js/main.js` - calls `createWorld(SEED, canvas.width, canvas.height)` and `stepWorld(world)`.
 - `js/events.js` - `recordEvent` and `applyEvent` act on particles by id through `pinParticle` and `unpinParticle`.
-- `check.mjs` - builds two opening worlds, steps them 600 ticks, asserts identical positions, pinned positions, constraint lengths within 2 px of rest, the outline, circle mass and floor settle, the grab pull, the pin and unpin events, and the cloth gravity override. Its header names the opening world state, ids, cloth settle, per-kind overrides, outlines, the grab pull and recorded events.
+- `check.mjs` - builds two opening worlds, asserts unique ids and identical ids across two builds, steps them 600 ticks, asserts particle and body positions are identical across the two runs, pinned particles hold their tick zero positions, every constraint length sits within 2 px of rest, and checks the circle outline, the grab pull, the pin and unpin events and the cloth gravity override. Its header names the opening world state, ids, cloth settle, per-kind overrides, outlines, the grab pull and recorded events.
 - `docs/requirements.md` - items 6, 7, 10 and 12 already state soft-body loops, ropes, wind and seeded placement. `docs/cloth.md` does not exist yet and belongs to A3.
 
 **Read first (do not invent):**
