@@ -1,39 +1,69 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, stepWorld, resizeWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { createPointerDrag } from "./interaction.js";
+import { createPointerTools } from "./interaction.js";
+import { createCamera, panCamera, zoomCamera, PAN_STEP, ZOOM_FACTOR } from "./camera.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
+const pixelRatio = window.devicePixelRatio || 1;
+let viewWidth = 1;
+let viewHeight = 1;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  viewWidth = Math.max(1, box.width);
+  viewHeight = Math.max(1, box.height);
+  canvas.width = Math.round(viewWidth * pixelRatio);
+  canvas.height = Math.round(viewHeight * pixelRatio);
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, viewWidth, viewHeight);
 let paused = false;
-const pointerDrag = createPointerDrag(canvas, () => world);
+const camera = createCamera();
+const pointerTools = createPointerTools(canvas, () => world, camera);
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, viewWidth, viewHeight);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
   onSelectTool(toolId) {
-    pointerDrag.setActive(toolId === "drag");
+    pointerTools.setTool(toolId);
+  },
+  onCameraControl(action) {
+    switch (action) {
+      case "panLeft":
+        panCamera(camera, -PAN_STEP, 0);
+        return;
+      case "panRight":
+        panCamera(camera, PAN_STEP, 0);
+        return;
+      case "panUp":
+        panCamera(camera, 0, -PAN_STEP);
+        return;
+      case "panDown":
+        panCamera(camera, 0, PAN_STEP);
+        return;
+      case "zoomIn":
+        zoomCamera(camera, ZOOM_FACTOR, { x: viewWidth / 2, y: viewHeight / 2 });
+        return;
+      case "zoomOut":
+        zoomCamera(camera, 1 / ZOOM_FACTOR, { x: viewWidth / 2, y: viewHeight / 2 });
+        return;
+      default:
+        throw new Error(`unknown camera control: ${action}`);
+    }
   },
 });
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  resizeWorld(world, viewWidth, viewHeight);
 });
 
 let lastTime = null;
@@ -54,7 +84,8 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  drawWorld(ctx, world, viewWidth, viewHeight, camera);
   update(world);
 }
 

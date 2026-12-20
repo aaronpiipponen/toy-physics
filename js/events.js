@@ -5,7 +5,8 @@
 // from tick t. Live input enters only through `recordEvent`, so a live run and a replay apply the
 // same events at the same ticks. A replay record is `{ seed, preset, events }`. The recorded
 // events on `world.recordedEvents` and the transient `world.grab` are not part of a saved scenario.
-import { pinParticle, unpinParticle } from "./cloth.js";
+import { pinParticle, unpinParticle, makeClothPatch } from "./cloth.js";
+import { makeFallingCircle, wakeBody } from "./bodies.js";
 
 /** Stamp an input event with the current tick, append it to `world.recordedEvents`, apply it and return it. */
 export function recordEvent(world, event) {
@@ -15,7 +16,11 @@ export function recordEvent(world, event) {
   return stamped;
 }
 
-/** Apply one recorded event to the world. Throws on an unknown event type, a missing target id or a move or release with no active grab. */
+/**
+ * Apply one recorded event to the world. Handles `pin`, `unpin`, `grab`, `move`, `release`,
+ * `addBody`, `addCloth` and `erase`; every point and origin is in world coordinates. Throws on an
+ * unknown event type, a missing target id or a move or release with no active grab.
+ */
 export function applyEvent(world, event) {
   switch (event.type) {
     case "pin":
@@ -35,6 +40,27 @@ export function applyEvent(world, event) {
       if (world.grab === null) throw new Error("release event with no active grab");
       world.grab = null;
       return;
+    case "addBody":
+      makeFallingCircle(world, copyPoint(event.point), event.radius);
+      return;
+    case "addCloth":
+      makeClothPatch(world, copyPoint(event.origin), event.columns, event.rows, event.spacing);
+      return;
+    case "erase": {
+      const target = findTarget(world, event.targetId);
+      const particleIndex = world.particles.indexOf(target);
+      if (particleIndex !== -1) {
+        world.particles.splice(particleIndex, 1);
+        world.constraints = world.constraints.filter(
+          (constraint) => constraint.a !== target && constraint.b !== target,
+        );
+      } else {
+        world.bodies.splice(world.bodies.indexOf(target), 1);
+      }
+      if (world.grab !== null && world.grab.target === target) world.grab = null;
+      for (const body of world.bodies) wakeBody(body);
+      return;
+    }
     default:
       throw new Error(`unknown event type: ${event.type}`);
   }

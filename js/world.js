@@ -123,6 +123,14 @@ function collideBodies(world) {
   }
 }
 
+/** Set the world bounds to the new size in CSS pixels without scaling positions and clamp particles and bodies inside the new bounds. */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  collideParticles(world);
+  collideBodies(world);
+}
+
 /** Advance the world by exactly one fixed tick. */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
