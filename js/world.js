@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeRope, makeSoftBody, pinParticle, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
@@ -23,7 +23,11 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
+ * `damping` overrides that replace the world values for that kind. `settings.wind` is a wind
+ * acceleration `{ x, y }` in world units per second squared applied to unpinned particles.
+ * `settings.stretchLimit` is the excess length in world units beyond a constraint's rest length
+ * above which the constraint pass removes the constraint.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -35,7 +39,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 900, damping: 0.9999, constraintIterations: 3, kinds: {}, wind: { x: 300, y: 0 }, stretchLimit: 24 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -44,26 +48,48 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the seeded opening cloth patches, falling circles, soft body and rope. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  const spacing = Math.min(28, world.width / 26);
+  const leftX = Math.max(spacing, world.width * 0.1);
+  makeClothPatch(world, { x: leftX, y: world.height * 0.11 }, 10, 6, spacing);
+  makeClothPatch(world, { x: world.width * 0.5, y: world.height * 0.36 }, 10, 6, spacing);
+  makeFallingCircle(world, { x: world.width * 0.208, y: world.height * 0.148 }, 18);
+  makeFallingCircle(world, { x: world.width * 0.333, y: world.height * 0.074 }, 14);
+  makeFallingCircle(world, { x: world.width * 0.438, y: world.height * 0.222 }, 22);
+  const softCenter = {
+    x: world.width * 0.25 + world.rng.next() * 40,
+    y: world.height * 0.84 + world.rng.next() * 10,
+  };
+  const softBody = makeSoftBody(world, softCenter, 16, 8);
+  pinParticle(world, softBody[0]);
+  const ropeOrigin = {
+    x: Math.max(20, world.width * 0.05) + world.rng.next() * 30,
+    y: world.height * 0.78 + world.rng.next() * 10,
+  };
+  makeRope(world, ropeOrigin, 6, 10, true, false);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
+/**
+ * Integrate verlet particles for one substep with gravity, damping and wind, using a kind's
+ * overrides from `settings.kinds` where present.
+ */
 function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
+  const windX = world.settings.wind.x * dt * dt;
+  const windY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const overrides = world.settings.kinds[particle.kind];
+    const gravityY = overrides?.gravityY ?? world.settings.gravityY;
+    const damping = overrides?.damping ?? world.settings.damping;
+    const gravityStep = gravityY * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windX;
+    particle.position.y += vy + gravityStep + windY;
   }
 }
 
@@ -123,7 +149,10 @@ function collideBodies(world) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/**
+ * Advance the world by exactly one fixed tick. Each substep solves cloth constraints
+ * `world.settings.constraintIterations` times.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
