@@ -1,14 +1,17 @@
 // Cloth patches and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
-/** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
+/**
+ * Append a grid of particles of kind `cloth` with fresh world ids and a pinned top row to the world
+ * and return its particles.
+ */
 export function makeClothPatch(world, origin, columns, rows, spacing) {
   const grid = [];
   for (let row = 0; row < rows; row += 1) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { id: world.nextId++, position, previous: { ...position }, pinned: row === 0 };
+      const particle = { id: world.nextId++, kind: "cloth", position, previous: { ...position }, pinned: row === 0 };
       world.particles.push(particle);
       grid[row].push(particle);
     }
