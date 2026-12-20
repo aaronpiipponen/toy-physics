@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the B2r.1 `phase-advancer` in REVIEW AND ADVANCE mode.
+Start the B2 implementer for the detailed, accepted phase `phases/B2-spatial-hash-and-sat-contacts.md`.
 
 ## Current state
 
-B2r.1's implementer confirmed conformance on unchanged head `1d14570`: worktree clean, no branch file changed, branch files and the held B2 contract match both shared designs, release merge-resolution ownership confirmed; fast gate commands pass (`node check.mjs` ok, `node --check` all nine `js/` files, `python3 -m py_compile serve.py`, `git diff --check`); browser gate not applicable; review pass has no real finding. Outside-scope finding: `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-e-coding-done.md:13` lists a post-merge bodies import without `MATERIALS`, superseded by the later plan-b-B2+plan-c-coding-done design.
+B1, B2r and B2r.1 are done on branch `plan-b` at `1d14570`. Both overlaps are settled: `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md` and `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B2+plan-c-coding-done.md`. B2 is active, re-detailed fresh citing both shared designs, and passed the orchestrator acceptance check: edits `js/bodies.js`, creates `js/spatial-hash.js` and `js/narrowphase.js`, extends `check.mjs` with distinct-name assertions and no opening totals (0 new test functions), leaves `js/world.js`, `js/vec2.js`, `js/render.js` and `MATERIALS` untouched, and keeps release merge-resolution work out of B2.
 
 ## Learned rules

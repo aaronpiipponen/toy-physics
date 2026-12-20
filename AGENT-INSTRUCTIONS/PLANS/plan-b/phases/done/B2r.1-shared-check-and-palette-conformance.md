@@ -21,4 +21,4 @@ Plan-c C2 owns `resizeWorld(world, width, height)` in `js/world.js`, which sets 
 
 **Known carry-over.** none.
 
-**Exit state.** Plan-b's branch and B2 contract confirm plan-b's side of both shared designs with no branch file change. Release merge-resolution ownership of the `check.mjs` merge, the palette and `MATERIALS` check, B3's palette entries and generalized `collideBodies`, and the `resizeWorld` combination is recorded. B2 returns to `planned` and is detailed fresh citing both shared designs.
+**Exit state.** Plan-b's branch and B2 contract confirm plan-b's side of both shared designs with no branch file change. Release merge-resolution ownership of the `check.mjs` merge, the palette and `MATERIALS` check, B3's palette entries and generalized `collideBodies`, and the `resizeWorld` combination is recorded. Held B2 is detailed fresh citing both shared designs.
