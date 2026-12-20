@@ -1,8 +1,10 @@
 // HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
 
 /**
- * Mount the HUD and buttons and return the world counter update function.
- * The third argument sets the initial paused state shown on the Pause button.
+ * Mount the HUD counters and the Pause and Reset buttons and return `{ update, setPaused }`.
+ * The third argument sets the initial paused state shown on the Pause button, and the mount
+ * applies it to the button text and `aria-pressed`. `setPaused` sets that state, refreshes the
+ * Pause button display and calls `hooks.onTogglePause`.
  */
 export function mountApp(document, hooks, initiallyPaused = false) {
   const tick = document.getElementById("counter-tick");
@@ -18,21 +20,23 @@ export function mountApp(document, hooks, initiallyPaused = false) {
     pauseButton.textContent = paused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(paused));
   }
-  showPaused();
-  pauseButton.addEventListener("click", () => {
-    paused = !paused;
+  function setPaused(nextPaused) {
+    paused = nextPaused;
     showPaused();
     hooks.onTogglePause(paused);
-  });
+  }
+  showPaused();
+  pauseButton.addEventListener("click", () => setPaused(!paused));
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
-  return function update(world, stepMs, frameRate) {
+  function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
     step.textContent = stepMs.toFixed(2);
     fps.textContent = String(Math.round(frameRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
-  };
+  }
+  return { update, setPaused };
 }
