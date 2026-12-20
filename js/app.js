@@ -1,7 +1,10 @@
 // HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
 
-/** Mount the HUD and buttons and return the world counter update function. */
-export function mountApp(document, hooks) {
+/**
+ * Mount the HUD and buttons and return the world counter update function.
+ * `initialPaused` starts the Pause button in the paused state and text when true.
+ */
+export function mountApp(document, hooks, initialPaused) {
   const tick = document.getElementById("counter-tick");
   const step = document.getElementById("counter-step");
   const fps = document.getElementById("counter-fps");
@@ -10,11 +13,15 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
-  let paused = false;
-  pauseButton.addEventListener("click", () => {
-    paused = !paused;
+  let paused = initialPaused;
+  function renderPaused() {
     pauseButton.textContent = paused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(paused));
+  }
+  renderPaused();
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    renderPaused();
     hooks.onTogglePause(paused);
   });
   resetButton.addEventListener("click", () => {

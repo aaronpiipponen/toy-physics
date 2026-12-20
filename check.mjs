@@ -1,4 +1,5 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock and step timing.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock, step timing and accessible control names.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./js/world.js";
 import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
@@ -103,4 +104,39 @@ const stepStats = { stepMs: 0, samples: [] };
 for (let value = 1; value <= 100; value += 1) recordStepMs(stepStats, value);
 if (stepStats.samples.length !== 60) throw new Error("step samples past 60 were not dropped");
 if (Math.abs(stepStats.stepMs - 70.5) > 1e-9) throw new Error("the rolling step mean is wrong");
+
+function readAttributes(source) {
+  const attributes = new Map();
+  for (const match of source.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    attributes.set(match[1], match[2] ?? match[3]);
+  }
+  return attributes;
+}
+
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+const controls = [
+  ...[...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((match) => ({
+    tag: "button",
+    attributes: readAttributes(match[1]),
+    text: match[2].replace(/<[^>]*>/g, "").trim(),
+  })),
+  ...[...html.matchAll(/<select\b([^>]*)>[\s\S]*?<\/select>/g)].map((match) => ({
+    tag: "select",
+    attributes: readAttributes(match[1]),
+    text: "",
+  })),
+  ...[...html.matchAll(/<input\b([^>]*)>/g)].map((match) => ({
+    tag: "input",
+    attributes: readAttributes(match[1]),
+    text: "",
+  })),
+];
+if (controls.length === 0) throw new Error("no button, select or input controls found in index.html");
+for (const control of controls) {
+  const label = control.attributes.get("aria-label");
+  if ((label === undefined || label.trim() === "") && control.text === "") {
+    const id = control.attributes.get("id");
+    throw new Error(`${control.tag}${id ? `#${id}` : ""} has no visible text or aria-label`);
+  }
+}
 console.log("ok");
