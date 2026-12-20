@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn REVIEW AND ADVANCE for C2r5; after it promotes and re-details C2, make the C2 phase-implementer start call (held by pair plan-d-coding-done+plan-c-C2, plan-d leads) and follow the COORDINATOR HOLD refusal.
+Make the C2 phase-implementer start call; C2 is held by armed pair plan-d-coding-done+plan-c-C2 (plan-d leads), so the call is expected to be refused with COORDINATOR HOLD and I then report and stop until the channel opens.
 
 ## Current state
 
-C1, C2r, C2r2, C2r3, C2r4, C2r5 done on branch plan-c (head `6515d5e`, unchanged). C2 planned; armed hold pair plan-d-coding-done+plan-c-C2 (plan-d leads) overlaps C2 with D3 on main.js, app.js, index.html, check.mjs and events.js. Shared designs settled: plan-a, plan-b, plan-d D2, plan-e (two). The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3, C2r4, C2r5 done on branch plan-c (head `6515d5e`). C2 active and detailed in `phases/C2-tools-camera-and-touch.md` against C2r5; it awaits the plan-d shared design settlement on main.js/app.js/index.html/check.mjs/events.js overlap with D3. Earlier shared designs settled with plan-a, plan-b, plan-d D2, plan-e. The plan includes a user test (`UT`).
 
 ## Learned rules
 
