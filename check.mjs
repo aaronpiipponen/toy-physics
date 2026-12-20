@@ -1,7 +1,8 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, cloth settle, per-kind overrides, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
+import { distance } from "./js/vec2.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 
@@ -17,6 +18,8 @@ const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
+const pinnedAtZero = first.particles.filter((particle) => particle.pinned).map((particle) => ({ id: particle.id, x: particle.position.x, y: particle.position.y }));
+if (pinnedAtZero.length === 0) throw new Error("opening state has no pinned particles");
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
@@ -36,6 +39,18 @@ for (let index = 0; index < a.particles.length; index += 1) {
 for (let index = 0; index < a.bodies.length; index += 1) {
   if (JSON.stringify(a.bodies[index]) !== JSON.stringify(b.bodies[index])) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
+  }
+}
+for (const start of pinnedAtZero) {
+  const particle = first.particles.find((item) => item.id === start.id);
+  if (particle.position.x !== start.x || particle.position.y !== start.y) {
+    throw new Error(`pinned particle ${start.id} moved from its tick zero position`);
+  }
+}
+for (const constraint of first.constraints) {
+  const length = distance(constraint.a.position, constraint.b.position);
+  if (Math.abs(length - constraint.rest) > 2) {
+    throw new Error(`constraint ${constraint.a.id}-${constraint.b.id} rests at ${length.toFixed(2)} against ${constraint.rest.toFixed(2)}`);
   }
 }
 const outline = bodyOutline(first.bodies[0]);
@@ -65,4 +80,20 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+
+const overridden = createWorld(SEED, 960, 540);
+const worldGravity = overridden.settings.gravityY;
+overridden.settings.kinds.cloth = { gravityY: 0 };
+const clothAtZero = overridden.particles
+  .filter((particle) => particle.kind === "cloth")
+  .map((particle) => ({ x: particle.position.x, y: particle.position.y }));
+if (clothAtZero.length === 0) throw new Error("opening state has no cloth particles");
+stepWorld(overridden);
+if (overridden.settings.gravityY !== worldGravity) throw new Error("cloth gravity override rewrote the world gravity");
+const clothAfter = overridden.particles.filter((particle) => particle.kind === "cloth");
+for (let index = 0; index < clothAtZero.length; index += 1) {
+  if (clothAfter[index].position.x !== clothAtZero[index].x || clothAfter[index].position.y !== clothAtZero[index].y) {
+    throw new Error(`cloth particle ${index} moved under a zero cloth gravity override`);
+  }
+}
 console.log("ok");
