@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, rigid-body mass and floor settling, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -17,6 +17,12 @@ const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
+for (const body of first.bodies) {
+  const mass = Math.PI * body.radius * body.radius * body.density;
+  const inertia = 0.5 * mass * body.radius * body.radius;
+  if (Math.abs(body.mass - mass) > 1e-9) throw new Error("body mass does not follow the disc area formula");
+  if (Math.abs(body.inertia - inertia) > 1e-9) throw new Error("body inertia does not follow the disc formula");
+}
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
@@ -37,6 +43,12 @@ for (let index = 0; index < a.bodies.length; index += 1) {
   if (JSON.stringify(a.bodies[index]) !== JSON.stringify(b.bodies[index])) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
+}
+for (const body of first.bodies) {
+  if (Math.abs(body.position.y - (first.height - body.radius)) > 1e-6) {
+    throw new Error(`body ${body.id} did not settle one radius above the floor`);
+  }
+  if (Math.abs(body.velocity.y) > 1e-6) throw new Error(`body ${body.id} did not come to rest on the floor`);
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
