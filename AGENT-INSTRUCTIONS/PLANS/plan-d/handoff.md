@@ -2,10 +2,13 @@
 
 ## Next action
 
-Start D2's implementer with `phase_subagent`, then handle its receipt.
+Wait for the D2 review to return; it should compress D2 and promote and detail D3.
 
 ## Current state
 
-D1, D2r and the shared pair settlement (`plan-d-D2+plan-c-C2`) are done. D2 is active and detailed in `phases/D2-save-load-export-and-import.md`; it passed the orchestrator acceptance check. No D2 code is implemented yet.
+D2 is implemented at `c8c53ac` with a green receipt (fast gate and browser load gate on port 8913 because plan-c's server holds 8912; own server stopped and lock released; no user-specific test). A fresh advancer is reviewing D2 and, per the D2 checklist, promoting and detailing D3 for deterministic replay and scenario stats.
 
 ## Learned rules
+
+- The browser gate uses port 8912 from `user-test.json`, but when another worktree's listener holds 8912, do not stop it; use the next free port under the same `toy-physics-serve` lock and stop only the PID started for this session.
+- Do not kill listeners by port or process name; plan-c's PID 2183150 on 8912 predates this session.
