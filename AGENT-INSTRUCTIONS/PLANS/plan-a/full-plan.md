@@ -15,7 +15,7 @@
 | A2 | Soft bodies and ropes | done | standard | A1 | `phases/done/A2-soft-bodies-and-ropes.md` | soft-body loops and ropes simulate from seeded placement | gates green |
 | A3 | Tearing, pinning and cloth presets | done | standard | A2 | `phases/done/A3-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| A4 | Survey remediation: test and cloth documentation fixes | active | standard | A3 | `phases/A4-survey-remediation-test-and-cloth-documentation-fixes.md` | the closing survey defects are fixed and the survey note's remediation is done | gates green and the survey remedial findings verified |
+| A4 | Survey remediation: test and cloth documentation fixes | done | standard | A3 | `phases/done/A4-survey-remediation-test-and-cloth-documentation-fixes.md` | the closing survey defects are fixed and the survey note's remediation is done | gates green and the survey remedial findings verified |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
