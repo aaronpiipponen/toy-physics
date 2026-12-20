@@ -10,7 +10,7 @@ export function createTrails() {
 
 /**
  * Append the current position of every live particle and body to its trail, keep only the newest
- * TRAIL_LENGTH positions per trail, and delete every trail whose item is no longer in the world.
+ * TRAIL_LENGTH positions per trail, and delete every trail whose item is absent from the world.
  * Reads the world without modifying it.
  */
 export function recordTrails(trails, world) {
