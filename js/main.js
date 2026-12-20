@@ -24,13 +24,16 @@ function sizeCanvas() {
 
 let viewport = sizeCanvas();
 let world = createWorld(SEED, viewport.width, viewport.height);
+resizeWorld(world, viewport.width, viewport.height);
 let camera = createCamera();
 let paused = false;
+const display = { trails: false, collisionShapes: false, keyboardPoint: null };
 const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
     viewport = sizeCanvas();
     world = createWorld(SEED, viewport.width, viewport.height);
+    resizeWorld(world, viewport.width, viewport.height);
     camera = createCamera();
   },
   onTogglePause(nextPaused) {
@@ -44,6 +47,15 @@ const update = mountApp(document, {
   },
   onZoom(steps) {
     zoomCamera(camera, steps, viewport.width, viewport.height);
+  },
+  onStep() {
+    stepWorld(world);
+  },
+  onToggleTrails(nextTrails) {
+    display.trails = nextTrails;
+  },
+  onToggleCollisionShapes(nextShapes) {
+    display.collisionShapes = nextShapes;
   },
 });
 
@@ -70,7 +82,8 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, viewport, camera);
+  display.keyboardPoint = pointerTools.getKeyboardPoint();
+  drawWorld(ctx, world, viewport, camera, display);
   update(world);
 }
 

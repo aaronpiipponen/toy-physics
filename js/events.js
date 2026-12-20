@@ -13,11 +13,14 @@ const ADD_CLOTH_COLUMNS = 4;
 const ADD_CLOTH_ROWS = 3;
 const ADD_CLOTH_SPACING = 20;
 
-/** Stamp an input event with the current tick, append it to `world.recordedEvents`, apply it and return it. */
+/**
+ * Stamp an input event with the current tick, apply it, append the stamped event to
+ * `world.recordedEvents` and return it. An event whose apply throws is not recorded.
+ */
 export function recordEvent(world, event) {
   const stamped = { ...event, tick: world.tick };
-  world.recordedEvents.push(stamped);
   applyEvent(world, stamped);
+  world.recordedEvents.push(stamped);
   return stamped;
 }
 

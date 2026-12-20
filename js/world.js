@@ -2,6 +2,7 @@
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody, bodyOutline } from "./bodies.js";
+import { recordTrails } from "./trails.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -162,5 +163,6 @@ export function stepWorld(world) {
     collideParticles(world);
     collideBodies(world);
   }
+  recordTrails(world);
   world.tick += 1;
 }

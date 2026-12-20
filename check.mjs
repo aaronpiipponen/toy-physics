@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, pointer hit tests, tools, camera math, resize bounds and display colors.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, pointer hit tests, tools, camera math, resize bounds, trails and display colors.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, resizeWorld } from "./js/world.js";
@@ -8,6 +8,7 @@ import { recordEvent, applyEvent } from "./js/events.js";
 import { outlineContains, nearestGrabbable, nearestErasable } from "./js/interaction.js";
 import { PAN_STEP, createCamera, panCamera, zoomCamera } from "./js/camera.js";
 import { KIND_COLORS } from "./js/render.js";
+import { TRAIL_LENGTH, trailFor } from "./js/trails.js";
 
 function snapshot(world) {
   return {
@@ -226,12 +227,16 @@ if (eraseWorld.constraints.some((constraint) => constraint.a === erasedParticle 
 }
 if (eraseWorld.bodies[0].sleeping) throw new Error("erase event did not wake a sleeping body");
 let eraseUnknownThrew = false;
+const eraseRecordedBefore = eraseWorld.recordedEvents.length;
 try {
-  applyEvent(eraseWorld, { tick: eraseWorld.tick, type: "erase", targetId: 999999 });
+  recordEvent(eraseWorld, { type: "erase", targetId: 999999 });
 } catch (error) {
   eraseUnknownThrew = error.message.startsWith("no target with id");
 }
 if (!eraseUnknownThrew) throw new Error("an erase event with an unknown target id did not throw");
+if (eraseWorld.recordedEvents.length !== eraseRecordedBefore) {
+  throw new Error("a throwing erase event was recorded");
+}
 
 const eraseBodyWorld = createWorld(SEED, 960, 540);
 const erasedBody = eraseBodyWorld.bodies[0];
@@ -346,5 +351,37 @@ if (
 ) {
   throw new Error("resizeWorld changed a body already inside the bounds");
 }
+
+const trailWorld = createWorld(SEED, 960, 540);
+const trailBody = trailWorld.bodies[0];
+const trailParticle = trailWorld.particles[0];
+if (trailFor(trailBody).length !== 0 || trailFor(trailParticle).length !== 0) {
+  throw new Error("a fresh world has trail points before any step");
+}
+stepWorld(trailWorld);
+const bodyTrailAfterOne = trailFor(trailBody);
+const particleTrailAfterOne = trailFor(trailParticle);
+if (
+  bodyTrailAfterOne.length !== 1 ||
+  bodyTrailAfterOne[0].x !== trailBody.position.x ||
+  bodyTrailAfterOne[0].y !== trailBody.position.y
+) {
+  throw new Error("a body trail did not record its position after one step");
+}
+if (
+  particleTrailAfterOne.length !== 1 ||
+  particleTrailAfterOne[0].x !== trailParticle.position.x ||
+  particleTrailAfterOne[0].y !== trailParticle.position.y
+) {
+  throw new Error("a particle trail did not record its position after one step");
+}
+for (let tick = 0; tick < TRAIL_LENGTH + 5; tick += 1) stepWorld(trailWorld);
+if (trailFor(trailBody).length !== TRAIL_LENGTH) throw new Error("a body trail did not cap at TRAIL_LENGTH");
+if (trailFor(trailParticle).length !== TRAIL_LENGTH) throw new Error("a particle trail did not cap at TRAIL_LENGTH");
+const lastBodyTrailPoint = trailFor(trailBody)[TRAIL_LENGTH - 1];
+if (lastBodyTrailPoint.x !== trailBody.position.x || lastBodyTrailPoint.y !== trailBody.position.y) {
+  throw new Error("a body trail did not end at the current body position");
+}
+if (trailFor({}).length !== 0) throw new Error("trailFor returned points for an untracked item");
 
 console.log("ok");
