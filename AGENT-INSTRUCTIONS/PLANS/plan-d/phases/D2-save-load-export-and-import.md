@@ -1,68 +1,143 @@
 ## Phase D2 - Save, load, export and import
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** D2r (`phases/done/D2r-controller-app-state-and-paused-transition.md`, controller `update` and `setPaused` plus app state in `js/main.js`) and D1 (`phases/done/D1-seeded-presets-and-exact-reset.md`, presets, preset select and the single rebuild path), and the shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-c-coding-done+plan-d-D2.md`.
+**Scope:** named `localStorage` save slots, JSON export to a download, JSON import with a loud error on bad shape or version, and the serialization seam `serializeWorld`/`deserializeWorld` in `js/world.js` plus the scenario record wrappers in `js/scenarios.js`. A saved scenario carries its format version, seed, tick, `nextId`, settings, particles, constraints with their endpoints and rest lengths, bodies, and the paused or playing state; it carries no viewport dimensions, and a load supplies the current canvas width and height. A load restores the paused or playing state through `controller.setPaused`, leaves the selected preset unchanged so Reset rebuilds it, and clears `world.grab` and `world.recordedEvents`. New controls live only in the `scenarios` panel group of `index.html` and the app controller of `js/app.js`.
+**Gate level:** standard - a browser-only static playground with bounded `localStorage` and JSON-file behavior, no backend, schema or security seam; the fast gate plus the headless `check.mjs` addition and the browser-load gate at desktop and phone widths bound the risk.
+**Simplicity statement:** validation rejects a non-object record, a version other than `1`, missing or wrong-typed top-level fields, non-object particle, body or constraint entries, missing particle and body ids, missing particle position, previous, pinned or body position, velocity, radius fields, and a constraint endpoint id that names no particle. That is the whole shape check; it does not enumerate future per-kind fields, does not check unknown extra fields (serialization copies them) and does not add legacy-format support. A `localStorage` failure such as a full quota is not caught: it raises as a browser error instead of being swallowed. Tiny floating-point or NaN values written inside a numeric field are left to the simulation, which fails loudly when it uses them. It deletes no code; it adds no dialog component, no slot deletion, no slot list rendering beyond a select, no styling, no second world state and no second paused path.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/world.js` - `createWorld(seed, width, height)` returns `{ seed, rng, tick: 0, width, height, nextId: 0, grab: null, recordedEvents: [], settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 }, particles: [], constraints: [], bodies: [] }` then calls `createOpeningState(world)`; no `serializeWorld` or `deserializeWorld` exists yet.
+- `js/world.js` world shapes from the makers: a particle is `{ id, position: { x, y }, previous: { x, y }, pinned }`; a constraint is `{ a: particle, b: particle, rest }`; a body from `makeFallingCircle` is `{ id, kind: "circle", position: { x, y }, velocity: { x, y }, radius, density, material, sleeping }`.
+- `js/scenarios.js` - exports `PRESETS`, six `{ name, build }` entries in panel order; no scenario record helpers exist yet.
+- `js/app.js` - `mountApp(document, hooks)` looks up `counter-tick`, `counter-bodies`, `counter-particles`, `counter-constraints`, `pause-button`, `reset-button` and `preset-select`, wires Pause (`setPaused(!paused)` derived from `aria-pressed`), Reset (`hooks.onReset()`) and preset change (`hooks.onSelectPreset(presetSelect.value)`), and returns the controller `{ update, setPaused }`; no scenario controls are wired.
+- `js/main.js` - module state `selectedPreset`, `paused`, `lastTime`, `accumulator`, `world`; `rebuild()` calls `sizeCanvas()`, finds the preset, creates `createWorld(SEED, canvas.width, canvas.height)`, calls `preset.build(world)` and sets `accumulator = 0`; `mountApp(document, hooks)` hooks are `onReset`, `onSelectPreset(name)` and `onTogglePause(nextPaused)` (the only assignment to `paused`); the resize listener sets `world.width` and `world.height` to the canvas size; `frame()` steps when `!paused` and draws and calls `controller.update(world)`.
+- `index.html` - the `scenarios` group holds `label` + `select#preset-select` (six options, `Opening` selected) and `button#reset-button`; no slot, export or import controls exist.
+- `style.css` - styles `body`, `.hud`, `.counter`, `button`, `button:focus-visible`, `.stage` and `#scene`; `.readout` and `.panel-group` use `display: contents`; selects and inputs use native browser styling.
+- `check.mjs` - one headless script importing `js/world.js`, `js/cloth.js`, `js/bodies.js`, `js/events.js`, `js/scenarios.js` and `js/rng.js`; it does not import `js/app.js` or `js/main.js`.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-c-coding-done+plan-d-D2.md` - plan-d D2 adds only its own scenario hooks and controls in the `scenarios` group and uses `controller.setPaused` on load; it does not touch the `tools`, `camera` or `toggles` groups.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/full-plan.md` - scoped D2 text, the serialization seam rule, the `settings` seam and the `scenarios` group and readout ownership.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-c-coding-done+plan-d-D2.md` - binding controller and shared-file settlement; D2 adds scenario hooks and controls only in the `scenarios` group.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/done/D2r-controller-app-state-and-paused-transition.md` - frozen controller contract (`mountApp` returns `{ update, setPaused }`, `setPaused` updates the Pause button then calls `hooks.onTogglePause`, `js/main.js` owns `paused`) and `D1-seeded-presets-and-exact-reset.md` for `PRESETS`, `#preset-select` and `rebuild()`.
+- `docs/requirements.md` - items 13, 45 to 49, 54 and 67 (scenario persistence and replay requirements).
+- `js/world.js`, `js/scenarios.js`, `js/app.js`, `js/main.js`, `index.html`, `check.mjs` - current code and wiring listed above.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate, the conditional browser-load gate, the `toy-physics-serve` lock and port 8912.
+- `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md` - no build step, backend, dependency or external asset, the one seeded generator, DOM-free core modules, relative asset paths and one concept per module.
+- `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - `base_url` port 8912 for the browser check.
+- `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` - no accepted reference element exists. The nearest existing controls are the native `select#preset-select` and the native buttons `#reset-button` and `#pause-button`, all pending acceptance; new controls reuse those native element types and the existing stylesheet without adding classes or styling, and `style.css` stays unchanged.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `js/world.js` - add scenario serialization beside `createWorld`, keeping the file DOM-free.
+   - Add a module-local `const SCENARIO_VERSION = 1;`.
+   - Add a module-local `clonePlain(value)` that returns a JSON round-trip fresh copy of a plain value.
+   - Extract the world object literal from `createWorld` into a module-local `createBaseWorld(seed, width, height)` that returns the same fields and defaults listed in Current state, and make `createWorld(seed, width, height)` return `createOpeningState(createBaseWorld(seed, width, height))`; behavior of `createWorld` is unchanged.
+   - Add `export function serializeWorld(world)` with a doc comment. It returns a plain JSON-ready object `{ version: SCENARIO_VERSION, seed: world.seed, tick: world.tick, nextId: world.nextId, settings: clonePlain(world.settings), particles: world.particles.map((particle) => clonePlain(particle)), constraints: world.constraints.map((constraint) => clonePlain({ ...constraint, a: constraint.a.id, b: constraint.b.id })), bodies: world.bodies.map((body) => clonePlain(body)) }`. It copies every plain field of each particle, constraint and body so fields added by other parts save without a change here. It writes each constraint's two endpoints as the endpoint particle ids under `a` and `b`. It includes no `rng`, `grab`, `recordedEvents`, `paused`, `width` or `height` key; viewport dimensions and paused state are not world state.
+   - Add `export function deserializeWorld(data, width, height)` with a doc comment. The caller supplies the current canvas width and height, mirroring `createWorld(seed, width, height)`, because the saved record carries no viewport dimensions. Validation throws a clear `Error` synchronously before building anything when: `data` is not a plain non-null, non-array object; `data.version !== SCENARIO_VERSION`; any of `seed`, `tick`, `nextId` is not a finite number; `settings` is not a plain object; `particles`, `constraints` or `bodies` is not an array; any particle or body is not a plain object or lacks a finite numeric `id`; any particle lacks finite `position.x`, `position.y`, `previous.x`, `previous.y` numbers or a boolean `pinned`; any body lacks finite `position.x`, `position.y`, `velocity.x`, `velocity.y` and `radius` numbers; any constraint is not a plain object, has a non-finite `rest`, or its `a` or `b` id names no particle in `particles`. Validation does not enumerate body kinds, materials, settings keys or unknown extra fields.
+   - On valid data, build the world with `createBaseWorld(data.seed, width, height)` (never calling `createOpeningState`), then set `tick`, `nextId`, `settings: clonePlain(data.settings)`, fresh cloned `particles` and `bodies`, and cloned `constraints` whose `a` and `b` are replaced with the matching object from the new `particles` array so constraint solving mutates the world's particles. The returned world keeps `grab: null` and `recordedEvents: []` regardless of any extra keys in `data`, and a fresh `rng` from `createRng(data.seed)`.
+   - Update the file header to one sentence naming the world, its step loop and scenario serialization. Comments state present behavior, name no plan or phase and carry no history.
+2. `js/scenarios.js` - import `serializeWorld` and `deserializeWorld` from `./world.js` and add the paused state to the scenario record.
+   - `export function serializeScenario(world, paused)` returns `{ ...serializeWorld(world), paused }`; the caller passes its boolean paused state.
+   - `export function deserializeScenario(data, width, height)` throws a clear `Error` when `data` is not a plain non-null, non-array object or when `typeof data.paused !== "boolean"`, then returns `{ world: deserializeWorld(data, width, height), paused: data.paused }`. It validates before any caller replaces the live world.
+   - Update the file header to one sentence naming presets and scenario records. Doc comments open with an imperative sentence and state the throw conditions.
+3. `index.html` - add the scenario controls inside the existing `section.panel-group[data-group="scenarios"]` after `#reset-button`, keeping the preset label, `#preset-select` and `#reset-button` as they are and touching no other group or the readout:
+   - `<label for="slot-name-input">Slot name</label>`, `<input id="slot-name-input" type="text" autocomplete="off">`, `<button id="save-slot-button" type="button">Save</button>`.
+   - `<label for="slot-select">Saved slots</label>`, `<select id="slot-select" disabled></select>`, `<button id="load-slot-button" type="button" disabled>Load</button>`.
+   - `<button id="export-button" type="button">Export</button>`.
+   - `<label for="import-input">Import</label>`, `<input id="import-input" type="file" accept=".json,application/json">`.
+   - `<span id="scenario-message" role="alert" hidden></span>`.
+4. `js/app.js` - extend `mountApp(document, hooks)` into the scenario view adapter, keeping the existing counters, Pause, Reset and preset-select wiring and the `update` and `setPaused` behavior unchanged.
+   - Look up `slot-name-input`, `save-slot-button`, `slot-select`, `load-slot-button`, `export-button`, `import-input` and `scenario-message`.
+   - Add listeners: Save calls `hooks.onSaveScenario(slotNameInput.value)`; Load calls `hooks.onLoadScenario(slotSelect.value)`; Export calls `hooks.onExportScenario()`; the import input's `change` listener reads `const file = importInput.files[0]`, clears `importInput.value = ""` so the same file can be chosen again, and when `file` is present calls `hooks.onImportScenario(file)`.
+   - Add inner `setSlots(names)`: replaces the `#slot-select` options with one `<option>` per name in the given order (value and textContent both the name), keeps the previous selection when that name is still present and otherwise selects the first option, and sets the `disabled` property of both `#slot-select` and `#load-slot-button` to `names.length === 0`.
+   - Add inner `setScenarioMessage(text)`: sets `scenarioMessage.textContent = text` and `scenarioMessage.hidden = text === ""`.
+   - Return `{ update, setPaused, setSlots, setScenarioMessage }`. The listeners call no hook during mount.
+   - Update the file header and `mountApp` doc comment to name the scenario controls and the two added controller methods. No plan, phase or history names in comments.
+5. `js/main.js` - add the scenario save, load, export and import behavior while keeping one rebuild path and one load path.
+   - Import `serializeScenario` and `deserializeScenario` from `./scenarios.js`; keep all existing imports.
+   - Add a module-local constant `const SLOT_PREFIX = "scenario:";` (the slot key for a name is `SLOT_PREFIX + name`) and a module-local `listSlotNames()` that iterates `localStorage` keys, keeps those starting with `SLOT_PREFIX`, strips the prefix and returns the names sorted with `sort()`.
+   - Add `onSaveScenario(name)` to the hooks passed to `mountApp`: trim `name`; when the result is empty, call `controller.setScenarioMessage("Enter a slot name.")` and return; otherwise store `JSON.stringify(serializeScenario(world, paused))` under `SLOT_PREFIX + trimmedName`, call `controller.setSlots(listSlotNames())` and `controller.setScenarioMessage("")`.
+   - Add `onLoadScenario(name)` to the hooks: read `localStorage.getItem(SLOT_PREFIX + name)`; when it is null, call `controller.setScenarioMessage` with a message naming the missing slot and return; otherwise parse the stored string and apply it through the shared `applyScenario(data)` helper inside a `try`, calling `controller.setScenarioMessage(error.message)` in `catch` so bad stored JSON or bad shape/version shows the error and leaves the live world unchanged. On success the helper clears the message.
+   - Add `onExportScenario()` to the hooks: build `const json = JSON.stringify(serializeScenario(world, paused))`, create a `Blob` with type `application/json`, a temporary object URL and a temporary `<a download="scenario.json">` in `document`, click it, remove the element, and revoke the object URL after the click (for example in a zero-delay `setTimeout`). No element is left in the page.
+   - Add `onImportScenario(file)` to the hooks: read the file text with `file.text()`, parse the JSON and apply it through `applyScenario(data)`; parse or validation failures call `controller.setScenarioMessage(error.message)` and leave the live world unchanged.
+   - Add module-local `applyScenario(data)`: call `sizeCanvas()`, call `deserializeScenario(data, canvas.width, canvas.height)` first so any validation error leaves `world` and `paused` untouched, then set `world = loaded.world`, `accumulator = 0`, call `controller.setPaused(loaded.paused)` to restore the paused or playing state through the one paused transition path, and call `controller.setScenarioMessage("")`. It does not touch `selectedPreset`.
+   - After `mountApp` returns and the initial `rebuild()` runs, call `controller.setSlots(listSlotNames())`.
+   - No second world rebuild path: `rebuild()` stays the only preset rebuild path; `applyScenario` is the only scenario load path. Keep the resize listener, frame loop, `hooks.onReset`, `hooks.onSelectPreset`, `hooks.onTogglePause` and `paused` ownership unchanged.
+   - Update the file header comment if it names the file's responsibility; add doc comments on the added functions following the repository style, with no plan or phase names.
+6. `check.mjs` - append headless assertions for the serialization contract before the final `console.log("ok")`, importing `serializeWorld` and `deserializeWorld` from `./js/world.js` and `serializeScenario` and `deserializeScenario` from `./js/scenarios.js`:
+   - Build a preset world (`Cloth drape`) with `buildPreset`, step it a few ticks, change one setting value (for example `world.settings.gravityY = 500`) so a copied `settings` value differs from the default, set `world.grab` to a transient `{ target, point }`, record one `pin` event so `recordedEvents` is non-empty, and serialize with `serializeWorld(world)`. Assert the record has version `1`, has no `grab` or `recordedEvents` key, writes every constraint's `a` and `b` as particle ids present in `world.particles` and keeps its `rest` length, and round trips through `JSON.parse(JSON.stringify(record))`.
+   - Deserialize with `deserializeWorld(parsed, 960, 540)`: assert `grab` is null, `recordedEvents` is empty, seed, tick, nextId and the changed settings value match, particle and body counts and positions match, every loaded constraint's `a` and `b` are objects in the loaded `particles` array with the original endpoint ids, and after clearing the source world's transient `grab` and stepping both worlds 30 ticks their particle and body position snapshots match.
+   - Assert `deserializeWorld` throws for a record with `version: 2`, a record missing the `particles` array, and a record whose constraint names a particle id that is not in `particles`.
+   - Use `serializeScenario(world, true)` and `deserializeScenario(JSON.parse(JSON.stringify(...)), 960, 540)` to assert the paused state round trips as `{ world, paused: true }`, and assert `deserializeScenario` throws when `paused` is missing or not a boolean.
+   - These are assertions in the existing `check.mjs` script, no new test functions.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/main.js` - sole caller of `mountApp`; provides the four new hooks `onSaveScenario(name)`, `onLoadScenario(name)`, `onExportScenario()` and `onImportScenario(file)`, and calls the new controller setters `setSlots(names)` and `setScenarioMessage(text)` while keeping `update`, `setPaused`, `onReset`, `onSelectPreset` and `onTogglePause`.
+- `js/app.js` - receives the same HUD, Pause, Reset and preset-select elements; wires the new controls to the new hooks and exposes `setSlots` and `setScenarioMessage`; returns `{ update, setPaused, setSlots, setScenarioMessage }`.
+- `index.html` - the `scenarios` group supplies the new control ids and labels listed in Build plan step 3; no other group changes.
+- `js/world.js` - `createWorld` delegates its object literal to `createBaseWorld`; `serializeWorld` and `deserializeWorld` are new exports consumed only by `js/scenarios.js` (and `check.mjs`).
+- `js/scenarios.js` - `PRESETS` stays unchanged; `serializeScenario` and `deserializeScenario` are new exports consumed by `js/main.js` (and `check.mjs`).
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None: no configuration file, environment key, database migration or build step. The only persisted store is browser `localStorage`, keyed `scenario:<slot name>`, holding one JSON string per slot in the record shape `{ version, seed, tick, nextId, settings, particles, constraints, bodies, paused }`. `version` is the integer `1`; a record with any other version is rejected loudly.
+- Retained records and their named consumer/owner: the `localStorage` slot JSON is owned by the browser's `localStorage` under `scenario:<name>` and read by `onLoadScenario` to rebuild the world and paused state. The exported download JSON is a user-facing export, not stored by the app. No receipt, hash, telemetry or duplicate copy of world state is retained.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/world.js` - changed: adds `serializeWorld` and `deserializeWorld` with shape and version validation and extracts the shared world base builder.
+- `js/scenarios.js` - changed: adds `serializeScenario` and `deserializeScenario` adding and validating the paused state around the world record.
+- `js/app.js` - changed: wires the scenario controls to the new hooks and adds `setSlots` and `setScenarioMessage` to the controller.
+- `js/main.js` - changed: adds `localStorage` slot save and list, slot load, JSON export download, file import, the shared `applyScenario` load path and startup slot listing.
+- `index.html` - changed: adds slot name input, Save, slot select, Load, Export, Import file input and the alert message span inside the `scenarios` group.
+- `check.mjs` - changed: adds serialization round-trip, bad record, constraint endpoint and paused record assertions in the existing script.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- One world state owner: `js/main.js` owns `world`, `selectedPreset` and `paused`; `applyScenario` replaces `world` and restores paused state only through `controller.setPaused(loaded.paused)`, and `paused` is assigned only in `hooks.onTogglePause`.
+- One paused transition path and one DOM sync: do not write the Pause button label or `aria-pressed` outside `setPaused`; a load must not flip a second paused flag or call `hooks.onTogglePause` directly.
+- Loading leaves `selectedPreset` unchanged; Reset after a load or import rebuilds the selected preset from scratch through `rebuild()`. A loaded world clears `world.grab` and `world.recordedEvents`.
+- A failed slot load or import throws or shows an error through `setScenarioMessage` and leaves the current `world`, `paused`, `selectedPreset` and `accumulator` untouched; never catch and ignore an error, never fall back to a fabricated world and never replace the live world before validation succeeds. The error message is visible in the page (`role="alert"`, not hidden) and clears on the next successful save, load or import.
+- One serialization seam: `serializeWorld`/`deserializeWorld` live in `js/world.js` and `serializeScenario`/`deserializeScenario` wrap them in `js/scenarios.js`; slot save, export, slot load and import all use the same record shape and `deserializeScenario`. Do not hand-build a second record shape or write constraint endpoints as object copies.
+- The saved record carries no `rng`, `grab`, `recordedEvents`, `width`, `height` or duplicate world state; do not put `paused` inside `serializeWorld` and do not save viewport dimensions (load uses the current canvas width and height).
+- `js/app.js` stays a pure view adapter: no `world`, `paused`, `selectedPreset`, `localStorage`, JSON parsing or world reconstruction in it. `js/world.js` and `js/scenarios.js` stay DOM-free so `check.mjs` imports them in Node.
+- No new test functions beyond the existing `check.mjs` script; no separate test suite. No validator permutation matrix, no exact-error-text assertions and no duplicate validation in both `app.js` and `world.js`.
+- `js/app.js` and `index.html` remain shared with the interaction plan: change only the `scenarios` group markup and the named scenario wiring and setters in `js/app.js`; do not touch the `tools`, `camera` or `toggles` groups, the readout, the Pause button markup or the existing preset select and Reset wiring. The controller keeps `update` and `setPaused` with the same behavior.
+- No styling or polish: `style.css` stays unchanged, no new CSS classes, no custom dialog or toast; the message uses the native `hidden` attribute and the existing HUD layout. No slot deletion, no rename, no autosave, no localStorage migration and no legacy record format.
+- No build step, backend, dependency, external asset, absolute path or network call; every asset and module path stays relative. No new seeded generator; all randomness stays in `js/rng.js`.
+- No `docs/` page change in this phase; comments and code carry no plan or phase name and no history, and existing doc comments stay current. No keyboard shortcut, replay, stats, camera, tool, toggle or device-pixel-ratio behavior is added.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` (existing single script) - adds the serialization round-trip, no-transient-field, constraint endpoint and rest length, changed settings, post-load step equality, bad version/shape/endpoint rejection, paused record round trip and bad paused rejection assertions listed in Build plan step 6. No new test functions; no deleted tests (REPO-RULES §3a).
+- Fast gate: `node check.mjs` (must print `ok`), `node --check` on every `js/` file including the changed `js/world.js`, `js/scenarios.js`, `js/app.js` and `js/main.js`, `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gates: browser-load gate is required because `index.html`, `js/app.js`, `js/main.js`, `js/world.js` and `js/scenarios.js` change the page and its modules; the agent runs it at desktop width 1280x800 and phone width 390x844 against the local static server on port 8912 under the `toy-physics-serve` lock, with zero console errors. The agent-generation gate is not triggered.
+- Slow gate: none (the browser check is expected under two minutes; the implementer is its sole execution owner and its passing evidence blocks completion).
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- Run the fast gate and confirm `node check.mjs` prints `ok`, every `node --check` passes, `python3 -m py_compile serve.py` passes and `git diff --check` is clean.
+- Take the `toy-physics-serve` lock and serve the repository root with `python3 serve.py --port 8912`, capturing the server PID. Run the browser checks below with browser tooling, then stop only that PID, confirm port 8912 no longer answers, and release the lock.
+- Desktop 1280x800: load the page with zero console errors and advancing tick counter. Confirm the new controls are visible in the `scenarios` group, every new control has an accessible name from its label or text, `#scenario-message` is hidden, it uses the same native look as the existing preset select and buttons (no new stylesheet change), and there is no horizontal scroll.
+- Save and load a slot: type `slot a` in Slot name and click Save; the slot select lists `slot a` and Load is enabled. Pause the page and note the tick counter and counters; click Pause again to resume, change the preset to `Cloth drape`, step some ticks, then click Load; the scene returns to the saved tick and paused state: the Pause button reads `Play` with `aria-pressed="true"` and the tick counter stops changing. Click Reset: tick returns to 0 and the scene is `Cloth drape` (the selected preset did not change on load) and the Pause button stays `Play` with `aria-pressed="true"`.
+- Export: with a preset running, click Export and capture the download; its suggested filename is `scenario.json`, it parses as JSON with `version: 1`, `seed`, `tick`, `nextId`, `settings`, `particles`, `constraints`, `bodies` and a boolean `paused`, and contains no `grab` or `recordedEvents` key.
+- Import: change the scene and pause state, then select a file containing the exported JSON through Import; the scene returns to the exported tick and paused state (through the Pause button label and `aria-pressed`). Then import a file with `"version": 2` (or another bad shape): `#scenario-message` becomes visible with an error message, the world's tick and counters stay unchanged and the Pause state stays as it was. Select the valid exported file again in the same input and confirm it imports (the input resets after each choice).
+- Phone 390x844: load the page with zero console errors, confirm the new controls are visible and usable with no horizontal scroll and no overlap, save and load a slot, import the exported JSON, and show the error message on a bad file.
+- Save desktop and phone screenshots of the `scenarios` group and state what each shows.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/D2-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `serializeWorld(world)` returns version `1`, seed, tick, `nextId`, copied settings, copied particles and bodies, and constraints whose `a` and `b` are endpoint particle ids; it excludes `rng`, `grab`, `recordedEvents`, `width`, `height` and `paused`.
+- [ ] `deserializeWorld(data, width, height)` validates shape and version loudly, builds a fresh world with resolved constraint endpoint objects, the caller's dimensions, `grab: null`, `recordedEvents: []` and a seeded `rng`.
+- [ ] `serializeScenario(world, paused)` and `deserializeScenario(data, width, height)` carry and validate the paused boolean around the world record.
+- [ ] Saving stores under `scenario:<trimmed name>`, the select lists saved names, loading restores the saved world tick and paused state through `controller.setPaused`, leaves `selectedPreset` unchanged, clears `grab` and `recordedEvents` and clears the accumulator.
+- [ ] Export downloads valid scenario JSON named `scenario.json`; import reads the file, applies the same load path, and shows a visible error with the world and paused state unchanged on bad JSON, bad shape or bad version.
+- [ ] `js/app.js` remains a pure view adapter and `js/world.js`/`js/scenarios.js` stay DOM-free; no second paused flag, DOM sync, world path or record shape exists.
+- [ ] `index.html` changes only the `scenarios` group; `style.css`, the readout, Pause markup, preset select, Reset wiring and the other groups are unchanged.
+- [ ] No new test function was added; the receipt reports functions added and deleted. `node check.mjs` and the fast gate pass.
+- [ ] Browser-load gate passes at desktop 1280x800 and phone 390x844 with zero console errors and the screenshots were inspected; the `toy-physics-serve` lock and own server PID were released cleanly; slow gate none.
+- [ ] No `docs/` page was created or changed; `docs/requirements.md` items 13, 45 to 49 and 54 remain accurate; comments name no plan or phase and carry no history.
+- [ ] Safety commit on branch `plan-d`; revision-bound verification receipt exists; acceptance test has passing evidence.
+- [ ] On passing evidence: compress this file into `phases/done/D2-save-load-export-and-import.md` (frozen contract only) and flip the `full-plan.md` `D2` row to `done`; `REVIEW AND ADVANCE` promotes and details `D3` fresh from current code.
 
-**Exit:** <observable end state>.
+**Exit:** named `localStorage` slots, JSON export and JSON import round trip a scenario's world and paused or playing state through one serialization seam and one load path, with a loud visible error on bad data, while presets, Reset, Pause and the D1/D2r contracts keep working.

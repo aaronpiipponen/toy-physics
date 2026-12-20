@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn the phase-implementer for resolution phase C2r (`phases/C2r-controller-app-state-and-paused-transition.md`), review and advance it, then detail held phase C2 fresh from current code, then C3, then SV, UT and REL.
+Spawn REVIEW AND ADVANCE for C2r; after it promotes held phase C2, make the C2 implementer start call (held by pair plan-e-coding-done+plan-c-C2) and follow any COORDINATOR HOLD refusal.
 
 ## Current state
 
-C1 is done. The coordinator settlement pair plan-c-coding-done+plan-d-D2 is closed; shared design is in `AGENT-INSTRUCTIONS/PLANS/shared/plan-c-coding-done+plan-d-D2.md`. Resolution phase C2r is detailed and active; held phase C2 is planned and must be re-detailed fresh after C2r lands. The plan includes a user test (`UT`). C1's outside-scope finding (recordEvent logs rejected events before applyEvent) was left unfixed and recorded in `autonomous-decisions.md`.
+C1 and C2r (shared controller core, `mountApp` returns `{update, setPaused, setSelectedTool}`) are done on branch plan-c; head after C2r is `bec7a98`. Held phase C2 is planned and undetailed. Pair plan-e-coding-done+plan-c-C2 is armed: plan-e leads the settlement, C2 is held. The plan includes a user test (`UT`). C1's outside-scope recordEvent finding is recorded in `autonomous-decisions.md`.
 
 ## Learned rules
 
