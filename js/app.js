@@ -1,12 +1,13 @@
-// HUD counters, tool, Pause and Reset button wiring and the app controller setters.
+// HUD counters, tool, camera, Pause and Reset button wiring and the app controller setters.
 
 /**
  * Mount the HUD and buttons and return the app controller. update(world) writes the four counter
  * values from the world. setPaused(paused) sets the Pause button label and aria-pressed, then
  * calls hooks.onTogglePause with the same value. setSelectedTool(tool) sets aria-pressed on each
- * tool button to true only for the button whose data-tool matches tool. Mount calls
- * setSelectedTool(null) once and calls setPaused(false) once, so mounting makes one
- * hooks.onTogglePause(false) notification.
+ * tool button to true only for the button whose data-tool matches tool. Camera buttons call
+ * hooks.onCameraAction with their data-camera-action value. Mount calls setSelectedTool(null)
+ * once and calls setPaused(false) once, so mounting makes one hooks.onTogglePause(false)
+ * notification.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -16,6 +17,7 @@ export function mountApp(document, hooks) {
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
   const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
+  const cameraButtons = [...document.querySelectorAll('[data-group="camera"] button')];
 
   function setPaused(paused) {
     const nextPaused = Boolean(paused);
@@ -34,6 +36,11 @@ export function mountApp(document, hooks) {
     toolButton.addEventListener("click", () => {
       const pressed = toolButton.getAttribute("aria-pressed") === "true";
       hooks.onSelectTool(pressed ? null : toolButton.dataset.tool);
+    });
+  }
+  for (const cameraButton of cameraButtons) {
+    cameraButton.addEventListener("click", () => {
+      hooks.onCameraAction(cameraButton.dataset.cameraAction);
     });
   }
   pauseButton.addEventListener("click", () => {

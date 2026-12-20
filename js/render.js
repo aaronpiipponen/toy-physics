@@ -48,9 +48,11 @@ function markGrabbedTarget(ctx, world) {
   ctx.stroke();
 }
 
-/** Draw the floor, constraints, particles, bodies and the mark on the grabbed target. */
-export function drawWorld(ctx, world, width, height) {
-  ctx.clearRect(0, 0, width, height);
+/** Draw the floor, every constraint, every particle, every body and the grabbed-target mark under the camera view. The caller clears the canvas. */
+export function drawWorld(ctx, world, width, height, camera) {
+  ctx.save();
+  ctx.translate(camera.offsetX, camera.offsetY);
+  ctx.scale(camera.zoom, camera.zoom);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -78,4 +80,5 @@ export function drawWorld(ctx, world, width, height) {
     ctx.fill();
   }
   markGrabbedTarget(ctx, world);
+  ctx.restore();
 }
