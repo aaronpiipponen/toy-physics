@@ -46,7 +46,7 @@ const FLOOR_RESTITUTION = 0.2;
  * squared. Density and material default to 1 and "default". An unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   const mass = density * Math.PI * radius * radius;
   const body = {
     id: world.nextId++,
@@ -74,7 +74,7 @@ export function makeFallingCircle(world, position, radius, density = 1, material
  * "default". An unknown material throws.
  */
 export function makePolygon(world, position, vertices, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   const copied = vertices.map((vertex) => ({ x: vertex.x, y: vertex.y }));
   let doubleArea = 0;
   let inertiaSum = 0;
