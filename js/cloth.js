@@ -35,9 +35,9 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
 
 /**
  * Append a closed loop of `count` soft-body particles to the world, arranged around `center` at
- * `radius` with index 0 at the top, `kind: "soft"` and fresh world ids. Each particle is joined to
- * the next by a distance constraint, closing from the last particle back to index 0. Return the
- * particles in loop order, top first.
+ * `radius` with index 0 at the top, `kind: "soft"`, fresh world ids and unpinned particles. Each
+ * particle is joined to the next by a distance constraint, closing from the last particle back to
+ * index 0. Return the particles in loop order, top first.
  */
 export function makeSoftBody(world, center, radius, count) {
   const particles = [];
