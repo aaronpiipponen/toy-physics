@@ -2,7 +2,7 @@
 
 ## Next action
 
-Await the user's decision on the user-test report mismatch: the report at `user-stories/report.md` describes the page served on port 8912 (plan-c's listener PID 2183150, branch `plan-c`: Drag button, `js/interaction.js`, `paused = false`, no Controls panel, no step/fps counters, no pressed/hover styles, 33 px buttons), not the plan-e worktree at `e601db4`, which fixes P1, P2, P4, P5, P6, P7, P8 and P12 and lacks the Drag tool/interaction code referenced by P3 and P11. Recommend re-running `/user-test` against the plan-e worktree (own server at `base_url` once port 8912 is freed, or an agreed port) before adding a UT remediation phase for P1-P12. No remediation phase has been added yet; UT stays ready.
+Wait for the user's re-run of `/user-test` against the plan-e worktree served at `http://127.0.0.1:8915/` (own `serve.py --port 8915` PID 2479133, still running; `toy-physics-serve` lock released to the user test; port 8912 remains held by plan-c's listener PID 2183150 and was not touched). When the merged report arrives, add a remediation phase for approved non-interactive problems if any, run it, then mark `UT` done. The previous report at `user-stories/report.md` came from plan-c's page on 8912 and is not valid for plan-e.
 
 ## Current state
 
