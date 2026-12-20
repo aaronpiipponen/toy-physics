@@ -2,10 +2,10 @@
 
 ## Next action
 
-User test (UT): the suite is ready under `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/`; wait for the user to run `/user-test` and approve its merged report. On approval, mark UT done, add a remediation phase for each approved non-interactive problem, and handle approved UI-interactive problems per the cleanup skill. REL follows UT and its remediation.
+Detail user-test remediation phase A5 via a fresh advancer using the user-test report `user-stories/report.md` (problems P1-P9). User directive: treat every problem as real and non-interactive, fix them all in this one remediation phase, never start a shadow session; when A5 is done, mark UT done. After A5 review, UT returns to done per user instruction, then REL is ready for the user to run `/release`.
 
 ## Current state
 
-A1, A2r, A3r, A4 done; A2, A3 not applicable; SV accepted and done. Survey note at `findings/closing-survey-2026-12-20.md`. Requirement wording items 5 and 12 amended per user approval at code head `0089568`. UT ready with story suite written; report not produced yet. REL ready.
+A1, A2r, A3r, A4 done; A2, A3 not applicable; SV done. UT planned while A5 is active and undetailed; code head `0089568`. REL ready.
 
 ## Learned rules

@@ -18,7 +18,8 @@
 | A3 | Tearing, pinning and cloth presets | not applicable | standard | A2r | - | delivered by A3r | - |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | A4 | Survey remediation: headless checks and cloth wording | done | standard | SV | `phases/done/A4-survey-remediation-headless-checks-and-cloth-wording.md` | the closing survey's in-scope check-coverage and doc-wording findings are fixed | gates green, then the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | planned | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| A5 | User-test remediation: opening scene, phone fit and stable controls | active | standard | UT | - | every user-test problem P1 to P9 is fixed or verified on the plan-a root and the report's browser problems pass | gates green, then the UT row is marked done |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
