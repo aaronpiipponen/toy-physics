@@ -1,7 +1,6 @@
 // Headless deterministic check for ids, outlines, masses, floor settle, the grab pull, recorded events, polygon bodies, spatial hash pairs and SAT contacts.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
 import { bodyOutline, bodyBounds, makeFallingCircle, makePolygon } from "./js/bodies.js";
 import { candidatePairs, CELL_SIZE } from "./js/spatialHash.js";
 import { contactBetween } from "./js/sat.js";
