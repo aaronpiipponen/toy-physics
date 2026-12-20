@@ -1,0 +1,29 @@
+# Shared design: plan-e-coding-done+plan-c-C2
+
+Overlap between plan-e's implemented performance-counts, accessibility and panel work (E1, E2, E4: `js/app.js`, `js/main.js`, `index.html`, `style.css`, `check.mjs`) and plan-c's controller and C2 work (`js/app.js`, `js/main.js`, `index.html`, `style.css`, `check.mjs`).
+
+## Target shape of the shared code
+
+- **App controller (`js/app.js`):** `mountApp(document, hooks)` returns `{ update, setPaused, setSelectedTool }`.
+  - `update(world, stepMs, fpsRate)` writes tick, step, fps, bodies, particles and constraints counters (plan-e's six-counter body inside plan-c's controller).
+  - `setPaused(paused)` is the single paused transition path: normalize Boolean, write the Pause label (`Pause` or `Play`) and `aria-pressed`, then call `hooks.onTogglePause(nextPaused)`.
+  - `setSelectedTool(tool)` is the single writer of tool-button `aria-pressed` (true only for `data-tool === tool`).
+  - Mount computes reduced motion with `document.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches` and calls `setPaused(initialPaused)` once. That one initial call is the only `onTogglePause` notification during mount; under normal motion it is `setPaused(false)`. This amends C2r's "makes no onTogglePause call during mount".
+  - Pause click keeps C2r's aria-derived toggle calling `setPaused(!pressed)`. Tool click loop keeps `[data-group="tools"] button` aria-derived toggle through `hooks.onSelectTool`; new `data-tool` buttons need no logic change. Camera buttons call `hooks.onCameraAction(cameraButton.dataset.cameraAction)`.
+  - The header names HUD counters, tool, camera, Pause and Reset wiring and the app controller setters. The merged `mountApp` also keeps plan-d's scenarios wiring from `shared/plan-c-coding-done+plan-d-D2.md`, all through the same controller and hooks.
+- **State owner (`js/main.js`):** owns `paused` and `selectedTool`; `paused` is assigned only in `hooks.onTogglePause` and `selectedTool` only in `hooks.onSelectTool`. Hooks are `onReset`, `onTogglePause`, `onSelectTool` and `onCameraAction` (plus plan-d's scenarios hooks at merge). The merged frame loop combines plan-e's `advanceClock`/`recordStepMs`/`stepStats`/`clock`/frame-timestamp fps with plan-c's `viewport = sizeCanvas()` returning `{ width, height, dpr }`, CSS-pixel world, `camera`, `pointerTools`, `resizeWorld`, reset camera, backing-store clear and DPR transform, `drawWorld(ctx, world, viewport.width, viewport.height, camera)`, and ends with `controller.update(world, stepStats.stepMs, fps)`.
+- **Markup (`index.html`):** plan-e's `<section class="panel" aria-label="Controls">` wrapper (replacing `header.hud`), readout with all six counters, and a first-child `<span class="panel-label" aria-hidden="true">` (`Tools`, `Toggles`, `Scenarios`, `Camera`) in each `section.panel-group` with existing `data-group` and `aria-label` kept. Plan-c's C2 buttons stay in their groups after the label span: tools group Drag, Add body, Add cloth, Erase with `data-tool` and `aria-pressed="false"`; camera group six buttons with `data-camera-action` and no `aria-pressed`; Pause and Reset unchanged.
+- **Styles (`style.css`):** plan-e owns panel, readout, group, pressed-state, control-size, focus-visible and font rules by selector (`section.panel-group`, `.panel-label`, `.counter`, `button, select, input`, `[aria-pressed="true"]`), so plan-c's added buttons take the same look with no new style. Plan-c's only style change is `touch-action: none` on `#scene`; merge keeps both.
+- **Checks (`check.mjs`):** one script whose merged content is the union of plan-e's E1 clock/cap/rolling-mean assertions and control accessible-name scan (reads `index.html`; all new buttons have text and pass) with plan-c's C2 camera, resize, erase and tool-event assertions and imports. No test functions and no deleted or weakened assertion.
+
+## What each plan changes
+
+- **plan-e resolution phase (`E4r`):** adopts the shared controller shape in its `js/app.js` (`{ update(world, stepMs, fpsRate), setPaused, setSelectedTool }`; empty tool loop is a no-op until merge; mount calls `setPaused(initialPaused)` once; Pause click via `setPaused`) and its `js/main.js` calls `controller.update(world, stepStats.stepMs, fps)`. Keeps E1/E2/E4 HTML, CSS and check.mjs. Does not add plan-c's tool or camera controls, `js/camera.js`, or `touch-action`.
+- **plan-c resolution phase (`C2r2`):** on plan-c's branch, keeps `update(world)` writing its four counters and its own frame accumulator, and makes the one applicable C2r amendment: `mountApp` calls `setPaused(false)` once at mount (normal-motion branch only; no reduced-motion logic or `clock.js`/step/fps code on plan-c's branch). It freezes the merge-target contract for re-detailed C2. Does not adopt plan-e's clock or counters; camera button wiring lands in re-detailed C2.
+- **Release merge:** resolves `js/app.js`, `js/main.js`, `index.html`, `style.css` and `check.mjs` to the target shape above; cross-branch integration verification of the combined tree belongs to the release merge pass, not to a resolution phase.
+
+## What each may rely on
+
+- **plan-e** may rely on the controller return shape, one paused path, and its own six-counter `update` argument list; after merge it may rely on plan-c's tool/camera buttons having text so the control-name scan passes, and on the selector-based styles covering them.
+- **plan-c** may rely on the same controller shape and hooks, on `hooks.onTogglePause(paused)` being the single paused-change notification (including the one mount call), and on `setSelectedTool` being the single tool DOM sync; it must not touch the readout, panel wrapper or group label spans, and adds no control-specific style.
+- Each branch keeps its own working head and gates; commits never move between branches, and no plan branch is merged, rebased or cherry-picked onto another.
