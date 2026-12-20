@@ -2,11 +2,11 @@
 
 ## Next action
 
-Reach REVIEW AND ADVANCE for C2r3; after it promotes and re-details C2 fresh from current code (without `resizeWorld`, `outlineBounds` or the resize check), prepare for C2's implementer.
+Make the C2 phase-implementer start call; C2 is held by armed pair plan-a-coding-done+plan-c-C2 (plan-a leads), so the call is expected to be refused with COORDINATOR HOLD and I then report and stop until the channel opens.
 
 ## Current state
 
-C1, C2r, C2r2 done; C2r3 implemented at head `6515d5e` with green receipt; C2 is planned. Shared designs settled with plan-b, plan-d and plan-e; release merge integrates cross-branch pieces and the check.mjs union. The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3 done on branch plan-c (head `6515d5e`). C2 is active and re-detailed in `phases/C2-tools-camera-and-touch.md`; it awaits the plan-a shared design settlement about `js/world.js`, `drawWorld` and `check.mjs`. Shared designs settled with plan-b, plan-d and plan-e. The plan includes a user test (`UT`).
 
 ## Learned rules
 
