@@ -4,7 +4,7 @@ import { applyEvent } from "./events.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
-/** Return the built-in presets, each with its display name and a build that clears the world and fills one seeded scene at tick zero. */
+/** Built-in presets, each with its name and a build that clears the world and fills one seeded scene at tick zero. */
 export const PRESETS = [
   {
     name: "opening",

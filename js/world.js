@@ -9,7 +9,7 @@ export const FIXED_DT = 1 / 120;
 /** Number of substeps in one fixed tick. */
 export const SUBSTEPS = 2;
 
-/** Fixed seed of the opening scene. */
+/** Fixed seed for preset scenes. */
 export const SEED = 1234;
 
 /** Share of the remaining gap a grab closes in one substep, from 0 to 1. */

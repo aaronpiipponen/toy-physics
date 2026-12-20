@@ -24,10 +24,10 @@ The **Slot** field holds the name of a saved scenario. **Save** stores the curre
 
 ## Replay
 
-**Replay** rebuilds the current preset from the saved seed and applies the recorded input events at their ticks up to the current tick. The paused or playing state does not change.
+**Replay** rebuilds the current preset from its seed and applies the recorded input events at their ticks up to the current tick. The paused or playing state does not change.
 
 A loaded or imported scenario has no preset behind it. In that state **Replay** shows the notice that a reset is needed first and leaves the scene as it is. **Reset** or choosing a preset builds a preset, and **Replay** then runs on the selected preset.
 
 ## Stats readout
 
-The readout shows four counters labelled **tick**, **bodies**, **particles** and **constraints** for the current scenario. The counters update after **Reset**, **Load**, **Import**, **Replay** and each simulation tick.
+The readout shows four counters labelled **tick**, **bodies**, **particles** and **constraints** for the current scenario. The counters update on every frame, including while paused.
