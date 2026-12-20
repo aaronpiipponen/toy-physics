@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn the `P4` phase-implementer for `phases/P4-closing-survey-remediation.md` on branch `plan-b`.
+Run the P4 review-and-advance advancer with receipt head `bf0745d` (base `ba1b131`); then mark `SV` done and start the `UT` user-story writer.
 
 ## Current state
 
-B1 done (`0972b71`), B2 done (`ef4d8ab`), B3 done (`ba1b131`). Closing survey accepted; remediation `P4` active and detailed (orchestrator acceptance check passed: one SAT formula fix, inline `check.mjs` contained-square assertions with zero new functions, doc/requirement/comment wording, autonomous-decisions record update; no scope expansion). On P4 completion and review/advance, mark `SV` done and start `UT` user-story writer.
+B1 done (`0972b71`), B2 done (`ef4d8ab`), B3 done (`ba1b131`). Closing survey accepted; remediation P4 implemented at `bf0745d` (base `ba1b131`): SAT containment formula fix, inline `check.mjs` both-argument-order assertions (0 new test functions), docs/requirements/comment wording fixes, `autonomous-decisions.md` item 1 updated in workspace root. Receipt reports fast gate and browser load gate green at desktop and phone widths, one reviewer pass with no finding, no user-specific test required. P4 phase compression and status flip await advancer; `UT` is the next row with no phase document.
 
 ## Learned rules
