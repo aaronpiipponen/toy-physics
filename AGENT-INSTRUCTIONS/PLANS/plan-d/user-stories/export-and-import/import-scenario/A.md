@@ -1,0 +1,3 @@
+# Import a scenario file
+
+**Import** reads a JSON scenario file and rebuilds it in the canvas at the current size, restoring whether it was paused or playing, while leaving the **Preset** selection alone. Invalid files show an error in the scenario notice and leave the current scene unchanged. The story supplies these files to upload through the **Import** file input: `scenario-playing.json`, `scenario-paused.json`, `scenario-bad-shape.json`, `scenario-unknown-version.json` and `scenario-malformed.json`. Your goal is to import the two valid files and check the rebuilt scenes and paused or playing state, then import the three invalid files and check the loud errors and unchanged scene.

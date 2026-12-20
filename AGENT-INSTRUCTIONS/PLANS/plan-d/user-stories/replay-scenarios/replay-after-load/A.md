@@ -1,0 +1,3 @@
+# Replay after a load or import asks for a Reset first
+
+A scenario brought in with **Load** or **Import** has no preset behind it. In that state **Replay** should show a notice that a reset is needed first and leave the scene as it is; **Reset** or choosing a preset restores the preset base so **Replay** can run. The story supplies `scenario-paused.json` to upload through the **Import** file input. Your goal is to confirm the notice after **Load** and after **Import**, confirm the scene stays unchanged, and confirm that after **Reset** or choosing a preset **Replay** succeeds and clears the notice.

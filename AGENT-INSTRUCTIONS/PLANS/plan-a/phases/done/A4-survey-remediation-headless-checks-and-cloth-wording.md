@@ -1,0 +1,12 @@
+## Phase A4 - Survey remediation: headless checks and cloth wording
+
+**Status:** done.
+
+**Frozen contracts:**
+- `check.mjs` remains one inline top-level script with no test functions (0 added, 0 deleted) and one final `console.log("ok")`. Its imports are `createWorld`, `stepWorld`, `SEED`, `FIXED_DT`, `SUBSTEPS` from `./js/world.js`, `makeRope` from `./js/cloth.js`, `distance` from `./js/vec2.js`, `bodyOutline` from `./js/bodies.js`, and `recordEvent`, `applyEvent` from `./js/events.js`; the side-effect-only cloth import and unused `createRng` import are gone.
+- The inline assertions cover: fixed-step constants (`FIXED_DT === 1 / 120`, `SUBSTEPS === 2`) and tick zero to 600 increment; default world settings (`constraintIterations === 3`, `stretchLimit === 2`, `gravityY === 900`); seed dependence of the opening soft-loop center and rope start/end between `SEED` and `SEED + 1`; opening cloth grid positions, 100 cloth particles, 18 top-row pins, spacing, 171 same-patch structural constraints at rest spacing; soft-loop 12-particle connectivity (one 12-cycle); opening rope adjacency and pin state; `makeRope` id, position, pin-option, constraint and `nextId` contracts; wind x/y magnitude over one fixed tick with damping and pinned wind skip; particle wall and floor clamps; `constraintIterations` 0, 1 and 3 behavior on an overstretched rope particle; tearing stale-`previous` cleanup, exact-limit constraint kept and `stretchLimit` 0.5 tearing all; pin/unpin recording ticks and ids; throw-only unknown event with no recorded-event change; pinned-grab movement and post-grab pin hold; per-kind gravity/damping override, zero, field fallback and kind isolation by particle id; and nonzero body/particle count equality.
+- `docs/cloth.md` line 15 states `settings.stretchLimit` defaults to two and is the multiple of a constraint's rest length above which the constraint breaks, matching `js/cloth.js` and line 41. No other `docs/` page, `README.md` or product file changed.
+- No product behavior, product file or caller signature changed; the three user-review wording/behavior items in the closing survey note and the `docs/requirements.md` items 5 and 12 edits remain out of scope.
+
+**Carry-over:**
+- `js/world.js` line 30 `createWorld` doc comment still says `settings.stretchLimit` is the multiple of a constraint's rest length "at which" the constraint breaks; it should read "above which". `js/world.js` is a shared file and was out of scope for A4; fix through the coordinator/release path, not on this branch.
