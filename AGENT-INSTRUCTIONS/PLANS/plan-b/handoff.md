@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the B2 review-and-advance advancer with receipt head `ef4d8ab` (base `0972b71`), then acceptance-check the next active phase (B3) before its implementer.
+Spawn the B3 phase-implementer for `phases/B3-impulse-solver-friction-and-stacks.md` on branch `plan-b`.
 
 ## Current state
 
-B1 done at `0972b71`. B2 implemented on branch `plan-b` at `ef4d8ab`; receipt reports fast gate and browser load gate green at desktop and phone widths, 0 new test functions, one reviewer pass with no findings, no user-specific test required.
+B1 done (`0972b71`), B2 done (`ef4d8ab`), and the stale detailed `phases/B1-*.md` duplicate removed. B3 is active and detailed; orchestrator acceptance check passed (solver impulses/ordering/sleep/grab and docs match the plan; body-side `js/world.js` calls covered by `autonomous-decisions.md` item 1; 0 new test functions; no slow gates). B3 is the last implementation phase; `SV` and `UT` follow with no phase documents.
 
 ## Learned rules
