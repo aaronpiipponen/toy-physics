@@ -2,11 +2,11 @@
 
 ## Next action
 
-Run `REVIEW AND ADVANCE` for C1 through a fresh phase-advancer with the implementer receipt at `76186fe..47e4b48` and the shared-file comment.
+Start the C2 implementer on `phases/C2-tools-camera-and-touch.md`. C2 passed the orchestrator acceptance check: it stays within the scoped tools, camera, touch, resize and DPR work, adds no test functions, and its shared-control edits follow the phase's rule that coordinator settlement applies at state serialization.
 
 ## Current state
 
-C1 implementation has landed on branch `plan-c` at `47e4b48` with a verification receipt: fast gates and the browser load gate passed, 0 new test functions, no user-specific test required. The implementer flagged that C1 edited shared `js/app.js` and `index.html` with no coordinator hold or resolution present. No coordinator hold has arrived in this session. C1 awaits independent review and advancement. The plan still has C2, C3, `SV`, `UT` and `REL`; the user test runs once and starts at the `UT` milestone.
+C1 is complete and its frozen contract is in `phases/done/C1-canvas-presentation-and-drag-interaction.md`; C2 is active and detailed at `phases/C2-tools-camera-and-touch.md`. C1's implementer and reviewer evidence is recorded in the C1 receipt at `76186fe..47e4b48`. No coordinator hold has arrived in this session. After C2 come C3, `SV`, `UT` and `REL`; the user test runs once and starts at the `UT` milestone.
 
 ## Learned rules
 
