@@ -38,13 +38,15 @@
    - Soft-body loop: collect `first.particles` with `kind === "soft"` and assert there are 12; collect constraints whose two endpoints both have kind `"soft"` and assert there are 12; assert every soft particle appears in exactly two of those constraints and no soft particle is pinned.
    - Rope: collect `first.particles` with `kind === "rope"` and assert there are 13; collect constraints whose two endpoints both have kind `"rope"` and assert there are 12; assert exactly one rope particle is pinned and it is the first one, and the last rope particle is not pinned.
    - Wind: build `const windWorld = createWorld(SEED, 960, 540)`, set `windWorld.settings.gravityY = 0` and `windWorld.settings.wind = { x: 200, y: 0 }`, record the first particle with `kind === "soft"` at its tick zero position, call `stepWorld(windWorld)`, and assert that particle's `position.x` is greater than its tick zero x and its `position.y` is within 0.01 of its tick zero y.
+   - Adapt the existing assertion blocks that the new wind touches: in the existing cloth gravity override block, set `overridden.settings.wind = { x: 0, y: 0 }` before `stepWorld(overridden)` so the block still proves the gravity override alone keeps the cloth particles still. The existing tick-600 assertion that every constraint in `first.constraints` sits within 2 px of its rest length applies to every constraint in the world, including the new soft-body, rope and wind-loaded cloth constraints; keep the 2 px tolerance and do not loosen or exempt any constraint.
+   - In the `Callers / wiring` note, leave the existing import lines in `check.mjs` unchanged (`createWorld`, `stepWorld`, `SEED`, `distance` and the rest are already imported).
 
 **Callers / wiring to update:**
 - `js/main.js` calls `createWorld(SEED, canvas.width, canvas.height)` and `stepWorld(world)`; no signature changes, no edit.
 - `js/render.js` draws every particle and constraint in the world generically, so soft-body and rope particles and constraints render with no change.
 - `js/app.js` reads `world.particles.length` and `world.constraints.length` generically; the counters include the new items with no change.
 - `js/events.js` pin and unpin act on any particle by id; no change.
-- `check.mjs` extends its assertions in the same script; no new import helper is needed beyond what it already imports (`js/world.js` exports `createWorld`, `stepWorld`, `SEED`; `js/cloth.js` is imported for its side effect, leave that import line as it is).
+- `check.mjs` extends its assertions in the same script; no new import is needed because it already imports `createWorld`, `stepWorld` and `SEED` from `js/world.js` and `distance` from `js/vec2.js`. Leave the existing import lines as they are.
 
 **Config / schema:**
 - `settings.wind` joins the world settings object as `{ x: 120, y: 0 }`, a wind acceleration in pixels per second squared. It is stored in the world's `settings`, which scenarios save whole.
@@ -70,7 +72,7 @@
 - Permanent comments never name a plan, phase or history.
 
 **Tests:**
-- New/changed/deleted: `check.mjs` - extend the one headless script with the soft-body loop (closed loop, 12 particles and 12 loop constraints, no pins), rope (13 particles, 12 chain constraints, one pinned first particle and a free last particle) and wind assertions (a `{ x: 200, y: 0 }` wind moves a free soft-body particle along x without moving it along y within 0.01). 0 new test functions; the script stays one file with inline `throw new Error` assertions (REPO-RULES §3a, maximum 3 new functions).
+- New/changed/deleted: `check.mjs` - extend the one headless script with the soft-body loop (closed loop, 12 particles and 12 loop constraints, no pins), rope (13 particles, 12 chain constraints, one pinned first particle and a free last particle) and wind assertions (a `{ x: 200, y: 0 }` wind moves a free soft-body particle along x without moving it along y within 0.01), adapt the existing cloth gravity override block to zero `settings.wind` there, and keep the existing tick-600 constraint tolerance of 2 px over every constraint including the new ones. 0 new test functions; the script stays one file with inline `throw new Error` assertions (REPO-RULES §3a, maximum 3 new functions).
 - Fast gate: `node check.mjs`, `node --check` once per `js/` file, `python3 -m py_compile serve.py`, `git diff --check`.
 - Conditional gates: browser load, because `js/world.js`, `js/cloth.js` and the opening scene changed.
 - Slow gate (>2 minutes): none.
@@ -78,7 +80,7 @@
 **Acceptance test:**
 - **Executor:** agent.
 - Run `node check.mjs` and confirm it prints `ok`.
-- Serve the root with `python3 serve.py --port 8912` while holding the `toy-physics-serve` lock. At desktop width open the page and confirm the counters move, the console carries no error, and the scene shows the two cloth patches, the soft-body loop and the rope hanging from its pinned top and swinging sideways in the wind. At phone width confirm the page loads, the counters move and the console carries no error.
+- Serve the root with `python3 serve.py --port 8912` (the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`) while holding the `toy-physics-serve` lock. At desktop width open the page and confirm the counters move, the console carries no error, and the scene shows the two cloth patches, the soft-body loop and the rope hanging from its pinned top and swinging sideways in the wind. At phone width confirm the page loads, the counters move and the console carries no error.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
