@@ -24,6 +24,7 @@ body {
   gap: 12px;
   padding: 10px 12px;
   border-right: 1px solid #4a4c6b;
+  background: #1c1d2b;
   overflow-y: auto;
 }
 
@@ -56,11 +57,13 @@ body {
 
 .counter {
   font-size: 15px;
+  color: #a3a4b8;
   white-space: nowrap;
 }
 
 .counter output {
   font-variant-numeric: tabular-nums;
+  color: #ececf2;
 }
 
 button,
@@ -75,6 +78,20 @@ input {
   min-height: 40px;
   max-width: 100%;
   cursor: pointer;
+}
+
+button:hover:not([aria-pressed="true"]),
+select:hover:not([aria-pressed="true"]),
+input:hover:not([aria-pressed="true"]) {
+  background: #3a3c5a;
+  border-color: #a3a4b8;
+}
+
+button:active:not([aria-pressed="true"]),
+select:active:not([aria-pressed="true"]),
+input:active:not([aria-pressed="true"]) {
+  background: #262840;
+  border-color: #a98ae0;
 }
 
 [aria-pressed="true"] {
