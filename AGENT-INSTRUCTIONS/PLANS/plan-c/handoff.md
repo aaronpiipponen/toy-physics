@@ -2,11 +2,11 @@
 
 ## Next action
 
-Start the C2 implementer on `phases/C2-tools-camera-and-touch.md`. C2 passed the orchestrator acceptance check: it stays within the scoped tools, camera, touch, resize and DPR work, adds no test functions, and its shared-control edits follow the phase's rule that coordinator settlement applies at state serialization.
+Run `REVIEW AND ADVANCE` for C2 through a fresh phase-advancer with the implementer receipt at `47e4b48..52b218a`.
 
 ## Current state
 
-C1 is complete and its frozen contract is in `phases/done/C1-canvas-presentation-and-drag-interaction.md`; C2 is active and detailed at `phases/C2-tools-camera-and-touch.md`. C1's implementer and reviewer evidence is recorded in the C1 receipt at `76186fe..47e4b48`. No coordinator hold has arrived in this session. After C2 come C3, `SV`, `UT` and `REL`; the user test runs once and starts at the `UT` milestone.
+C2 implementation has landed on branch `plan-c` at `52b218a` with a verification receipt: fast gates and browser load gate at desktop and phone widths passed, 0 new test functions, no user-specific test required. The implementer noted an outside-scope existing sleeping issue in `js/bodies.js:39` owned outside this phase, and that the final commit `52b218a` is a comment-only fix after review. C2 awaits independent review and advancement. After C2 come C3, `SV`, `UT` and `REL`; the user test runs once and starts at the `UT` milestone.
 
 ## Learned rules
 
