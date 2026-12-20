@@ -16,7 +16,7 @@ function sizeCanvas() {
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
 let paused = false;
-const update = mountApp(document, {
+const controller = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = createWorld(SEED, canvas.width, canvas.height);
@@ -60,7 +60,7 @@ function frame() {
   }
   const fps = currentFps(time);
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world, stepStats.stepMs, fps);
+  controller.update(world, stepStats.stepMs, fps);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.
