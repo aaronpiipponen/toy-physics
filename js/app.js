@@ -1,4 +1,5 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and Pause, Reset and preset selection wiring.
+// The Pause button carries aria-pressed reflecting the paused state.
 
 /** Mount the HUD and buttons and return the world counter update function. */
 export function mountApp(document, hooks) {

@@ -66,9 +66,10 @@ function buildStress(world) {
 }
 
 /**
- * List the named scene presets in panel order. Each entry carries a unique `name` and a
- * `build(world)` that clears the world's particles, constraints and bodies and fills the scene
- * from `world.rng`, so a build from the same seed produces identical positions.
+ * The named scene presets in panel order. Each entry carries a unique `name` and a
+ * `build(world)` that clears the world's particles, constraints and bodies and fills the scene;
+ * the opening preset uses the fixed opening placements and the other presets place their content
+ * from `world.rng`, so a build under the same world seed produces identical positions.
  */
 export const PRESETS = [
   {
