@@ -2,10 +2,10 @@
 
 ## Next action
 
-B1's review advancer is running. On its return, do the acceptance check on the next-phase detail before starting the implementer.
+B2's implementer is running. On its return, check the verification receipt, then spawn a fresh advancer with `REVIEW AND ADVANCE`.
 
 ## Current state
 
-B1 implemented and committed by its implementer: `76186fe..e0238ad`, receipt shows fast gate and browser load green, 0 new test functions. Awaiting the advancer's review and next-phase handoff.
+B1 is done (`76186fe..e0238ad`). Acceptance check on `phases/B2-spatial-hash-and-sat-contacts.md` passed; B2's implementer has been started.
 
 ## Learned rules
