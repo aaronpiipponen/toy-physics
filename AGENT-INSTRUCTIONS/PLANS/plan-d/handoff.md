@@ -2,11 +2,11 @@
 
 ## Next action
 
-Attempt D3's implementer start to record the coding-done coordinator hold, then follow the `COORDINATOR HOLD` message.
+Start D3's implementer with `phase_subagent`, then handle its receipt.
 
 ## Current state
 
-D1, D2r and D2 are done (latest code head `c8c53ac`). D3 is active and detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`; it passed the orchestrator acceptance check and is ready for its implementer. Pair `plan-a-A3+plan-d-coding-done` is armed with plan-a leading because both branches conflict in `js/world.js` settings and the tail of `check.mjs`. No D3 code is implemented yet.
+D1, D2r and D2 are done (code head `c8c53ac`). D3 is active and detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`; it passed the orchestrator acceptance check. The coordinator released the `plan-a-A3+plan-d-coding-done` hold. No D3 code is implemented yet.
 
 ## Learned rules
 
