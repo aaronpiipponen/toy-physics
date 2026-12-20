@@ -2,10 +2,10 @@
 
 ## Next action
 
-A2 implementer start attempted while phase A2 is held for pair plan-a-A2+plan-b-B2; awaiting channel open / coordinator settlement (plan-a leads).
+Running the pair settlement advancer (`DETAIL RESOLUTION`) for pair plan-a-A2+plan-b-B2 to write A2r and plan-b's B2r from the shared design; then run the acceptance check on both files, call `channel_close`, and continue with A2r.
 
 ## Current state
 
-A1 is done and compressed to `phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md`. A2 is detailed at `phases/A2-soft-bodies-and-ropes.md` and its orchestrator acceptance check passed. The coordinator armed a HOLD for pair plan-a-A2+plan-b-B2; the A2 `phase_subagent` call was refused and recorded the stop.
+A1 is done and compressed. Pair plan-a-A2+plan-b-B2 is open with plan-a leading; the shared design is agreed with plan-b and written to `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`. Held A2 and B2 become resolution phases A2r and B2r (no-code conformance phases; release merge-resolution owns the `js/world.js` combination and `check.mjs` block merge). After resolution, A2 and B2 return to `planned` and are re-detailed fresh citing the shared design.
 
 ## Learned rules
