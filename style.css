@@ -48,12 +48,14 @@ body {
   border-top: 1px solid #4a4c6b;
 }
 
+.hud::before,
 .readout::before,
 .panel-group::before {
   content: attr(aria-label);
   font-size: 12px;
   line-height: 1.2;
-  color: #ececf2;
+  font-weight: 600;
+  color: #a3a4b8;
   white-space: nowrap;
 }
 
@@ -77,6 +79,21 @@ input {
   color: #ececf2;
   background: #2e3045;
   cursor: pointer;
+}
+
+button:not([aria-pressed="true"]):hover,
+select:hover,
+input:hover {
+  background: #4a4c6b;
+  border-color: #a3a4b8;
+}
+
+button:not([aria-pressed="true"]):active,
+select:active,
+input:active {
+  background: #a98ae0;
+  border-color: #a98ae0;
+  color: #232434;
 }
 
 [aria-pressed="true"] {
