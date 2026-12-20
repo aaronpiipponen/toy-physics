@@ -2,11 +2,11 @@
 
 ## Next action
 
-E6r was completed at `3896203` (no-code contract/verify; base == head). A fresh advancer is reviewing and advancing phase E6r, and should promote and re-detail E6 fresh against the shared design.
+E6 detailed phase passed the orchestrator acceptance check. Start E6's implementer on `phases/E6-user-test-remediation.md`.
 
 ## Current state
 
-E1, E2, E4, E4r, E5, E3, SV, E3r, UT and E6r are done. E6 is planned with Phase file `-` and Depends on E6r. REL remains ready. Branch head `3896203`.
+E1, E2, E4, E4r, E5, E3, SV, E3r, UT and E6r are done. E6 is active and detailed; REL remains ready. Branch head `3896203`.
 
 ## Learned rules
 
