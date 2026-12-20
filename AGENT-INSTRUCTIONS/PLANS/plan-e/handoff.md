@@ -2,10 +2,10 @@
 
 ## Next action
 
-Attempt the held E4 implementer call; it should refuse with COORDINATOR HOLD for pair plan-e-E4+plan-d-D2, after which I stop and wait for the coordinator to open the channel.
+Running the pair settlement advancer (`DETAIL RESOLUTION`) for pair plan-e-E4+plan-d-D2 to write E4r and plan-d's D2r from the shared design; then run the acceptance check on both files, call `channel_close`, and continue with E4r.
 
 ## Current state
 
-E1 and E2 are done and compressed. E4 is detailed at `phases/E4-grouped-panel-and-visible-control-states.md` and accepted by the orchestrator; it is held by pair plan-e-E4+plan-d-D2 (I lead the settlement). The held E4 `phase_subagent` call is being made to record the stop.
+E1 and E2 are done and compressed. Pair plan-e-E4+plan-d-D2 is open with plan-e leading; the shared design is agreed and written to `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-E4+plan-d-D2.md`. The held E4 and plan-d's D2 become resolution phases E4r and D2r. Plan-e owns `index.html`, `style.css`, and the `mountApp` return-shape convergence; plan-d D2r owns save/load/export/import.
 
 ## Learned rules
