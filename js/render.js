@@ -1,7 +1,54 @@
 // Canvas drawing of the world state.
 import { bodyOutline, MATERIALS } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Colors for the pinned particle, free particle and constraint kinds, each distinct from every material color and the page background. */
+export const KIND_COLORS = {
+  constraint: "#7ccf9a",
+  freeParticle: "#5bb8e8",
+  pinnedParticle: "#f0a54b",
+};
+
+const GRAB_MARK_COLOR = "#a98ae0";
+
+function traceOutline(ctx, outline) {
+  ctx.beginPath();
+  if (outline.kind === "circle") {
+    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    return;
+  }
+  if (outline.kind === "polygon") {
+    const points = outline.points;
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let index = 1; index < points.length; index += 1) {
+      ctx.lineTo(points[index].x, points[index].y);
+    }
+    ctx.closePath();
+    return;
+  }
+  throw new Error(`no draw path for outline kind ${outline.kind}`);
+}
+
+function markGrabbedTarget(ctx, world) {
+  if (world.grab === null) return;
+  const target = world.grab.target;
+  ctx.strokeStyle = GRAB_MARK_COLOR;
+  ctx.lineWidth = 2;
+  if ("velocity" in target) {
+    const outline = bodyOutline(target);
+    if (outline.kind === "circle") {
+      ctx.beginPath();
+      ctx.arc(outline.center.x, outline.center.y, outline.radius + 4, 0, Math.PI * 2);
+    } else {
+      traceOutline(ctx, outline);
+    }
+  } else {
+    ctx.beginPath();
+    ctx.arc(target.position.x, target.position.y, 8, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+}
+
+/** Draw the floor, constraints, particles, bodies and the mark on the grabbed target. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
@@ -10,7 +57,7 @@ export function drawWorld(ctx, world, width, height) {
   ctx.moveTo(0, height - 1);
   ctx.lineTo(width, height - 1);
   ctx.stroke();
-  ctx.strokeStyle = "#ececf2";
+  ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const constraint of world.constraints) {
@@ -18,8 +65,8 @@ export function drawWorld(ctx, world, width, height) {
     ctx.lineTo(constraint.b.position.x, constraint.b.position.y);
   }
   ctx.stroke();
-  ctx.fillStyle = "#a98ae0";
   for (const particle of world.particles) {
+    ctx.fillStyle = particle.pinned ? KIND_COLORS.pinnedParticle : KIND_COLORS.freeParticle;
     ctx.beginPath();
     ctx.arc(particle.position.x, particle.position.y, particle.pinned ? 3 : 2, 0, Math.PI * 2);
     ctx.fill();
@@ -27,8 +74,8 @@ export function drawWorld(ctx, world, width, height) {
   for (const body of world.bodies) {
     const outline = bodyOutline(body);
     ctx.fillStyle = MATERIALS[body.material].color;
-    ctx.beginPath();
-    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    traceOutline(ctx, outline);
     ctx.fill();
   }
+  markGrabbedTarget(ctx, world);
 }

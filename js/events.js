@@ -15,7 +15,7 @@ export function recordEvent(world, event) {
   return stamped;
 }
 
-/** Apply one recorded event to the world. Throws on an unknown event type or a missing target id. */
+/** Apply one recorded event to the world. Throws on an unknown event type, a missing target id or a move or release without an active grab. */
 export function applyEvent(world, event) {
   switch (event.type) {
     case "pin":
@@ -23,6 +23,17 @@ export function applyEvent(world, event) {
       return;
     case "unpin":
       unpinParticle(world, findParticle(world, event.targetId));
+      return;
+    case "grab":
+      world.grab = { target: findTarget(world, event.targetId), point: event.point };
+      return;
+    case "move":
+      if (world.grab === null) throw new Error("no active grab");
+      world.grab.point = event.point;
+      return;
+    case "release":
+      if (world.grab === null) throw new Error("no active grab");
+      world.grab = null;
       return;
     default:
       throw new Error(`unknown event type: ${event.type}`);
@@ -33,4 +44,12 @@ function findParticle(world, id) {
   const particle = world.particles.find((candidate) => candidate.id === id);
   if (particle === undefined) throw new Error(`no particle with id ${id}`);
   return particle;
+}
+
+function findTarget(world, id) {
+  const particle = world.particles.find((candidate) => candidate.id === id);
+  if (particle !== undefined) return particle;
+  const body = world.bodies.find((candidate) => candidate.id === id);
+  if (body !== undefined) return body;
+  throw new Error(`no particle or body with id ${id}`);
 }

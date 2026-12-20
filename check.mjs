@@ -1,9 +1,11 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, pointer lookup, drag events and colors.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline } from "./js/bodies.js";
+import { bodyOutline, MATERIALS } from "./js/bodies.js";
+import { KIND_COLORS } from "./js/render.js";
 import { recordEvent, applyEvent } from "./js/events.js";
+import { nearestGrabbable, outlineContains } from "./js/interaction.js";
 
 function snapshot(world) {
   return {
@@ -38,18 +40,90 @@ for (let index = 0; index < a.bodies.length; index += 1) {
     throw new Error(`body ${index} differs at tick ${first.tick}`);
   }
 }
-const outline = bodyOutline(first.bodies[0]);
-if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+const circle = bodyOutline(first.bodies[0]);
+if (circle.kind !== "circle" || circle.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+if (!outlineContains(circle, circle.center)) throw new Error("outlineContains rejected a circle center");
+if (outlineContains(circle, { x: circle.center.x + circle.radius + 1, y: circle.center.y })) {
+  throw new Error("outlineContains accepted a point outside a circle");
+}
+const square = {
+  kind: "polygon",
+  points: [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 10 },
+    { x: 0, y: 10 },
+  ],
+};
+if (!outlineContains(square, { x: 5, y: 5 })) throw new Error("outlineContains rejected a point inside a polygon");
+if (outlineContains(square, { x: 15, y: 5 })) throw new Error("outlineContains accepted a point outside a polygon");
 
-const grabbed = createWorld(SEED, 960, 540);
-const body = grabbed.bodies[0];
-const point = { x: body.position.x + 200, y: body.position.y };
-body.sleeping = true;
-grabbed.grab = { target: body, point };
-const constraintCount = grabbed.constraints.length;
-stepWorld(grabbed);
-if (body.sleeping || !(body.position.x > point.x - 200)) throw new Error("grab did not wake and pull its body");
-if (grabbed.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
+const lookup = createWorld(SEED, 960, 540);
+const freeParticle = lookup.particles.find((particle) => !particle.pinned);
+const nearParticle = { x: freeParticle.position.x + 10, y: freeParticle.position.y };
+if (nearestGrabbable(lookup, nearParticle) !== freeParticle) {
+  throw new Error("nearestGrabbable did not prefer the particle within its radius");
+}
+const targetBody = lookup.bodies[1];
+if (!outlineContains(bodyOutline(targetBody), targetBody.position)) throw new Error("body center is outside its outline");
+if (nearestGrabbable(lookup, { x: targetBody.position.x, y: targetBody.position.y }) !== targetBody) {
+  throw new Error("nearestGrabbable did not find the body inside its outline");
+}
+if (nearestGrabbable(lookup, { x: 900, y: 500 }) !== null) {
+  throw new Error("nearestGrabbable did not return null on empty space");
+}
+
+const dragged = createWorld(SEED, 960, 540);
+const draggedBody = dragged.bodies[0];
+const startX = draggedBody.position.x;
+const point = { x: draggedBody.position.x + 200, y: draggedBody.position.y };
+draggedBody.sleeping = true;
+recordEvent(dragged, { type: "grab", targetId: draggedBody.id, point });
+if (
+  dragged.grab === null ||
+  dragged.grab.target !== draggedBody ||
+  dragged.grab.point.x !== point.x ||
+  dragged.grab.point.y !== point.y
+) {
+  throw new Error("grab event did not set the grab target and point");
+}
+const constraintCount = dragged.constraints.length;
+stepWorld(dragged);
+if (draggedBody.sleeping || !(draggedBody.position.x > startX)) {
+  throw new Error("grab did not wake and pull its body");
+}
+if (!(draggedBody.position.x < point.x)) throw new Error("grab placed its body on the point");
+if (dragged.constraints.length !== constraintCount) throw new Error("grab entered the constraint list");
+const nextPoint = { x: draggedBody.position.x + 300, y: draggedBody.position.y };
+recordEvent(dragged, { type: "move", point: nextPoint });
+if (dragged.grab === null || dragged.grab.point.x !== nextPoint.x || dragged.grab.point.y !== nextPoint.y) {
+  throw new Error("move event did not update the grab point");
+}
+recordEvent(dragged, { type: "release" });
+if (dragged.grab !== null) throw new Error("release event did not clear the grab");
+const dragTypes = dragged.recordedEvents.map((event) => event.type).join(",");
+if (dragTypes !== "grab,move,release") throw new Error(`drag events were not recorded in order: ${dragTypes}`);
+let missingTargetThrew = false;
+try {
+  applyEvent(dragged, { tick: dragged.tick, type: "grab", targetId: -1, point });
+} catch {
+  missingTargetThrew = true;
+}
+if (!missingTargetThrew) throw new Error("a grab event with an unknown target id did not throw");
+let moveWithoutGrabThrew = false;
+try {
+  applyEvent(dragged, { tick: dragged.tick, type: "move", point });
+} catch {
+  moveWithoutGrabThrew = true;
+}
+if (!moveWithoutGrabThrew) throw new Error("a move event without an active grab did not throw");
+let releaseWithoutGrabThrew = false;
+try {
+  applyEvent(dragged, { tick: dragged.tick, type: "release" });
+} catch {
+  releaseWithoutGrabThrew = true;
+}
+if (!releaseWithoutGrabThrew) throw new Error("a release event without an active grab did not throw");
 const pinned = createWorld(SEED, 960, 540);
 const loose = pinned.particles.find((particle) => !particle.pinned);
 recordEvent(pinned, { type: "pin", targetId: loose.id });
@@ -65,4 +139,15 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+if (Object.keys(KIND_COLORS).length !== 3) {
+  throw new Error("kind color table does not cover the pinned particle, free particle and constraint kinds");
+}
+const colors = [
+  ...Object.values(KIND_COLORS),
+  ...Object.values(MATERIALS).map((material) => material.color),
+  "#232434",
+];
+if (new Set(colors).size !== colors.length) {
+  throw new Error("kind, material and background colors are not pairwise distinct");
+}
 console.log("ok");
