@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A2 of plan-a.` Implementer receipt: `cbab5b3..1cd8853`, fast gate pass, browser load pass desktop and phone (3 bodies, 138 particles, 225 constraints). Relevant implementer comments: outside-scope note that `js/render.js:4` doc comment says "cloth constraints" while `drawWorld` draws every constraint including soft-body loop and rope constraints; `js/render.js` was MUST NOT in A2. User-specific test result: not required.
+A3's detailed phase passed the acceptance check. Its implementer start is held by the coordinator (pair plan-a-coding-done+plan-c-C2; plan-a leads). Make the A3 `phase_subagent` call; if refused with COORDINATOR HOLD, report and end the turn.
 
 ## Current state
 
-A1, A2r, A4 done; A2 implemented and committed at `1cd8853` through its review loop; awaiting review and advance. A3 planned; SV, UT and REL follow. Pairs A2+B2 and coding-done+D3 are settled and closed.
+A1, A2r, A4, A2 done. A3 is active and detailed in `phases/A3-tearing-pinning-and-cloth-presets.md`; acceptance check passed (tearing in `solveClothConstraints` via `settings.stretchLimit`, `stretchLimit: 8` in `createWorld`, render doc-comment fix, inline checks, `docs/cloth.md`; no scope creep, 0 new test functions). SV, UT and REL follow. A hold is armed for pair plan-a-coding-done+plan-c-C2: A3 touches `js/world.js` settings and `drawWorld` doc comment, `check.mjs`, overlapping plan-c C2r3/C2; plan-a leads the settlement once the channel opens.
 
 ## Learned rules

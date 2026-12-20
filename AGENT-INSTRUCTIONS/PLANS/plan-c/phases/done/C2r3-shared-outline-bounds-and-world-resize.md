@@ -1,0 +1,15 @@
+## Phase C2r3 - Shared outline bounds and world resize
+
+**Status:** done.
+**Outcome:** `js/bodies.js` exports `outlineBounds(outline)` by outline shape, `js/world.js` exports `resizeWorld(world, width, height)` over outline bounds, and `check.mjs` proves polygon bounds, the unknown-kind throw, resize bounds, unchanged non-position body fields and unchanged contact fields.
+
+**Frozen contract (later phases depend on):**
+- `js/bodies.js` exports `outlineBounds(outline)` returning `{ minX, maxX, minY, maxY }`: `center.x ± radius` and `center.y ± radius` for a circle outline, the minimum and maximum coordinate over `outline.points` for a polygon outline, and a throw for any other outline kind. It is the single outline-bounds implementation. `bodyOutline` still returns circle outlines only on this branch, and `MATERIALS`, `makeFallingCircle`, `bodyOutline`, `wakeBody` and `stepFallingBodies` keep their behavior.
+- `js/world.js` imports `bodyOutline` and `outlineBounds` from `./bodies.js` and exports `resizeWorld(world, width, height)`: it sets `world.width` and `world.height`, then translates only each body's `position` by `outlineBounds(bodyOutline(body))`, subtracting `bounds.minX` when `minX < 0`, otherwise `bounds.maxX - width` when `maxX > width`, and likewise for y with `minY` and `maxY`. It writes no velocity, angle, radius or other body field, adds and writes no `contacts` or `candidatePairs`, and works for circle and polygon outlines.
+- `createWorld`, `createOpeningState`, `stepWorld`, integration, `settings`, `grab`, `collideBodies` and `collideParticles` are unchanged. `world` on this branch has no `contacts` or `candidatePairs` field.
+- `check.mjs` stays one top-level script with no test functions and adds the hand-built polygon outline bounds and unknown-kind throw assertions, plus the `resizeWorld(world, 200, 100)` assertion of world width and height, every body's outline bounds inside `[0, 200] × [0, 100]`, the body list and every non-position body field unchanged, and `contacts` and `candidatePairs` presence and value unchanged. Test functions added and deleted: 0 and 0.
+- Only `js/bodies.js`, `js/world.js` and `check.mjs` changed; no `docs/` page changed.
+
+**Carry-over to C2:** `js/main.js` calls the existing `resizeWorld(world, viewport.width, viewport.height)` in its resize listener as the sole product caller. C2 adds no second resize helper and does not edit `js/world.js` or the C2r3 `outlineBounds` and `resizeWorld` assertions in `check.mjs`.
+
+**Merge boundary:** At the release merge the merged `check.mjs` is the union of all branches' independent assertion blocks with its line-1 header naming all covered checks, independent worlds stay isolated, and no assertion is deleted or weakened. Cross-branch verification of `resizeWorld` against real plan-b polygon bodies and the full merged `check.mjs` is assigned to the release merge-resolution pass, because it needs both branches' landed code. This branch verifies only its own assertion blocks.
