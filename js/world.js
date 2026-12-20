@@ -2,6 +2,8 @@
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { rebuildSpatialHash } from "./spatialHash.js";
+import { detectContacts } from "./narrowphase.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -23,7 +25,8 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `candidatePairs` holds the body pairs the spatial hash reports and
+ * `contacts` holds the SAT contacts detected in the last substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -39,6 +42,8 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
+    candidatePairs: [],
   };
   createOpeningState(world);
   return world;
@@ -123,13 +128,18 @@ function collideBodies(world) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/**
+ * Advance the world by exactly one fixed tick. Each substep detects body contacts after the body
+ * step and before the cloth constraint pass.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     pullGrab(world);
     stepRigidBodies(world, dt);
+    rebuildSpatialHash(world);
+    detectContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
