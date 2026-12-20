@@ -15,7 +15,7 @@ const FLOOR_RESTITUTION = 0.2;
 /**
  * Append one rigid circle with zero velocity and angular velocity, a fresh world id and an awake
  * state to the world and return it. Mass is density times the disc area and inertia is one half
- * times mass times radius squared. Density and material default to 1 and "default"; an unknown
+ * times mass times radius squared. Density and material default to 1 and "default". An unknown
  * material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
