@@ -2,10 +2,10 @@
 
 ## Next action
 
-A1's detailed phase passed the acceptance check. Spawn the A1 implementer with `phase_subagent`.
+Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A1 of plan-a.` Implementer receipt: `76186fe..72b5845`, fast gate pass, browser load pass desktop and phone. Relevant implementer comments: none. User-specific test result: not required.
 
 ## Current state
 
-A1 is active and detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`; acceptance check passed (grounded in current `js/world.js`, `js/cloth.js` and `check.mjs`, no scope creep, no extra test functions). No code is implemented yet. A2 and A3 are planned; SV, UT and REL follow.
+A1 is implemented and committed through the phase implementer's review loop; awaiting review and advance. A hold is armed for pair plan-a-A2+plan-b-B2: A2 overlaps B2 and plan-a leads the settlement. A2 and A3 are planned; SV, UT and REL follow.
 
 ## Learned rules
