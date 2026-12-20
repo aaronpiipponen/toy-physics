@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for phase B1.
+Call `phase_subagent` for active phase B2; it is held by pair `plan-a-A2+plan-b-B2`, so expect a COORDINATOR HOLD refusal that records the stop.
 
 ## Current state
 
-B1 implementation returned commit `d4612be` with receipt: node check.mjs ok, node --check all js files pass, py_compile pass, git diff --check pass, browser load gate pass (desktop and phone, zero console errors, circles at rest). Reviewer pass complete with one wording finding fixed. Relevant implementer comments: NONE. User-specific test: NOT REQUIRED. Next is B1 review and advancement; B2 is held by pair `plan-a-A2+plan-b-B2`.
+B1 is done and compressed into `phases/done/B1-rigid-bodies-in-the-step-core.md`; verified head `d4612be`, worktree clean. Full-plan status table now marks B2 active with no phase document yet, awaiting the coordinator pair settlement for `plan-a-A2+plan-b-B2` (plan-a leads) before it is detailed. No code for B2 exists.
 
 ## Learned rules
