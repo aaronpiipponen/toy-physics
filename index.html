@@ -16,14 +16,20 @@
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
-  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+  <section class="panel-group" data-group="tools" aria-labelledby="group-tools-label">
+    <h2 class="group-label" id="group-tools-label">Tools</h2>
+  </section>
+  <section class="panel-group" data-group="toggles" aria-labelledby="group-toggles-label">
+    <h2 class="group-label" id="group-toggles-label">Toggles</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
   </section>
-  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+  <section class="panel-group" data-group="scenarios" aria-labelledby="group-scenarios-label">
+    <h2 class="group-label" id="group-scenarios-label">Scenarios</h2>
     <button id="reset-button" type="button">Reset</button>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
+  <section class="panel-group" data-group="camera" aria-labelledby="group-camera-label">
+    <h2 class="group-label" id="group-camera-label">Camera</h2>
+  </section>
 </header>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>

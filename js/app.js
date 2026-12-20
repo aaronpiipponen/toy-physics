@@ -1,4 +1,4 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// Wires the HUD counters and the Pause and Reset buttons, and marks an on toggle or a selected tool with aria-pressed="true".
 
 /**
  * Mount the HUD counters and the Pause and Reset buttons and return `{ update, setPaused }`.
