@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn the B2 phase-implementer for `phases/B2-spatial-hash-and-sat-contacts.md` on branch `plan-b`.
+Run the B2 review-and-advance advancer with receipt head `ef4d8ab` (base `0972b71`), then acceptance-check the next active phase (B3) before its implementer.
 
 ## Current state
 
-B1 is done and compressed at `phases/done/B1-rigid-bodies-in-the-step-core.md` (head `0972b71`). B2 is active and detailed; the orchestrator acceptance check passed (body-side `js/world.js` edits covered by `autonomous-decisions.md` item 1; 0 new test functions; no slow gates; docs unchanged until B3).
+B1 done at `0972b71`. B2 implemented on branch `plan-b` at `ef4d8ab`; receipt reports fast gate and browser load gate green at desktop and phone widths, 0 new test functions, one reviewer pass with no findings, no user-specific test required.
 
 ## Learned rules
