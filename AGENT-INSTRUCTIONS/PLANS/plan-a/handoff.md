@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`, then start A1's implementer.
+A1's detailed phase passed the acceptance check. Spawn the A1 implementer with `phase_subagent`.
 
 ## Current state
 
-The plan is scoped, and the initial active phase A1 is detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`. No code is implemented yet.
+A1 is active and detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`; acceptance check passed (grounded in current `js/world.js`, `js/cloth.js` and `check.mjs`, no scope creep, no extra test functions). No code is implemented yet. A2 and A3 are planned; SV, UT and REL follow.
 
 ## Learned rules
