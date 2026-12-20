@@ -1,5 +1,5 @@
-// Seed preset builds for the world.
-import { createOpeningState } from "./world.js";
+// Built-in seeded presets and named scenario storage and transfer.
+import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -88,3 +88,39 @@ export const PRESETS = [
     },
   },
 ];
+
+/** Return the scenario document for a world and paused state, combining the world snapshot with `paused`. */
+export function serializeScenario(world, paused) {
+  return { ...serializeWorld(world), paused };
+}
+
+/** Build a world and paused state from a scenario document at the given canvas width and height. Throws on an invalid world snapshot or a paused value that is not a boolean. */
+export function deserializeScenario(data, width, height) {
+  const world = deserializeWorld(data, width, height);
+  if (typeof data.paused !== "boolean") {
+    throw new Error("invalid scenario: paused must be true or false");
+  }
+  return { world, paused: data.paused };
+}
+
+const SLOT_PREFIX = "toy-physics.scenario:";
+
+function normalizeSlotName(name) {
+  const slot = name.trim();
+  if (slot === "") throw new Error("enter a slot name");
+  return slot;
+}
+
+/** Save a world and its paused state as a named scenario in localStorage under the trimmed slot name. A trimmed empty name throws and storage errors propagate. */
+export function saveSlot(name, world, paused) {
+  const slot = normalizeSlotName(name);
+  localStorage.setItem(SLOT_PREFIX + slot, JSON.stringify(serializeScenario(world, paused)));
+}
+
+/** Load a named scenario from localStorage at the given canvas width and height and return its world and paused state. A trimmed empty name or a missing slot throws, and storage, parse or shape errors propagate. */
+export function loadSlot(name, width, height) {
+  const slot = normalizeSlotName(name);
+  const stored = localStorage.getItem(SLOT_PREFIX + slot);
+  if (stored === null) throw new Error(`no saved slot named ${slot}`);
+  return deserializeScenario(JSON.parse(stored), width, height);
+}

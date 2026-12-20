@@ -2,7 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS } from "./scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario, saveSlot, loadSlot } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -36,7 +36,49 @@ const controls = mountApp(document, {
     sizeCanvas();
     world = buildPreset(selectedPreset);
   },
+  onSave(name) {
+    saveSlot(name, world, paused);
+  },
+  onLoad(name) {
+    applyScenario(loadSlot(name, canvas.width, canvas.height));
+  },
+  onExport() {
+    exportScenario();
+  },
+  onImport(file) {
+    return importScenario(file);
+  },
 });
+
+function applyScenario(scenario) {
+  world = scenario.world;
+  paused = scenario.paused;
+  controls.setPaused(paused);
+}
+
+function exportScenario() {
+  const text = JSON.stringify(serializeScenario(world, paused), null, 2);
+  const blob = new Blob([text], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "scenario.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function importScenario(file) {
+  const text = await file.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("import file is not valid JSON");
+  }
+  applyScenario(deserializeScenario(data, canvas.width, canvas.height));
+}
 
 addEventListener("resize", () => {
   sizeCanvas();
