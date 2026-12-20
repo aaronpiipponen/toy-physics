@@ -4,7 +4,7 @@ import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
-import { PRESETS, serializeScenario, deserializeScenario } from "./js/scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario, replayRecord } from "./js/scenarios.js";
 
 function snapshot(world) {
   return {
@@ -193,4 +193,38 @@ try {
   pausedThrew = error.message.includes("paused");
 }
 if (!pausedThrew) throw new Error("deserializeScenario accepted a non-boolean paused");
+const live = PRESETS.find((preset) => preset.name === "cloth drape").build(createWorld(SEED, 960, 540));
+for (let tick = 0; tick < 40; tick += 1) stepWorld(live);
+const replayParticle = live.particles.find((particle) => !particle.pinned);
+recordEvent(live, { type: "pin", targetId: replayParticle.id });
+for (let tick = 0; tick < 30; tick += 1) stepWorld(live);
+recordEvent(live, { type: "unpin", targetId: replayParticle.id });
+for (let tick = 0; tick < 20; tick += 1) stepWorld(live);
+if (live.recordedEvents.length !== 2) throw new Error("recorded pin and unpin events are missing");
+if (live.recordedEvents[0].tick !== 40 || live.recordedEvents[1].tick !== 70) {
+  throw new Error("recorded events are stamped at the wrong ticks");
+}
+const replaySource = { seed: live.seed, preset: "cloth drape", events: live.recordedEvents };
+const replayEvents = replaySource.events.slice();
+const replayed = replayRecord(replaySource, live.tick, 960, 540);
+if (replayed.tick !== live.tick) throw new Error("replayed tick does not match the live tick");
+if (JSON.stringify(snapshot(replayed)) !== JSON.stringify(snapshot(live))) {
+  throw new Error("replayed positions do not match the live positions");
+}
+if (JSON.stringify(replayed.recordedEvents) !== JSON.stringify(live.recordedEvents)) {
+  throw new Error("replayed world did not preserve recorded events");
+}
+if (JSON.stringify(replaySource.events) !== JSON.stringify(replayEvents)) {
+  throw new Error("replay changed the record's events");
+}
+if (replayed.grab !== null || replayed.width !== 960 || replayed.height !== 540) {
+  throw new Error("replayed world has the wrong grab or dimensions");
+}
+let replayPresetThrew = false;
+try {
+  replayRecord({ seed: SEED, preset: "no such preset", events: [] }, 0, 960, 540);
+} catch (error) {
+  replayPresetThrew = error.message === "unknown preset: no such preset";
+}
+if (!replayPresetThrew) throw new Error("replayRecord accepted an unknown preset");
 console.log("ok");

@@ -2,7 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS, serializeScenario, deserializeScenario, saveSlot, loadSlot } from "./scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario, saveSlot, loadSlot, replayRecord } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -23,10 +23,12 @@ function buildPreset(name) {
 let selectedPreset = presetSelect.value;
 let world = buildPreset(selectedPreset);
 let paused = false;
+let presetBase = selectedPreset;
 const controls = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = buildPreset(selectedPreset);
+    presetBase = selectedPreset;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -35,6 +37,7 @@ const controls = mountApp(document, {
     selectedPreset = name;
     sizeCanvas();
     world = buildPreset(selectedPreset);
+    presetBase = selectedPreset;
   },
   onSave(name) {
     saveSlot(name, world, paused);
@@ -48,12 +51,22 @@ const controls = mountApp(document, {
   onImport(file) {
     return importScenario(file);
   },
+  onReplay() {
+    replayScenario();
+  },
 });
 
 function applyScenario(scenario) {
   world = scenario.world;
   paused = scenario.paused;
   controls.setPaused(paused);
+  presetBase = null;
+}
+
+function replayScenario() {
+  if (presetBase === null) throw new Error("replay needs a Reset first");
+  const record = { seed: world.seed, preset: presetBase, events: world.recordedEvents };
+  world = replayRecord(record, world.tick, canvas.width, canvas.height);
 }
 
 function exportScenario() {

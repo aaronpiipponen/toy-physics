@@ -14,6 +14,7 @@ export function mountApp(document, hooks) {
   const loadButton = document.getElementById("load-button");
   const exportButton = document.getElementById("export-button");
   const importFile = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
   const notice = document.getElementById("scenario-notice");
   let paused = false;
   pauseButton.addEventListener("click", () => {
@@ -49,6 +50,9 @@ export function mountApp(document, hooks) {
     const file = importFile.files[0];
     importFile.value = "";
     runScenarioAction(() => hooks.onImport(file));
+  });
+  replayButton.addEventListener("click", () => {
+    runScenarioAction(() => hooks.onReplay());
   });
   function update(world) {
     tick.textContent = String(world.tick);

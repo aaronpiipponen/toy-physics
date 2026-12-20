@@ -1,5 +1,6 @@
-// Built-in seeded presets and named scenario storage and transfer.
-import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
+// Built-in seeded presets, named scenario storage and transfer, and deterministic replay.
+import { createOpeningState, serializeWorld, deserializeWorld, createWorld, stepWorld } from "./world.js";
+import { applyEvent } from "./events.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -123,4 +124,35 @@ export function loadSlot(name, width, height) {
   const stored = localStorage.getItem(SLOT_PREFIX + slot);
   if (stored === null) throw new Error(`no saved slot named ${slot}`);
   return deserializeScenario(JSON.parse(stored), width, height);
+}
+
+/**
+ * Rebuild a world at the given target tick from a replay record `{ seed, preset, events }`. The
+ * preset name selects an entry of `PRESETS` and throws `unknown preset: <name>` when none matches.
+ * The world starts from `createWorld(record.seed, width, height)` and that preset build, then steps
+ * to `targetTick`, applying each event whose tick equals the current tick through `applyEvent`
+ * before the step that advances past it. Events stamped at `targetTick` are applied after reaching
+ * it, and events stamped above `targetTick` stay unapplied. The returned world carries a copy of
+ * `record.events` in `recordedEvents`, a null grab, a generator from `record.seed` and the given
+ * width and height. The record and its events array are not changed.
+ */
+export function replayRecord(record, targetTick, width, height) {
+  const preset = PRESETS.find((entry) => entry.name === record.preset);
+  if (!preset) throw new Error(`unknown preset: ${record.preset}`);
+  const events = record.events.slice();
+  const world = preset.build(createWorld(record.seed, width, height));
+  let index = 0;
+  while (world.tick < targetTick) {
+    while (index < events.length && events[index].tick === world.tick) {
+      applyEvent(world, events[index]);
+      index += 1;
+    }
+    stepWorld(world);
+  }
+  while (index < events.length && events[index].tick === targetTick) {
+    applyEvent(world, events[index]);
+    index += 1;
+  }
+  world.recordedEvents = events;
+  return world;
 }
