@@ -2,6 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { createPointerDrag } from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -15,6 +16,7 @@ function sizeCanvas() {
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
 let paused = false;
+const pointerDrag = createPointerDrag(canvas, () => world);
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
@@ -22,6 +24,9 @@ const update = mountApp(document, {
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+  },
+  onSelectTool(tool) {
+    pointerDrag.setActive(tool === "drag");
   },
 });
 
