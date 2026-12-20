@@ -39,7 +39,7 @@ Simulation speed follows elapsed time in fixed ticks and ignores the display fra
 
 ### Panel controls and responsive layout
 
-The control panel sits beside the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. A section that holds no controls is not shown. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the `Reset` button. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
+The control panel sits beside the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. A section that holds no controls is not shown unless it is the `Readout` section. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the `Reset` button. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
 
 ### Accessibility
 
