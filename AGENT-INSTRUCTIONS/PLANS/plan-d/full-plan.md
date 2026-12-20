@@ -12,7 +12,8 @@
 | Phase | Title | Status | Gate level | Depends on | Phase file | Exit state | Move-on gate |
 |---|---|---|---|---|---|---|---|
 | D1 | Seeded presets and exact reset | done | standard | - | `phases/done/D1-seeded-presets-and-exact-reset.md` | five named presets and `Stress` build from the seed and reset reproduces the selected preset's tick zero | gates green, browser load switches presets |
-| D2 | Save, load, export and import | active | standard | D1 | - | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
+| D2r | Controller app state and paused transition | active | standard | D1 | `phases/D2r-controller-app-state-and-paused-transition.md` | `mountApp` returns the controller with `update` and `setPaused`, `js/main.js` owns the paused state, and the D1 preset select and rebuild path keep working | gates green, browser load switches presets and toggles Pause |
+| D2 | Save, load, export and import | planned | standard | D2r | - | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
 | D3 | Deterministic replay and scenario stats | planned | standard | D2 | - | replay from a replay record reproduces positions at a tick | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
