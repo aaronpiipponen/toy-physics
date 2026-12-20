@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run `REVIEW AND ADVANCE` for A2r with a fresh advancer using the A2r implementer receipt; then handle the next row after A2r.
+A3 is active and detailed (`phases/A3-tearing-pinning-and-cloth-presets.md`). The coordinator hold for pair `plan-a-coding-done+plan-c-C2` (plan-a leads) is armed; the next A3 phase start records the stop and waits for the channel to open. After a resolution, A3 returns to `planned` and is detailed fresh.
 
 ## Current state
 
-A1 is done. A2r is implemented on `plan-a` at head `d1113e8` (base `437e13e`) and awaits advancer review/advancement. A2 remains planned behind A2r; A3 is planned.
+A1, A2r done (A2 marked not applicable); A3 is active and accepted at `phases/A3-tearing-pinning-and-cloth-presets.md`, held against plan-c C2. No A3 code exists.
 
 ## Learned rules
