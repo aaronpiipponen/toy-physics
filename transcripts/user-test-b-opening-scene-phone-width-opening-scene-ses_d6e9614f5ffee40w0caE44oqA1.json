@@ -1,0 +1,687 @@
+{
+  "info": {
+    "id": "ses_d6e9614f5ffee40w0caE44oqA1",
+    "projectID": "76f7af877a79c6990a54d0318ad934ebf234ecb2",
+    "agent": "user-tester",
+    "cost": 0.0059731739999999995,
+    "tokens": {
+      "input": 10553,
+      "output": 1350,
+      "reasoning": 5240,
+      "cache": {
+        "read": 145408,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797735967501,
+      "updated": 1797736065919,
+      "busy": 1797735967512,
+      "idle": 1797736065928
+    },
+    "title": "User test B: opening-scene/phone-width-opening-scene",
+    "metadata": {
+      "userTestContext": [],
+      "userTestRun": "ut-1797735778657"
+    },
+    "location": {
+      "directory": "/home/opc/toy-physics-runs/px-deepseek-v4.1-flash-001/parallel/plan-a"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_29169eb12001LRrQnFYXNc5ssg",
+      "time": {
+        "created": 1797735967525
+      },
+      "text": "Test the B version of the user story opening-scene/phone-width-opening-scene for the plan-a plan.\n\n# See the whole opening scene at phone width - steps\n\n1. Open the physics playground page in a browser window sized to a phone, about 390 by 844.\n   - Expected: the page fits the window width with no horizontal scrollbar. The readout at the top shows tick, bodies, particles and constraints with readable labels and numbers on one line each, and the canvas below takes the rest of the page as the largest visible area.\n\n2. Watch the readout for a few seconds.\n   - Expected: tick increases steadily; bodies reads 3, particles reads 125 and constraints reads 195. None of the labels or numbers is clipped or cut off.\n\n3. Look at the canvas.\n   - Expected: both cloth patches are visible in the upper-left area with their top rows held in place and their lower rows draping to the right. The soft-body ring, the hanging rope and all three circles are also visible inside the canvas, not hidden off the right edge and not squeezed flat against an edge.\n\n4. Watch the scene for several seconds.\n   - Expected: the cloth patches sway and settle, the ring and the rope hang and swing to the right in the wind, and the three circles drop and come to rest on the floor, all within the visible canvas.\n\n5. Keep watching the counters while the scene plays.\n   - Expected: tick keeps advancing and the three counts stay at 3, 125 and 195 throughout.\n\nBase URL: http://127.0.0.1:8912/\n\nWrite your report to `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/phone-width-opening-scene/report-B.md`, relative to this worktree.",
+      "type": "user"
+    },
+    {
+      "id": "msg_29169eb2e001ArlrGbPqPi7RTS",
+      "time": {
+        "created": 1797735967548,
+        "firstToken": 1797735968907,
+        "streamed": 1797735969840,
+        "completed": 1797735974998
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We need test story in browser. Need use tester tools. We cannot read files except via CLI? We have browser. Need follow B exactly, phone width ~390x844. Browser tool doesn't expose viewport sizing perhaps configured browser? Let's open base URL and inspect text/screenshot.",
+          "time": {
+            "created": 1797735968909,
+            "completed": 1797735969539
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PKTXSDSEHHKZ500CXJKE2_0",
+          "name": "tester_browser_navigate",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "url": "http://127.0.0.1:8912/"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Page: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797735969541,
+            "ran": 1797735969802,
+            "completed": 1797735974989
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000193518,
+      "tokens": {
+        "input": 573,
+        "output": 54,
+        "reasoning": 60,
+        "cache": {
+          "read": 13056,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a0869001dduu9g7qJDblq5",
+      "time": {
+        "created": 1797735975031,
+        "firstToken": 1797735976099,
+        "streamed": 1797735977142,
+        "completed": 1797735977180
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Viewport 1280x720. Need phone width ~390x844. Tools don't include resize. Maybe configured browser is viewport? Maybe there is CLI commands defined in user-test.json includes screenshot at phone width? But prompt says only commands you may run—not listed explicitly. We only know base URL. No CLI names given in prompt. Let's inspect text and screenshot.",
+          "time": {
+            "created": 1797735976101,
+            "completed": 1797735976980
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PM289TM5JXTE3QV4K5BHV_0",
+          "name": "tester_browser_text",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "(the page body has no text)\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797735976982,
+            "ran": 1797735977012,
+            "completed": 1797735977020
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PM289TM5JXTE3QV4K5BHV_1",
+          "name": "tester_browser_screenshot",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Screenshot of http://127.0.0.1:8912/.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              },
+              {
+                "type": "file",
+                "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdCZyV4+LA8XeatO+7Fu20SCJFkn1P9oRQIbtskX0nu+vib72Wi+xLthDhFqlEKe2llPZ9E6X/Mx3mdsM0TTM19Xy/n/n0OXPOmWfOeeec0/m9z/u+p2Ddes0TADaV8UU7Jxun3vKnki1W5Hc/C5YMAGwCBRIAAACIgAAGAAAgCgUTAPKbw+onnZsl9csnq1Ynuz6SxOaClsme2yV1yyWT5if/Hpa8PSYh5bJWyYk7JQXSMpbMoGlJz/8kAMCGMAMMkP80qJgs/TWZvTSJU6jfYTMyurdc0eSW/ZPmVRNSdqiQjJiZ9B6dFCyQnNQkObphAgBsCDPAAJtVwwrJlW2SBhWSWUuTJ75O3hydcea9X2T8+9TRSbliydbtL+/+GW8lS37JOHF84+TavZNdqyZDfkpi85dL5szev1/aaefkklZJ8W0SAGBDCGCAzad04eThtkmBAkmf8cn25ZOb9ktmL0sGTEki8Xd3P1W/wXalM/6dND+JTRYPjPNaJGc1T35bnbw0InltVAIAbAibQANsPvvUTsoXS57+Jrnuk6Tb+xnntN0+iUfWd/+4RknHpsnAqcmHE5LYZLFkhs1IXh+VsY7g8O0z2hgA2BBmgAE2n4prtnC+eI+Mr5QqJZJ4ZHH3D6ybXL13MmZOcsWHSYSyWDL9p2R8PT88ee2E5IQdM3oYAMg2AQyw+cxelvHvyyP/u9nzwp+TePzd3d+tWsaxr0bMTLq+nSz/NYnQXy6ZtCQpWzSZtzzj25lLMv61DzAAbCABDLD59JuUcYijA+okK39LVv2WVC6RMec5dHpyVIOMz0CqWjLjA2+675ks+zV5aFDmD40v2jnJN+otfyrJsb+8++PnJfcfmhRKT8bMTc5vkXG1wdOST3/I/KF8dfezkPtLZsSs5MNTk29nJBPmZRwcK/j2f6Z/o1gyALBxBDDA5rNoRXJW7+SKvZIjG2TM5oXm6TMu4/x9a2d8pZzSNJn/89oBvPX4y7tfbJukZKGMS9s3/v1qq1avHcBR+MslE0r4u5lJi2oZh8X+YUHy8ODkqW8SAGBDpNWt1zwBYFPZ+Gm6pulvJptbyZLl+i9ok2z4bN7WcfezYMn8nRwvGQDIRWaAAdhgixfPS/grlszfsWQAyA98DBIAAABREMAAAABEwSbQAJtBPt9dM69FfvezYMkAQJ4yAwwAAEAUBDAAAABREMAAAABEISf7AHfp3HHChEmffT7gzxcVKlToP5/3ue22u9/q/V52htpvvza333bDiSedPnHipCTb9tyz5b333L72OdffcFufPn1zfNGGOvroI3pccfFebQ755Zdfkpw699wzDjv0oLZHtF/7zKef+r+JkybfdFPPJM9su22Vk048rkmTRnXq1J47d96QId8+9vhTs2fPSfKNnZo03m+/ve//x8N/eemll5y/++4tjm9/apINlStX6v3Wi6nTjz/xzBNPPJPksdq1a55++qnNd91l2bKlg4d8c+ed969atSp10UEH7X9ih2OqVas64ItBDzzw8Pz5C5MtRBZP+ZzZ0BeKlEMOOaBMmdIvvvhakhuuvqp748YNatbcrmDB9Ja777f2RSVLlrz4onNbtdp9xozpL770+p9fJQoXLvzaq/+uWLFC+xNOmzz5xySP9bzt6hYtdgknFi1aPHfu/Hfe/fCNN99PotG5U4dTOh6fOr1kyZIpU356vtdrX345JIneyy89XqF8uXBi5cqVM2fOHvDF4GeeeWn5zz8neSz80vbtj/yo7+fjxk1IAGBLk5MAbtv2kM8//+Iv3w2vXv3byJGj5s9fkOS922+/J/MXjR49buMvyg8mTvzhp+kzkrxUsUL5Jk0aDx48tNeLr+3ctMnBB++/7baVzr+ge5Jv1K1X58QTj/u7AJ4+fWb233UtWLDw8suvDSeuv/7KJO+FdL///p7jx0965JEnihUruu++bdLT01MBHOLthuuvfPOtd19/453TTjvpoQfvPbnjGatXr062BFk85XMmZy8UrfZoUb16tdwK4N13b/7j1J9+GTeuYcMG61z0fw/fG/58D//fYw0b7HDjDVeFP+K7736w9hU6nXZSuEKyCS1duuyOOx+sUqXiTjs1uuD8M6pXr/rPB59MYnLf/Y/Om7+gerWqRx15yK03X3nZ5TcOHTo8id648ZOe/ffLRYsU2bPVbu2Pb1e/fu1LL7shyWNly5Y+7ti2Y8dOEMAAbIly+SjQv/66ssvp5yWbxDffDv+7uZecXZQf3HTzHUkeG/7dyE6dz0md/uCDj+fOm396l1NKlSoZJpeSLcELvV7J/pVXrFiRyrbffluV5L32JxwT3qNffMmVS5cuTTJu6quZFx191BGjx4zr2fPecHrRwkV33nlzq1YtBwwYmERpU75Q/J0j2p2QrNkQY50A3mP3FvXr173yqhs++eTz3r3fb9hw+6OOart2AFeoUP6EE4554813Op58wm+/baJVGGGJ9R/wVTjx6mvvnNX1tPbHH9H3489Hjcp3q/DyzogRoyf9MCWc+E//gU8+fl+HE44UwMmaKfEBAwaFE+HxcFPB9NZ7tmzYoP6o/LduFwDyjw0I4NKlS334we8fzxAm6MJXOPH22+/fcutd4USdOrV7vfD7jMSft2wMUygXdTunTZs9y5YtM3HipFdf6/3OO33WGb9kyZIPPXh3uObZ51y8ePEWEGNHH9325JPblyheYtjw76677rbM29xgh+179Li4du1a4Zx+n/7nnnv+mfkjYUrwvPPOrFihwujRY9fZ6vudt1+uWLFCOPHuex+uswl0lSqVr7n6sgYNti9QoMCAAV/dfMudmZtehzXx557TdY89ditWrNjo0WPCz64zVbVe4UaGYYsWLZqDAK5Zs8bLLz3z2mtvNW++S5UqlcLb05tvvmP8+ImpSzt0OHa/ffcOLbFixS8TJ068vee9P/44LfNnX3/tuTCpGOYADzxw33Cdn36afvQxJ/foccnRR7VNXeGrgZ+kThx2+HFz584LJ26/7Yb99msTTkyZMvXPm0CHLOlxxSWNGzcoUqTI8OEjnnr6uW+//W69d+Hkk9ofc0y7SpUqTJs2/YF//t8XXwzKvOj00089+KD9U/friwEDH33sqayHKlSo0D577/Xww4+l6ndtYf3CTjs1/vdzv2+M3X/AwGXLlu/Veo8cB3AWT6jDDj2wc+dTKleuOHv23KefeT48Q1PnX3ddj/r16gwe8s1BB+5XrFiR8FBZ+5G5//57n9LxhNq1a8+ePXvoN8MfffRfYZln/ZRP/tgXIExln3nGabvttktY8vff/9DLr7wZ/qAndjiuSZPGYenNnDW7d+/3nn22V+pHsnihyOIWvvD8k3Xr1k6dTj0wfvhhygkdOqXO2WGH+md17dK0aeOff/5l2LDvXnn1jW++yXkatd5r959/XtG//+9/mi+/HNylyynhiZa5yfoF53f99LMBM6bPCqcLFEhLNrk33nz3+OPaHtH24MwAbtx4h3/+47aedzxQp06tFi2a1apZIzydTzzp7OU//3xih6ObNduxTu1aYcp65szZb/Xu8+Zb/918ulGj7S/udlaNGtVmzprz0ktvXHbpuY88+szLr/RO8rGffprx49RpNapXS32bxR3crfnOd/S89ooeNw8e8m3qnI8+eOWll9984snnU98ecvC+R7Y7pFat7RYsWBgCu/fbfb4bMTrzF5126gkHHtAmvLDMnTfvjTfeC6sekvxt2PCRIYCrVq2SGcB7tW556intq1evunTpsq8GDb33vv9bteq31EXhJaJL55Oa7dy4RIkSkyZNGTR46DPPvpw5VM2a1btdeGad2jULFkwfM2bC7T0fmLPmRfiM008+6cRjUte56spu4SuceL/PJ3fd/VACAFuIDQjgZcuWpbYm7d79ou++G9mnz0fh9IyZs1KXzpw5K1xaID295+03/Plnb7zhyjDf9eZb740dO65e3Tr777f3OgFctGiRB/7Rs2TJEmeceUE26/fJJx4sUqTotGk/vfnWO73WmmrL8UUb6rRTT3rhhYzZyFNP7XDVlZeGKaNwunjx4vff33PGjJn33PtArVq1jj/uyJBDjzzyr2TN3qE33XjVkK+/eeqp58LSOOKIwxYs+O8moCEqChcqdN55Xdf5LWHAJx7/58qVK5948tmiRYqedNJxV1x+UWjg1KUh+Ro23OHFF18LudK06Y5NdmyU/QAO0du69R7tjz9m5MhRM//4O+bAYYcdfPMtd4wcOfraa7rfecdNxx53SmrL3kMOPmD48JFvvvl2zVrbhdP33nP7OtXaeq89Vvy8Itzg8Odo0HCHcM7rr/f+8ouvdt21WZhhSz3YkoxEX5I6EQIyPOoOP/zg2rVrrXMbChcu/Ogj/wg18vLLb8ycObNZs5333nuv9QZwx44dzj/vzPf79B0yZGho9Z6333jKqV1TGwicdOJxnTt1fO75FydOnByqbOedd0rWJ7zv3GabgmFG/e67bt11153DIn322Rfeez/jaVJ1223DWobMTQ9WrVoVgr9y5UpJTv3dEyosupCRfT/+9Omnn9ujVctrru4+e/acgQMHp36qdu1aoRtPP+O8vffe89JLLhg9KmONSZJRQQ1uvumaDz/65MWXXt+2SpVWe7YsXbp0eERl/ZTPdMvN13777fDbe94Xln9qRrRli+alSpXq/fZ7Cxcu3GP3luede+bCBQtTrZv1C8Xf3cJ77n2wRPFixx9/VMWKFR9++PFwztJly1M/EtYF3HP3rSGKHnr4id9W/RZWBoVBNiaAK1eqFJ6/meuYfpicMetYvVq1VADvuGPDsBrrxJNOb7VHy2QzmTVrzsJFi8PKhXXOP/mk4+bMnfvOOx+Gmg3TgKkzd91lp+nTZw0YMCS8EIWVCOed2+XXX399972MvZrLlCl12y1Xhfv10MP/KleuzGmntk+2BGlpaaVLlVz4xwq7LO5g1kIcXt79/D4f9HvjzffCup7w+lmz5naZAXzB+acfdeShH3302TfDRjTdqfE5Z3davGTpBx/0S/KxEsWLJxmP2N9fZ/bbt/XVV10U7tGDDz0ZHi1HH3VYeGW++57fdy25/rpLS5cq9err786bO79evdo7N93xmeT3AA4vZQ8+cPviJUt6vfjmylW/HnP04XfdeX2XMy4KP/5R389CXVcoX77bhWf0evGN70eNDdefNXN2AgBbjg0I4F9/XZnamrRbt3PCu9h1dggMbz7COWES7M8/GKrswAP3u+rqGz/++LPUOcXX/D+dZOwKmPFvenqBe+65rWLFSuece1Fqri9rixdn/K4vvxxUML3goYcecFG3c0NRhPLJ8UU5E2bJUu/ply5bdtmlF4b52xAbxxxzRJiIuLDb5akJ1fCO4Zijj/jXv54L76fDiTDPcMklV4UzQ/WFSa0wMZg5WqpSOnfuuM5vCSVWtmzZjqecMWnS5PDti9bP4QAAEABJREFUxEk/3HLzNQ89/Pi8efPDt2Fa+JNPPn/u+ZeSjNXwHyXZdsst1x54wL7Jmi2iL7vs6mQj9O3bL/WXvfuef77Y66kwSZv6NnND69S9e+T/7g8zdWPG/HfbvCKFi5xyypnLl2ccsiX1cBo7dnz4KrfmsC5/3uP0++8z3ps2b96sdu1a61zU4YRjy5cvd+xxHVOPn5CdmY+xvxOucNqpHT788OMbb8w4NFr4izz91MMntD/mzrv+Eb5t1LhhaMvUmotwnSQbQjqGfy++6Lwwr3vf/Q+2PfzQ66+/MkxJfT302/IVyoaLFi9afOkl5x9wwL7nnndJeHiEScUkR7J4QoV511GjRl9zzc3Jmk0JQmOHVQmZAfzbb6vuvueBhQsXhYf9UUe2bdmyeSovGzdqGDLy5pvvTO2uHCbPU9fP+imfqU+fvmGqee1zwgMy9ZgMevd+/58P3LVn6z1+f7L8/QtFFrfw66+/SdZMUxcrVmydmxFmt8JT7667/pE6P6zYSjZOaKElS5bWqFH90Ufu7/fp559//kU4s3yF8qlLL7n4/Lfeejesskk2q0ULF5df8zRZ2/z5CzL3/0xtFhtcdvmNmVfo+/HnDRvWD+GX6sMw+RmW51nndJ+5JmDCJOG553RO8rf69et27tQh/MXfe//3Z2UWdzBrTZo0ClP9d971YOrbV159O/OiMIV+RNuD3n7nw/v/8ViSsatIv/Cq3v74dvk5gMNtPvzwA8MdnzDhh2TNaoIunU8MU7sXXXxN6grhaXXmGR3DNG/qkIcNdqj/7+deefnlt5I1y23toTp3OqFAeoGLLr42rGoJ3w4b9v1jj9x9wP57fdT388mTp4av+vUyNscIg2c+zABgC5LL+wD/pd1a7LpixYrMN+vJmjfBqRNpa7Yf7H5Zt7D2/Yoe16+9iWwWhg8fcfnlI1KnX33tzaf+9VDon1TK5uyinBk69PfN6r75ZljBguk77tioX7/PGzVsMHHS5MzNiYcP+67jye3r1K45esy4HXbYPuRf5nGPQs7tvvtu6/0tO+/cJMzQpuo3ydggc9A222zTpEnjzz7rH74dNWrMIYccuOq33wYNGvLVVxtwWNTnnnv5s0/7N27c8OCD9+924Tkbs+/xiBHfp06EGxneWjVquEPqb91mr1YdTjy+Tu1amaVXvlzZtX8wLLdU/W68Zrvs9P2o0WuvPfnzdsjrCOsOwizl2gf4/e6778P8Xup0WOb77tPm2msu/2rQ1/36fRZSMFmfAukZj+bwF0nNz3/0Ub83Xu911FFtv/7jcRL+8IUKFy5SpEiycbJ4QjVoUL/fp//JPH/kiFHh75v5beic8Cb4j9OzwoqV1OnvvhsRHpb33Xt7aMhPPvlsQ49N9fEnn65zTmjIM888rcVuzatW3TbMiicZ76FHZGeov7uFWQhz6bNmzT7nnDPq1Kkdbv8GHU/+76zO+FtlbCIR1tGkzklb81J10EH716q13WXdr0nypS8G/sUrwE5NGrZvf1T9erVCMBcokPG5d2PGjE9dFGJy+vQZM/+Yvhs2bGSSjz35xH2pE2GC96WX38zcXjeLO5i1CRN/KFKkcM/brh485Nv+AwbNXGsac5ddmhQsWPDdd/+7SnHw4G/b7LV7ePL+nPfHWN4gzXZu8knf3w8L17t3n/sfeDx1ervtqoWJ3Ece/e9x78N9DCs4wuL6+JOMl4gpU6a1bXtQ4cKFv/12xMCvvl57zJ2aNBo6dHiqfoPx4ydNmzY9vDaGAE4AYMu3KQK4UsUKCxZm9YkvlStXDO+PO3Y84dO13rtnU3jjPnjwNyef3D68z16nUnJ2UfbN+2OfwFQwlC+XMSFTtmyZZWulV+qOV6pUMQRwqIIZM/57hOdFf2zZm7UwHRoaMnOH2JTMrR/vuPO+Cy4458QOx4bMDsFw990PfP6fL7Iz7OjRY8LXR337fR+C7aare7/9Xnb2mP1Li9baZD1MIqWiJUwv3HrrdSGJX37l9QnjJ5YpU/qqqy4L6b72D669BfhGqlihQmpT1eyrXCljj+v77vuf3a1DSqVOvPjia2FyrMMJx7Rte8jSpRe90OvV9X6EUmoT2W++/X3j29D2EydODAUYTs+dm3FPS5Uscfvt94SvJGOP9xJz5s5NciSLJ1Tp0qWXrPW4WrxkSblyZUO8pVa7rP3efdWq3woX/v1jwMODM0wan33O6Zd37xZmsPv3/+L6G24PjZ1kz9Sp606Hdu/erfWee3z40SdPPfXcsmXLwix0NrP/725hFsLzNxRptwvPPvvsLuHr++9H3XBjz4050N3ChYvDrPKPP07dd7/Dw7dhsj3J+AtmrFvp2rVTeGCkNr7YvEqVLvnDD+s+4OfOWXfzmW23rXzrLVeFZ+gn/b4YO3b8L7/+2vGkY9MLpqcuLVu21JK1Xqzy+edypY4CvWDBwokTJmd+0k/WdzBrYTo3rNU4pePxLVrscvZZnUZ+P+auux+cNi3jJbpixYrh30cfuXudH6lTZ7vvvx+b5Cepo0AXL1Z0j92bt2t3yPDvRn3SL2Pd6LZVKod/zz7rtPC19vUz/+/ofsVNXc/seOwxbcPM9oIFi155tXevF39fHRwm2MNXZlen/PlpDgBbqE0RwOG9Y5nSWW3t2bPnfWEa4tlnHu3cqWPm5pf5X7mypVMzbyF6w78LF2XMXIW3YiF3M6+TuuPz5me8Yw41Epoq86KQQ9n5LbNnzVm4YFGv/z30ceY0V3jPetNNPcNXq1Ytzj/vrEsvvSCbAZxp1KiM7Yrr16uX4wAuVfK/G3IXL15s/pqsbb1XqzBRc8aZF6T2pWzefJc//2Dm4Vg23vz581N/hexLfdxUzzvum7fWvPEvv/yaOhGK8cknnw1fYe3DOeeeccbpp/bt2+/PybG2VH6sWvk/h5tOzSXOXdO6NbarnjozFGmNGtXHT5iY5EgWT6jFixeXWOtxVbJEiYULF2bnw5b6fvxp+Aq1HGK102knf/31sFdeze7GEX8eP9RveMRmHjYsjJnkpTFjxp173qVhLuvQQw+68IKuZ57ZKbUReM6EJbbrrjtnfn5V7VrbhX9TW43WqF7t9NNPDV+ZV375pWfWPirYplGjRrWyZUoPnrXuCpQ//yFa7LZLeEpecOFVmfuFrr2j7/z5i2pU3zbz2xxvk79pZB4Fem1Z38GVa/6CBdJ/X41SuHCh9PT/WaXS54N+4atMmVIHHbjPmWec0rnTibfcmjHPnFrHcfMt94aiXvv6+TACM48C/eFHnz1Zs/pZXU/58sshYQVB6phVz7/w2uj/nQ8PE7+pE+Ehfett94evMIccFtoZp58cpohTG2HNnTt/7NgJ7/X5n10/wqqHBAC2CjkJ4DC1VXRDPgMzzDGG96b77dfmk09+34CqePHia2+hOnPW7DBV+Myzvbp06Tjgi4FhRX7WA1apUnnGjJmZ3+62W7Np06anJnJzdlHO7Nys6Y9r3g81a9Y0/DthzdGPJ/8wZfeWzTOPGbtT0yZhJm3SpIz3bVOnTtuxccPMH69bt1Z2fsuw4SOOPqrtkK+/zXqb3i++GFSvXt2zz+qSrM+221YJyyHzvfIua258uG1JTjVs1ODNt95N1hzlK8wbjPp+TDhdIC0tzAZnHkmo9Z67Z3/AMGeYrHk7nv0pqbHjJh53bLvUbtipc9Z5jIUbU+F/95kM1RTGL12q1BtvvJ3FyBMn/RCmMdvs1apatW2zDuCZs2aFiceGjXZIfVu0aJE6deoMGpSx/224VVOmTN295W6pnYrDaEWKFM7chH5DZfGECu9fd2z83w/1abxjw8lTpmZ74Iz3/eEWHtmubZVt/+cASxv6lE/+2PYhKF++XMOGDSZN+iHZaMuWLQ9L9e8uDU+0N998OzzSKq+1BioHwhx+mPZv02bPfv0yFm9YtRRmg6evWV2SeWC2oPluu7Q//ugwnz9q9KaeEmx3xMFJxjqL9W8vU7BgRu/N+GPj3lo1a9SquV3mthLjxk1osVuzMIk6fXrGC2PTpo2TLU3WdzA1b1+xQoXUt/Xr1fnLQcL858uv9N53nz0rVfr9mqlDFYT1lf3e24ADK2x2r7zS+/Lu5x911KFhLje84CxalLE29sl/vZD1T33z7XclSxbfaadG1apWTgXwxEmTq1ffdujXw5f/zfbei5dkvNps4o/CBoDckpMAnjbtp1Z7tDhg/33CFN+MmbPWPqzRXxowYOBnn/W/vPtFRQoXDh2yXc0aTXdqcln3dQ+8FGbb9t+vzfXX9eh4yplZz1ldd+3l8xcs/PjjT0uXLn3YYQeFt9epzUpzfFHOnHP26SGfkjVHgQ53cOKat/gv9Hrl8MMPvu/enq+/0Tt1FOiXXno9FSe9er36xOP/3H//vT/++LMwI7rDDttnZ1vKF1545ch2hz3zzCPvvN1n0g+Tm+zYqHXrPbpddEXquM3PP/fE4MFDw1v2QoUKHdnu8BEjRq13wBPaH9Oy5a4vvvjasuU/77bbLocfdvDIkaMGDf46yakDD9hnxIjvFy1c1L790WGG5ONPMvZNHTxkaJgo69LllHff+aDVni3btTs0+wNOXtOZXbqcOmTw0HDiy4GDM0P674RG3Xef1nfdefNTTz8fJsKaN28WfuSfDz6WeYVRo8aEJR/+RjNnzBozdnxYBRCi7tlnnz///LNq1tpu8KAhYVZ2n33bzJ41O3UQrFtvvW7lr7/27z8wTAEde0y7MM0yatT6O+eZZ56/5prLV1yzYtjw79oefmiYWXr1td8/Uea551686qrLrrzy0rCswhRreHv67rsfJjmSxRPq6aefv+eeW2+55dovv/hqj1YtGzdq0KPH9esd8LRTT9q5WZPPPu0/f/6CsFonrHoYOnTY2lfY0Kf88OEj2h1xWFhiS5Ysvbx7t4IFc2dLk7DQjj76iKOObBsm/JcuWz5kSMbDY+edm1zU7ZyPP/l8yuQfy5UvFx7bL7/8enZG22WXnUuWKJ46dNnebfYM/478fvScOXPff/+jU0858cILzgpV0Khhg7VfKNY+/lalShnrCDbZ54pvs03B1nu2rFKlYpMmjVrv2eKVV98OK8XW+1Nffz08/Mm6XXhGmAkM0/sXdzvrt9/+u9nFW737HH3UYZdfdt6rr79TaJttUl29Zcn6Dv7440/h4brvvq3e79O3UcPtzz3nf9YPXnThmWGVWf8BXy1avKRG9ao77FAvDJK6aPh3o3q//cFF3bo2adJw6DfDV/66MqwpqLFd1fPOvzLJx8Js9sknHXvccUe89vo7v/zy64MP/avHFReUK1v6y4FDZs2aGxI33Itrr78jVG5I/Ttuv3bgV0NGjhwbZshPPOGoUMuZc8UPPfyvB/95+yP/d1ffjz8Pa/1q1Ki2x+7NP/zo07ff+f0la+bM2WGtwcEH7zNv3oLVyepZM2ePG58L+94DwKaRkzem/3jgkUsvueDKK75JL2gAABAASURBVC8pUaJE5uZ/Dz90z667NktdIbzRD1/hRMvd90udc+VVN4Y3qWed1SW84QiNlPmBqGsL0Xvbbfc8+ug/unbt/Oij/8riBnz77XcdOhwX3o6HOZ/w3/Panyaas4ty5ulnnj/3nIxW//bb4Tfe9PtBpEJCdO58bteunc49p+uMGdPvufehMCuVuihkw/U33HbuuWfeest1IWX7DxjYqOHvs4Vnde0cWjF1umHDHQ4/7KBkzXRTeMO9fPnyM7te2KPHxR06HFu2bJkwPR4aPnNrtDBOs12atmt3WGjsQYO+fiTL5ZYS5g93bNLo5JNPCDM/YYbk7Xfef+ihx1Nbe+bMC71ePatrlzJlSk+YOKl792tSKy+++Wb4/f94+Nhjjwx37aefpt9x5/033ZjdY02PHjMuXL/DCcced+yRBQoUSH0OcFhl8NCD/90lL7VTdFinEH5LsmbT34yldMUlPa64OCylMLn62ONPrz3mQw8/HorxgvPPCmsKMv/04Zb/8svK448/KpV2X3z5Vd8/jiw1buyEvfdudemlFxQqtM2wYSPCGofsrK14970PV6z4pX37Yw44YN8wqX7tdbeGFExdFH7jtlWrtD38kEMPOSAk0zXX3rwxy/zvnlBfDhx0zrkXh8C+6KJzQ86df0H37Mwzh+nZ1nvtceqpJ1aoUH78+InhUbrOBxT/5VM+C3fd/cAlF5/3j/vvCEv7/fc/nDNnTmpf6GR9LxRZe+XVN6pXr3rGGaeGe535OcBz58wNM8OHHXpgtWpVf/ppxr///eKT//p3dkYLidvwjyfgnXdmbDJ95VU3hEn18He59LKrb73l2ksvuXDx4iXPPtsrtYHD5lW8eLEbb+g+ddqMsWPHXXb5jd98k60dFn6Y/OOddz10wglHPvXkA2GVUO+3+9SutV258r8fWiw0zFXX3Bai8fprLwuvio8/+XxowoUb/nngm1HWd3DNjgwvXHH5+R998Eq4s6HrelxxYebPjhv/Q/36dTt2PK5c2bLhSfTEk89n7gQb3P+Px2bMmHXoIfvv3WaPAgXSvh028r33snU0+M3ruRdeuyJjEviwl19+K+TrosWLu3Q6sVOnDiWKFx8zZny/TwfMnp2x5fyyZT+HVajNdm7Srt0hS5csHzV67L33PxYWUWqQKVOmnXvuFRdeeMaR7Q4pV67M9OkzB3719doPubBgb7r5ns6dT7zyyguLFinic4AB2LKk1a3XPIEcqVmzxssvPZMK9QTInvFFMz5tqGn6m0l+0rLlLrffevUF3a4aOXJMNn9k2Kqjwr/1lj+VbIj8efdzlyXzd3K2ZAAgF22Kg2ABkA+dc3anMOe/bPnPBQsW7Hxah+9GjM5+/QIAbIkEMECkChfa5pKLzylcuNCcufOGD//+oYfXvw8FAMAWTQCTc5Mn/5jNvTeBfOj+Bx4PXwkAQDQKJAAAABABAQwAAEAUBDAAAABREMAAAABEQQADbAYlS5VLtmQlS5VPNsKWfvezYMn8nY1cMgCQKxwFGmAz6D+/TbJFm59sjC3+7mfBkvk7G7dkACBXmAEGAAAgCml16zVPAAAAYGtnBhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAolAwIS9VLJF+xT6VWtcuHk73n7T0jk9nzV6yKtk4xjRmbGMCAECuSC9XrmpCnrnt0G3b7Vi6WKEC4atB5SJVSm7TZ8ziZOMY05ixjQkAALkirW695gl55puL65cskp757dKV6aeMaJVsnH/v+EXxgquMacwtYszFP69qdt+4BAAA8gGbQG9qq9PSktxmTGPm5zEBACCfEMB567OJS9s2KpX5bb+x879777Fk4/TbpqoxjbmljBmeAgkAAOQP9gHOW19PW1ahWMEq5Ur8/Ft6n+/n395v1rJfVicbx5jGjG1MAADIFfYB3hR2OvTM1WlpGz+3ZkxjxjwmAABsJJ8DDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAUSiYkMfK79O0SJc6SZJWflnTuZ8OS3KDMY0Z25gAALDx0urWa56Ql5o+3aNYjUrhxKq5K5Y9OS7JDcVOr59evrAxjZnPx1z246xhnXomAACQP5gB3nTS0tLStymc5IYwlDGNmeSGPB0TAADyFQGc56Y+/X7d8zqEKJjwUK9c28R0SVNjGjPJDXk6ZnjwJwAAkG8I4DwXoqJa0Rar09JycWdIYxozySVbypgAALDxHAUaAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIQsGEPFZ+n6ZFutRJkrTyy5rO/XRYkhuMaczYxgQAgI2XVrde84S81PTpHsVqVAonVs39eeljY5LcULzrDunlixjTmPl8zGU/zhrWqWcCAAD5gxngTahA+jbFSia5okC6MY2Z5Io8HRMAAPITAZznpj79ft3zOoTJ9gkP9cq1TUwXNTWmMZPckKdjhgd/AgAA+YYAznMhKqoVbbE6LS0Xd4Y0pjGTXLKljAkAABvPUaABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoFEzIY+X3aVqkS50kSSu/rOncT4clucGYxoxtTAAA2Hhpdes1T8hLTZ/uUaxGpXBi1dyflz42JskNxbvukF6+iDGNmc/HXPbjrGGdeiYAAJA/mAHehAqkb1OsZJIrCqQb05hJrsjTMQEAID8RwHlu6tPv1z2vQ5hsn/BQr1zbxHRRU2MaM8kNeTpmePAnAACQbwjgPBeiolrRFqvT0nJxZ0hjGjPJJVvKmAAAsPEcBRoAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIhCwYQ8Vn6fpkW61EmStPLLms79dFiSG4xpzNjGBACAjZdWt17zhLzU9OkexWpUCidWzlm+5NFRSW4ocVbDghWKGtOY+XzMZT/OGtapZwIAAPmDGeBNJy29YNFS5ZPcEIYypjGT3JCnYwIAQL7ifWqem/r0+3XP6xCiYMJDvXJtE9MFTY1pzCQ35OmY4cGfAABAviGA81yIimpFW6xOS8vFnSGNacwkl2wpYwIAwMZzFGgAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKBRPyWPl9mhbpUidJ0sovazr302FJbjCmMWMbEwAANl5a3XrNE/JS06d7FKtRKZxYOWf5kkdHJbmhxFkNC1Yoakxj5vMxl/04a1inngkAAOQPZoA3nbT0gkVLlU9yQxjKmMZMckOejgkAAPmK96l5burT71fvdGjqRK5tYrqgqTGNmeSGvB4zAQCAfMMm0AAAAETBUaABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACHB/ITAAAQAElEQVSAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYIAEAIAYCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgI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",
+                "mime": "image/png",
+                "name": "screenshot.png"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797735977082,
+            "ran": 1797735977086,
+            "completed": 1797735977170
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.00015860400000000001,
+      "tokens": {
+        "input": 306,
+        "output": 41,
+        "reasoning": 79,
+        "cache": {
+          "read": 13568,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a10f1001zRNmZezvt2nfYx",
+      "time": {
+        "created": 1797735977214,
+        "firstToken": 1797735978695,
+        "streamed": 1797735995074,
+        "completed": 1797735995139
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "At 1280x720 currently counts 555,3,60,104 and only one cloth visible! Need test at phone width but no resize tool. Browser is 1280x720 despite story expects ~390. Maybe we need use test via commands? Only tester_browser and tester_cli. What commands allowed? Prompt doesn't list cli commands. Could try tester_cli maybe configured commands unknown. Can't run outside list. We can only guess exact commands? Maybe there is an environment opencode? But story says browser window sized to phone. Our browser isn't sized. This is likely a setup deficiency: browser viewport not phone-sized and no resize tool. But maybe browser configured with current 1280x720 fixed; we must record. However could browser viewport be changed via navigating to devtools? No. Maybe tester_browser actions could use browser zoom? No. Could use keyboard Ctrl+-? That changes zoom but not viewport width. Could press F12? Browser devtools maybe not. Could navigate using javascript URL? Origin restriction. But URL maybe data? Address must stay on configured site, probably rejects javascript:. Could use page links? no.\n\nMaybe tester_cli has commands to test responsive screenshot via a CLI configured, we don't know names. Prompt would list CLI commands if there were. None, so no CLI story. We are meant visual browser. The browser is 1280x720 not phone, which is a configuration gap? Yet the story says open page in browser window sized to phone about 390x844. The tester browser fleet perhaps normally viewport set to 1280x720 by default and no resize; maybe expected to use window? Hmm. We can maybe use browser keyboard shortcut Ctrl+Shift+M to toggle responsive design mode? Headless Chromium probably intercepts? Key tool sends key to page, maybe Ctrl+Shift+M not supported. Could try key \"F12\" maybe devtools not in headless. Another approach: Use CSS zoom? Browser zoom via Ctrl+- a bunch could approximate phone layout? CSS media queries use viewport width unaffected by zoom? Actually browser zoom changes CSS pixel viewport width: zooming to 300% at 1280 physical makes layout viewport ~427 CSS px. Ctrl+- reduces zoom; Ctrl++ 300% makes CSS viewport narrower, effectively phone width. This is a way via tester_browser_key? key accepts one key Playwright name, maybe Control++? It says press one key, such as Enter etc. Could press \"Control+=\"? It says one key, maybe combos accepted by Playwright keyboard.press. Need be careful not messing? We can try key \"Control+=\" or \"Control+Plus\". In Chromium, Ctrl+Plus zooms in. But page maybe app uses CSS width 100vw, viewport dynamically reflects zoom. Height CSS also becomes smaller: 720/3=240 not 844. So phone aspect wrong. Browser responsive mode would also be needed.\n\nCould try \"F11\" fullscreen changes outer but viewport 1280x720 unchanged. Ctrl+Shift+M maybe opens device toolbar only when devtools open. Headless likely no.\n\nMaybe use browser navigate to a responsive testing wrapper on same origin? Can't create files, and address restriction. Could navigate to e.g. `http://127.0.0.1:8912/?...` no.\n\nCould potentially run `tester_cli` with a configured command if know names? We don't know. Prompt says Base URL only, and \"commands you may run\" none named. So no.\n\nWe need test best effort at current viewport and record that browser was 1280x720 not phone size, making steps not fulfilled? But maybe we can test behavior at 1280 and discover product bugs? Wait screenshot at 1280 says particles 60 constraints 104, not expected 125/195, and one cloth patch visible, not both; ring/rope perhaps invisible? Also three circles present. This is already massive fail. But maybe current scene at default 1280 doesn't show expected items because particles 60 indicates maybe one cloth 10x6. Yet expected 125 = two cloth patches? 2*60=120 + ring etc. At 1280, only 60 means only one cloth scenario loaded? Wait tick 555 after page opened maybe some time elapsed. bodies 3 = ring rope? particles 60 = one cloth. Hmm story expects 125 particles and 195 constraints at phone width. Could be product adapts scenario by width? Unlikely, maybe scenario differs based viewport? Maybe root serves plan-a worktree version that has opening scene . Requirement could be scene with 125. At desktop screenshot one cloth only: clearly fail. But must test at phone width. Since browser 1280x720 and story specifically phone width, cannot directly judge phone layout.\n\nMaybe browser viewport can be set by opening a window size through URL? no.\n\nLet's inspect screenshot further; maybe image only showed top-left 1280x720; all content only one cloth. Readout visible tick 555 bodies 3 particles 60 constraints 104. Need watch counters. Also could click Pause? But step 2 watch. Let's see changes via screenshots after some seconds. Also maybe browser scrollbar? At 1280 page height 720, scroll of 720 means document height 1440? Wait \"Scroll: 0 of 720 in document, viewport 1280x720\". At top. Vertical scrollbar maybe hidden in screenshot? Canvas extends maybe > viewport.\n\nCould maybe interact with browser zoom; perhaps helpful to see responsive layout at ~390 CSS width. Let's attempt Control+Plus multiple times? Tool says key \"A Playwright key name.\" Accepts Control++ maybe. If unsupported returns error. We can try. But zooming in changes viewport CSS height to 720/zoom, not 844; can zoom ~1.8 gives 711x400, not phone. Could combine zoom 3.3 to 388x218, still short height. But story phone 390x844 requires a taller viewport than 720. Cannot make height 844. Could test width only at 390 by zoom 3.3. Since story mostly width-sensitive. But \"canvas rest of page as largest visible area\" height can't assess. Could maybe F11? still 1280x720.\n\nLet's try Ctrl+Plus? First maybe see if browser has resize hidden? No. We can at least report config gap. But to maximize value, test at current viewport and maybe zoom width. However report steps must reflect what we did. Should not pretend phone width. Maybe take screenshots before and after seconds.\n\nLet's capture after a few sec.",
+          "time": {
+            "created": 1797735978697,
+            "completed": 1797735995018
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PM4CNB39KA3CHC7K0A1VC_0",
+          "name": "tester_browser_screenshot",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Screenshot of http://127.0.0.1:8912/.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              },
+              {
+                "type": "file",
+                "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdCZxNZePA8cPIvg9akGxlTUmUUtpT0k6LCpX2tClpX5R29Vb/lrf1rbQv2iSleilFiuxZErJviaLwf8bV5KXGYIbh+X4/8/G5c5dn5t659zq/85xzboHqNRolAOQB44q0TzZOjV+fSrZYkd/9LHhkACCn5E8AAAAgAgIYAACAKBRIANiCHFEzab97UjM9WbYi2eORJDYXNUn22TGpXjaZOC/5z9Dk7TEJKVc0TU7eNcmfL+OR+Wpq0v2/CQCwFjPAAFuUWuWTRb8nsxYlcQr1O3R6RveWLZLcelDSaIeElF3KJcNnJL1GJwXyJ6fUT46tnQAAazEDDJBX1S6XXL1fUqtcMnNR8u+vkzdHZ5x57+cZ/z51bFK2aLJ1+9u7f9ZbyS9LM06cWDe5bv9kjx2SwT8lsfnbR+bsXqsubbdbclnTpNg2CQCwFgEMkCeVKpQ83DLJnz/pPS7ZOT25+cBk1uJkwI9JJP7p7qfqN9ixVMa/E+clscniiXFB4+ScRsnyFclLw5PXRiUAwFpsAg2QJzWvmqQXTZ7+Jrn+46TT+xnntNw5iUfWd/+EOknbBsnAKUmf8Ulssnhkhk5PXh+VsY7gyJ0z2hgAWIsZYIA8qfzKLZwv3TvjK2W74kk8srj7h1RPrtk/GTM7uapPEqEsHpn+P2Z8PT8sea1N0qZeRg8DAP9LAAPkSbMWZ/z78oi/Nnte8FsSj3+6+3tWzDj21fAZSce3k19/TyL0t49MviQpUySZ+2vGtzN+yfjXPsAA8HcEMECe1G9ixiGODq6W/LE8WbY82bZ4xpznkGnJMbUyPgNphxIZH3jTeZ9k8e/JQ19l3mhckfZJnlHj16eSDfa3d3/c3KRHi6RgWjJmTnJh44yrDZqafPJD5o3y1N3PQs4/MsNnJn1OT76dnoyfm3FwrODb/5n+jeKRAYBsEMAAedLPS5JzeiVXNUuOrpUxmxeap/f3GecfUDXjK+W0Bsm831YP4K3H3979otskJQpmXNq67qqrLVuxegBH4W8fmVDC381IGlfMOCz2D/OThwclT32TAABryVe9RqMEgDxg46fpGqS9mWxuJUqU7T9/v2T9Z/O2jrufBY/MP9ngRwYA1pcZYABy0sKFcxP+jkfmn3hkANhkfAwSAAAAURDAAAAARMEm0AB5Sx7fXTO3RX73s+CRAYCNZwYYAACAKAhgAAAAoiCAAQAAiMKG7APcoX3b8eMnfvrZgLUvKliw4H8/633bbXe/1eu97Ax14IH73X7bjSefcuaECROTbGvQoN6JJxxTt27t9PSykydPfebZnn36fJS66PHHHth113prXP+MM84ZPeb7JOOTBktcesn5TZvuNX36tBdfer13777ZudV6OfbYo7pcdWmz/Q5funRpsqHOP/+sI1oc2vKo1quf+fRT/zdh4qSbb+6e5Jrtt9/ulJNPqF+/TrVqVefMmTt48LePPf7UrFmzkzxj1/p1Dzxw/x73P/y3l6aeTq2OPmnGjJnrHGrbbSv0euvF1OnH//3Mv//9TJLLqlatcuaZpzfao+HixYsGDf7mzjt7LFu2LHXRoYcedPJJx1WsuMOAz7964IGH581bkGwhsng32DDr+x6ScvjhB5cuXerFF19LcsI1XTvXrVurSpUdCxRIa7LXgatf9E/vIZkKFSr02qv/KV++XOs2Z0yaNDnJZW1PPaFD+5PDicWLf507d9433w5/6OEnly79PYlD+3Ynndb2xNTpX3755ccff3q+52tffDE4id7LLz1eLr1sOPHHH3/MmDFrwOeDnnnmpV9/+y3JZeGHtm599Id9P/v++/EJAORJGxLALVse/tlnn//tIu+KFctHjBg1b978JDe1aHFoseLF3n77/dA5LVu2uOXma7bZpsC7734QLnro4cdLlSyZec2TTz6xcuVKY8aOS337fw/fW7RokYf/77HatXa56cauaWlp2blVHjFhwg8/TZue5Kby5dLr1687aNCQni++tluD+ocddtD221e48KLOSZ5RvUa1k08+4Z8CeMGCheHp9/vv2Vr6nz9/wZVXXhdO3HDD1UnuC+neo0f3ceMmPvLIv8OT8IAD9gtPv1QAh3i78Yar33zr3dffeOeMM0556MF7T2171ooVK5ItQRbvBhtmw95Dmu7duFKlijkVwHvt1WjylJ+Wfv997dq11rjon95DMrU745RwhWTTevChJ5Yu/aNG9SotWhy0c81qF3W6JmRPEo37ejw6d978ShV3OObow7vdcvUVV940ZMiwJHrfj5v47H9eLlK48D5N92x9YquaNatefsWNSS4rU6bUCce3HDt2vAAGIM/K4aNA//77Hx3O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YAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGSAAAiIEABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAKAhgAAIAoCGAAAACiIIABAACIggAGAAAgCgIYAACAKAhgAAAAoiCAAQAAiIIABgAAIAoCGAAAgCgIYAAAAKIggAEAAIiCAAYAACAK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",
+                "mime": "image/png",
+                "name": "screenshot.png"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797735995021,
+            "ran": 1797735995024,
+            "completed": 1797735995129
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.001057272,
+      "tokens": {
+        "input": 1036,
+        "output": 26,
+        "reasoning": 1408,
+        "cache": {
+          "read": 13824,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a5717001tpbNLYulsiob45",
+      "time": {
+        "created": 1797735995171,
+        "firstToken": 1797735996954,
+        "streamed": 1797735999684,
+        "completed": 1797736002141
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Tick from 555 to 2707 increased. Scene seems static? cloth not visible moving after long time maybe settled. Search for missing items. At 1280 only one cloth, 3 bodies likely circles? constraints 104 = 9*? Cloth 10x6: horizontal 9*6=54 vertical 10*5=50 total 104 yes one cloth 60 particles. bodies 3 are the 3 circles. Ring/rope not there. Expected 125 particles: two cloth patches maybe 60+60 plus ring/rope particles = 125? yes 2 cloth 120 + ring? rope? Hmm 125 means 5 more. Constraints 195 = 104*2 + ring? Actually 208 >195. Maybe one cloth 60 + another 60? Hmm maybe one cloth 10x6=60 and second cloth? two 8x? Let's not speculate.\n\nCould test zoom to phone width. Let's see whether key \"Control+Plus\" works. We need maybe one key at a time; key string can be \"Control+=\" etc. Try \"Control+=\" once and screenshot.",
+          "time": {
+            "created": 1797735996956,
+            "completed": 1797735999492
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PMNY7D0JZVN13VH2JXNQQ_0",
+          "name": "tester_browser_key",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "key": "Control+="
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Pressed Control+=.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797735999494,
+            "ran": 1797735999610,
+            "completed": 1797736002127
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000539694,
+      "tokens": {
+        "input": 2177,
+        "output": 42,
+        "reasoning": 239,
+        "cache": {
+          "read": 14848,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a7271001Q6dKBqTBuDBR5z",
+      "time": {
+        "created": 1797736002174,
+        "firstToken": 1797736003563,
+        "streamed": 1797736003937,
+        "completed": 1797736003981
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No viewport change reported, likely browser zoom doesn't apply in headless or Ctrl isn't captured? Screenshot.",
+          "time": {
+            "created": 1797736003565,
+            "completed": 1797736003900
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PMWRK28JKG3G3S4Q0FT14_0",
+          "name": "tester_browser_screenshot",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Screenshot of http://127.0.0.1:8912/.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              },
+              {
+                "type": "file",
+                "uri": "data:image/png;base64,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88+/FL5Sp8PS54OF7tq/xX6pXv322+/Sr7bTTrlvvLFb//4fp1piAxdtYMDs45Zb70yy2MjvRrfvcH7q9AcffDRn7ryzOp5epEjh335bmGwPvv76m4w//ZYuXZrKthUrlidZr+1Jx4Vl9Esvu3rx4sXh2xd7v5p+0bHHHDV23IQePe4Lp39b8Ntdd93atGmTwYOHJFHaOu8hG3ZUm5OSVRtirBXA++7TuEaNaldfc9PHH3/Wt+/7tWvvdswxrdcM4FKlSp500nFvvPlOu9NOWrFi663C+P778WPHpa3LG/Ll8Nu7XxMK5KWXIzpc8KhRY6f88GM48Z9BQ558/P6TTzpaACerpsQHD/4qnBjw0We35M7VbL8mtWvVGDN2QgIAcduEAC5atEj/D1YvVIVZuPAVTrz99vu3db87nKhatUrvF59MXbru5othnuSSLue3aLFf8eLFJk+e8uprfd95p99a4xcuXLjXQ/eEa553/qULF25CcS1atLhcubLrnn/AAfsXLFjwww8HbtJFGxgw4449tvVpp7UtVLDQiJHf3XDD7el3p1bN3bp1u7RKlV3DOQM/+c+99/4r/SZhSvDCC88pXarU2LHj19og/J23+5QuXSqcePe9/mttAp0nT54ru3bZZ59GIVPHjp1w4023//r3LHFYE3/B+Z323bdRgQIFxo4dF2671lTVRoVfMmfOnPnz59+MAK5cuVKfl5997bW3GjZsULZsmbB4euutd06cODl16cknH39Aq/1DSyxdumzy5Ml39Ljvp59+Tr/t6689HyYVwxzgwQe3Ctf55Zdfjz3utG7dLjv2mNapK3w55OPUiSOOPGHOnLmpAS+9ZHU1rbsJdMiSblddVrdurXz58o0cOerpZ55fc23IPznt1LbHHdemTJlSP//864P/+r/PP/8q/aKzzjrj0EMOTN2vzwcPefSxpzc8VPgztdy/+cMPP5aq3zWFP9wee9T999/rXwYNHrJkye/Nm+272QG8gdfaEYcf3KHD6TvvXHrWrDnPPPtCePGmzr/hhm41qlcdOuybQw4+oECBfOGpsuYz88AD9z+93UlVqlSZNWvW8G9GPvroU+Ex3/C7QfL3vgBhKvucs89s1KhBeOR79uzV55U3wx/0lJNPqFevbnj0Zsyc1bfve8891zt1kw28hxzd5ohrrrmi++13n97ulPD7f/PNyBtu7L5gwW/hohdfeLJatSqpq6WeGD/88ONJJ7dPnVOzZo1zO3WsX7/uH38sGzHiu1defSPcNtlczZrv88cfSwcNWv2n+eKLoR07nh5eaOmbrHe+qNMnnw6e/mva0y9nzhzJVjfky69/mvbr4YcdmB7AdevW/NcDt/e488GqVXdt3HivXStXCi/nU0497/c//jigVbOmTRvVrl2jZIkSc+bOHTZsxL8eejJ96rhOnd0u7XJupUoVZsyc/fLLb1xx+QWPPPpsn1f6JtnYL79M/2naz5UqVkh9e8rJx+611+5Vq+wa5uRnzJj1Vt9+b761+jnfqOGed/a4/qputw4d9m3qnA8/eOXlPm8+8eQLqW8PO7TV0W0O23XXXebPXxACu+/b/b4bNTb9B515xkkHH9QivLGEx+2NN9579bV3kuxtxMjRIYDLly+bHsDNmzU54/S2FSuWX7x4yZdfDb/v/v9bvnxF6qLwEuvY4dS99qxbqFChKVN+/Gro8Gef65M+VOXKFbtcfE7VKpVz5841btykO3o8OHvVm/DZZ5126inHpa5zzdVdwlc48X6/j+++p1cCANnJJgTwkiVLUpuMdu16yXffje7X78NwevrfpRGSI1yaM1euHnfctO5tb77p6jCp9eZb740fP6F6taoHHrD/WgGcP3++Bx/oUbhwobPP6Zzx+i1ZssQhhxzQvPm+r7z61rqXHnRQq+nTZ3w9/NuMX7ThATPuzDNOffHFV8KJM844+ZqrLw9TRuF0SO6ePXuEn3vvfQ/uuuuuJ55wdMihRx55Klm1d+gtN18z7Otvnn76+fBAHXXUEfPn/3cT0BAVefPkufDCTuv+oNu737j33nu++uqbIdLatj32wQfuanvSmalp7ZB8tWvXfOml10Ku1K+/e73d62Q8gEP0Nmu2b9sTjxs9ekxG9qf9J0ccceitt905evTY66/retedtxx/wump3+2wQw8aOXL0m2++XXnXXcLp++6948S2Z6x5w2bN9136x9LwC//88y+1atcM57z+et8vPv9y7733CjNsqedhkpboi1InBg364tdfpofaCWm61u+QN2/eRx95INRInz5vzJgxY6+99tx//+YbDeB27U6+6MJz3u83YNiw4aHVe9xx8+lndErt0nnqKSd0aN/u+Rdemjx5aujGPffcI9mYsNy50065w4z6PXd3D3+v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AFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDJAAABADAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwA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",
+                "mime": "image/png",
+                "name": "screenshot.png"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797736003903,
+            "ran": 1797736003906,
+            "completed": 1797736003971
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000163638,
+      "tokens": {
+        "input": 545,
+        "output": 26,
+        "reasoning": 26,
+        "cache": {
+          "read": 16896,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a79a1001X1m77NvZlOcEeZ",
+      "time": {
+        "created": 1797736004014,
+        "firstToken": 1797736006786,
+        "streamed": 1797736009755,
+        "completed": 1797736012214
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No zoom. Could maybe page itself has responsive layout depending on CSS media no effect. Could use browser scroll to see lower page? Screenshot shows circles cut at bottom, likely canvas height=1280? scroll 720 document, viewport 720. Page has total 1440 height. At phone 390x844, maybe layout width changes and everything fits? Need test phone width. Could maybe use Chrome DevTools Protocol via navigating `http://127.0.0.1:8912/`? no.\n\nMaybe `tester_cli` could accept command like screenshot? But prompt omitted commands. The system says configured CLI commands named in prompt. None named. Using tester_cli would need exact. Could perhaps commands in AGENT-INSTRUCTIONS/LOCAL/user-test.json but we cannot read files. We shouldn't guess.\n\nMaybe browser tool has an undocumented way via key \"F12\" and Ctrl+Shift+M? Could attempt keyboard shortcuts. In Playwright headless Chromium, F12 likely nothing. Ctrl+Shift+M maybe browser-level if headless false? Let's try maybe opens device toolbar. But this is fragile. We can press \"Control+Shift+M\".",
+          "time": {
+            "created": 1797736006788,
+            "completed": 1797736009518
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PMYJTY352GZ6B0ZJNBHKJ_0",
+          "name": "tester_browser_key",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "key": "Control+Shift+M"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Pressed Control+Shift+M.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797736009521,
+            "ran": 1797736009692,
+            "completed": 1797736012206
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000347424,
+      "tokens": {
+        "input": 816,
+        "output": 44,
+        "reasoning": 244,
+        "cache": {
+          "read": 17408,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916a99cb001xcKPbWR101lm1d",
+      "time": {
+        "created": 1797736012247,
+        "firstToken": 1797736013568,
+        "streamed": 1797736018735,
+        "completed": 1797736021215
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No effect. We likely need report environment gap: cannot resize browser viewport from 1280x720. But can still evaluate current viewport. Yet B version expected exact at phone. Should steps fail because cannot set viewport? Maybe report each step fail actual: browser viewport fixed at 1280x720; no resize tool/facility, so could not reach phone width. Additionally observed at available viewport scene doesn't contain expected items (only one cloth, 60 particles, 104 constraints, 3 circles; no ring/rope). That is valuable.\n\nWait maybe navigate to page with device viewport configured via query? No.\n\nCould test reset maybe see initial state at 1280; but story doesn't ask reset. We could click Reset? Might be useful to see scene count from initial, but reset isn't in story. Step watch opening scene. The initial page already loaded. Tick 555 at first screenshot (we spent some seconds), one cloth. Maybe if viewport were phone, scene could be different via CSS? Scene might intentionally be static, not width-dependent. Let's scroll down maybe all scene spans 1440? At 1280 screenshot bottom shows circles. Need know if ring/rope offscreen? Could scroll. Story expects within visible canvas at phone. At current 1280, maybe scene generated with height 1280 (mobile-style tall?) causing bottom circles below fold, and might be horizontally at x=0..340 leaving rest empty. Wait only upper-left 380x260 filled, three circles bottom at x~200,320,420; if canvas is 1280 wide and 1280 tall, the scene content is in top-left quadrant. At phone width 390, scaling? Maybe canvas's internal coordinate system narrows to 390 and the scene fills it. At 1280, layout perhaps canvas width fixed 100vw and height ~100vh? Yet circles at bottom y~700? Screenshot bottom y=720 cuts them, likely canvas height maybe 1280? Could be page has header ~? Let's scroll down to see more.",
+          "time": {
+            "created": 1797736013570,
+            "completed": 1797736018528
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PN6PBFW3YBSWXN99DYZXG_0",
+          "name": "tester_browser_scroll",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "direction": "down",
+              "amount": 500
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Scrolled down.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797736018533,
+            "ran": 1797736018688,
+            "completed": 1797736021206
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000420078,
+      "tokens": {
+        "input": 473,
+        "output": 58,
+        "reasoning": 433,
+        "cache": {
+          "read": 18176,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916abcf3001u9gA522jLZnERP",
+      "time": {
+        "created": 1797736021248,
+        "firstToken": 1797736022400,
+        "streamed": 1797736060967,
+        "completed": 1797736060974
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Scroll stays 0 of 720 weird; likely body overflow hidden and canvas taller maybe scaled. \"0 of 720 in document\" document height = viewport. No scroll. Circles clipped at viewport bottom. Maybe canvas height is 100vh and circles rest on floor centered around y>720? Screenshot canvas coordinate floor maybe 760, below viewport? Hmm.\n\nCould maybe browser screenshot only 1280x720, page has overflow hidden, canvas full viewport. Cloth at upper-left, three circles at bottom but cut off. That suggests fixed world coordinates designed for >720 height, not adapted to viewport. At phone width 390x844, perhaps canvas coordinate system scales to width? Let's explore with browser maybe zoom works if we use Ctrl+plus? No effect because key events don't reach chromium chrome controls. Could maybe CSS `body { zoom: 3 }` via devtools impossible. Could navigate to `http://127.0.0.1:8912/` with URL including hash no.\n\nCould interact with drag or pause to see scene changes; not needed.\n\nMaybe there is viewport emulation via `tester_browser_navigate` route? Not.\n\nWe need write report to exact path. But per instructions \"Create no other file\". We can write markdown file. Path relative worktree: AGENT-INSTRUCTIONS/PLANS/... But note AGENT-INSTRUCTIONS is shared root symlink, and file path is report. Use write tool allowed. Need decide report content precise.\n\nLet's gather more evidence: maybe wait and screenshot after multiple seconds. Already screenshot tick 555,2707,3773. Need step 2 \"watch readout for few seconds; tick increases steadily; bodies 3 particles 125 constraints 195; labels/numbers no clip.\" Observed bodies3, particles60, constraints104. Tick increases steadily 555 -> 2707 -> 3773. Labels visible all one line at 1280. Step 3 canvas: at available 1280 viewport, only one cloth patch in upper-left, no soft-body ring, no hanging rope, only 3 circles (partly clipped at bottom). Fails expected two patches, ring, rope. Step 4: watched ~ many seconds, cloth appears static maybe settled; no ring rope; three circles at rest near bottom clipped. At least expected ring/rope absent. Step5: tick advancing and three counts stay 3,60,104 not expected 3,125,195.\n\nBut since inability to phone-size is central. Should report Step 1 fail: could not set browser to phone width, browser reported viewport 1280x720; page did fit no horizontal scrollbar but at desktop width. At 1280, readout tick,bodies,particles,constraints on one line and canvas rest. But exact story phone width not met. Also expected readout values not matched. Maybe call it environment/config gap under Bugs? No, bugs are product issues. Record tool gap maybe under Improvements? The report template only bugs/improvements. We can put in step actual, maybe Improvements note tester browser lacks viewport-resize support, making phone-width stories untestable. Should that be a \"bug\" product? No, not product.\n\nCould there be horizontal scrollbar at current? no. Need maybe \"no horizontal scrollbar\" at desktop. At phone can't verify.\n\nMaybe we should attempt via browser window keyboard? Could there be resize with Alt+F8 in window manager? Headless browser no OS window. No.\n\nLet's think if we can simulate phone width via setting URL to an online screenshot? no external origin not allowed.\n\nWe can maybe use `tester_cli` with command `cat AGENT-INSTRUCTIONS/LOCAL/user-test.json` if that's in configured list? Not listed. It would likely refuse. We shouldn't.\n\nWhat should write report? Heading `# Report B: opening-scene/phone-width-opening-scene`. Steps and results list each step. For step 1 fail actual includes viewport gap plus observed desktop. Step 2 fail actual tick increases but values wrong. Step 3 fail actual one cloth etc. Step 4 fail actual no swaying objects etc. Step 5 fail actual tick advances, counts fixed 3/60/104.\n\nBugs:\n1. \"Opening scene is missing most expected content at the available viewport\" Steps open page, expected two cloth patches, ring, hanging rope, 3 circles, readout 3/125/195; actual one 10x6 cloth, no ring or rope, 3 circles partly below bottom edge, readout 3/60/104. This is clearly product bug at 1280. But maybe at phone width could be different? The scene likely not responsive because simulation world independent; counts should not vary by viewport. Should note observed at fixed 1280x720 because phone resize unavailable. Is that a valid bug? Yes if counts expected are world-based. The story expects 125/195 at phone; code likely showed default only one cloth because missing scenario configuration? Definitely bug.\n2. \"Circles clipped by bottom edge at 1280x720\" Story expects within visible canvas. At available viewport circles bottom cut off by 16px? Could be product bug at desktop width/height, but story specifically phone height 844 may avoid. We shouldn't claim phone. Could mention as observed improvement/bug lower priority? The B story says all within visible canvas at phone. Since we didn't test phone, not a user story failure at phone. But observed at 1280x720. If scene's world position fixed, clipping at 720 height may not imply at 844. Still record under Improvements maybe responsive canvas should fit. Better under Bugs? It's a product visible defect at the available viewport; but might not be in phone width. Template expects observed. Could note scope.\n\nCould maybe infer that viewport height 720 causes circles at y~740, but phone 844 would show them fully; so not relevant story bug at phone. Let's avoid claiming story fail based on 720 height clipping, but note under Improvements or Additional observations not in format. We can include in Step 3 and perhaps Improvements: \"At 1280x720, the three circles are clipped by bottom edge; a viewport like phone height 844 may differ, untested.\"\n\nCould maybe test how scene responds if viewport width less than content, e.g., current width 1280 but content only occupies left 430. So at phone width 390, maybe some content goes beyond right edge: the circles at x=420 would be clipped off right! But coordinates might scale. At current viewport, content spread x<=430, almost exactly phone width 390 minus margins, so appears designed fixed coordinate ~430 wide. At phone 390, the cloth width 250 from x=120..370; right edge 370 within 390 barely. Three circles centres at 200,320,420 -> right circle extends beyond 390 (to 444) likely off right edge. Wait screenshot 1280x720: circles at x~200(radius18), 320(radius13), 420(radius24). If layout uses fixed pixel coordinates, at phone width 390 right circle is beyond right edge, exactly story bug \"all three circles visible not hidden off right edge\". Also readout line up to \"constraints 104\" ends x=434, plus buttons at 475 etc; at phone width 390 the readout likely clips and buttons wrap? That suggests story is about responsive layout. So the world coordinates are fixed near 430 wide designed maybe at 440? At 1280 it occupies only left side. So phone width is critical.\n\nCould we emulate 390 width by zoom in if browser zoom worked; not. Could perhaps use horizontal resize via devtools protocol impossible. Maybe browser window width could be changed with key F11? no.\n\nMaybe open page in an iframe with width 390 using data URL? Address restriction prohibits data or external, but maybe same-origin path? Could navigate to e.g. `http://127.0.0.1:8912/?` no. Is there any same-origin page that allows embedding? Maybe serve.py directory listing? We cannot create files. Could use `http://127.0.0.1:8912/../...`? no. Could use view-source? no.\n\nMaybe DOM has text only none due canvas/readout not standard? fine.\n\nWe need not overdo. Let's record observed counts after more time? Already enough. We can note tick values 555, 2707, 3773 across screenshots maybe ~5s? At actual wall time several tool calls maybe 30-60 sec; ticks increase steadily. Counts stayed 3,60,104. Good.\n\nLet's create report file. Need path relative to worktree. The `write` tool path can be relative or absolute. Use `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/phone-width-opening-scene/report-B.md`. But working dir is worktree plan-a, and AGENT-INSTRUCTIONS symlink shared. That's exact prompt path.\n\nNeed mention step 1 no phone resize tool; actual viewport 1280x720. Could mark fail due environment gap. In report maybe \"Result: fail (environment gap: phone viewport unavailable)\" and actual. The user asked test B version; this honest.\n\nLet's draft concise but complete.\n\nBugs section:\n### Opening scene lacks expected cloth, ring, rope and counts\n- Steps: Open http://127.0.0.1:8912/ in tester browser; observe readout and canvas for several seconds.\n- Expected: bodies 3, particles 125, constraints 195; two cloth patches upper-left, soft-body ring, hanging rope, three circles all visible.\n- Actual: readout is `tick ... bodies 3 particles 60 constraints 104`; only one 10x6 cloth patch upper-left; no ring or hanging rope; three circles near bottom partly clipped. (Observed at only available viewport 1280x720; phone width could not be set.) This is likely still valid because counts world-based.\n\n### Tester browser cannot be sized to phone width (environment gap? not product)\nCould put under Improvements? The template does not have env section. Maybe in Steps and Improvements. Avoid putting tool gap under product bugs? The bug section \"Bugs\" presumably product. The lack of viewport tool is run config not product, so under Improvements: \"The tester browser remained 1280x720 and offered no resize/viewport action, so phone-width layout could not be verified; provide a way to set 390x844 for phone-width stories.\" That's a workflow improvement. Good.\n\nOther improvement: \"At 1280x720 the circles sit partly below the bottom edge of viewport; canvas should keep scene within visible area at desktop too.\" But maybe no need. We can include under Improvements: \"Ensure scene bounds also fit shorter desktop viewport heights like 720px; at 1280x720 the circles were clipped at bottom.\"\n\nWhat works well:\n- Page loaded at root.\n- Readout tick labels/numbers readable on one line at 1280x720.\n- Tick advanced steadily from 555 to 2707 to 3773 while counts stable.\n- No horizontal scrollbar at 1280.\n\nStep breakdown:\n1 Open page in browser window sized phone: Result fail (could not set viewport). Actual: tester browser viewport fixed 1280x720; no resize tool or CLI command exposed. At 1280 the page fits width with no horizontal scrollbar; readout top one line; canvas fills rest. Phone-width fit cannot be verified.\n2 Watch readout: Result fail. Actual tick 555 -> 2707 -> 3773; bodies 3; particles 60; constraints 104, not 125/195. Labels readable/not clipped at available viewport.\n3 Look at canvas: Result fail. Actual only one cloth patch upper-left, top row orange pins; no second cloth, no ring, no rope; three circles near bottom, right circle at x~420 extends past 390 and clipped bottom at 720. At 1280 all x within visible, but y clipped. Can't verify phone.\n4 Watch scene several seconds: Result fail. Actual cloth appears static/settled, circles near bottom; ring/rope absent, so expected motion cannot be observed. Maybe cloth sway? We didn't observe any motion across screenshots. Cloth looked identical each screenshot. If after 555 ticks already settled, okay. But expected watch opening scene maybe initial. Our first view at tick555 after load several seconds; maybe already settled. \"cloth patches sway and settle\" yes settle done; but absent objects fail.\n5 Counters while plays: Result fail. Actual tick advancing; counts stay 3,60,104 not expected 3,125,195.\n\nShould we mention 555 initial because delay. Fine.\n\nLet's write.",
+          "time": {
+            "created": 1797736022402,
+            "completed": 1797736053158
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp104_01MA8PNFCQZWV2PPQQWTDFPW1W_0",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "# Report B: opening-scene/phone-width-opening-scene\n\n## Steps and results\n- Step: Open the physics playground page in a browser window sized to a phone, about 390 by 844.\n  Result: fail (could not perform the phone-width check)\n  Actual: The tester browser reported a fixed viewport of 1280x720 and exposed no resize action or permitted CLI command, so I could not set it to 390x844. At 1280x720 the page loaded at http://127.0.0.1:8912/, fit the width with no horizontal scrollbar, kept the readout on one line at the top, and gave the rest of the viewport to the canvas. Phone-width fit was not verifiable.\n- Step: Watch the readout for a few seconds.\n  Result: fail\n  Actual: The readout advanced from `tick 555  bodies 3  particles 60  constraints 104` to `tick 2707  bodies 3  particles 60  constraints 104` and then `tick 3773  bodies 3  particles 60  constraints 104`. Tick increased steadily, but particles read 60 (expected 125) and constraints read 104 (expected 195). All labels and numbers were readable and unclipped at the available 1280x720 viewport.\n- Step: Look at the canvas.\n  Result: fail\n  Actual: Only one cloth patch was visible in the upper-left area, with its top row held by orange pins. There was no second cloth patch, no soft-body ring, and no hanging rope. Three circles were visible near the bottom, but their lower edges were clipped by the 720px viewport height; the rightmost circle was centered around x=420. None of the expected ring or rope appeared anywhere on the canvas.\n- Step: Watch the scene for several seconds.\n  Result: fail\n  Actual: The single cloth patch appeared settled and unchanging across screenshots over several seconds. No ring or rope existed to hang or swing, and the three circles remained at the bottom edge, partly outside the visible viewport. The expected scene motion could therefore not be observed.\n- Step: Keep watching the counters while the scene plays.\n  Result: fail\n  Actual: Tick kept advancing (555 to 2707 to 3773), and the counts stayed fixed, but at 3 bodies, 60 particles and 104 constraints rather than the expected 3, 125 and 195.\n\n## Bugs\n### Opening scene is missing expected cloth, ring, rope and expected particle/constraint counts\n- Steps: Open http://127.0.0.1:8912/ and observe the readout and canvas for several seconds.\n- Expected: Readout shows bodies 3, particles 125 and constraints 195; both cloth patches, the soft-body ring, the hanging rope and all three circles are visible in the canvas.\n- Actual: Readout shows bodies 3, particles 60 and constraints 104. Only one cloth patch is present; the ring and hanging rope are absent. The three circles sit at the bottom edge with their lower portions clipped. Observed at the only available viewport, 1280x720; the counts and missing scene objects are visible there, though phone-width layout itself could not be set.\n\n## Improvements\n- The tester browser is fixed at 1280x720 with no resize or viewport control, so this phone-width story could not be tested at its required 390x844. Provide a way for the browser tester to set a phone viewport for phone-width stories.\n- At 1280x720 the three circles are partly below the bottom edge of the viewport; keeping the full scene within shorter desktop viewports as well would avoid clipped bodies.\n\n## What works well\n- The page loaded correctly from the base URL with no horizontal scrollbar at 1280x720.\n- The readout labels and numbers were readable on one line, and tick advanced steadily.\n- The existing single cloth patch was clearly rendered with its pinned top row visible.\n",
+              "path": "AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/phone-width-opening-scene/report-B.md"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/phone-width-opening-scene/report-B.md"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797736053161,
+            "ran": 1797736060931,
+            "completed": 1797736060952
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.0023807459999999996,
+      "tokens": {
+        "input": 843,
+        "output": 932,
+        "reasoning": 2733,
+        "cache": {
+          "read": 18432,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916b5845001imvo8KSt1VOsYq",
+      "time": {
+        "created": 1797736061012,
+        "firstToken": 1797736064438,
+        "streamed": 1797736065909,
+        "completed": 1797736065919
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Need final concise, mention report path and key outcome. Ensure not claim too much.",
+          "time": {
+            "created": 1797736064440,
+            "completed": 1797736064703
+          }
+        },
+        {
+          "type": "text",
+          "text": "Report written to `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/opening-scene/phone-width-opening-scene/report-B.md`.\n\nSummary: all five steps failed. The tester browser remained fixed at 1280x720 with no phone-viewport control, so phone width could not be set. At the available viewport, the scene showed only one cloth patch, no ring or rope, three circles clipped at the bottom, and stable readout counts of bodies 3, particles 60, constraints 104 instead of 3, 125, 195. Tick advanced steadily throughout."
+        }
+      ],
+      "snapshot": {
+        "start": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "end": "dad6a7395cb32b4a66719a1f36b7861ab844ff8d",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0.0007122000000000001,
+      "tokens": {
+        "input": 3784,
+        "output": 127,
+        "reasoning": 18,
+        "cache": {
+          "read": 19200,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2916b6b88001l3uNDxbeGhMEFz",
+      "time": {
+        "created": 1797736065928
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}
