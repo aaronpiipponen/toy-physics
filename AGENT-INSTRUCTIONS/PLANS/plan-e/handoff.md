@@ -2,11 +2,11 @@
 
 ## Next action
 
-Pair plan-e-coding-done+plan-d-D3 is settled and the channel is closed. Start the E3r implementer on `phases/E3r-shared-controller-panel-and-check-contract.md`. After E3r is done, the `UT` row (ready) is the user-test milestone: the story suite is already written under `user-stories/`; report the suite ready and wait for the user to run `/user-test`.
+E3r was implemented at `3896203`. A fresh advancer is reviewing E3r. After it confirms, the `UT` row is the user-test milestone: story suite already exists under `user-stories/`; report it ready and wait for the user to run `/user-test` once.
 
 ## Current state
 
-All implementation phases E1, E2, E4, E4r, E5 and E3 are done; SV is done and accepted. Resolution phase E3r is active and detailed (widens the check.mjs accessible-name scan for `<label for>` and freezes the plan-d D3 merge target). User-story suite exists; `UT` and `REL` rows remain ready.
+E1, E2, E4, E4r, E5, E3 and SV are done. E3r is implemented (check.mjs label-for scan); UT and REL rows remain ready.
 
 ## Learned rules
 

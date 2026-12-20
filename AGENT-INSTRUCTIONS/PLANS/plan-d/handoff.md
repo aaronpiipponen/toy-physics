@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the D3r2 implementer: `phase_subagent` with phase `D3r2`.
+Review and advance D3r2: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `843f0f5..888fdd9`.
 
 ## Current state
 
-D1, D2r, D2, D3r and (from the plan-a pair) D3r are done. Pair `plan-e-coding-done+plan-d-D3` is resolved with shared design `PLANS/shared/plan-e-coding-done+plan-d-D3.md`. D3r2 is detailed in `phases/D3r2-shared-controller-panel-and-check-contract.md` and passed the orchestrator acceptance check. D3 stays planned and will be re-detailed fresh after D3r2 lands.
+D1, D2r, D2, D3r and (from the plan-a pair) D3r are done. D3r2 implementation completed at commit `888fdd9` (base `843f0f5`) with a clean review and green fast and browser gates. D3 is planned and held under coordinator pair `plan-b-coding-done+plan-d-D3`; proceed to its implementer start to record the stop.
 
 ## Learned rules
