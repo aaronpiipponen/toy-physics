@@ -2,10 +2,10 @@
 
 ## Next action
 
-User-test milestone (`UT` ready, story suite written). Server running on port 8912 from plan-a worktree under `toy-physics-serve` lock with PID `219670` (pid file `/tmp/opencode/plan-a-ut-serve.pid`, log `/tmp/opencode/plan-a-ut-serve.log`). Wait for the user test result; when `/user-test` has run and its report is ready, mark UT done, handle any report problems with one remediation phase, then stop at the release milestone (`REL` stays ready; never run release).
+Spawn a fresh phase-advancer to detail P2 (already running in session ses_d6a233927ffeq0Sa3lRXV2qV9L): `DETAIL ACTIVE: Detail phase P2 of plan-a.`
 
 ## Current state
 
-All coding phases and survey remediation P1 are done at head `a8732b3`; closing survey note at `findings/2026-12-21-closing-survey.md`; SV done, P1 done. UT is ready with story suite at `user-stories/opening-scene/` (5 stories with A/B pairs). REL ready.
+All coding phases, P1r and survey remediation P1 are done at head `a8732b3`. UT is done; the user-test report at `user-stories/report.md` lists three non-interactive problems (cloth patches static in the wind, rope leans once then static, soft-body loop collapses to a line and does not swing). P2 is the single active remediation phase for them, standard gate, selected headless motion evidence, docs/cloth.md updated, browser-load gate. REL is ready after P2. No lock held; plan-a server stopped.
 
 ## Learned rules
