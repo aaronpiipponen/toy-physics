@@ -12,7 +12,7 @@
 - `index.html` lines 10 to 44 hold plan-d's `header.hud`, four-counter `section.readout`, empty `tools` and `camera` groups, Pause in `toggles`, and plan-d's controls in `scenarios` with `<label for="preset-select">`, `<label for="slot-name-input">`, `<label for="slot-select">` and `<label for="import-input">`. There is no `.panel` wrapper, no `.panel-label` span, no step or fps counter and no Replay button on plan-d's branch.
 - `style.css` lines 1 to 65 hold plan-d's starting stylesheet: flex header with `display: contents` on `.readout` and `.panel-group`, `.counter`, element-level `button` and `button:focus-visible`. It has no `section.panel-group`, `.panel-label`, `[aria-pressed="true"]` or `button, select, input` rules.
 - `check.mjs` lines 1 to 248 hold plan-d's inline assertions with top-level `const loose` at line 55 and `const savedPreset = PRESETS.find((preset) => preset.name === "Cloth drape");` at line 107, and no replay import or assertion yet.
-- Sibling plan-e worktree `../plan-e` holds E3r's widened accessible-name scan in `check.mjs`: it accepts a non-empty associated `<label for="id">` beside `aria-label` and button text while keeping the no-controls and missing-name failures. Its `js/app.js` returns `{ update, setPaused, setSelectedTool }` with six-counter `update(world, stepMs, fpsRate)` and mount `setPaused(initialPaused)`, and its `index.html` holds the panel wrapper, group labels and six counters.
+- Sibling plan-e worktree `../plan-e` currently holds the accessible-name scan in `check.mjs` lines 117 to 133, which accepts only `aria-label` and button text. E3r's active phase specification widens that scan to accept a non-empty associated `<label for="id">` beside `aria-label` and button text while keeping the no-controls and missing-name failures. The widened scan is E3r's target contract and is not checked in on plan-e's branch yet. Plan-e's `js/app.js` returns `{ update, setPaused, setSelectedTool }` with six-counter `update(world, stepMs, fpsRate)` and mount `setPaused(initialPaused)`, and its `index.html` holds the panel wrapper, group labels and six counters.
 - Held D3 is not yet aligned with the merge-target contract and is re-detailed fresh after D3r2 lands.
 
 **Merge-target contract and D3 re-detail basis (frozen against plan-e, with the earlier shared designs in force):**
@@ -36,7 +36,7 @@
 - `js/main.js` lines 28 to 143 - state, `rebuild()`, `applyScenario()`, hooks and `frame()` that stay unchanged.
 - `index.html` lines 10 to 44 and `style.css` lines 1 to 65 - plan-d's markup and stylesheet that D3r2 does not change.
 - `check.mjs` lines 55 and 107 - the existing `loose` and `savedPreset` identifiers referenced by the distinct-identifier rule.
-- `../plan-e/check.mjs` lines 117 to 140 - E3r's widened accessible-name scan in the sibling worktree `../plan-e`.
+- `../plan-e/check.mjs` lines 117 to 133 and `AGENT-INSTRUCTIONS/PLANS/plan-e/phases/E3r-shared-controller-panel-and-check-contract.md` - plan-e's current accessible-name scan and E3r's target widened-scan contract.
 - `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/D3-deterministic-replay-and-scenario-stats.md` - the held D3 detail whose re-detail basis is frozen here; do not edit it in this phase.
 
 **Build plan:**
