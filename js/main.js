@@ -23,7 +23,7 @@ function buildPreset(name) {
 let selectedPreset = presetSelect.value;
 let world = buildPreset(selectedPreset);
 let paused = false;
-const update = mountApp(document, {
+const controls = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = buildPreset(selectedPreset);
@@ -63,7 +63,7 @@ function frame() {
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
   drawWorld(ctx, world, canvas.width, canvas.height);
-  update(world);
+  controls.update(world);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.
