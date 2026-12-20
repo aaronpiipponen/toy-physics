@@ -10,14 +10,14 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 2. Distance constraints hold pairs of particles at a rest length, and a world setting sets the iteration count for each constraint pass.
 3. A gravity value in world settings applies to particles, and a per-kind gravity setting overrides the world value for one kind.
 4. A damping value in world settings applies to particles, and a per-kind damping setting overrides the world value for one kind.
-5. A cloth grid places particles at a spacing with structural constraints between neighbors, and pinned rows hold their particles in place.
+5. A cloth grid places particles at a spacing with structural constraints between neighbors, and pinned rows hold their particles in place unless a pointer grab moves a pinned particle.
 6. A soft-body loop holds particles in a closed loop with internal constraints between its particles.
 7. A rope holds particles in a chain, and a rope carries pinned or free ends.
 8. A constraint breaks when its stretch passes a stated stretch limit.
 9. A runtime action pins a particle at its current position and a runtime action unpins a particle.
 10. A wind force applies to particles in the direction and strength set in world settings.
 11. Particles collide with the floor and with the side walls of the world.
-12. Seeded placement puts particles and bodies at positions from the world seed.
+12. Seeded placement puts particles at positions from the world seed: the opening soft-body loop and rope use seeded positions, while cloth patches and falling circles sit at fixed positions.
 13. A saved scenario carries the state of every constraint, including its endpoints and rest length.
 14. A headless check drapes a cloth patch and verifies the patch settles with constraint lengths at their rest lengths within a stated tolerance.
 
