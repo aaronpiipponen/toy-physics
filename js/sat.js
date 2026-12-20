@@ -142,7 +142,7 @@ function polygonPolygonContact(first, second) {
       const axis = shape.edges[index].normal;
       const intervalA = projectPoints(first.points, axis);
       const intervalB = projectPoints(second.points, axis);
-      const overlap = Math.min(intervalA.max, intervalB.max) - Math.max(intervalA.min, intervalB.min);
+      const overlap = Math.min(intervalA.max - intervalB.min, intervalB.max - intervalA.min);
       if (overlap < 0) return false;
       if (best === null || overlap < best.overlap) {
         best = { axis, overlap, source };

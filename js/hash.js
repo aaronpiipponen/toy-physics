@@ -6,8 +6,8 @@ export const HASH_CELL_SIZE = 64;
 
 /**
  * Return every distinct body pair that shares at least one hash cell, as `{ a, b }` with `a.id < b.id`
- * ordered by `a.id` then `b.id`. The grid is rebuilt from the given bodies on each call, and the
- * broadphase does no distance or shape test.
+ * ordered by `a.id` then `b.id`. The grid is rebuilt from the given bodies on each call, and pairs
+ * come from shared cell membership.
  */
 export function findCandidatePairs(bodies, cellSize = HASH_CELL_SIZE) {
   const cells = new Map();

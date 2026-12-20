@@ -146,6 +146,31 @@ if (
 ) {
   throw new Error("square contact has the wrong normal or penetration");
 }
+const containedWorld = createWorld(SEED, 960, 540);
+const outerVertices = squareVertices.map((vertex) => ({ x: vertex.x * 4, y: vertex.y * 4 }));
+const containedOuter = makePolygon(containedWorld, { x: 100, y: 100 }, outerVertices);
+const containedInner = makePolygon(containedWorld, { x: 110, y: 100 }, squareVertices);
+for (const containedContact of [
+  satContact(containedOuter, containedInner),
+  satContact(containedInner, containedOuter),
+]) {
+  if (
+    containedContact === null ||
+    containedContact.a !== containedOuter ||
+    containedContact.b !== containedInner ||
+    Math.abs(containedContact.normal.x - 1) > 1e-9 ||
+    Math.abs(containedContact.normal.y) > 1e-9 ||
+    Math.abs(containedContact.penetration - 40) > 1e-9 ||
+    containedContact.points.length < 1 ||
+    containedContact.points.length > 2 ||
+    containedContact.points.some(
+      (point) =>
+        Math.abs(point.x - 100) > 1e-9 || Math.abs(point.y - 100) > 10 + 1e-9,
+    )
+  ) {
+    throw new Error("contained square contact has the wrong normal, penetration or points");
+  }
+}
 const separatedWorld = createWorld(SEED, 960, 540);
 const farA = makeFallingCircle(separatedWorld, { x: 100, y: 100 }, 10);
 const farB = makeFallingCircle(separatedWorld, { x: 200, y: 100 }, 10);

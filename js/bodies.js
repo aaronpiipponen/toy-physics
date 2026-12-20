@@ -69,9 +69,10 @@ export function makeFallingCircle(world, position, radius, density = 1, material
 
 /**
  * Append one rigid convex polygon with zero velocity, zero angle and a fresh world id to the world
- * and return it. Vertices are local offsets around their centroid in clockwise canvas order, and
- * mass and inertia follow the polygon area and density. Density and material default to 1 and
- * "default". An unknown material throws.
+ * and return it. Callers supply convex vertices as local offsets around the body centroid in
+ * clockwise canvas order, and the maker copies them unchanged. Mass and inertia follow the signed
+ * polygon area and density, so counterclockwise vertices produce negative mass and inertia. Density
+ * and material default to 1 and "default". An unknown material throws.
  */
 export function makePolygon(world, position, vertices, density = 1, material = "default") {
   if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);

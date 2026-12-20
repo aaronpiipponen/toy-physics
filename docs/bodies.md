@@ -6,13 +6,13 @@ This page describes rigid circles and convex polygons, their materials, collisio
 
 Two body makers add rigid bodies to `world.bodies`. `makeFallingCircle(world, position, radius, density = 1, material = "default")` adds one circle, and `makePolygon(world, position, vertices, density = 1, material = "default")` adds one convex polygon.
 
-Every body carries `id` from `world.nextId`, `kind`, `position`, `velocity`, `angle`, `angularVelocity`, `material`, `mass`, `inertia`, `sleeping` and `restTime`. Both makers start with zero velocity, zero angular velocity and zero angle. A circle stores `radius` and `density`. A polygon stores `density` and `vertices` as local offsets around the body centroid in clockwise canvas order.
+Every body carries `id` from `world.nextId`, `kind`, `position`, `velocity`, `angle`, `angularVelocity`, `material`, `mass`, `inertia`, `sleeping` and `restTime`. Both makers start with zero velocity, zero angular velocity and zero angle. A circle stores `radius` and `density`. A polygon stores `density` and `vertices` as the caller's local offsets around the body centroid in clockwise canvas order. The maker copies the given vertices unchanged, so callers supply convex vertices centered on the body centroid and ordered clockwise in canvas space.
 
-For a circle, mass is density times disc area and inertia is half of mass times radius squared. For a polygon, mass is density times polygon area, and inertia is `(density / 12)` times the sum over edges of `cross * (x_i² + x_i * x_next + x_next² + y_i² + y_i * y_next + y_next²)`, where `cross` is the 2D cross product of consecutive vertices and the last edge wraps to the first. An unknown material name throws from either maker.
+For a circle, mass is density times disc area and inertia is half of mass times radius squared. For a polygon, mass is density times the signed polygon area, and inertia is `(density / 12)` times the sum over edges of `cross * (x_i² + x_i * x_next + x_next² + y_i² + y_i * y_next + y_next²)`, where `cross` is the 2D cross product of consecutive vertices and the last edge wraps to the first. Counterclockwise vertices produce negative mass and inertia. An unknown material name throws from either maker.
 
 `bodyOutline(body)` returns the world-space collision outline as `{ kind: "circle", center, radius }` or `{ kind: "polygon", points }`. `bodyBounds(body)` returns the axis-aligned world-space bounds as `{ minX, maxX, minY, maxY }`.
 
-Floor contact in `stepRigidBodies` uses friction `0.4` and restitution `0.2` and aligns a body to the floor with `bodyBounds(body).maxY`. The side walls in `collideBodies` clamp a body by its bounds and reverse its horizontal velocity.
+`stepRigidBodies` scales an awake body's velocity and angular velocity by `settings.damping`, adds `settings.gravityY * dt` to its vertical velocity, advances its position and angle, and resolves floor contact with friction `0.4` and restitution `0.2`. When `bodyBounds(body).maxY` exceeds `world.height`, the body moves up by the excess, a downward vertical velocity reverses and scales by restitution `0.2` and becomes zero when its resulting speed is below `1` world unit per second, and horizontal and angular velocity each scale by `1 - 0.4`. The side walls in `collideBodies` clamp a body by its bounds and set its horizontal velocity away from the wall, to `Math.abs(body.velocity.x)` at the left wall and `-Math.abs(body.velocity.x)` at the right wall.
 
 ## Materials and contact values
 
@@ -30,7 +30,7 @@ The three colors differ from each other and from the page background `#232434`. 
 
 ## Broadphase and contacts
 
-The spatial hash in `js/hash.js` uses a cell size of `64` world units (`HASH_CELL_SIZE`). `findCandidatePairs(bodies, cellSize = HASH_CELL_SIZE)` rebuilds the grid from the given bodies on each call and returns every distinct pair `{ a, b }` sharing at least one cell. Each pair has `a.id < b.id`, and the list is ordered by `a.id` then `b.id`. The broadphase selects pairs by shared cell alone.
+The spatial hash in `js/hash.js` uses a cell size of `64` world units (`HASH_CELL_SIZE`). `findCandidatePairs(bodies, cellSize = HASH_CELL_SIZE)` rebuilds the grid from the given bodies on each call and returns every distinct pair `{ a, b }` sharing at least one cell. Each pair has `a.id < b.id`, and the list is ordered by `a.id` then `b.id`. A pair is a candidate when both bodies' bounds span at least one shared cell.
 
 `satContact(a, b)` in `js/sat.js` returns a contact when the two bodies overlap and `null` otherwise. A contact holds `{ a, b, normal, penetration, points }` with `a.id < b.id`, `normal` a unit vector from `a` toward `b`, non-negative `penetration` depth along `normal`, and one or two world-space `{ x, y }` contact points. Circle-circle returns the midpoint of the overlap segment along the center line, circle-polygon returns the closest point on the polygon boundary, and polygon-polygon returns one or two points clipped from the incident edge.
 
