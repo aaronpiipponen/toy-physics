@@ -1,68 +1,103 @@
 ## Phase B2 - Spatial hash and SAT contacts
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** B1 frozen contract (`phases/done/B1-rigid-bodies-in-the-step-core.md`): rigid body fields, `stepRigidBodies`, circle floor contact and the settled body step position in `stepWorld`.
+**Scope:** add convex polygon bodies through one `makePolygon` maker with mass and inertia from polygon area and density and world-space points from `bodyOutline`; rebuild a spatial hash inside the body step and return deterministic candidate pairs whose count grows linearly with body count for a seeded spread; run SAT narrowphase for circle-circle, circle-polygon and polygon-polygon outlines and store the contacts on the world; generalize floor contact and wall clamping from circle radius to the body's world-space bounds; draw polygon outlines in `js/render.js`; extend `check.mjs`.
+**Gate level:** standard - bounded simulation behavior in the DOM-free core, no durable state, config or security seam; targeted headless checks, the fast gate and the browser load gate bound the risk.
+**Simplicity statement:** this phase handles convex polygon bodies, spatial-hash candidate pairs, SAT contact reporting including contact points, and floor and wall contact for both body shapes. It does not handle material-pair friction or restitution, an impulse solver, sleeping, stacks or debug-draw toggles; those belong to B3 and later plans. The floor contact keeps the circle behavior from B1 and generalizes it to the lowest support point of any rigid body. Invalid materials, body kinds, too few vertices, zero area and non-convex vertices throw a clear error. No second circle maker, no second body step, no second shape-outline path and no duplicate shape geometry are added.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/bodies.js` - `MATERIALS` at line 4 holds `{ default: { color: "#ececf2" } }`. `makeFallingCircle(world, position, radius, density = 1, material = "default")` at line 19 creates a circle body with `{ id, kind: "circle", position, velocity, angle, angularVelocity, radius, density, material, mass, inertia, sleeping }` and throws on an unknown material. `bodyOutline(body)` at line 42 returns `{ kind: "circle", center, radius }` in world space and throws on an unknown kind. `wakeBody(body)` at line 50 clears `sleeping`. Private `resolveFloorContact(world, body)` at line 61 uses `world.height - body.radius`, circle tangential velocity `body.velocity.x - body.angularVelocity * body.radius`, and the disc effective masses with `FLOOR_FRICTION = 0.4`, `FLOOR_RESTITUTION = 0.2` and `REST_SPEED = 1`. `stepRigidBodies(world, dt)` at line 80 integrates every body and calls `resolveFloorContact`. No polygon body, bounds helper or contact builder exists.
+- `js/world.js` - `createWorld(seed, width, height)` at line 28 builds `world` without a `contacts` field. `createOpeningState(world)` at line 48 creates the cloth patch and three circles through `makeFallingCircle`. `pullGrab(world)` at line 75 runs before the body step. `collideBodies(world)` at line 111 clamps circles using `body.radius` for side walls and `body.position.y + body.radius` for the floor, and reflects horizontal velocity at a side wall. `stepWorld(world)` at line 127 runs two substeps of `integrateParticles`, `pullGrab`, `stepRigidBodies`, `solveClothConstraints`, `collideParticles` and `collideBodies`, then increments `tick`.
+- `js/render.js` - `drawWorld(ctx, world, width, height)` at line 5 draws each body from `bodyOutline(body)` as a circle arc with `MATERIALS[body.material].color` at lines 27 to 33.
+- `js/vec2.js` - helpers `add`, `sub`, `scale`, `dot`, `length`, `distance` on `{ x, y }` values; no `cross` or normalize helper.
+- `check.mjs` - imports `createRng`, `createWorld`, `stepWorld`, `SEED`, `bodyOutline`, `recordEvent` and `applyEvent`; checks ids, 600-tick determinism, circle outline, circle mass and inertia, circle floor settle, the grab pull and the pin and unpin events, then prints `ok`.
+- `js/spatialHash.js` and `js/sat.js` do not exist yet and are created by this phase.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `docs/requirements.md` items 15 to 19, 22 and 28 (polygons, shape mass and inertia, fixed ticks, spatial hash, SAT narrowphase, floor and side-wall contact, collision-shape outline data) and item 58 (near-linear growth of candidate pairs with body count).
+- `js/bodies.js` - `MATERIALS`, `makeFallingCircle`, `bodyOutline`, `wakeBody`, `resolveFloorContact` and `stepRigidBodies` exact shapes above.
+- `js/world.js` - `createWorld`, `createOpeningState`, `pullGrab`, `collideBodies` and `stepWorld` exact shapes above.
+- `js/render.js`, `js/vec2.js`, `check.mjs` and `js/rng.js` - the signatures above.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate, browser load gate and the `toy-physics-serve` lock rule.
+- `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md` - the fixed-tick, seeded-replay, DOM-free-core and one-concept-per-module invariants.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `js/bodies.js`, polygon maker - add `export function makePolygon(world, position, points, density = 1, material = "default")` beside `makeFallingCircle`. It keeps `makeFallingCircle` unchanged. `points` are local `{ x, y }` vertices relative to the body position and may arrive in either winding. Throw on an unknown `material` (same error shape as `makeFallingCircle`), on fewer than three points, on zero signed area, or on a polygon that is not strictly convex. Normalize winding by reversing the point array when its shoelace sum `sum(x_i * y_{i+1} - x_{i+1} * y_i)` is negative, so stored vertices have positive signed double area `area2`. Compute the centroid from the polygon formula `cx = sum((x_i + x_{i+1}) * cross_i) / (3 * area2)` and the matching `cy`, subtract the centroid from every vertex, and store the recentered `vertices` array in local coordinates. Compute `mass = density * area2 / 2` and `inertia = density / 12 * sum(cross_i * (p_i.x^2 + p_i.x * p_{i+1}.x + p_{i+1}.x^2 + p_i.y^2 + p_i.y * p_{i+1}.y + p_{i+1}.y^2))` over the recentered positive-winding edges. Append and return `{ id: world.nextId++, kind: "polygon", position: { x: position.x, y: position.y }, velocity: { x: 0, y: 0 }, angle: 0, angularVelocity: 0, vertices, density, material, mass, inertia, sleeping: false }`.
+2. `js/bodies.js`, outline and bounds - extend `bodyOutline(body)` so `kind === "polygon"` returns `{ kind: "polygon", points }` where each point is `body.vertices` rotated by `body.angle` with `x' = position.x + x * cos(angle) - y * sin(angle)` and `y' = position.y + x * sin(angle) + y * cos(angle)`, preserving winding. Keep the circle branch and the unknown-kind throw. Add `export function bodyBounds(body)` with a doc comment; it calls `bodyOutline(body)` and returns `{ minX, minY, maxX, maxY }` in world space: `center.x ± radius` and `center.y ± radius` for a circle, and the minimum and maximum coordinates of `points` for a polygon. `bodyOutline` stays the one owner of world-space shape geometry; `bodyBounds` derives from it.
+3. `js/bodies.js`, floor contact - generalize `resolveFloorContact(world, body)` from the circle radius to the lowest world-space outline support. Add `const FLOOR_SUPPORT_EPSILON = 1e-6;`. For a circle the support point is `{ x: center.x, y: center.y + radius }`. For a polygon take the vertices whose `y` is within `FLOOR_SUPPORT_EPSILON` of the maximum outline `y` and use their average `x` with that maximum `y` as the support point; a flat bottom edge therefore contacts at its midpoint. Let `r = { x: support.x - body.position.x, y: support.y - body.position.y }` be the contact offset before moving the body. When `support.y < world.height`, return. Otherwise shift `body.position.y -= support.y - world.height` and resolve the contact at `r`. The contact point vertical velocity is `body.velocity.y + body.angularVelocity * r.x` and its horizontal velocity is `body.velocity.x - body.angularVelocity * r.y`. The normal impulse uses effective inverse mass `1 / body.mass + r.x * r.x / body.inertia`; the tangential impulse uses `1 / body.mass + r.y * r.y / body.inertia`; the friction limit stays `FLOOR_FRICTION * normalImpulse` with `FLOOR_FRICTION = 0.4`; restitution and the rest threshold stay `FLOOR_RESTITUTION = 0.2` and `REST_SPEED = 1`. Apply the normal impulse `(0, -normalImpulse)` and tangential impulse `(friction, 0)` at `r`: `velocity.x += friction / mass`, `velocity.y -= normalImpulse / mass`, `angularVelocity += (r.x * -normalImpulse - r.y * friction) / inertia`. For a circle `r.x` is 0 and `r.y` is the radius, so this reproduces the B1 contact behavior.
+4. `js/spatialHash.js` - create the module with header `// Spatial hash broadphase over body axis-aligned bounds.`; export `CELL_SIZE = 64` with a doc comment and `candidatePairs(bodies, boundsOf, cellSize = CELL_SIZE)`. The module imports nothing; `boundsOf(body)` returns the body's `{ minX, minY, maxX, maxY }` bounds supplied by the caller. Build a fresh `Map` from cell key to bucket on every call: for each body compute its bounds, take the inclusive cell index ranges `floor(minX / cellSize)` to `floor(maxX / cellSize)` and `floor(minY / cellSize)` to `floor(maxY / cellSize)`, and insert the body into each cell bucket. In each bucket form every unordered pair of distinct bodies, canonicalize so the lower-`id` body is first, and deduplicate pairs across cells with a `Set` keyed by the two ids. Return `[bodyA, bodyB]` entries with `bodyA.id < bodyB.id`, sorted ascending by `bodyA.id` then `bodyB.id`. Never return self-pairs or duplicate pairs; an empty body list returns `[]`.
+5. `js/sat.js` - create the module with header `// Separating axis test narrowphase contacts for circle and polygon outlines.` Export `contactBetween(outlineA, outlineB)` taking world-space outlines produced by `bodyOutline` and returning `null` when they do not overlap, or `{ normal, penetration, points }` when they overlap. Local vector helpers in this module handle normalize, cross and projection; do not edit `js/vec2.js`. Contract: `normal` is a unit `{ x, y }` vector pointing from outline A toward outline B, `penetration` is a positive overlap depth along the normal, and `points` is a non-empty array of one or two world-space `{ x, y }` contact points; inputs are never mutated. Handle each pair:
+   - Circle-circle: with `delta = centerB - centerA` and distance `d`, return `null` when `d >= radiusA + radiusB`. Otherwise `normal = delta / d` (use `{ x: 1, y: 0 }` when `d === 0`), `penetration = radiusA + radiusB - d`, and one point `centerA + normal * (radiusA - penetration / 2)`.
+   - Circle-polygon in either argument order: find the closest point on the polygon boundary to the circle center by clamping the center's projection to each edge segment and choosing the minimum distance. Determine whether the circle center is inside the positive-winding convex polygon by checking `dot(center - p_i, outwardNormal_i) <= 0` for every edge, where the outward normal of edge `p_i -> p_{i+1}` is `normalize(dy, -dx)`. If the center is outside and the closest distance is at least the circle radius, return `null`. If the center is outside, `penetration = radius - distance`, `normal = normalize(closest - center)` (circle to polygon), and the point is `closest`. If the center is inside, `penetration = radius + distance`, `outward = distance > 0 ? normalize(closest - center) : outward normal of the closest edge`, `normal = -outward`, and the point is `closest`. When outline A is the polygon and outline B is the circle, negate the circle-to-polygon normal before returning; penetration and point stay the same.
+   - Polygon-polygon: project both point arrays onto every edge outward normal from both polygons. For each axis compute overlap `min(maxA, maxB) - max(minA, minB)`; if any overlap is `<= 0`, return `null`. Keep the axis and owning edge with the smallest overlap as the minimum penetration axis and `penetration`. Orient that axis from A toward B by negating it when `dot(centroidB - centroidA, axis) < 0`, where a polygon centroid is the average of its points. Make the owning polygon the reference polygon and use its stored edge as the reference edge; its outward normal is the oriented normal when the owner is A and its negation when the owner is B. On the other polygon choose the incident edge whose outward normal has the smallest dot product with the reference edge outward normal. Clip the incident edge segment against the reference edge's two side planes (the planes perpendicular to the reference edge at its endpoints), then keep clipped points whose signed distance along the reference edge outward normal from the reference edge line is `<= 0`; return those points as `points` (one or two). If clipping leaves no point behind the face, use the midpoint of the remaining clipped segment as the single point. A positive-winding polygon's outward normal for edge `p_i -> p_{i+1}` is `normalize(dy, -dx)`.
+6. `js/bodies.js`, contact builder in the body step - import `candidatePairs` from `./spatialHash.js` and `contactBetween` from `./sat.js`. In `stepRigidBodies(world, dt)`, keep the integration and generalized floor contact loop, then map every body id to `bodyOutline(body)`, iterate `candidatePairs(world.bodies, bodyBounds)`, call `contactBetween(outlines.get(a.id), outlines.get(b.id))`, and collect each non-null result as `{ a, b, normal, penetration, points }` in pair order. Assign the resulting array to `world.contacts` on every call, including an empty array when there are no contacts. Do not add a `contacts` field to `createWorld`; it is transient per-step derived state.
+7. `js/world.js` - add `bodyBounds` to the existing import from `./bodies.js` (`makeFallingCircle, stepRigidBodies, wakeBody`). Change only `collideBodies(world)` to use `const bounds = bodyBounds(body)` in place of `body.radius`: if `bounds.minX < 0`, shift `body.position.x -= bounds.minX` and set `body.velocity.x = Math.abs(body.velocity.x)`; else if `bounds.maxX > world.width`, shift `body.position.x -= bounds.maxX - world.width` and set `body.velocity.x = -Math.abs(body.velocity.x)`; when `bounds.maxY > world.height`, shift `body.position.y -= bounds.maxY - world.height`. Keep the `stepWorld` call order and every other function in `js/world.js` unchanged.
+8. `js/render.js` - change the header comment to cover rigid bodies and branch the body draw loop on `outline.kind`: keep the existing circle arc for circles, and for `"polygon"` build a path from `outline.points` with `moveTo` on the first point, `lineTo` the rest, `closePath`, then `fill` with the same `MATERIALS[body.material].color` fill style.
+9. `check.mjs` - extend the script with three focused check blocks and no new test functions:
+   - Polygon rigid body check: in a fresh world, call `makePolygon` with a 20 by 20 square centered at the origin at position `{ x: 100, y: 80 }`, density 2. Assert `mass` is `2 * 400`, `inertia` is `2 * (20 * 20 + 20 * 20) * 400 / 12` within `1e-9`, and `bodyOutline` returns a polygon with four world-space points; set `angle = Math.PI / 2` and assert the vertex `(10, 10)` maps to `{ x: 90, y: 90 }` within `1e-9`. In another world, place a polygon near the left wall at `{ x: 30, y: 50 }`, set `velocity.x = -200`, step 600 ticks, and assert `bodyBounds(body).minX >= 0` and `Math.abs(bodyBounds(body).maxY - world.height) <= 1e-6`.
+   - Spatial hash scaling check: import `candidatePairs` and `CELL_SIZE` from `js/spatialHash.js` and `bodyBounds` from `js/bodies.js`. In a fresh world, clear `world.bodies.length = 0` (keep `world.nextId`), then for cluster counts 32 and 128 place two circles of radius 6 per cluster using `createRng(SEED)`; cluster `i` sits in a grid of columns (`column = i % columns`, `row = floor(i / columns)`) at cell center `((column * 8 + 4.5) * CELL_SIZE, (row * 8 + 4.5) * CELL_SIZE)` with each circle's position jittered in `[-2, 2]` on both axes from the seeded generator. Call `candidatePairs(world.bodies, bodyBounds)` and assert its length equals the cluster count (32 for 64 bodies, 128 for 256 bodies), so four times the body count yields four times the candidate pairs and each result pair carries distinct ids ordered lower first.
+   - SAT contact check: import `contactBetween` from `js/sat.js`. Use `bodyOutline` on bodies for a polygon-polygon pair (two axis-aligned 20 by 20 squares at `{ x: 100, y: 100 }` and `{ x: 118, y: 100 }`), a circle-circle pair (radius 10 circles at `{ x: 0, y: 0 }` and `{ x: 15, y: 0 }`) and a circle-polygon pair (radius 15 circle at `{ x: 90, y: 100 }` against the square at `{ x: 110, y: 100 }`, and the reversed outline order), plus a separated pair. Assert the square pair gives normal `(1, 0)`, penetration 2 and one or two points; the circle pair gives normal `(1, 0)`, penetration 5 and the point `(7.5, 0)`; the circle-polygon pair gives normal `(1, 0)`, penetration 5 and point `(100, 100)`, and the reversed order negates the normal to `(-1, 0)` with the same penetration and point; and the separated pair returns `null`.
+10. Keep the existing determinism, circle mass, circle floor settle, grab and event assertions passing.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/world.js:4` and `js/world.js:111` (`collideBodies`) - import `bodyBounds` and clamp side walls and floor from body bounds instead of `body.radius`. `stepWorld` at line 127 is unchanged.
+- `js/render.js:4` and `js/render.js:27` (`drawWorld`) - update the header comment and draw polygon outlines from `bodyOutline` points.
+- `js/main.js`, `js/app.js`, `js/events.js`, `js/cloth.js` and `js/vec2.js` - no change.
+- Existing `makeFallingCircle` callers keep working with three arguments; `createOpeningState` keeps its three circles.
+- `world.contacts` is read by the B3 impulse solver in the next phase; no other caller reads it in this phase.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No world settings key is added. `world.contacts` is transient derived state rebuilt each substep, never saved or persisted.
+- Retained records and their named consumer/owner: none.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/bodies.js` - changed: convex polygon maker, polygon outline and bounds, generalized floor contact, contact build in the body step.
+- `js/spatialHash.js` - created: `CELL_SIZE` and deterministic `candidatePairs` broadphase.
+- `js/sat.js` - created: `contactBetween` SAT contacts for circle-circle, circle-polygon and polygon-polygon outlines.
+- `js/world.js` - changed: `bodyBounds` import and bounds-based wall and floor clamp in `collideBodies`; step order unchanged.
+- `js/render.js` - changed: polygon path drawing and header comment.
+- `check.mjs` - changed: polygon body, spatial hash scaling and SAT contact checks.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Do not change the call order inside `stepWorld` or any `js/world.js` function other than the named import and `collideBodies` clamp. Do not edit `js/vec2.js`.
+- Do not add a second circle maker, a second body step or a second shape-outline path. `bodyOutline` owns world-space outlines, `bodyBounds` derives from it, `spatialHash.js` takes the bounds callback and `sat.js` consumes `bodyOutline` results.
+- Do not add material-pair friction or restitution, an impulse solver, sleeping, stacks or debug-draw toggles in this phase. Floor contact keeps `FLOOR_FRICTION = 0.4` and `FLOOR_RESTITUTION = 0.2`.
+- Do not add speculative failure recovery, legacy shape support or broadphase fallback paths. Invalid polygons, unknown materials and unknown body kinds throw a clear error.
+- All randomness comes from `js/rng.js`; no `Math.random` in the core or checks.
+- No build step, backend, dependency, external asset or absolute asset path.
+- Permanent comments never name a plan or a phase.
+- Candidate pairs and contacts stay deterministic and ordered by body `id`; never depend on `Map` or `Set` iteration order for output order.
+- Do not persist `world.contacts` or add it to `createWorld`; it is recomputed on every body step.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` - extend the existing script with the three check blocks above: polygon rigid body (mass, inertia, rotated world-space outline, floor and wall bounds), spatial hash scaling (seeded spread of 64 and 256 bodies with 32 and 128 candidate pairs), and SAT contacts (polygon-polygon, circle-circle, circle-polygon in both orders, and separated). This adds zero new test functions (REPO-RULES §3a maximum 3 new test functions; none is justified beyond the one headless script). Existing circle, determinism, grab and event assertions remain.
+- Fast gate: `node check.mjs`; `node --check` for every `js/*.js` file; `python3 -m py_compile serve.py`; `git diff --check`.
+- Conditional gates: browser load, because `js/` modules, the body step and the renderer change. Serve the root on port 8912 from `AGENT-INSTRUCTIONS/LOCAL/user-test.json` under the `toy-physics-serve` lock, take the lock before starting `python3 serve.py --port 8912`, stop only the server PID started in this session, and check desktop 1280x800 and phone 390x844 with counters advancing and zero console or page errors.
+- Slow gate (>2 minutes): none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- Run `node check.mjs` and confirm it prints `ok`.
+- Run the browser load gate on port 8912 under the `toy-physics-serve` lock at desktop width 1280x800 and phone width 390x844; confirm the tick counter advances, the opening rigid circles rest on the floor, and there are zero console or page errors. No polygon body is in the opening state, so polygon drawing is covered by the headless outline checks and the render branch code.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/B2-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `makePolygon` returns a convex polygon body with positive-winding centroid-centered vertices and area-and-density mass and inertia, and throws on invalid material or points.
+- [ ] `bodyOutline` returns world-space polygon points from local vertices rotated by `angle`, and `bodyBounds` derives world-space bounds from `bodyOutline`.
+- [ ] `spatialHash.js` rebuilds a fresh hash on each call and returns deterministic id-ordered candidate pairs without duplicates; the seeded spread check proves candidate pairs grow linearly with body count.
+- [ ] `sat.js` returns null for separated outlines and `{ normal, penetration, points }` for overlapping circle-circle, circle-polygon and polygon-polygon outlines, with normal from a toward b and untouched inputs.
+- [ ] `stepRigidBodies` sets `world.contacts` each call from the hash candidate pairs and SAT contacts; `stepWorld` call order is unchanged.
+- [ ] Polygon floor and wall contact uses `bodyBounds`; circles still settle one radius above the floor and behave as in B1.
+- [ ] `js/render.js` draws polygon outlines from `outline.points` and circles as before.
+- [ ] Named tests pass; test budget respected (REPO-RULES §3a); receipt reports functions added and deleted (zero new test functions expected). Any line counts are observations, not gates.
+- [ ] Fast phase gate and the browser load conditional gate pass; no slow gate is required.
+- [ ] No durable docs page changes are required; changed comments and headers describe current behavior and name no plan or phase.
+- [ ] Safety commit on branch `plan-b` and a revision-bound verification receipt.
+- [ ] On passing evidence: compress this file into `phases/done/B2-spatial-hash-and-sat-contacts.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no phase document.
 
-**Exit:** <observable end state>.
+**Exit:** every body is a rigid circle or convex polygon built through its one maker, `bodyOutline` returns world-space circle or polygon outline data, the body step rebuilds a spatial hash whose candidate pairs grow linearly with body count for a seeded spread, and SAT narrowphase reports contacts for the hash candidate pairs on `world.contacts`.

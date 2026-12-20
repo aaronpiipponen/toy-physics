@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start E2's phase-implementer (`phase_subagent` with E2). When it returns, check its receipt, then start the REVIEW AND ADVANCE advancer.
+Await the REVIEW AND ADVANCE advancer's result for E2, then run the orchestrator acceptance check on the next active phase before its implementer.
 
 ## Current state
 
-E1 is done and compressed to `phases/done/E1-performance-counts-and-the-stress-preset.md`; commit `3fff71e`. E2 is detailed in `phases/E2-responsive-layout-and-accessibility.md` and passed the orchestrator acceptance check. Note for E4: `display: contents` on `section.readout`/`section.panel-group` may drop the labelled region box from the accessibility tree.
+E2 is implemented at head `5b91773` on branch `plan-e` with its receipt; its review, compression and E4 detailing are in progress. E1 is done (`3fff71e`). Note for E4: `display: contents` on `section.readout`/`section.panel-group` may drop the labelled region box from the accessibility tree.
 
 ## Learned rules
