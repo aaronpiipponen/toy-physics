@@ -1,0 +1,614 @@
+{
+  "info": {
+    "id": "ses_d6ea71cb1fferTfoyWgvdmyF0E",
+    "projectID": "76f7af877a79c6990a54d0318ad934ebf234ecb2",
+    "agent": "user-tester",
+    "cost": 0.005487791999999999,
+    "tokens": {
+      "input": 9864,
+      "output": 1458,
+      "reasoning": 4622,
+      "cache": {
+        "read": 120064,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797734851409,
+      "updated": 1797734933975,
+      "busy": 1797734851421,
+      "idle": 1797734933984
+    },
+    "title": "User test B: panel-layout/desktop-panel-grouping",
+    "metadata": {
+      "userTestContext": [],
+      "userTestRun": "ut-1797734258748"
+    },
+    "location": {
+      "directory": "/home/opc/toy-physics-runs/px-deepseek-v4.1-flash-001/parallel/plan-e"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_29158e356001dVHXvNIiMMXXdY",
+      "time": {
+        "created": 1797734851434
+      },
+      "text": "Test the B version of the user story panel-layout/desktop-panel-grouping for the plan-e plan.\n\n1. Open the playground in a browser window sized to 960 by 540.\n   Expected: the page shows a side panel on the left and the simulation canvas on the right, with no page-level horizontal scrolling and no overlapping controls.\n\n2. Look at the side panel as a whole.\n   Expected: the panel is a distinct surface from the canvas, visibly separated at their shared edge, and shows the title Controls at the top. The panel is no wider than one quarter of the window, and the canvas is visibly the largest area of the page.\n\n3. Read down the panel and identify its sections.\n   Expected: sections appear in order and are each captioned Readout, Tools, Toggles, Scenarios and Camera. Each caption is readable, on one line, and visually secondary to the Controls title. Adjacent sections are visibly separated by spacing and a divider line, so each group reads as its own block.\n\n4. Inspect the Readout section.\n   Expected: all six counters — tick, step, fps, bodies, particles and constraints — sit together in this one section, each with its label and current value on the same line. Each counter is legible at normal zoom, and the values do not wrap, clip or overlap the panel edge.\n\n5. Inspect the controls in the Tools, Toggles and Scenarios sections.\n   Expected: every control the page shows is at least 40 pixels tall, has at least 8 pixels of space to its neighbours, and lines up with the other controls in its section. Every control has a readable text label or clearly associated label and is fully visible inside the panel.\n\n6. Look at the canvas beside the panel.\n   Expected: the scene fills the canvas with a background clearly distinct from the vivid shapes of bodies, particles and constraints, and the panel covers none of the canvas.\n\nBase URL: http://127.0.0.1:8912/\n\nWrite your report to `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/panel-layout/desktop-panel-grouping/report-B.md`, relative to this worktree.",
+      "type": "user"
+    },
+    {
+      "id": "msg_29158e373001T6J8Xk7D3kRxSl",
+      "time": {
+        "created": 1797734851457,
+        "firstToken": 1797734852307,
+        "streamed": 1797734853532,
+        "completed": 1797734858726
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We need to test a UI story using visual browser tools. Need write report at exact path. We have tester_browser_navigate, screenshot, text, click, type, key, scroll, back. Need possibly resize window to 960x540? Tools don't offer viewport resize directly. Need inspect. Let's start navigate, screenshot, text. We must not read files. We can use browser tools. Let's navigate to base URL.",
+          "time": {
+            "created": 1797734852309,
+            "completed": 1797734853369
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NHS0MNMB87E1M40Y512HW_0",
+          "name": "tester_browser_navigate",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "url": "http://127.0.0.1:8912/"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Page: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734853373,
+            "ran": 1797734853482,
+            "completed": 1797734858717
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.00022471800000000003,
+      "tokens": {
+        "input": 653,
+        "output": 54,
+        "reasoning": 92,
+        "cache": {
+          "read": 13056,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_29158fffa001nD1EOQXYVAXbGH",
+      "time": {
+        "created": 1797734858761,
+        "firstToken": 1797734859821,
+        "streamed": 1797734862482,
+        "completed": 1797734862518
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Viewport is 1280x720, story asks 960x540. No resize tool. We could maybe browser tool doesn't offer resize. Need record as limitation? Maybe can use browser zoom? Hmm. We can inspect at 1280x720 and maybe note inability to resize to exact 960x540. But perhaps there is a way? Tools only listed. Could use JS via address bar? No. Maybe keyboard shortcut? Could use browser zoom to simulate 960 CSS px? Browser zoom (Ctrl+-) changes layout viewport? In Chrome, zoom reduces CSS viewport width effectively. 1280 * 0.75 = 960; height 720*0.75=540. Ctrl+- three times goes 100→90→80→75? Chrome zoom steps: 100, 90, 80, 75? Likely. That could emulate 960x540 CSS viewport. Visual screenshot pixel size still 1280x720 but layout viewport 960x540. We can press Control+- three times and observe. But careful user requested window sized to 960x540. We can't resize window directly. Maybe simplest attempt zoom. Need inspect page. Let's get screenshot and text first.",
+          "time": {
+            "created": 1797734859823,
+            "completed": 1797734862356
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJ04XVZ9GZCTWW2FVDWDD_0",
+          "name": "tester_browser_screenshot",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Screenshot of http://127.0.0.1:8912/.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              },
+              {
+                "type": "file",
+                "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdBZhU5cLA8ZeQ7paQVkLEQFAE7EbsLkDFblHsVmyvV/3Ma1y7xUIM1AuKoigI0iCI0l2iIt+7jO7loiwL7FLv7/fsw3N2dubdmdmZYf7nPedM4foNWgQA1pZRxTuFNdNg4WNhg5X4zc+BewYA1oKCAQAAABIggAEAAEhC4QDA+ma/hqHTNqFhxbB4SdjugZCas1uFnTYL9SuEsTPDvweGN4YHMi5qHY7eKhQskHXPfPFj6P6fAACsCjPAAOufRpXD/F/D1PkhTbF+B07K6t4KxcMNu4cW1QMZW1QKgyeHHsNC4YLhmGbh4MYBAFgVZoAB1qnGlcKl7UKjSmHK/PDIV+G1YVkn3vlp1r+PHRwqlAgbt7+9+Se/Hub9krVweNNw5c5hu+rhy59Cav72njmlxx8/7bh1uKB1KLlJAABWhQAGWHfKFg33tw8FC4aeo8LmFcN1u4WpC0Lf8SERK7r5mfqNNiub9e/YmSE1OTwwzmwZTm0Rfl8Snh8cXh4aAIBVYRNogHVnl7qhYonw+Nfhqg/Due9kndJ+85COnG/+YU3Ccc1Dvwmh1+iQmhzumYGTwitDs9YR7L95VhsDAKvCDDDAulN56RbO5++Y9ZVRrVRIRw43f8/64fKdw/Bp4ZJeIUE53DN9xmd9PT0ovHxkOHLLrB4GAHJNAAOsO1MXZP37wpD/bvY8++eQjhXd/O1rZB37avDk0OWNsPDXkKC/vWcKhFC+eJixMOvbyfOy/rUPMACsIgEMsO70Hpt1iKM96oXffg+Lfw9VS2XNeQ6YGA5qlPUZSNVLZ33gTdedwoJfw31fZF9oVPFOYb3RYOFjYbX97c0fNSPcvW8oUigMnx7Oapl1tv4/ho++z77QenXzc5D398zgKaHXCeGbSWH0jKyDY0Xf/M/0bxL3DACsGQEMsO7MWRRO7REuaRsObJQ1mxebp+fIrNN3rZv1lXF88zDz52UDeOPxtze/xCahdJGsnx7R9I+zLV6ybAAn4W/vmVjC304OLWtkHRb7+1nh/v7hsa8DALAqCtRv0CIAsLas+TRd80KvhXWtdOkKfWa1C6s+m7dx3PwcuGdWZLXvGQDIQ2aAAVhlc+fOCPwd98yKuGcAWB/4GCQAAACSIIABAABIgk2gAdaB9Xx3zfyW+M3PgXsGAPKVGWAAAACSIIABAABIggAGAAAgCauzD3DnTseNHj3240/6/vVHRYoU+c8nPW+66fbXe7ydm6F2263dzTddc/QxJ40ZMzbk2sMP3bPVVlsud+KJJ546bPjI7G+LFi368kv/rly50hFHnjhu3A+ZEy+/rGvTpo1q196scOFCrXbYLayugw8+oNsl57dtt88vv/wSVtcZZ5y83757tT/giGVPfPyx/xszdtx113UP+WbTTasdc/RhzZo1qVev7vTpM7788puHHn5s6tRpYb2xVbOmu+22893/uP9vf3rhBWftsEPLw484IeRC1apVerz+XGb54UeeeOSRJ0I+q1u39kknndBiu20XLJjf/8uvb7317sWLF2d+tNdeux991CE1alTv++kX99xz/8yZs8MGIoen/OpZ1ReKjH322aNcubLPPfdyyAs5vBqULl36/PPOaN16h0mTJj73/Cs9e76/3GX/9uUl/3S/6fKWLbeNC3PmzJ0+feabb/V69bV3QjI6dTzq+OMOzyzPmzdv/Pifnn725c8++zIk74XnH65UsUJc+O233yZPntr30/5PPPH8wp9/Dvks/tIjjjjwvfc/GTlydACADc3qBHD79vt88smnf/tueMmS34cMGTpz5qyQn+67/+GyZcpkf3v00YfXqlVz+IhRy56n44nHlChRfLkL7rBDix8m/PTLyJGNGzcK66UxY77/aeKkkJ8qV6rYrFnT/v0HPPvcy1s3b7b33rtvummVs87uGtYb9RvUO/row1YUwBMnTs79u65Zs2ZffPGVceHqqy8N+S+m+913dx81auwDDzwSH3677tquUKFCmQCO8XbN1Ze+9vpbr7z65oknHnPfvXcee9zJS5YsCRuCHJ7yq2f1Xiha79iyZs0aeRXAObwa/N/9d8Y/3/3/91DjRltce81l8Y/41lvvLnuGv315yVfz5y+45dZ7q1WrvNVWTc4+6+SaNav/895HQ0ruuvvBGTNn1axR/aAD97nx+ksvuvjaAQMGheSNHDX2yX+/ULxYsZ1ab3/E4R0aNqx74UXXhHxWvnzZww5tP2LEaAEMwIYoj48C/euvv3U+6cyQz7755tvs5U02KXz11d169fpw2ZaoVKnikUce8uprbx537JG///7f0w/ocGRYOvW63gbwddffEvLZoG+HdOx0emb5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Z2ZEW7VsUaZMmR5vvD179uwdd2h15hmnzJ41O9O6Ob9QrOga3nHnvaVKljj88IMqV658//0Px1PmL1iYuUhcF3DH7TfGKLrv/kd+X/x7XBkUB1mTAK5apUp8/mavY/p+XNasY80aNTIBvNZeXnIwZcq02XPmxpULy51+7DGHTZs+/c03e8WajdOAmRO323ariROn9O37ZXwhiisRzjyj86+//vrW21l7NZcrV+amGy6Lt+u++/9VoUK5E084ImwIChQoULZM6dl/rrDL4QbmLMbhxV3P6vlu71dfezuu64mvn7Vrb5YdwGefddJBB+773nsffz1wcPOtmp5+Wse58+a/+27vsB4rVbJkyHrE/vE6s9uubS6/7Lx4i+6979H4aDn4oP3iK/Ptd/yxa8nVV11YtkyZl155a8b0mQ0a1N26+ZZPhD8COL6U3XvPzXPnzXv2udd+W/zrIQfvf9utV3c++bx48ffe/zjWdaWKFc895+Rnn3v1u6Ej4vmnTJ4aAGDDsQoB/Ouvv2W2Jj333NPju9jldgiMbz7iKXES7K8XjFW25567XXb5tR988HHmlJJL/58OWbsCZv1bqFDBO+64qXLlKqefcV5mri+X4jg7tGrx8sv/M19xwflnvf76W7GpQj6Ls2SZ9/TzFyy46MJz4vxtjI1DDjkgTkScc+7FmQnV+I7hkIMP+Ne/norvp+NCnGe44ILLSLqTnAAAEABJREFU4omx+uKkVpwYzB4tUymdOh233G+JJVa+fPnjjj957Nhx8dsxY7+/4for7rv/4RkzZsZv47Twhx9+8tTTz4es1fDvhVy74YYr99xj17B0i+iLLro8rIH33++d+cvefsc/n3v2sThJm/k2e0PrzK174P/ujjN1w5c5UFmxosWOP/6UhQuzDtmSeTiNGDEqflVYeliXv+5x+t13We9NW7TYpm7dOsv96KgjD61YscKhhx2XefzE7Mx+jK1IPMOJJxzVq9cH1157c/w2/kUef+z+I4845Nbb/hG/bdK0cWzLzJqLeJ6QCzEd47/nn3dmnNe96+572++/79VXXxqnpOLamYqVyscfzZ0z98ILzoqrbM4484L48IiTimG15PCEivOuQ4cOu+KK68PSTQliY8dVCdkB/Pvvi2+/457Zs+fE1QQHHdi+VasWmbxs2qRxzMjrr781s7tynDzPnD/np3y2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8e5553Zp1qzxgK8H/fbrb3FNQa3Nqp951qVhPRZns4895tDDDjvg5Vfe/OWXX++971/dLjm7Qvmyn/X7csqU6TFx46248upbYuXG1L/l5iv7ff7lkCEj4gz50UceFGs5e674vvv/de8/b37g/257/4NP4lq/WrVq7LhDi17vffTGm3+8ZE2ePDWuNdh7711mzEecKvUAABAASURBVJi1JCyZMnnqyFF5sO89AKwdq/PG9B/3PHDhBWdfeukFpUqVyt787/777thuu20yZ4hv9ONXXGi1w26ZUy697Nr4JvXUUzvHNxyxkbI/EHVZMXpvuumOBx/8R5cunR588F85X4fatWs1brzFffc/HFZFfFPbuPEfE3S33nr90it2TfY02qp6/Imnzzg9q9W/+WbQtdf9cRCpmBCdOp3RpUvHM07vMmnSxDvuvC/OSmV+FLPh6mtuOuOMU2684aqYsn369mvy55U5tUun2IqZ5XgN999vr7B0uim+4V64cOEpXc7p1u38o446tHz5cnF6/IMPPsreGi2Os822zTt02C829hdffPXAyu63sHT+cMtmTY499sg48xNnSN5485377ns4s7Xn6nnm2ZdO7dK5XLmyo8eM7dr1iszKi6+/HnT3P+4/9NAD40376aeJt9x693XX5vZY08OGj4znP+rIQw879MA4yZ/5HOC4yuC+e/+7S15mp+i4TiH+lrB009+se+mSC7pdcn68l+Lk6kMPP77smPGhEovx7LNOjWsKsj9+Nl7zX3757fDDD8qk3aefff7+n0eWGjli9M47t77wwrOLFNlk4MDBcY1DbtZWvPV2r0WLfjniiEP22GPXOKl+5VU3xhTM/Cj+xk2rV2u//z777rNHTKYrrrx+Te7zFT2hPuv3xelnnB8D+7zzzog5d9bZXXMzzxynZ9u03fGEE46uVKniqFFj4qN0uQ8o/tunfA5uu/2eC84/8x933xLv7Xfe6TVt2rTMvtBhZS8UOXvxpVdr1qx+8sknxFud/TnA06dNjzPD++27Z40a1X/6adK///3co//6d25GW9GrQfy7XHjR5TfecOWFF5wzd+68J598NrOBw7pVsmSJa6/pOuHHSSNGjLzo4mu//jpXOyx8P+6HW2+778gjD3zs0XviKqEeb/SsW2ezChX/OLRYbJjLrrgpRuPVV14U588ffvTp2ISzV/3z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AhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGABQImnkAAAQAElEQVQAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhgAAAAkiCAAQAASIIABgAAIAkCGAAAgCQIYAAAAJIggAEAAEiCAAYAACAJAhgAAIAkCGAAAACSIIABAABIggAGAAAgCQIYAACAJAhggAAAQAoEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASBDAAAABJEMAAAAAkQQADAACQBAEMAABAEgQwAAAASRDAAAAAJEEAAwAAkAQBDAAAQBIEMAAAAEkQwAAAACRBAAMAAJAEAQwAAEASCgeAjc6mm1bbZeedatfZrGqVKtWqVa1WrUo8cdKkKZMmTZ48Zcq478d/9HHfiRMnBQAAUlKgfoMWAWCjsPnmDfbYY5e2bVrXq1dnpWceM+b7//zn0/c/+GjEiFEBAIAECGBgY1C3bu0uXTrtukvbAgUKrNIFlyxZ8uGHHz/w4L/Gj58QAADYqAlgYMNWrVrV0087aa+9ditYcPUParB48eIePd555NEnp02bFgAA2EgVqlChegDYMLVqtf39993epEmjVZ34XU6M58aNNz+ww77Dh4/68cefAgAAGyMBDGyoDjvsoGuvuaxYsaIhjxQpUmSvvXb/aeLEUaPGBAAANjoCGNggXXTh2aec0rFgwTWa+P2rOOAuu7QtVKjggAEDAwAAGxcBDGx4Djm4Q5cunUK+2Wab5lOnTRs2bGQAAGAj4nOAyQN1am+2U5sdWm6/baVKlcqWLVO6dOl44ty5c2fPnjNt2rQv+g/o26ff9+PGB8gLW23V9MILzwr5rOtF544dO27gwMEBAICNhaNAs0YOOqj98ccdWbNmjZWec8KEH//91HOvvfZWgDVQpUrlJ594sHz5ciH/zZw564QTT50yZWoAAGCjYBNoVtP222979123tG+/d5kyZXJz/ni2tm1a77nnrhMm/BRjOMBquenGqxo2rB/WiuLFi9WrW7tnz/cDAAAbBQHMKitcuHDXrudceMHZ5crlKn2XVa5c2X332aNixfKfffbFkiVLAqyKbbfd+rRTO4e1qGbNGgMGDJw4cVIAAGDDJ4BZNWXLlL7nH7ftskvbsAYaN95iq62aftq336JFvwTIteuuvbxq1Sph7apZo/qbb/YMAABs+AoGyLXam9V6/IkHY7uGNdZy++3iUHHAALmz11675cljb1VtvXWznXduEwAA2PAJYHKrUKFCl1/etfqm1UIeiUOdd94ZcdgAudCu7U5hHdm53Tr71QAA5CEBTG517XpO8+ZbhjzVunWrOGyAlSlcuHDr1i3DOtKq1XYBAIANn88BJld23LHlwQcdEPJBHPbjj/t+9tkXgZWJEbjNNlu13rFVkyaNKleuWKFC+XjijBkzp06dPmTI0L6ffj5w4Le//fZb2BhttdWWJUuWDOtIpUqVttyyyeDB3wUAADZkApiVK1iw4LnnnB7yzVlndhHAOStUqNCBHfY/6aTjYokt96MaNYrXqFF9662bHXvsEdOmTXv4kSffeOOdxYsXh43LjjtuH9apnXfeSQADAGzobALNyu23755169YO+aZBg3p77bVb4O/EtQ/xznnu2ccvueS8v9bvcuIZLu12wbPPPLb77rsUKFAgbEQ2X1uf/bveXgEAANacAGblDjmkQ8hnRx15aODv7L77zpdf1nWzzWrk/iK1a9e88oqL27ZtHTYiFSpWDOtU6dKlAwAAGzgBzEpUqlShSZNGIZ/FX1FpXRfOemi3Xdtdd+3lxYoVDauoePFit3S/ds89dw0bi4oVKoR1KrPHNQAAGzQBzEq0a9tmLWxMG39FO580878aNqx/9dWXFiy4mk/SeMErLr94iy0aho1C6dLr7AhYGRUrruMCBwBgzQlgVmLLLRuHtWKt/aINQqFCBa+/7orVmPtdVrz41Vd1i0OFDd8vv/wS1ql1fgUAAFhzApiVqFhxLW35udZ+0QbhwA7t8+TAY/Xr141DhQ3f9Bkzwzq1zq8AAABrTgCzEmvt4EPr/ChH648SJUp06dIx5JFTTjlxHX6Cbl6ZPm1GWKfW+RUAAGDNCWBWovqmVcNasdZ+0fpvt13bli9fLuSRChXK77pLm7CBmz59XQfwur4CAACsOQHMShQpUiSwdm277dYhT23ZrEnYwI0cOTqsU+v8CgAAsOYEMCux1ia+7GOZbdNNq4U8VXuzzcIG7rN+X4R1ap1fAQAA1pwAZiVmrK0utY9ltk3zemvwipU2+I/wGTFi1JQpU8M6Mm3atHgFAgAAGzgBzEqsvRlg+1j+Kc8/crZihY3hCNv9+w8I68h/+nwWAADY8AlgVmLw4KFhrRgy5LsAK9bv8/5hHfnss3X2qwEAyEMCmJXo/dEnS5YsCfks/ope730YWCrPJ8M3jv2re/X6cMS6OBLVoEFDPv64TwAAYMMngFmJ8eMnfPfdsJDP4q+YPt1BsP6Q5/tdbzT7V99//8Nhrfu/Bx4NAABsFAQwK/fKKz1CPnvu+ZcDfxoxMo+PtzRiY/kIn88++2LAgIFhLerXL/7GbwIAABsFAczKvf3Oe6NGjQn5ZvTosb162f75vz7+uG/IU+9tRJuXX33NTTNnzgprxaxZs2+48fYAAMDGQgCzcr///vtDDz8e8s0/730wsIx+/foPHz4y5JE4/Tt48MZzgLEpU6Ze0u2q3377LeSz+CsuvOjyqVOnBQAANhaFKlSoHmBlxo0bX6VypUaNNg957dXX3njuOds/L2/GzFl77rlryAu33Hp3/POFjcjkyVNmzZzdps0OIT/deONtffr2CwAAbETMAJNbsaMGDhwc8tS333532233BP7ik0/65skkcJz+3SiPYPzKqz3iqpOQb57897NvvvVuAABg42IGmNxasmTJf/p82q5tm3LlyoS8MH78j2edfeHChT8H/s6Q74btt+9ehQsXDqvr558XXXjRZTM2is9A+qs+ffr9MP7HOA9cqFChkHd+/fXXq66+8fnnXwkAAGx0BDCrIAZVr17vb9Fo8xo11vRh8+WXA8499+LZc+YGVmD69Bk//PDj7rvvHFbL77//ftVVN3711cZ8BOPRo8f0/3JA69YtS5QoEfLC1GnTzz3vks8//zIAALAxEsCsmkWLfnn33Q8qVCjXuPEW8StifAAAAZlJREFUYXW9/vpbl19xfczpQI7Gjv1+xIhRbdu03mSTVZsHjvdtt27XfPxJHh9Nej00ZcrUN998t3ChQo0abb4mU8Fx4veFF1694sobJkz4MQAAsJESwKyyJUuW9O3bb/DgoY0bb16uXNlVuuzo0WMz25fGQQK5MG7cD5/1+2LbbbfJ/Zbn48ZNOP/8S77+ZlBIw6JFi+Kcbc+e71eoUL5evToFChRYpYvHh+L773908cVXvvd+7zhUAABg41Xg30/1DLC6atWqWrdu9ZIliq/0nPMXLBw75qcfJkwOrLoYdTVrVGnYsFbRokVyOFucnx85asKECZOTXb9QpkzJatUqVq1SoVSplW8UPW/egilTZkycNH3OnPkBAIAECGDyQMmSxatULl+xUtliRYtusknhzPa6v/76W/z6edGi6dNmT5k6c/78hYE1EzO4fPkylSuXL1euVLGiRYoU2SSe+Msvv/788y+zZs2dOm3mzJlzTa1nFC9etGrVCqVKFi9WrGhcjv+GpVuGL1y4KP47Nyt9Z8blAABASv4fAAD//6u5EHsAAAAGSURBVAMAT1TGaMBpPMsAAAAASUVORK5CYII=",
+                "mime": "image/png",
+                "name": "screenshot.png"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734862358,
+            "ran": 1797734862361,
+            "completed": 1797734862498
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJ04XVZ9GZCTWW2FVDWDD_1",
+          "name": "tester_browser_text",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "(the page body has no text)\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (466,10) 69x33\n- e2: button[button] \"Pause\" at (551,10) 78x33\n- e3: button[button] \"Reset\" at (645,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734862413,
+            "ran": 1797734862417,
+            "completed": 1797734862455
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.00028100399999999995,
+      "tokens": {
+        "input": 418,
+        "output": 41,
+        "reasoning": 255,
+        "cache": {
+          "read": 13568,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291590ecb001fkG1rxNWeD03Hg",
+      "time": {
+        "created": 1797734862552,
+        "firstToken": 1797734863743,
+        "streamed": 1797734866310,
+        "completed": 1797734868789
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Whoa page at 1280x720 shows no side panel, only HUD at top and canvas. That's likely fail relative to story. But wait maybe page is loaded and need browser refresh? Page says tick 741 bodies 3 particles 60 constraints 104 — labels appear \"tick\" \"bodies\" \"particles\" \"constraints\" only 4? Need inspect at 960x540. Maybe page not responsive due cached? Hmm. Let's scroll and see if content below? Scroll says 0 of 720 document, so no scroll. There is only one canvas and HUD at top. Story expects side panel with Controls etc. Clearly desktop layout missing! Need test thoroughly and capture evidence. Need maybe width 960x540. Can use Ctrl+- zoom to 75%. Let's do key Control+- several times. Tool key takes Playwright key name, e.g. \"Control+Minus\" maybe. We can use \"Control+-\" maybe Playwright accepts. Let's try tester_browser_key key \"Control+-\" three times? Need inspect after each perhaps. Could press \"Control+Minus\". Let's try.",
+          "time": {
+            "created": 1797734863745,
+            "completed": 1797734866155
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJ3V84MJ0Q5DFCMF1QA1C_0",
+          "name": "tester_browser_key",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "key": "Control+Minus"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Pressed Control+Minus.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734866157,
+            "ran": 1797734866270,
+            "completed": 1797734868781
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000410472,
+      "tokens": {
+        "input": 1324,
+        "output": 44,
+        "reasoning": 240,
+        "cache": {
+          "read": 13824,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_29159275b001HLyU2oFT99eC53",
+      "time": {
+        "created": 1797734868841,
+        "firstToken": 1797734869880,
+        "streamed": 1797734870421,
+        "completed": 1797734872907
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Button positions shifted slightly? Maybe zoom happened partly or animation? Viewport still 1280x720. Use 2 more.",
+          "time": {
+            "created": 1797734869882,
+            "completed": 1797734870230
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJ9ZEASMHCSKQSE04XFP5_0",
+          "name": "tester_browser_key",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "key": "Control+Minus"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Pressed Control+Minus.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734870232,
+            "ran": 1797734870387,
+            "completed": 1797734872899
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.00015766199999999998,
+      "tokens": {
+        "input": 465,
+        "output": 44,
+        "reasoning": 27,
+        "cache": {
+          "read": 15104,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_29159375e001UqzbNo3UMEAsSN",
+      "time": {
+        "created": 1797734872939,
+        "firstToken": 1797734874302,
+        "streamed": 1797734874529,
+        "completed": 1797734874683
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Element positions unchanged after second maybe zoom out keeps coordinates? We should screenshot.",
+          "time": {
+            "created": 1797734874304,
+            "completed": 1797734874503
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJDZYGRMN6RJ0QE3X8NTJ_0",
+          "name": "tester_browser_screenshot",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Screenshot of http://127.0.0.1:8912/.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              },
+              {
+                "type": "file",
+                "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdCZxNZePA8cPIvg9abNnKmpIoIe2btKNSodKeNiXti9K+vNW/fXsr7Ys2SaleSpEispOQfUuUCv9nXM3rTY3BDMPz/X7m43Pn3rnP3Hvn3uv8znPOuQVq1GycAJAHTCjSKdk4NX95MtliRX73s+CRAYCckj8BAACACAhgAAAAolAgAWALclitpNNuSa30ZPnKZPeHktic3zTZu0pSo2wyeUHy7+HJW2MTUi5tlpywS5I/X8Yj8+X0pNd/EgBgLWaAAbYotcsnS35P5ixJ4hTqd/jMjO4tWyS5af+k8Q4JKTuXS0bOSvqMSQrkT05skBxdJwEA1mIGGCCvqlMuuaJlUrtcMntJ8thXyRtjMs6867OMf588OilbNNm6/e3dP/3N5OffMk4cXy+5ep9k9x2SoT8msfnbR+aMPqsv7bhrcnGzpNg2CQCwFgEMkCeVKpQ82DrJnz/pOyHZKT25Yb9kztJk0A9JJP7p7qfqN6hSKuPfyQuS2GTxxDi3SXJm42TFyuTFkcmroxMAYC02gQbIk1pVS9KLJk99nVzzUdL1vYxzWu+UxCPru39c3aRDw2TwtKTfxCQ2WTwyw2cmr43OWEdw+E4ZbQwArMUMMECeVH7VFs4X7ZXxlbJd8SQeWdz9A2skV+6TjJ2bXN4viVAWj8zAHzK+nhuRvNouaVc/o4cBgP8lgAHypDlLM/59adR/N3te9GsSj3+6+3tUzDj21chZSZe3kl9+TyL0t49MviQpUySZ/0vGt7N+zvjXPsAA8HcEMECeNGByxiGODqie/LEiWb4i2bZ4xpznsBnJUbUzPgNphxIZH3jTbe9k6e/JA19mXmlCkU5JnlHzlyeTDfa3d3/C/OSeQ5OCacnYecl5TTJ+bMj05OPvM6+Up+5+FnL+kRk5O+l3SvLNzGTi/IyDYwXf/M/0bxSPDABkgwAGyJN+Wpac2Se5vEVyZO2M2bzQPH3HZ5y/b7WMr5STGyYLfl0zgLcef3v3i26TlCiYcWnbeqt/bPnKNQM4Cn/7yIQS/nZW0qRixmGxv1+YPDgkefLrBABYS74aNRsnAOQBGz9N1zDtjWRzK1Gi7MCFLZP1n83bOu5+Fjwy/2SDHxkAWF9mgAHISYsXz0/4Ox6Zf+KRAWCT8TFIAAAAREEAAwAAEAWbQAPkLXl8d83cFvndz4JHBgA2nhlgAAAAoiCAAQAAiIIABgAAIAobsg9w504dJk6c/Mmng9a+qGDBgv/5tO/NN9/xZp93szPUfvu1vOXm60448bRJkyYn2dawYf3jjzuqXr066ellp06d/vQzvfv1+3CdFyUZnzRY4qILz2nWbM+ZM2e88OJrffv2z7zoyh7d6tWrXbVqlQIF0pruuV+yoY4++ojul1/UouUhv/32W7Khzjnn9MMOPaj1EW3XPPOpJ/9v0uQpN9zQK8k122+/3YknHNegQd3q1avNmzd/6NBvHnn0yTlz5iZ5xi4N6u233z733Pvg316aejq1ObL9rFmz1znUtttW6PPmC6nTjz729GOPPZ3ksmrVqp522imNd2+0dOmSIUO/vu22e5YvX5666KCD9j+h/TEVK+4w6LMv77vvwQULFiVbiCzeDTbM+r6HpBxyyAGlS5d64YVXk5yQxbtBFu8hKYUKFXr1lX+XL1+ubbtTp0yZmuSyDicd17nTCeHE0qW/zJ+/4OtvRj7w4BO//fZ7EodOHduf3OH41Omff/75hx9+fK73q59/PjSJ3ksvPlouvWw48ccff8yaNWfQZ0OefvrFX379Ncll4Ze2bXvkB/0/HT9+YgIAedKGzAC3bn3Ibrs1/NuLVq5cMWrU6AULFia56dBDDypWvNhbb7136613//TT4htvuPLwww9e50XB/z141667Nnjw/x4ZPXrc9df1WPOiPfdsvHDRT+PHj0/yqkmTvv/xxxlJbipfLr1Bg3pDhnzd8+Y7Bg8esv/+La+95vIkL6lRs/oJJxz3T5cuWrQ4PP1+/z1bS/8LFy667LKrw9eSJUuT3BfS/fHH7q9QvvxDDz32yitvVK9WNS0tLXVRiLcbru8xdtzEf93/SFj78MD9d+XLly/ZQmTxbrBhNuw9pNleTQ46cMPXW/1FFu8GWbyHpHQ89cSiRYskm9b9Dzz+0MPPDBs24pCD97337psKFIjr6IZ33/Pw1dfe+tzzr6enl+l54xWNGu2SkCTjJ0wOD8tttz8wYcLktse3uemm7knuK1Om1HHHtq5apWICAHlVDi8n/f77H51POzfJZaEfJkyYlDrd74OPXn7pmfbtjn3nnfezvmivPZvUqlXjih7XffTRp336vFenzk5HHdU6dVFwRJt2yaqp1zp1aid50g033prkshHfjurY6ezU6fff/3De/AWndT65ZMkSYVVCsiX46quvs//0W7ZsWWrecsWK5Unua9vumPkLFl508RVLliwJ3z7f+5XMi44+6ogxY8f36nVXOP3Top9uu+3GZs2aDho0OInSpnkPydo/vRtk/R4SlCuX3q7dMa+/8XaHk9qtWLEy2VS++27cmLETwonBXwy7uWePUCAvvBjR4YJHjhwz+fsfwon/DBz8+KN3t293ZFgXkEQvTIkPGvRlONH/w09vKJDWfO+mdWrXGj0m767kBYBNYz0CuFSpkv3eX71QFWbhUhNxYa71pp63hxPVq1fr/fzjqUvX3nwxTHZd2PXsli33LlOm9KRJk195tc/bb/f9y/glSpR44P47wk+edfZFixdnVVyZiZusWlwe9d2YRn/OQWVxUfMWe/7667KBA1d3xeefD+nc+eSwujo3Njc9+ujWJ53Utnix4sNHfHvNNTdn3p3aO+/UvftF1artGM4Z8PF/7rzzX5lX2Xfflueee0b5cuXGjBn3lw3C337rpfLly4UT77zb7y+bQBcsWPCybl333HOPkKljxoy/9rqbZ8yYmboo3LVzzu6y1157FC1adMyYseG6ay6pZ0e4kfnz5y9SpMgGBHDVqpVfevHpV199s3HjRtttVyEsnt54462Zf5327Y/db999QkssW/bbpEmTbul119Sp0zOv+9qrz3766WdhDvDAA/cNPxPmvY8+5qTu3S8++qjWqR/4YvBHqROHHX7cvHnzUwNedOHqalp7E+iQJd0vv7hevdqFCxceMWLkk089+8033ybrctKJbY85pk2FCuWmT59x37/+77PPvsy86LTTTjn4oP1T9+uzQYMffuTJrIcKf6ZW+7R48MFHUvW7pvCH22WXev9+dvXG2AMHDV669JcWzffa4ADO4rV22KEHdup08rbblp8zZ95TTz8XXryp86+5pnutmtWHDP06TKIWLVo4PFXWfGbuv/8+J3doV61atTlz5gz7esTDDz8RHvOs3w2SP/cFOKnD6WecfuoeezQKj/w99zzw0stvhD/oCe2Pa9CgXnj0Zs2e06fPu8880zt1lSzeQ45sc1iPHpf2vPn2kzucEG7/11+PuObanosW/RQuev65x2vUqJb6sdQT4/vvf2jXvmPqnJ13rnVml84NG9b79dffhg//9uVXXg/XTTbUOt9Dzj+vy8efDJo5I+Pplz//ZpjGH/zFV1OnzTj0kP0zA7hevZ3/de/NvW69r3r1HZs02W3HqpXDy/mEE8/65ddf99u3ebNme9SpUyu9bNl58+cPHTr8X/c//scff6SuWLfuThd1PbNy5YqzZs998cXXL73knIcefvqll/skediPP86cOm165Uqrpx9PaH/0brvVr15txzAnP2vWnDf79H3jzdXP+T0a73prr6sv737jkKHfpM754P2XX3zpjccefy71bZhLP7LNITvuWGXhwkUhsPu81ffbkWMyf9Gpp7Q78ICW4Y0lPG6vv/7uK6++neRtw0eMCgG8ww7bZQZwi+ZNTzm5baVKOyxZsvSLL4fddff/LV++InVReIl17nTibrvWK168+OTJP3w5ZNjTz7yUOVTVqpW6XnBG9WpVCxRIGzt24i297pu76k349NNOOvGEY1I/0+OKruErnHiv70e33/FAAgB5yXoE8NKlSy+77Opwolu3C7/9dlTfvh+E0zP/LI2QHOHS/GlpvW65bu3rXn/dFWFS64033x03bnzNGtX332+fvwRwkSKF77u3V4kSxU8/4/ys63dtO1atMnbc+HVetG2FCjNnzsrcNff7KRkzBpUqVsyNAD71lBOff/7lcOKUU9r3uOKSMGUUThcrVuyee3qF23DnXfftuOOOxx93ZMihhx56Ilm1d+gN1/cY+tXXTz75bHigjjjisIUL/7sJaIiKQgULnntul7V/0c09r919913DvHeItLZtj77v3tvatjt15cqMqaeQfHXq7PzCC6+GXGnYsH6D+nWzH8Aheps336vt8ceMGjU6O/vT/pPDDjv4xptuHTVqzNVXdbvt1huOPe7k1G075OADRowY9cYbb1XdsUo4fdedtxzf9pQ1r9i8xV7Lfl0WbvD06T/WrrNzOOe11/p8/tkXu+++W5hhSz0Pk4xE/zl1YuDAz2f8ODPUTkjTv9yGQoUKPfzQvaFGXnrp9VmzZu2226777NNinQHcoUP78849472+/YcOHRZavdct1598SpfULp0nnnBcp44dnn3uhUmTpoRu3HXXdW9vGZY7t9mmQJhRv+P2nuHvFR7SZ555/t33Ml5BO2y/fVjLkLmz6PLly0Pwb7tthWRD/dNrLTx0IXT7f/jxU089u1ezpldd2W3OnLmDBw9JXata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AERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMkAAAEAMBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAAAABREMAAAABEQQADAAAQBQEMAABAFAQwAAAAURDAAAAAREEAAwAAEAUBDAAAQBQEMAAAAFEQwAAAAERBAAMAABAFAQwAAEAUBDAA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",
+                "mime": "image/png",
+                "name": "screenshot.png"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734874505,
+            "ran": 1797734874508,
+            "completed": 1797734874647
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.00013382999999999998,
+      "tokens": {
+        "input": 417,
+        "output": 26,
+        "reasoning": 16,
+        "cache": {
+          "read": 15360,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_291593e51001vNGGHbPdGI7w7h",
+      "time": {
+        "created": 1797734874721,
+        "firstToken": 1797734876305,
+        "streamed": 1797734882922,
+        "completed": 1797734885283
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No zoom change. Ctrl+Minus likely not recognized. Could use Playwright key \"Control+-\" maybe? It said pressed Control+Minus. Maybe zoom disabled in browser context. Could maybe key \"-\" with Control separately no. We could maybe use browser address bar? Not available. We cannot directly resize. We might still test at 1280x720 and clearly report that at this viewport page shows no side panel at all, no Controls title, sections absent, controls only 3 small buttons in top HUD (33 px tall, less than 40) etc. That's dramatic failure. But need be careful: Could page be an older cached build? Plan-e worktree? The base URL maybe serves another version or malformed? We must test what we see. Could there be stale JS? Page title Physics playground. Tick updating; scene visible. Maybe missing CSS/JS for panel? Wait maybe layout side panel on left exists but is off-screen? Screenshot shows HUD at top. Could be CSS fails? The story explicitly expects side panel left. Not there.\n\nNeed investigate all steps with observations. We should inspect maybe DOM? Only text tool gives body has no text, because canvas. Interactive elements only 3 buttons Drag, Pause, Reset. No side panel. Need perhaps see if scrolling can reveal? Scroll says 0 of 720 in document equals viewport, so no scroll. Maybe page's 720 height includes bottom bodies partially cut. No panel.\n\nCould click Drag/Pause/Reset? The step asks inspect controls and visibility. We have bounding boxes 69x33 etc at 1280x720. At 960x540 maybe positions could differ: HUD maybe overflows? But without resize, can't test 960. Could simulate viewport via keyboard zoom maybe Ctrl+- didn't change. Could test text size? We can't execute JS. Maybe browser supports \"Control+Shift+Minus\"? no. Could use browser built-in context? no.\n\nCould check if URL parameters or something? Not in story. We should not deviate. Could maybe click \"Pause\" to see if controls work? Not necessary. Need maybe test click only if needed for visibility. We can use screenshot as evidence.\n\nLet's inspect page at 1280x720 enough. But maybe the story's expected 960x540 and our viewport is 1280x720, so base finding: even at larger viewport the panel is absent. At 960x540 likely same. Could attempt navigate again maybe cache not refreshed. Could maybe hard reload? Tester_browser_navigate same URL. Let's do maybe check no hidden content? We cannot read files. Only browser output. Could try scroll down and up; already scroll 0 of 720. No.\n\nMaybe there is an off-screen vertical scroll if content expands? Scroll returned no movement? Let's test scroll down 600.",
+          "time": {
+            "created": 1797734876307,
+            "completed": 1797734882613
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJFRP60R975YEX1QM84P2_0",
+          "name": "tester_browser_scroll",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "amount": 600,
+              "direction": "down"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Scrolled down.\n\nPage: Physics playground — http://127.0.0.1:8912/\nScroll: 0 of 720 in document, viewport 1280x720\nInteractive elements (use a ref with tester_browser_click or tester_browser_type):\n- e1: button[button] \"Drag\" at (475,10) 69x33\n- e2: button[button] \"Pause\" at (560,10) 78x33\n- e3: button[button] \"Reset\" at (654,10) 78x33"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734882615,
+            "ran": 1797734882758,
+            "completed": 1797734885273
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.0005811479999999999,
+      "tokens": {
+        "input": 934,
+        "output": 58,
+        "reasoning": 599,
+        "cache": {
+          "read": 15616,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2915967b5001R7umUR1QHFWMMt",
+      "time": {
+        "created": 1797734885314,
+        "firstToken": 1797734886537,
+        "streamed": 1797734931396,
+        "completed": 1797734931405
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "No scroll. Let's maybe inspect if page has canvas only. Screenshot shows no panel. We need write report. But maybe we can find a way to test 960x540. Could browser keyboard maybe Ctrl+- didn't zoom because browser zoom disabled. We could use F11? no. There's no viewport resize tool. Maybe browser window is fixed 1280x720. Could we use device toolbar? no JS. Maybe URL with data? no cross-origin. Could use browser devtools? no.\n\nWe should note that browser tool's viewport was 1280x720 and no resize control was available; attempted Control+Minus did not change viewport. But should we record this in report as ambiguity/limitation? The instructions say \"The prompt carries ... address... commands... names of files...\" No mention of limitation. In report, include maybe at top: \"Note: browser reported viewport 1280x720; exact 960x540 could not be set with available browser tools.\" That is honest and important. But the observed failures are so fundamental that size doesn't matter: no side panel at any width. Yet step 1 specifically \"window sized to 960 by 540.\" We should transparently note.\n\nLet's inspect screenshot in detail to map observations:\n\n- Entire page appears dark navy (#1e1e2a maybe) canvas. Top-left HUD text: \"tick 741 bodies 3 particles 60 constraints 104\" in monospace white. Top around x=466-724 are 3 buttons: Drag (69x33), Pause (78x33), Reset (78x33), dark fill with pink border. They sit at y≈10-43. No \"Controls\" title. No side panel left. No divider, no Readout/Tools/Toggles/Scenarios/Camera captions. No counters step, fps: only tick, bodies, particles, constraints. Missing step and fps labels entirely. Values update tick (741 then 2201). Text seems one line. Buttons are ~33px tall (<40) and gap between Drag and Pause: 551-535=16px at initial; after shift 560-544=16? Reset gap 15/16. Space between buttons 16 okay, but height fails 33 <40. Controls label is direct text on button, readable. They are fully visible. But styling doesn't match panel groups at all. Canvas occupies entire viewport, HUD overlays canvas. Scene: dark background, bodies white/grey circles at bottom, particles green dots, constraints blue lines, cloth rectangle at upper left. Scene includes bodies white/grey at bottom, particles green dots, constraints blue lines;pink? Actually vivid shapes maybe white bodies, green particles, blue constraints. Background distinct from shapes yes, scene fills canvas, but panel doesn't exist so \"panel covers none of canvas\" trivially yes? But HUD controls overlay top canvas region; if panel existed it'd cover none. Step 6 expected panel none; since no panel, can say the scene fills the full viewport and no side panel covers it, but HUD text/buttons are drawn/positioned over the top of the canvas (overlap). Wait the HUD may be outside canvas? In screenshot, background uniform; canvas likely starts y=0 and covers whole page, HUD positioned absolutely on top. The buttons and text overlay simulation area. We can note no side panel. Should step 6 pass or fail? \"Expected: scene fills the canvas with background clearly distinct from vivid shapes ... and panel covers none of the canvas.\" Observed: scene fills viewport/canvas, background dark distinct from colored shapes, no panel to cover. Could arguably pass on the narrow criteria, though the lack of panel is a failure from other steps. But HUD overlaps top-left of canvas; not panel. We should mark step 6 pass? Need judge against expected. If expected includes \"panel covers none\", vacuously true. Scene fills canvas? Canvas covers full viewport behind HUD, scene has cloth upper left and bodies bottom, mostly empty background. \"fills the canvas\" maybe means canvas area is full simulation and no blank panel clipping. Yes. Background #1e1e2a, body shapes white, particles bright green, constraints blue. So maybe pass. However the story expects panel on left and canvas right; step 6 \"Look at canvas beside the panel\". There is no canvas beside panel; canvas occupies entire window and controls overlay it. Could mark fail because canvas is not beside the panel and HUD controls overlap the canvas. But exact expected clause didn't explicitly require beside? It says \"Look at the canvas beside the panel. Expected: ... and the panel covers none of the canvas.\" Since no panel, context unmet. Might still fail because canvas is not beside a panel. Yet to be precise, actual: no panel exists; scene fills full viewport; background distinct. We can mark fail or pass? In report Steps and results can state result pass/fail. Step 6 expected has several conditions: scene fills canvas, background distinct from vivid shapes, panel covers none. Those observed true except panel absent. Hmm. Could say \"Partial: field observations match, butthe step assumes a panel and canvas beside it; no panel exists.\" But report shape says pass or fail. We should choose fail if expected whole scenario not met? Better fail because canvas is not beside a panel and HUD overlaps canvas. But if listing bugs, core bug covers. We can mark this step fail with actual describing scene fills full viewport and there is no panel to cover it, background distinct. The explicit expected subconditions except \"beside the panel\" pass; should not overstate. Maybe mark pass? Let's think likely evaluation wants identify absence of panel and grouped UI. They want all specific observations. We can say step 6 \"pass\" if scene/background correct? But the step's first sentence is context not assertion. Expected: \"the scene fills the canvas with a background clearly distinct from the vivid shapes of bodies, particles and constraints, and the panel covers none of the canvas.\" If no panel, panel covers none. Scene fills canvas: yes. Background distinct: yes. Could pass. But HUD sits on canvas, though HUD not part of expected clause. We can mention under improvements or bugs. I lean mark step 6 pass with caveat that it passes only because no panel exists and scene fills the whole viewport. However \"scene fills the canvas\" - do bodies get clipped at bottom? Scene extends beyond viewport maybe, but fills canvas means background covers canvas and shapes render. Fine.\n\nNeed inspect perhaps pause/reset working? Not required. Could click Pause to ensure controls are buttons. The previous HUD shows buttons maybe old UI from phase 1. Let's maybe click Pause and screenshot? Not needed for story, but can inspect labels. No.\n\nNeed possibly test at 960x540 via some other means. Could use `tester_browser_key` for \"Control+0\" no. Chrome zoom keyboard in Playwright maybe \"Control+-\" should work but didn't. Could maybe use \"Control+Shift+J\"? Devtools unavailable. Could maybe use browser menu? not accessible via refs. Another approach: use `tester_browser_key` with key \"F11\"? It might toggle fullscreen not resize. Not needed.\n\nWhat about mobile emulation? no.\n\nLet's maybe verify page after zoom attempts might be 100%. Buttons positions changed by 9px from 466 to 475 between first navigate and after first Control+Minus; why? Initial screenshot at 466, then after zoom, 475. Width same 69, so not zoom. Maybe page layout settled after fonts load? Hmm. Tickupdating. Position shift from 466 to 475 due HUD digits length? Wait text \"tick 741\" vs \"tick 2201\" grows from 8 to 10 chars, pushing buttons? Yes controls flow after text? Initially HUD text \"tick 741 bodies...\" then buttons; when tick becomes 2201 it adds chars and pushes buttons right 9 px. So buttons are laid out in a row with text; as tick grows, button positions shift. It indicates tick, bodies, particles, constraints + 3 buttons inline at top. Also shows no separate sections. No step/fps.\n\nCould test page reload to reset tick 0 see maybe consistent. Not needed.\n\nCould there be scrolling horizontally? The page document 1280x720 no horizontal scroll since content fits at 720 width; at 960 maybe possibly overflow because top HUD row width? Let's estimate total content width: x 10 to 724 ~714 px, less than 960, so no horizontal scroll expected. But can't test. Also buttons shift with tick digits up to maybe 5-7 digits; at 960 still fits. But no panel.\n\nNeed maybe screenshot evidence not in report though. Report is Markdown only. We should follow exact report path. We can use write tool. Path relative to worktree: AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/panel-layout/desktop-panel-grouping/report-B.md. Workspace cwd plan-e. Writing file allowed; exact path. We shouldn't create other files.\n\nLet's structure report:\n\n# Report B: panel-layout/desktop-panel-grouping\n\nMaybe include note about viewport. Under Steps and results first bullet:\n- Step: Open playground at base URL in a browser window sized 960x540 (browser tool exposed only 1280x720; attempted Control+Minus did not change viewport, so observations below are at 1280x720).\n  Result: fail\n  Actual: page shows full-window dark canvas with a single top HUD row: \"tick <n> bodies 3 particles 60 constraints 104\" followed by Drag, Pause, Reset buttons at y≈10–43. No side panel on left and no Controls title. Document is 1280×720 with no vertical/horizontal scroll. Controls do not overlap one another; HUD lies directly on canvas. At 960x540 untested due tool limitation, but panel absent at wider viewport.\n\nWait step 1 expected: side panel left, canvas right, no page-level horizontal scrolling and no overlapping controls. We observed no side panel; so fail. We couldn't resize. Keep note.\n\nStep 2:\n- Step: Inspect side panel.\n  Result: fail\n  Actual: No side panel surface exists; canvas background spans entire viewport with no shared edge/divider and no Controls title. Canvas is the only visible area.\n\nStep 3:\n- Step: Read down panel for section captions.\n  Result: fail\n  Actual: No Readout, Tools, Toggles, Scenarios, Camera captions or section dividers appear.\n\nStep 4:\n- Step: Inspect Readout section.\n  Result: fail\n  Actual: No Readout section or \"step\"/\"fps\" counters. The only readout is inline HUD text at top-left: \"tick <n> bodies 3 particles 60 constraints 104\", only four counters, not six. It updates tick; legible same line, no wrapping observed in top row, but not in panel and missing labels.\n\nStep 5:\n- Step: Inspect controls in Tools/Toggles/Scenarios.\n  Result: fail\n  Actual: No Tools, Toggles or Scenarios sections; page exposes only 3 buttons at top (Drag 69x33, Pause 78x33, Reset 78x33) in one inline row. All are 33px tall (<40px); horizontal gaps ~15-16px; no grouping/alignment within sections. Labels readable and buttons fully visible.\n\nWait height 33 from bounding boxes. Story says every control page shows at least 40px tall. Fail. Could mention \"Drag, Pause, Reset\" are not those sections. Good.\n\nStep 6:\n- Step: Inspect canvas.\n  Result: pass (with caveat)\n  Actual: Dark navy canvas fills entire viewport; white/gray body circles, green particle dots and blue constraint lines are clearly distinct. There is no panel, so none covers canvas; the HUD/buttons do sit directly over the top area of canvas. Hmm if we say pass then caveat controls overlay top. Does overlay violate \"panel covers none\"? no. But \"scene fills canvas\" yes. Maybe \"Result: pass\" and Actual mention \"No panel exists, so none covers the canvas; the HUD row and three buttons are overlaid on the canvas top-left.\" However the expected context \"canvas beside panel\" absent. Could maybe mark fail because \"no canvas beside panel\". But I think betterbe accurate: pass on visual criteria, note missing panel. The story's primary failure is UI. Could a test report mark step 6 pass? Yes.\n\nBugs section:\n### No side panel or grouped controls; page shows only flat HUD row\n- Steps: Open http://127.0.0.1:8912/ in 1280x720 browser viewport.\n- Expected: Left side panel captioned Controls with Readout (six counters), Tools, Toggles, Scenarios, Camera sections, canvas on right.\n- Actual: Full-window canvas with top-left inline HUD text and Drag/Pause/Reset buttons; no panel, no Controls title, no sections, missing step and fps counters.\n\n### Controls are shorter than 40 px and not grouped\nCould combine maybe second bug because distinct requirement. Since controls 33px tall violating >=40. Steps: open page and measure 3 buttons. Expected >=40px tall in Tools/Toggles/Scenarios sections. Actual buttons 33px tall in single top HUD row. This is subset of missing panel but distinct criterion, can list.\n\nMaybe another bug: Tick readout shifts button row horizontally as digits grow? Did observe positions shift from x466 to x475 when tick changed 741 to 2201. Could report under Improvements or Bugs? Story says values don't wrap, clip or overlap panel edge; buttons shift but no overlap. The top row layout shifts based on readout width. Could mention as improvement/bug? It is an observed layout instability because inline row expands. But is it part of expected? \"controls line up with other controls in section\" not relevant; all absent. Under improvements maybe \"Keep readout and controls in fixed grid so counter digit growth does not shift controls.\" Also \"HUD overlays canvas\" could be improvement. But keep to observed.\n\nWhat works well:\n- Canvas renders with clear background and distinct bodies/particles/constraints; continuous tick counter; buttons readable, non-overlapping, controls labels legible.\n\nNeed include Ambiguity or tool limitation. The prescribed report shape doesn't include Note section, but can put paragraph under title or in Steps. Maybe include a brief note at top: \"Viewport note: ...\". This is not altering shape? Could be acceptable; report template sections. We can add \"## Notes\" maybe? The instruction says write Markdown in this shape, omitting section that holds nothing. Might not want extra section. Put parenthetical in Step 1 actual or a preface paragraph before Steps. Better under Steps and results in Step1.Let's confirm no way to resize. Maybe could try browser key Ctrl+- with \"-\" recognized didn't. Could try \"Control+Shift+-\" etc no. No need. Maybe browser viewport reported 1280x720. The story base URL \"http://127.0.0.1:8912/\" and tester prompt says if no base URL browser refuse, etc. It has base. Good.\n\nOne nuance: Could the side panel perhaps be rendered off-screen to the left due to CSS? The screenshot no. Element list only 3 buttons. If panel existed with controls, they'd be in refs unless canvas-drawn. The title \"Controls\" could be canvas text? Not visible in screenshot. No.\n\nNeed maybe ensure page didn't load stale version due plan-e worktree bug? We just report what tested.\n\nLet's write file.",
+          "time": {
+            "created": 1797734886538,
+            "completed": 1797734922940
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_req_azp111_01MA8NJT2NN8XWQDC1EX4ARVGB_0",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "# Report B: panel-layout/desktop-panel-grouping\n\nViewport note: the browser tool reported a 1280x720 viewport and exposed no resize control; pressing `Control+Minus` did not change it. The observations below are therefore at 1280x720, not the requested 960x540. The missing panel is fundamental and already present at this wider viewport.\n\n## Steps and results\n- Step: Open http://127.0.0.1:8912/ in the browser.\n  Result: fail\n  Actual: The page is a full-window dark canvas with one inline row at the top: `tick <n> bodies 3 particles 60 constraints 104` followed by the Drag, Pause and Reset buttons. There is no side panel on the left and no Controls title. The document reports 1280x720 of content with no scrolling. The three buttons do not overlap each other, but they sit directly over the canvas. The 960x540 size could not be set with the available browser tools.\n\n- Step: Examine the side panel as a whole.\n  Result: fail\n  Actual: No side panel exists, so there is no separate panel surface, shared edge or divider with the canvas, and no Controls heading. The canvas background spans the whole viewport.\n\n- Step: Read down the panel for its sections.\n  Result: fail\n  Actual: None of the captions Readout, Tools, Toggles, Scenarios or Camera appear, and there are no section blocks or divider lines.\n\n- Step: Inspect the Readout section.\n  Result: fail\n  Actual: There is no Readout section or panel. The only readout is the top-left inline HUD text, which contains four counters (`tick`, `bodies`, `particles`, `constraints`), not the six expected counters; `step` and `fps` are absent. The four visible values are legible on one line and did not wrap in the observed viewport.\n\n- Step: Inspect the controls in the Tools, Toggles and Scenarios sections.\n  Result: fail\n  Actual: No Tools, Toggles or Scenarios sections exist. The only controls on the page are Drag (69x33), Pause (78x33) and Reset (78x33) in a single top row. All three are 33 pixels tall, below the required 40 pixels, with roughly 15-16 pixels between neighbours. Their labels are readable and the buttons are fully visible, but they are not grouped or aligned within the named sections.\n\n- Step: Inspect the canvas.\n  Result: pass\n  Actual: The dark navy canvas fills the viewport. White/grey bodies, bright green particles and blue constraints are clearly distinct from the background. No panel exists to cover the canvas; however, the HUD text and three buttons are drawn over the top-left of the canvas.\n\n## Bugs\n### Side panel and grouped control sections are absent\n- Steps: Open http://127.0.0.1:8912/ in a 1280x720 browser viewport and inspect the page.\n- Expected: A left side panel captioned Controls, narrower than a quarter of the window, with Readout, Tools, Toggles, Scenarios and Camera sections separated by spacing and dividers; the canvas sits to its right.\n- Actual: The page shows only a full-window canvas with an inline top HUD row containing four counters and three buttons. There is no panel, Controls title, section caption or divider.\n\n### Visible counters are incomplete and controls are undersized\n- Steps: Open http://127.0.0.1:8912/ and inspect the top-left readout and the three buttons.\n- Expected: Six counters (`tick`, `step`, `fps`, `bodies`, `particles`, `constraints`) in a Readout section, and every control at least 40 pixels tall.\n- Actual: Only four counters are shown (`tick`, `bodies`, `particles`, `constraints`; `step` and `fps` are missing), and Drag, Pause and Reset each measure 33 pixels tall.\n\n## Improvements\n- Reserve fixed space for readout values so the top row does not shift sideways when the tick value gains digits (observed the buttons move right when `tick 741` changed to `tick 2201`).\n- Keep the HUD controls out of the simulation canvas so they do not overlay the top of the scene.\n\n## What works well\n- The canvas renders immediately with a clear dark background and visually distinct bodies, particles and constraints.\n- The tick value updates continuously, and the visible readout text and Drag/Pause/Reset labels are legible and do not overlap one another.\n",
+              "path": "AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/panel-layout/desktop-panel-grouping/report-B.md"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/panel-layout/desktop-panel-grouping/report-B.md"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797734922944,
+            "ran": 1797734931339,
+            "completed": 1797734931348
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.0028694519999999998,
+      "tokens": {
+        "input": 958,
+        "output": 1078,
+        "reasoning": 3383,
+        "cache": {
+          "read": 16384,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2915a1be1001ut3ShA47gsr6RB",
+      "time": {
+        "created": 1797734931438,
+        "firstToken": 1797734932853,
+        "streamed": 1797734933968,
+        "completed": 1797734933975
+      },
+      "type": "assistant",
+      "agent": "user-tester",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "providerID": "commandcode",
+        "variant": "low"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "We should end turn normally with brief summary.",
+          "time": {
+            "created": 1797734932855,
+            "completed": 1797734932973
+          }
+        },
+        {
+          "type": "text",
+          "text": "Report written to `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/panel-layout/desktop-panel-grouping/report-B.md`.\n\nKey finding: the tested page shows only a full-window canvas with an inline top HUD row (four counters and three 33px-tall buttons). The expected Controls side panel, section groups, and two counters (`step`, `fps`) are absent. The browser tool exposed a 1280x720 viewport without a resize control, which is noted in the report."
+        }
+      ],
+      "snapshot": {
+        "start": "067d6670c597616e95f3459add50929427314dad",
+        "end": "067d6670c597616e95f3459add50929427314dad",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0.0008295059999999999,
+      "tokens": {
+        "input": 4695,
+        "output": 113,
+        "reasoning": 10,
+        "cache": {
+          "read": 17152,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2915a25e0001xKSv6MINchSpHW",
+      "time": {
+        "created": 1797734933984
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}
