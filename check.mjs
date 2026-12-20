@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, rigid circles, the floor settle, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -17,6 +17,16 @@ const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
+for (const body of first.bodies) {
+  const mass = body.density * Math.PI * body.radius * body.radius;
+  const inertia = 0.5 * mass * body.radius * body.radius;
+  if (Math.abs(body.mass - mass) > 1e-9 || Math.abs(body.inertia - inertia) > 1e-9) {
+    throw new Error("circle mass and inertia do not follow the disc formulas");
+  }
+  if (body.angle !== 0 || body.angularVelocity !== 0) {
+    throw new Error("circle does not start with a zero angle and angular velocity");
+  }
+}
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
@@ -40,6 +50,14 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+for (const body of first.bodies) {
+  if (Math.abs(body.position.y - (first.height - body.radius)) > 1e-9) {
+    throw new Error(`body ${body.id} did not settle one radius above the floor`);
+  }
+  if (Math.abs(body.velocity.x) > 1e-9 || Math.abs(body.velocity.y) > 1e-9) {
+    throw new Error(`body ${body.id} still moves after settling`);
+  }
+}
 
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
