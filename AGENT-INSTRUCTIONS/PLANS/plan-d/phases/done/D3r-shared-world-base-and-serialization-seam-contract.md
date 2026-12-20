@@ -17,7 +17,7 @@
 **D3 scope kept intact:**
 - D3 keeps the replay record `{ seed, preset, events }` rebuilt through `createWorld(seed, width, height)` plus the named preset and stepping, with each recorded event applied through `applyEvent` before the step of its tick (items 50 and 51).
 - A run that began at a load or import has no preset base, so Replay reports that a Reset is needed first.
-- D3 adds the Replay control in the `scenarios` group, the `js/app.js` and `js/main.js` wiring, the headless `check.mjs` assertions recording `pin` and `unpin` events and verifying replay positions at the checked tick (item 56), proof that the existing `section.readout` shows per-scenario body and particle counts and elapsed ticks (item 52), and `docs/scenarios.md` describing presets, saving, import, export, replay and the readout as built (item 67).
+- D3 adds the Replay control in the `scenarios` group, the `js/app.js` and `js/main.js` wiring, the headless `check.mjs` assertions recording `pin` and `unpin` events and verifying replay positions at the checked tick (item 56), and adapts the existing `check.mjs` serialization fixture from `Cloth drape` to `Opening` so it exercises both bodies and cloth constraints. D3 also proves that the existing `section.readout` shows per-scenario body and particle counts and elapsed ticks (item 52), and creates `docs/scenarios.md` describing presets, saving, import, export, replay and the readout as built (item 67).
 - D3 adds no persisted replay record, no second event type, no second serialization record and no plan-a field or builder. Concrete signatures, wiring names and error behavior are settled in D3's fresh detail.
 
 **Merged target seam contract (release merge):**
