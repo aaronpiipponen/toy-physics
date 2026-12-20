@@ -25,7 +25,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- Scenarios live in a new `js/scenarios.js`. This plan owns the serialization seam in `js/world.js`: `serializeWorld(world)` and `deserializeWorld(data)` beside `createWorld`, reading and writing `settings`. Adding them is a parallel edit to a file the cloth and rigid-body plans also edit, resolved at merge.
+- Scenarios live in a new `js/scenarios.js`. This plan owns the serialization seam in `js/world.js`: `serializeWorld(world)` and `deserializeWorld(data, width, height)` beside `createWorld`, reading and writing `settings`; the saved document omits canvas size, so a load takes the current width and height. Adding them is a parallel edit to a file the cloth and rigid-body plans also edit, resolved at merge.
 - The interaction plan reads the same `settings` seam as its read side.
 - The interaction plan edits app state in `js/app.js` and the panel in `index.html`. This plan edits the same files. The shared files are `js/app.js` and `index.html`, and the settlement goes through the coordinator before the phase that serializes state is detailed. `js/main.js` is also edited in parallel by the interaction and polish plans; those edits are ordinary parallel work resolved at merge.
 - Serialization copies every plain field of each particle, constraint and body, writing a constraint's endpoints as particle ids, so fields any part of the playground adds save without a change here.
