@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides, wind, soft-body loops, ropes and seeded placement.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides, wind, soft-body loops, ropes, seeded placement, constraint tearing, runtime pinning and cloth drape.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { makeRope } from "./js/cloth.js";
@@ -227,5 +227,95 @@ if (bottomRope[3].position.x !== bottomStart[3].x || bottomRope[3].position.y !=
 }
 if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y === bottomStart[0].y) {
   throw new Error("bottom-pinned rope first particle did not move");
+}
+{
+  const defaultWorld = createWorld(SEED, 960, 540);
+  if (defaultWorld.settings.stretchLimit !== 8) throw new Error("default stretch limit is not 8");
+  if (defaultWorld.constraints.length !== 225) throw new Error("opening world does not hold 225 constraints");
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(defaultWorld);
+  if (defaultWorld.constraints.length !== 225) throw new Error("opening constraints tore under the default stretch limit");
+}
+{
+  for (const kind of ["cloth", "softbody", "rope"]) {
+    const pinWorld = createWorld(SEED, 960, 540);
+    const target = pinWorld.particles.find((particle) => particle.kind === kind && !particle.pinned);
+    if (target === undefined) throw new Error(`opening state has no unpinned ${kind} particle`);
+    const pinnedPosition = { ...target.position };
+    recordEvent(pinWorld, { type: "pin", targetId: target.id });
+    if (!target.pinned) throw new Error(`runtime pin did not pin a ${kind} particle`);
+    stepWorld(pinWorld);
+    if (target.position.x !== pinnedPosition.x || target.position.y !== pinnedPosition.y) {
+      throw new Error(`pinned ${kind} particle moved`);
+    }
+    recordEvent(pinWorld, { type: "unpin", targetId: target.id });
+    if (target.pinned) throw new Error(`runtime unpin did not unpin a ${kind} particle`);
+    const releasedPosition = { ...target.position };
+    stepWorld(pinWorld);
+    if (target.position.x === releasedPosition.x && target.position.y === releasedPosition.y) {
+      throw new Error(`unpinned ${kind} particle did not move`);
+    }
+  }
+}
+{
+  const tearWorld = createWorld(SEED, 960, 540);
+  const tearList = tearWorld.constraints;
+  const chosen = [];
+  for (const kind of ["cloth", "softbody", "rope"]) {
+    const constraint = tearWorld.constraints.find(
+      (candidate) => candidate.a.kind === kind && candidate.b.kind === kind,
+    );
+    if (constraint === undefined) throw new Error(`opening world has no ${kind} constraint`);
+    constraint.b.position.x = constraint.a.position.x + constraint.rest + 200;
+    constraint.b.position.y = constraint.a.position.y;
+    constraint.b.previous.x = constraint.b.position.x;
+    constraint.b.previous.y = constraint.b.position.y;
+    chosen.push(constraint);
+  }
+  stepWorld(tearWorld);
+  if (tearWorld.constraints !== tearList) throw new Error("tearing replaced the constraint list");
+  for (const constraint of chosen) {
+    if (tearWorld.constraints.includes(constraint)) {
+      throw new Error(`${constraint.a.kind} constraint did not tear at a 200 px stretch`);
+    }
+  }
+  const raisedWorld = createWorld(SEED, 960, 540);
+  raisedWorld.settings.stretchLimit = 250;
+  const raisedList = raisedWorld.constraints;
+  const raisedConstraint = raisedList.find(
+    (candidate) => candidate.a.kind === "cloth" && candidate.b.kind === "cloth",
+  );
+  if (raisedConstraint === undefined) throw new Error("opening world has no cloth constraint");
+  raisedConstraint.b.position.x = raisedConstraint.a.position.x + raisedConstraint.rest + 200;
+  raisedConstraint.b.position.y = raisedConstraint.a.position.y;
+  raisedConstraint.b.previous.x = raisedConstraint.b.position.x;
+  raisedConstraint.b.previous.y = raisedConstraint.b.position.y;
+  stepWorld(raisedWorld);
+  if (raisedWorld.constraints !== raisedList) throw new Error("tearing replaced the constraint list");
+  if (raisedWorld.constraints.length !== 225 || !raisedWorld.constraints.includes(raisedConstraint)) {
+    throw new Error("a 200 px stretch tore under a raised stretch limit");
+  }
+}
+{
+  const drapeWorld = createWorld(SEED, 960, 540);
+  drapeWorld.settings.wind = { x: 0, y: 0 };
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(drapeWorld);
+  const clothParticles = drapeWorld.particles.filter((particle) => particle.kind === "cloth");
+  const clothConstraints = drapeWorld.constraints.filter(
+    (constraint) => constraint.a.kind === "cloth" && constraint.b.kind === "cloth",
+  );
+  if (clothConstraints.length !== 208) throw new Error("opening cloth constraints are missing");
+  for (const constraint of clothConstraints) {
+    const length = distance(constraint.a.position, constraint.b.position);
+    if (Math.abs(length - constraint.rest) > 0.1) {
+      throw new Error("draped cloth constraint did not settle at its rest length");
+    }
+  }
+  const settledPositions = clothParticles.map((particle) => ({ ...particle.position }));
+  stepWorld(drapeWorld);
+  for (let index = 0; index < clothParticles.length; index += 1) {
+    const movedX = Math.abs(clothParticles[index].position.x - settledPositions[index].x);
+    const movedY = Math.abs(clothParticles[index].position.y - settledPositions[index].y);
+    if (movedX > 0.1 || movedY > 0.1) throw new Error("draped cloth did not settle");
+  }
 }
 console.log("ok");

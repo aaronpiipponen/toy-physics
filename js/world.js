@@ -25,8 +25,10 @@ export const GRAB_PULL_RATE = 12;
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
  * `damping` values that replace the world values for particles of that kind. `settings.wind` is an
- * acceleration in pixels per second squared applied to every unpinned particle. The opening scene
- * holds two cloth patches, three falling circles, a pinned soft-body loop and a rope.
+ * acceleration in pixels per second squared applied to every unpinned particle.
+ * `settings.stretchLimit` is the extension in pixels beyond a constraint's rest length at which the
+ * constraint breaks. The opening scene holds two cloth patches, three falling circles, a pinned
+ * soft-body loop and a rope.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -44,6 +46,7 @@ export function createWorld(seed, width, height) {
       constraintIterations: 3,
       kinds: {},
       wind: { x: -200, y: 0 },
+      stretchLimit: 8,
     },
     particles: [],
     constraints: [],
