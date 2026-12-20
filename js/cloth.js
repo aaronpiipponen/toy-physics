@@ -98,8 +98,15 @@ export function unpinParticle(world, particle) {
   particle.pinned = false;
 }
 
-/** Satisfy every distance constraint in the world the given number of times. */
+/** Remove constraints whose length passes `settings.stretchLimit` times their rest length, then satisfy every remaining distance constraint in the world the given number of times. */
 export function solveClothConstraints(world, iterations) {
+  const limit = world.settings.stretchLimit;
+  for (let index = world.constraints.length - 1; index >= 0; index -= 1) {
+    const { a, b, rest } = world.constraints[index];
+    if (distance(a.position, b.position) > rest * limit) {
+      world.constraints.splice(index, 1);
+    }
+  }
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     for (const constraint of world.constraints) {
       const { a, b, rest } = constraint;

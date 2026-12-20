@@ -27,7 +27,8 @@ export const GRAB_PULL_RATE = 12;
  * `{ gravityY, damping }` overrides that replace the world values for that kind. `settings.wind`
  * sets the wind acceleration applied to every unpinned particle: `direction` is an angle in
  * radians from +x in screen coordinates, so 0 blows right and `Math.PI / 2` blows down, and
- * `strength` is the acceleration in px/s².
+ * `strength` is the acceleration in px/s². `settings.stretchLimit` is the factor of a constraint's
+ * rest length past which the constraint breaks during the constraint solve. The default is 1.5.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -45,6 +46,7 @@ export function createWorld(seed, width, height) {
       constraintIterations: 3,
       kinds: {},
       wind: { direction: 0, strength: 60 },
+      stretchLimit: 1.5,
     },
     particles: [],
     constraints: [],

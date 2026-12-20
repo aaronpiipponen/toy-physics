@@ -1,7 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, cloth settle, soft body, rope, seeded placement, pin, per-kind override, wind, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, cloth drape and settle, constraint tearing, soft body, rope, seeded placement, per-kind pin and unpin, per-kind override, wind, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
+import { makeClothPatch, makeSoftBody, makeRope, unpinParticle } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { distance } from "./js/vec2.js";
@@ -61,21 +61,21 @@ const soft = first.particles.filter((particle) => particle.kind === "soft");
 const rope = first.particles.filter((particle) => particle.kind === "rope");
 if (soft.length !== 8) throw new Error(`expected 8 soft-body particles, found ${soft.length}`);
 if (rope.length !== 8) throw new Error(`expected 8 rope particles, found ${rope.length}`);
-const hasConstraint = (a, b) =>
-  first.constraints.some(
+const hasConstraintIn = (constraints, a, b) =>
+  constraints.some(
     (constraint) =>
       (constraint.a === a && constraint.b === b) || (constraint.a === b && constraint.b === a),
   );
 for (let index = 0; index < 8; index += 1) {
-  if (!hasConstraint(soft[index], soft[(index + 1) % 8])) {
+  if (!hasConstraintIn(first.constraints, soft[index], soft[(index + 1) % 8])) {
     throw new Error(`soft-body ring constraint ${index} is missing`);
   }
-  if (!hasConstraint(soft[index], soft[(index + 2) % 8])) {
+  if (!hasConstraintIn(first.constraints, soft[index], soft[(index + 2) % 8])) {
     throw new Error(`soft-body brace constraint ${index} is missing`);
   }
 }
 for (let index = 0; index < 7; index += 1) {
-  if (!hasConstraint(rope[index], rope[index + 1])) {
+  if (!hasConstraintIn(first.constraints, rope[index], rope[index + 1])) {
     throw new Error(`rope chain constraint ${index} is missing`);
   }
 }
@@ -87,6 +87,102 @@ for (const particle of rope.slice(1)) {
 }
 
 const otherSeed = createWorld(SEED + 1, 960, 540);
+
+const drape = createWorld(SEED, 960, 540);
+drape.particles = [];
+drape.constraints = [];
+drape.bodies = [];
+drape.settings.wind = { direction: 0, strength: 0 };
+const drapePatch = makeClothPatch(drape, { x: 200, y: 100 }, 8, 5, 28);
+for (let index = 1; index < 8; index += 1) {
+  unpinParticle(drape, drapePatch[index]);
+}
+const drapeCorner = { ...drapePatch[0].position };
+for (let tick = 0; tick < 1199; tick += 1) stepWorld(drape);
+const drapePrevious = snapshot(drape);
+stepWorld(drape);
+for (let index = 1; index < drapePatch.length; index += 1) {
+  const moved = distance(drapePatch[index].position, drapePrevious.particles[index]);
+  if (moved >= 0.01) {
+    throw new Error(`drape particle ${drapePatch[index].id} moved ${moved} pixels between ticks 1199 and 1200`);
+  }
+}
+for (const constraint of drape.constraints) {
+  const current = distance(constraint.a.position, constraint.b.position);
+  if (Math.abs(current - constraint.rest) > 0.2) {
+    throw new Error(`drape constraint length ${current} is outside 0.2 pixels of rest ${constraint.rest}`);
+  }
+}
+if (drape.constraints.length !== 67) {
+  throw new Error(`expected 67 drape constraints, found ${drape.constraints.length}`);
+}
+if (JSON.stringify(drapePatch[0].position) !== JSON.stringify(drapeCorner)) {
+  throw new Error("pinned drape corner moved from its tick zero position");
+}
+const lowestDrape = drapePatch.reduce((lowest, particle) =>
+  particle.position.y > lowest.position.y ? particle : lowest,
+);
+if (!(lowestDrape.position.y > 300)) {
+  throw new Error(`drape lowest particle settled at y ${lowestDrape.position.y}`);
+}
+
+const tearing = createWorld(SEED, 960, 540);
+tearing.particles = [];
+tearing.constraints = [];
+tearing.bodies = [];
+tearing.settings.gravityY = 0;
+tearing.settings.wind = { direction: 0, strength: 0 };
+tearing.settings.stretchLimit = 2;
+const tornRope = makeRope(tearing, { x: 100, y: 100 }, 2, 10, true, false);
+tornRope[1].position = { x: 100, y: 130 };
+tornRope[1].previous = { x: 100, y: 130 };
+const keptRope = makeRope(tearing, { x: 300, y: 100 }, 2, 10, true, false);
+keptRope[1].position = { x: 300, y: 115 };
+keptRope[1].previous = { x: 300, y: 115 };
+const tornPatch = makeClothPatch(tearing, { x: 400, y: 100 }, 2, 2, 20);
+tornPatch[3].position = { x: 460, y: 120 };
+tornPatch[3].previous = { x: 460, y: 120 };
+const tornSoft = makeSoftBody(tearing, { x: 700, y: 150 }, 30, 8);
+tornSoft[0].position = { x: 800, y: 150 };
+tornSoft[0].previous = { x: 800, y: 150 };
+stepWorld(tearing);
+if (tearing.constraints.length !== 15) {
+  throw new Error(`expected 15 constraints after tearing, found ${tearing.constraints.length}`);
+}
+if (hasConstraintIn(tearing.constraints, tornRope[0], tornRope[1])) {
+  throw new Error("stretched rope constraint did not tear");
+}
+if (
+  hasConstraintIn(tearing.constraints, tornPatch[2], tornPatch[3]) ||
+  hasConstraintIn(tearing.constraints, tornPatch[1], tornPatch[3])
+) {
+  throw new Error("stretched cloth-patch constraint did not tear");
+}
+if (tearing.constraints.some((constraint) => constraint.a === tornSoft[0] || constraint.b === tornSoft[0])) {
+  throw new Error("stretched soft-body constraint did not tear");
+}
+const remainingSoft = tearing.constraints.filter(
+  (constraint) => constraint.a.kind === "soft" && constraint.b.kind === "soft",
+);
+if (remainingSoft.length !== 12) {
+  throw new Error(`expected 12 remaining soft-body constraints, found ${remainingSoft.length}`);
+}
+const keptConstraint = tearing.constraints.find(
+  (constraint) =>
+    (constraint.a === keptRope[0] && constraint.b === keptRope[1]) ||
+    (constraint.a === keptRope[1] && constraint.b === keptRope[0]),
+);
+if (keptConstraint === undefined) throw new Error("unstretched rope constraint tore");
+if (Math.abs(distance(keptConstraint.a.position, keptConstraint.b.position) - 10) > 1e-6) {
+  throw new Error("unstretched rope constraint is not satisfied at rest length 10");
+}
+if (
+  !hasConstraintIn(tearing.constraints, tornPatch[0], tornPatch[1]) ||
+  !hasConstraintIn(tearing.constraints, tornPatch[0], tornPatch[2])
+) {
+  throw new Error("cloth-patch constraint at rest length 20 tore");
+}
+
 const seededIndices = first.particles
   .map((particle, index) => (particle.kind === "soft" || particle.kind === "rope" ? index : -1))
   .filter((index) => index >= 0);
@@ -169,6 +265,19 @@ if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents
 }
 applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
 if (loose.pinned) throw new Error("unpin event did not apply by id");
+for (const kind of ["soft", "rope"]) {
+  const pinWorld = createWorld(SEED, 960, 540);
+  const target = pinWorld.particles.find((particle) => particle.kind === kind && !particle.pinned);
+  recordEvent(pinWorld, { type: "pin", targetId: target.id });
+  if (!target.pinned) throw new Error(`${kind} pin event did not pin its particle`);
+  const held = { ...target.position };
+  stepWorld(pinWorld);
+  if (target.position.x !== held.x || target.position.y !== held.y) {
+    throw new Error(`pinned ${kind} particle moved during a step`);
+  }
+  applyEvent(pinWorld, { tick: pinWorld.tick, type: "unpin", targetId: target.id });
+  if (target.pinned) throw new Error(`${kind} unpin event did not unpin its particle`);
+}
 let unknownThrew = false;
 try {
   applyEvent(pinned, { tick: 0, type: "unknown" });
