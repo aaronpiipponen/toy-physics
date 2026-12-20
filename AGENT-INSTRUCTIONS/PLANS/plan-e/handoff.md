@@ -2,11 +2,11 @@
 
 ## Next action
 
-E5 was implemented at `52a4381`. A fresh advancer is reviewing and advancing phase E5 of plan-e.
+E3 detailed phase passed the orchestrator acceptance check. Start E3's implementer on `phases/E3-documentation-and-release-polish.md`.
 
 ## Current state
 
-E1, E2, E4 and E4r are done. E5 is implemented and under review. E3 remains planned; SV, UT and REL follow.
+E1, E2, E4, E4r and E5 are done. E3 is active and detailed. SV cleanup survey, UT user test and REL release follow.
 
 ## Learned rules
 

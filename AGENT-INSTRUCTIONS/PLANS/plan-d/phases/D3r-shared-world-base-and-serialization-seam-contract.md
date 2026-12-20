@@ -1,68 +1,101 @@
 ## Phase D3r - Shared world base and serialization seam contract
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** D2 (`phases/done/D2-save-load-export-and-import.md`: module-local `createBaseWorld`, `createWorld`, `createOpeningState`, `serializeWorld` and `deserializeWorld`, the scenario record and load seam, `PRESETS`, the app controller and the scenario controls) and the shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-d-D3.md`.
+**Scope:** No-code contract and resolution phase before the held phase D3. Confirm branch `plan-d` matches the shared design: `js/world.js` has module-local `createBaseWorld(seed, width, height)` with settings `{ gravityY: 900, damping: 0.99, constraintIterations: 3 }`, `createWorld(seed, width, height)` returns `createOpeningState(createBaseWorld(seed, width, height))`, `serializeWorld`/`deserializeWorld` keep D2's shape and validation, and the branch carries no plan-a particle kinds, wind or per-kind settings; `js/scenarios.js` holds `PRESETS`, `serializeScenario` and `deserializeScenario` with no `replayScenario`; the page carries no Replay control and `docs/scenarios.md` does not exist. Keep D3's scoped replay, Replay control, readout proof and `docs/scenarios.md` work intact, record the merged seam contract and assign only the merge-only `createBaseWorld`, opening-state union and `check.mjs` union work to the release merge-resolution pass. Change no repository file.
+**Gate level:** minimal - no repository code, test, documentation, configuration or style file changes; the phase confirms the existing branch contract and records it, with the fast phase gate as verification.
+**Simplicity statement:** this phase adds no code, no replay helper, no control, no serialization or validation change, no second base-world or opening-scene builder, no documentation and no test. Any mismatch with the contract is reported to the orchestrator instead of patched around; no legacy, fallback or defensive path is added.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/world.js` - line 1 header `// The DOM free fixed step world, its step loop and scenario serialization.`; line 6 `const SCENARIO_VERSION = 1;`; line 30 `createWorld(seed, width, height)` returns `createOpeningState(createBaseWorld(seed, width, height))`; lines 35 to 50 module-local `function createBaseWorld(seed, width, height)` returns `{ seed, rng: createRng(seed), tick: 0, width, height, nextId: 0, grab: null, recordedEvents: [], settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 }, particles: [], constraints: [], bodies: [] }`. The settings object has no `kinds`, `wind` or other plan-a keys.
+- `js/world.js` lines 52 to 77 - helpers `clonePlain`, `isPlainObject`, `isFiniteNumber`, `fail` and `requirePoint`; lines 85 to 98 `serializeWorld(world)` returns `{ version: 1, seed, tick, nextId, settings, particles, constraints, bodies }` with `clonePlain` copies and each constraint's endpoints written as particle ids under `a` and `b`; it omits `rng`, `grab`, `recordedEvents`, `width`, `height` and `paused`.
+- `js/world.js` lines 108 to 156 `deserializeWorld(data, width, height)` checks that the record is a plain object, `version` is `1`, `seed`, `tick` and `nextId` are finite, `settings` is a plain object with finite `gravityY`, `damping` and `constraintIterations`, `particles`, `constraints` and `bodies` are arrays, each particle has a finite `id`, point `position` and `previous` and boolean `pinned`, each body has a finite `id`, point `position` and `velocity` and finite `radius`, and each constraint has a finite `rest` and endpoint ids present in `particles`; it does not validate other settings keys or per-kind fields. It builds through `createBaseWorld(data.seed, width, height)`, copies `tick`, `nextId`, `settings`, `particles` and `bodies`, resolves constraint endpoint ids to particles in the new array and returns a world with a fresh seeded `rng`, `grab: null` and `recordedEvents: []`.
+- `js/world.js` lines 159 to 165 `createOpeningState(world)` adds one `makeClothPatch` at `{ x: 120, y: 60 }` with 10 columns, 6 rows and spacing 28 and three `makeFallingCircle` calls at `{ x: 200, y: 80 }` radius 18, `{ x: 320, y: 40 }` radius 14 and `{ x: 420, y: 120 }` radius 22, then returns `world`. `stepWorld(world)` lines 238 to 249 runs two substeps of `integrateParticles`, `pullGrab`, `stepFallingBodies`, `solveClothConstraints` and the particle and body wall clamps, then increments `world.tick`.
+- `js/scenarios.js` - imports `{ createOpeningState, serializeWorld, deserializeWorld }` from `./world.js`, `{ makeClothPatch }` from `./cloth.js` and `{ makeFallingCircle }` from `./bodies.js`; `PRESETS` at line 74 holds six `{ name, build }` entries in panel order `Opening`, `Cloth drape`, `Rope drop`, `Ball rain`, `Stack corner` and `Stress`, where `Opening` delegates to `createOpeningState` and the other five place content from `world.rng`; `serializeScenario(world, paused)` at line 93 returns `serializeWorld(world)` plus `paused`; `deserializeScenario(data, width, height)` at line 103 validates the record object and boolean `paused` and returns `{ world, paused }` through `deserializeWorld`. No `replayScenario` exists and the module imports neither `createWorld`, `stepWorld` nor `applyEvent`.
+- `js/events.js` - exports `recordEvent(world, event)` and `applyEvent(world, event)` for `pin` and `unpin` events by `targetId`, throwing `unknown event type: <type>` or `no particle with id <id>`; it defines the replay record note `{ seed, preset, events }` in its header.
+- `js/main.js` - imports `{ PRESETS, serializeScenario, deserializeScenario }`; `rebuild()` at lines 33 to 40 sizes the canvas, finds the selected preset, creates `createWorld(SEED, canvas.width, canvas.height)`, calls `preset.build(world)` and clears `accumulator`; `applyScenario(data)` at lines 108 to 115 validates through `deserializeScenario`, replaces `world`, clears `accumulator`, calls `controller.setPaused(loaded.paused)` and clears the message. No `scenarioBase`, no `onReplayScenario` hook and no `replayScenario` import exists.
+- `js/app.js` - `mountApp(document, hooks)` looks up the four counters, Pause, Reset, preset select, slot name input, Save, Saved slots select, Load, Export, Import input and `#scenario-message`, wires Pause, Reset, preset change, Save, Load, Export and Import, and returns `{ update, setPaused, setSlots, setScenarioMessage }`; it looks up and wires no `#replay-button`.
+- `index.html` - `section.readout` at lines 11 to 16 holds `#counter-tick`, `#counter-bodies`, `#counter-particles` and `#counter-constraints`; the `scenarios` group at lines 21 to 42 holds the preset select, Reset, slot name input, Save, Saved slots select, Load, Export, `#import-input` at line 40 and the hidden `<span id="scenario-message" role="alert" hidden></span>` at line 41; no `#replay-button` exists.
+- `check.mjs` - imports `{ createWorld, stepWorld, SEED, serializeWorld, deserializeWorld }`, `{ recordEvent, applyEvent }` and `{ PRESETS, serializeScenario, deserializeScenario }`; no `replayScenario` import or assertion exists; the serialization block starts at line 107 with `const savedPreset = PRESETS.find((preset) => preset.name === "Cloth drape");`; the single script ends with `console.log("ok")` at line 248.
+- `docs/` - holds only `docs/requirements.md`; `docs/scenarios.md` does not exist and `docs-pass.md` is `None.`
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-d-D3.md` - binding shared design for the base-world, opening-state and serialization seam, the plan-d branch rule, the merged target shape and the merge-only release merge-resolution assignment.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/full-plan.md` and `AGENT-INSTRUCTIONS/PLANS/plan-d/scope.md` - binding design rules, the scoped D3 text, the protected shared `js/app.js` and `index.html` rule and the status table; `D3r` is the active resolution row and `D3` stays planned without a phase file until this phase completes.
+- `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/done/D1-seeded-presets-and-exact-reset.md`, `phases/done/D2r-controller-app-state-and-paused-transition.md` and `phases/done/D2-save-load-export-and-import.md` - frozen preset list, rebuild path, controller, single paused path, scenario record shape, `serializeWorld`/`deserializeWorld` validation, load path and `#scenario-message` contracts.
+- `js/world.js`, `js/scenarios.js`, `js/events.js`, `js/main.js`, `js/app.js`, `index.html` and `check.mjs` - current code listed above.
+- `docs/requirements.md` items 13, 43 to 56, 67 to 70 - presets, saving, replay, the stats readout, documentation and clean load.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md`, `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md` and `AGENT-INSTRUCTIONS/PLANS/plan-d/docs-pass.md` - fast phase gate, hard invariants 1, 2 and 4 (relative assets, one seeded generator and fixed ticks, no deferred phase outside a resolution row), and the empty docs pass.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. Confirm the branch contract with read-only checks; change no repository file.
+   - `js/world.js`: confirm module-local `createBaseWorld` carries settings `{ gravityY: 900, damping: 0.99, constraintIterations: 3 }`; confirm `createWorld` returns `createOpeningState(createBaseWorld(seed, width, height))`; confirm `serializeWorld` and `deserializeWorld` exist with the record shape and validation listed in Current state; confirm `createOpeningState` holds one cloth patch and three falling circles.
+   - Confirm plan-a-only symbols are absent: `grep -rn "settings.kinds\|settings.wind\|makeSoftBodyLoop\|makeRope\|softBody\|stretchLimit\|createBaseWorld" js check.mjs index.html` shows only the module-local `createBaseWorld` definition and uses in `js/world.js`; no `kinds`, `wind`, soft-body, rope or stretch-limit field appears. `grep -rn "replayScenario\|scenarioBase\|onReplayScenario\|replay-button" js check.mjs index.html` returns no matches and `test ! -e docs/scenarios.md` succeeds.
+   - Confirm `js/scenarios.js` exports only `PRESETS` (six entries), `serializeScenario` and `deserializeScenario`; `js/main.js` `rebuild()` builds through `createWorld` plus `preset.build(world)`; `js/app.js` looks up no `#replay-button`; `index.html` holds no `#replay-button`; `check.mjs` holds no replay assertions and keeps the `Cloth drape` serialization fixture; `docs/` holds only `docs/requirements.md`.
+2. Run the fast gate on the unchanged head: `node check.mjs` prints `ok`; `node --check` passes for every file in `js/` and for `check.mjs`; `python3 -m py_compile serve.py` passes; `git diff --check` is clean; `git status --short` is empty.
+3. Record the frozen contract in this phase and the compressed done contract; no repository file changes.
+   - **plan-d branch contract:** `createBaseWorld` is the one module-local base-world builder with the three settings defaults `gravityY`, `damping` and `constraintIterations`; `createWorld` returns `createOpeningState(createBaseWorld(seed, width, height))`; `createOpeningState` is the one opening-scene builder; `serializeWorld` and `deserializeWorld` keep D2's record shape and validation, including checking only `gravityY`, `damping` and `constraintIterations`, required particle and body fields and constraint endpoints, with no validation of other settings keys or per-kind fields. The branch carries no plan-a particle kinds, `pinned` soft-body loop, rope, `settings.kinds`, `settings.wind` or later plan-a settings keys, and no code depending on plan-a's branch.
+   - **D3 work stays intact in D3:** `replayScenario(record, tick, width, height)` in `js/scenarios.js` builds only through `createWorld(record.seed, width, height)` plus the named preset's `build(world)`, applies recorded events through `applyEvent` at their ticks and returns the world at `tick`; one Replay control in the `scenarios` group of `index.html` wired through `mountApp` and an `onReplayScenario()` hook; preset-base tracking in `js/main.js` where `rebuild()` sets the base and a load or import clears it, and Replay without a base reports that a Reset is needed; `check.mjs` adapts the serialization fixture from `Cloth drape` to `Opening` and adds replay equality and unknown-preset assertions; the existing `section.readout` proves the active scenario's body and particle counts and elapsed ticks with no new counter or toggle; and `docs/scenarios.md` describes presets, saving, loading, export, import, replay and the readout as built. D3 adds no persisted replay record, no second event type, no second serialization record and no plan-a field or builder.
+   - **merged target seam contract:** `createBaseWorld(seed, width, height)` is the one module-local base-world builder, with settings defaults `{ gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: -200, y: 0 } }` plus any settings key later plan-a phases add; `createWorld(seed, width, height)` returns `createOpeningState(createBaseWorld(seed, width, height))`; `createOpeningState(world)` is the one opening-scene builder holding plan-a's two cloth patches, pinned soft-body loop, rope and three falling circles after A2 lands. `serializeWorld` and `deserializeWorld` sit beside `createWorld` as D2 specified and copy `settings` whole and every plain field of each particle, constraint and body, writing constraint endpoints as particle ids; plan-a's particle `kind`, `pinned`, `{ a, b, rest }` constraints, `settings.kinds`, `settings.wind` and later settings keys round-trip generically with no schema change. D2's validation stays as it is: it checks `gravityY`, `damping` and `constraintIterations` are finite, the required particle and body fields and constraint endpoints, and does not validate other settings keys or per-kind fields. `replayScenario` and the live `rebuild()` build only through `createWorld(seed, width, height)` plus `preset.build(world)`, so with plan-a's rng-drawing opening state both paths consume the same rng sequence and preset builds and replay stay deterministic from the seed. `PRESETS` stay plan-d's presets in `js/scenarios.js`; plan-a does not touch `js/scenarios.js`. `check.mjs` at the release merge keeps the union of both plans' assertions with each plan's own fixtures and style: plan-a's particle, constraint, wind and cloth checks and plan-d's preset, serialization and replay checks; D3's `Opening` serialization fixture exercises plan-a's particle kinds and constraints generically after merge.
+   - **merge-only work assigned to the release merge-resolution pass:** form `createBaseWorld` from plan-a's `createWorld` object literal with the union of both plans' settings defaults; make `createWorld` return `createOpeningState(createBaseWorld(...))`; keep plan-d's `serializeWorld`/`deserializeWorld` beside it; merge the `check.mjs` assertions as the union above. This work runs at the release merge, not in D3r or D3.
+4. If a check fails or the branch differs from the branch contract, stop and report the mismatch, the failed command and its output to the orchestrator; do not edit repository files to close the gap.
+5. A clean match leaves the worktree unchanged at its committed head; no branch commit is expected. Return the revision-bound verification receipt naming that unchanged head and this phase's verification evidence.
+6. On passing evidence, compress this phase into `phases/done/D3r-shared-world-base-and-serialization-seam-contract.md` as frozen contract only, flip the `full-plan.md` `D3r` row to `done`, and leave the `D3` row `planned` with its `Phase file` at `-` and its `Depends on` at `D3r`. `REVIEW AND ADVANCE` then promotes D3 and re-details it fresh from current code.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- No caller or wiring changes in this phase.
+- `js/world.js` `createBaseWorld`, `createWorld`, `createOpeningState`, `serializeWorld` and `deserializeWorld` - no change; the current branch contract is confirmed and recorded, and the merged reshape is assigned to the release merge-resolution pass.
+- `js/scenarios.js` `PRESETS`, `serializeScenario` and `deserializeScenario` - no change; D3's `replayScenario` builds through `createWorld` plus `preset.build(world)` when D3 is re-detailed and implemented.
+- `js/main.js` `rebuild()` and `applyScenario(data)` and `js/app.js` `mountApp` and `index.html` `scenarios` group - no change; D3's `scenarioBase` tracking, `onReplayScenario()` hook and Replay control belong to D3.
+- `js/events.js` `recordEvent` and `applyEvent` - no change; D3's replay consumes `applyEvent` at the recorded ticks.
+- `check.mjs` - no change; D3 adapts the existing serialization fixture to `Opening` and adds the replay assertions, and the release merge-resolution pass forms the union with plan-a's assertions.
+- `docs/scenarios.md` - absent in this phase; D3 creates it. `docs/requirements.md` - no change.
+- The release merge-resolution pass - receives the merge-only work recorded in the contract above; no code for it is written here.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None added or changed. The scenario record shape stays D2's `{ version: 1, seed, tick, nextId, settings, particles, constraints, bodies, paused }`; no slot key, format version, validation rule or migration changes.
+- No generated file, configuration key or build step.
+- Retained records and their named consumer/owner: none added in this phase. The D2 `localStorage` slot JSON under `scenario:<name>` remains owned by `localStorage` and read by `onLoadScenario`; the D3 replay record `{ seed, preset, events }` stays in memory for one replay call when D3 lands.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- No repository file is created, changed or deleted on branch `plan-d`; this is a no-code contract and resolution phase.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Change no repository file on branch `plan-d` in this phase. Do not edit source, tests, documentation, configuration, stylesheet or markup; no branch commit is expected.
+- Do not implement D3 here: add no `replayScenario` in `js/scenarios.js`, no `#replay-button` in `index.html`, no Replay wiring in `js/app.js`, no `scenarioBase` or `onReplayScenario()` in `js/main.js`, no `check.mjs` fixture change or replay assertions and no `docs/scenarios.md`. Keep D3's replay, Replay control, readout proof and documentation work for D3 after it is re-detailed.
+- Do not change D2's `serializeWorld`/`deserializeWorld` record shape or validation, the `SCENARIO_VERSION` value, the `PRESETS` list or order, the slot format, `createBaseWorld`'s settings defaults or `createOpeningState` on this branch.
+- Do not add plan-a's particle kinds, `pinned` soft-body loop, rope, `settings.kinds`, `settings.wind` or later plan-a settings keys, and do not add any code that depends on plan-a's branch; plan-a's fields and the merged opening scene arrive only at the release merge.
+- Do not add a second base-world builder, export `createBaseWorld`, add a second opening-scene path, add a second serialization or replay path, or move `serializeWorld`/`deserializeWorld`; those changes are merge-only work for the release merge-resolution pass.
+- Do not change the protected shared `js/app.js` and `index.html` outside a coordinator resolution; this phase changes neither file.
+- Do not add a test function, a docs page, a dependency, a build step, an external asset, an absolute path or a network call. All randomness stays in `js/rng.js` under the world seed and the simulation stays fixed-tick.
+- Any mismatch with the branch contract stops this phase and is reported to the orchestrator; do not patch, tape around or defensively add code.
+- Permanent comments and docs name no plan or phase and carry no history; this phase file records the contract only.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none - no test file changes; `check.mjs` stays single-script and unchanged; 0 test functions added and 0 deleted (REPO-RULES §3a).
+- Fast gate: `node check.mjs` (must print `ok`); `node --check` on every file in `js/` and on `check.mjs`; `python3 -m py_compile serve.py`; `git diff --check`; `git status --short` empty.
+- Conditional gates: none - no page, `js/` module, stylesheet, server or `check.mjs` changes, so the browser-load and agent-generation gates are not triggered.
+- Slow gate: none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- No browser or manual acceptance is required because no repository file changes; the read-only contract checks and fast gate below are the acceptance evidence.
+- Run Build plan steps 1 and 2: confirm `js/world.js` module-local `createBaseWorld` and its settings, the `createWorld` formula, `serializeWorld`/`deserializeWorld` shape and validation, the current `createOpeningState` placements, the absence of plan-a symbols, the absence of `replayScenario`/`scenarioBase`/`#replay-button`, the `PRESETS` and scenario wrapper exports, the `check.mjs` `Cloth drape` fixture and the absence of `docs/scenarios.md`.
+- Confirm `node check.mjs` prints `ok`, every `node --check` passes, `python3 -m py_compile serve.py` passes, `git diff --check` is clean and `git status --short` is empty. Report the command outputs.
+- Confirm the merged seam contract, the intact D3 scope and the merge-only release merge-resolution assignment are recorded as written above. If any check differs, stop and report the mismatch and output.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/D3r-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `js/world.js` has module-local `createBaseWorld(seed, width, height)` with settings `{ gravityY: 900, damping: 0.99, constraintIterations: 3 }`, `createWorld` returns `createOpeningState(createBaseWorld(seed, width, height))`, `serializeWorld`/`deserializeWorld` keep D2's shape and validation, and `createOpeningState` holds one cloth patch and three falling circles; no plan-a fields or symbols are present.
+- [ ] `js/scenarios.js` holds `PRESETS` (six entries), `serializeScenario` and `deserializeScenario` with no `replayScenario`; `js/main.js`, `js/app.js`, `index.html` and `js/events.js` carry no replay path or Replay control; `check.mjs` has no replay assertions and keeps the `Cloth drape` serialization fixture; `docs/scenarios.md` is absent and `docs-pass.md` stays `None.`
+- [ ] No repository file changed; `git status --short` is empty at the verified head; no branch commit was needed; no test function was added or deleted.
+- [ ] Fast gate passes; no conditional gate is triggered; no slow gate exists.
+- [ ] The merged seam contract, the intact D3 scope and the merge-only release merge-resolution assignment are recorded in this phase and its compressed done contract; no `docs/` page changed and `docs/requirements.md` stays accurate.
+- [ ] Revision-bound verification receipt names the verified unchanged head; acceptance test ran with agent evidence.
+- [ ] On passing evidence: compress this file into `phases/done/D3r-shared-world-base-and-serialization-seam-contract.md` (frozen contract only) and flip the `full-plan.md` `D3r` row to `done`; leave `D3` `planned` with `Phase file` at `-` and `Depends on` at `D3r`.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote `D3` and detail it fresh from current code, unless the next row is the user-test phase.
 
-**Exit:** <observable end state>.
+**Exit:** branch `plan-d` is confirmed to match the shared design for the base-world, opening-state and serialization seam, the merged seam contract, the intact D3 scope and the merge-only release merge-resolution assignment are recorded in the D3r frozen contract, no repository file changed, and D3 is ready to be detailed fresh.

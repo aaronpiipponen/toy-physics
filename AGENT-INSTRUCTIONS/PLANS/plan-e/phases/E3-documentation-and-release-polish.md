@@ -15,6 +15,7 @@
 - `style.css` - the panel has surface `#1c1d2b` with `border-right: 1px solid #4a4c6b`; the body and canvas surface is `#232434`; the layout places the panel beside the canvas at desktop width and at phone width with `max-width: 600px` rules; controls carry pressed, hover, active and focus-visible states.
 - `js/main.js`, `js/world.js`, `js/render.js`, `js/app.js` - `js/main.js` owns the frame loop and runtime state, `js/world.js` is the DOM-free fixed-tick world seeded by `SEED` (`1234`) with `FIXED_DT` `1/120` and `SUBSTEPS` `2`, `js/render.js` draws the floor, constraints, particles and bodies on the canvas, and `js/app.js` wires the counters and Pause and Reset controls and returns the app controller. The opening scene is a 10 by 6 cloth patch and three falling circles built from the seed. `prefers-reduced-motion: reduce` starts the page paused through the same Pause path the button uses.
 - `docs/` - contains only `docs/requirements.md` (91 lines, requirements 1 to 71); no other documentation page, setup page, screenshot, diagram, brand asset, license file or CI file exists at the repository root.
+- `AGENT-INSTRUCTIONS/PLANS/plan-e/docs-pass.md` - records `None.` because no documentation page waits for the release.
 - `AGENT-INSTRUCTIONS/LOCAL/docs-tools.md` - states that the playground has no documentation checker, charts, captures or published pages; the SVG render and `xmllint` commands apply to diagrams and a logo the repository does not have. `AGENT-INSTRUCTIONS/LOCAL/publish.md` states publishing is the user's push of `main` with GitHub Pages enabled and names no badges or addresses. `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` holds no accepted reference element.
 
 **Read first (do not invent):**
@@ -23,7 +24,7 @@
 - `README.md` - the current 10-line content to rewrite.
 - `docs/requirements.md` - items 66 and 69 and the requirement statements the README summarizes; the only documentation page under `docs/`.
 - `serve.py`, `check.mjs`, `index.html`, `style.css`, `js/main.js`, `js/world.js`, `js/render.js`, `js/app.js` - the commands, visible page, controls, counters, layout and seeded scene the README states as present facts.
-- `AGENT-INSTRUCTIONS/PLANS/plan-e/full-plan.md` - binding design rules and the E3 row; `AGENT-INSTRUCTIONS/PLANS/plan-e/phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` and `E4r-controller-shape-resolution.md` - contracts the README statements and clean load must not contradict.
+- `AGENT-INSTRUCTIONS/PLANS/plan-e/full-plan.md` - binding design rules and the E3 row; `AGENT-INSTRUCTIONS/PLANS/plan-e/phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` and `E4r-controller-shape-resolution.md` - contracts the README statements and clean load must not contradict; `AGENT-INSTRUCTIONS/PLANS/plan-e/docs-pass.md` - records `None.` and stays `None.`.
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md`, `AGENT-INSTRUCTIONS/LOCAL/docs-tools.md`, `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, `AGENT-INSTRUCTIONS/LOCAL/publish.md` and `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md` - gate commands, server port and lock, and documentation ownership.
 
 **Build plan:**
@@ -40,7 +41,7 @@
      Do not describe tools, toggles, scenarios, camera controls, saving, replay or a stress preset as present behavior, because this branch has none of them. Link `/docs/requirements.md` once, not under each feature.
    - **Tech stack:** a table with a header row naming the layer, technology and role: page markup and styling in HTML and CSS with no build step; the simulation and interface as browser ECMAScript modules with no dependencies; the local server in Python 3 standard library (`http.server`); the headless check with Node.js (`node:fs`). Name no version number, because the repository declares none.
    - **Architecture:** a paragraph stating which module owns each behavior: `js/main.js` owns the frame loop and runtime state, `js/world.js` is the DOM-free fixed-tick world, `js/render.js` draws the world on the canvas, `js/app.js` wires the counters and controls and returns the app controller, `index.html` holds the page structure and `style.css` holds the layout and presentation. Then a `### Repository layout` subsection listing the top-level source folders, each linked: `/js/` (the simulation, drawing and interface modules) and `/docs/` (the playground's requirements), and one line naming the root files `index.html`, `style.css`, `serve.py` and `check.mjs`. No architecture diagram exists because the repository is small.
-   - **Data and limits:** the page runs from plain files with no backend, network play or external assets, simulation state lives in the page and is rebuilt from the seed on load and on Reset, all randomness comes from the one seeded generator in `js/rng.js`, fixed ticks keep a saved state deterministic, and the scene stays inside the canvas floor and side walls.
+   - **Data and limits:** the page runs from plain files with no backend, network play or external assets, simulation state lives in the page and is rebuilt from the seed on load and on Reset, all randomness comes from the one seeded generator in `js/rng.js`, fixed ticks make the simulation deterministic from the seed, and the scene stays inside the canvas floor and side walls.
    - **Run your own copy:** a requirements list (Python 3 for the server, Node.js for the headless check, a modern browser), then numbered steps, each command in a `bash` code fence without a prompt and each with its visible result:
      1. Run `python3 serve.py`. The server prints `http://127.0.0.1:8911/` (the optional `--port PORT` argument binds `127.0.0.1` on another port).
      2. Open the printed URL in a browser. The canvas shows the seeded cloth patch and falling circles and the readout counters advance.
@@ -48,8 +49,9 @@
      No setup page exists, so add no setup link.
    - Omit License and any Independent project section because the repository holds no license file and presents no third-party data or organizations. Omit images and diagrams.
 2. Prose rules for every line of `README.md`: plain present-tense English, no history or future, no plan or phase names, no item numbers, no "we/our/us", no dashes as punctuation, no semicolons, no filler or praise words, every link target root-relative starting with `/` and existing in this tree, every code fence tagged, and every claim confirmed in the source files listed above.
-3. `docs/` - no page changed or created. `docs/requirements.md` stays unchanged because item 68 is checked after the final merge, and item 67 pages belong to other plans. No `docs-pass.md` entry.
-4. No edit to `index.html`, `style.css`, `js/`, `check.mjs`, `serve.py`, `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` or any test file.
+3. `README.md` closing report - the implementer's closing report follows `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md`: it lists the sections written or changed, every place the README departs from `DOCUMENTATION-STYLE-GUIDE.md` with its reason, and any open questions. It states that the whole README is presented to the user for review before approval, and it does not record user approval that has not happened.
+4. `docs/` - no page changed or created. `docs/requirements.md` stays unchanged because item 68 is checked after the final merge, and item 67 pages belong to other plans. `AGENT-INSTRUCTIONS/PLANS/plan-e/docs-pass.md` stays `None.`.
+5. No edit to `index.html`, `style.css`, `js/`, `check.mjs`, `serve.py`, `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` or any test file.
 
 **Callers / wiring to update:**
 - None. `README.md` is read by repository visitors and has no code consumer. `index.html` keeps `link rel="stylesheet" href="./style.css"` and `script type="module" src="./js/main.js"`; `serve.py` serves the root and prints the URL unchanged; `check.mjs` reads `index.html` unchanged.
@@ -87,12 +89,14 @@
 - 3. Confirm the link targets `/docs/requirements.md`, `/js/` and `/docs/` exist, no link points to a missing file or to `AGENTS.md` or `AGENT-INSTRUCTIONS/`, and every code fence has a language tag. Check the wording for no plan or phase names, item numbers, history or future words, dashes as punctuation, semicolons and first-person words.
 - 4. Run `git diff --check` and confirm exit 0. Confirm `git diff --name-only` over the phase lists only `README.md`.
 - 5. Serve the root on port `8912` under the `toy-physics-serve` lock with `serve.py` started using its own captured PID. Open the page at 960 by 540 and at 390 by 844 and confirm zero console errors at both widths. Stop only that server PID, confirm port `8912` no longer listens with `ss -ltn` or a failing `curl`, and release the lock.
+- 6. Confirm the implementer's closing report lists the sections written or changed, every departure from `DOCUMENTATION-STYLE-GUIDE.md` with its reason and any open questions, and states that the user reviews the whole README before approval without recording an approval that has not happened.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied; standard level met with the documentation-only fast gate and the required browser load.
 - [ ] `README.md` follows `README-GUIDE.md` with the applicable header, Contents and sections in order, omits inapplicable sections and elements, and is worded per `DOCUMENTATION-STYLE-GUIDE.md` with verified present facts.
 - [ ] `README.md` presents the product, states how to run the playground and its checks with commands and visible results, and links `/docs/requirements.md`, `/js/` and `/docs/`; every link target exists.
 - [ ] The page loads with zero console errors at 960 by 540 and 390 by 844, the server started for that check stopped with its captured PID, port `8912` no longer listens and the `toy-physics-serve` lock is released.
+- [ ] The closing report lists the sections written or changed, every `DOCUMENTATION-STYLE-GUIDE.md` departure with its reason and any open questions, and states that the user reviews the whole README before approval without recording unperformed approval.
 - [ ] Only `README.md` changed; no code, stylesheet, markup, test, config, `docs/requirements.md`, `ui-reference.md` or plan file changed; zero test functions added or deleted (`check.mjs` unchanged).
 - [ ] `git diff --check` exits 0; no slow gate is required and none ran.
 - [ ] Safety commit on branch `plan-e` and a revision-bound verification receipt.
