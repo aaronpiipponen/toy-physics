@@ -2,10 +2,10 @@
 
 ## Next action
 
-D3 is active and held under coordinator pair `plan-b-coding-done+plan-d-D3`; fresh D3 re-detail passed the orchestrator acceptance check. Await the coordinator channel/resolution before implementing D3.
+Start the D3r3 implementer: `phase_subagent` with phase `D3r3`.
 
 ## Current state
 
-D1, D2r, D2, D3r, D3r2 and (from the plan-a pair) D3r are done. D3 is detailed fresh in `phases/D3-deterministic-replay-and-scenario-stats.md` (Replay after Reset, `replayLoose`, Opening fixture, four-counter update, numeric accumulator, mounted `setPaused(false)`), active, and held pending the plan-b settlement.
+D1, D2r, D2, D3r, D3r2 and (from other pairs) the resolution rows are done. Pair `plan-b-coding-done+plan-d-D3` is resolved with shared design `PLANS/shared/plan-b-coding-done+plan-d-D3.md`. D3r3 is detailed in `phases/D3r3-shared-check-script-and-replay-solver-contract.md` (no-code contract phase) and passed the orchestrator acceptance check. D3 stays planned and will be re-detailed fresh after D3r3 lands.
 
 ## Learned rules
