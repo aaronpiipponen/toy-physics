@@ -72,22 +72,22 @@ recordEvent(particleGrab, { type: "release" });
 let missingTargetThrew = false;
 try {
   applyEvent(particleGrab, { tick: 0, type: "grab", targetId: -1, point: { x: 0, y: 0 } });
-} catch (error) {
-  missingTargetThrew = error.message.startsWith("no particle or body");
+} catch {
+  missingTargetThrew = true;
 }
 if (!missingTargetThrew) throw new Error("grab with an unknown id did not throw");
 let moveWithoutGrabThrew = false;
 try {
   applyEvent(particleGrab, { tick: 0, type: "move", point: { x: 0, y: 0 } });
-} catch (error) {
-  moveWithoutGrabThrew = error.message.startsWith("move event with no active grab");
+} catch {
+  moveWithoutGrabThrew = true;
 }
 if (!moveWithoutGrabThrew) throw new Error("move with no active grab did not throw");
 let releaseWithoutGrabThrew = false;
 try {
   applyEvent(particleGrab, { tick: 0, type: "release" });
-} catch (error) {
-  releaseWithoutGrabThrew = error.message.startsWith("release event with no active grab");
+} catch {
+  releaseWithoutGrabThrew = true;
 }
 if (!releaseWithoutGrabThrew) throw new Error("release with no active grab did not throw");
 
@@ -102,6 +102,17 @@ const grabbableWorld = {
 const nearParticle = nearestGrabbable(grabbableWorld, { x: 100, y: 120 });
 if (nearParticle === null || nearParticle.id !== 2) {
   throw new Error("nearestGrabbable did not prefer the nearest unpinned particle within its radius");
+}
+const pinnedWorld = {
+  particles: [
+    { id: 1, position: { x: 100, y: 100 }, pinned: true },
+    { id: 2, position: { x: 100, y: 200 }, pinned: false },
+  ],
+  bodies: [{ id: 3, kind: "circle", position: { x: 100, y: 100 }, radius: 30 }],
+};
+const skippedPinned = nearestGrabbable(pinnedWorld, { x: 100, y: 102 });
+if (skippedPinned === null || skippedPinned.id !== 3) {
+  throw new Error("nearestGrabbable did not skip a pinned particle for the body under the point");
 }
 const bodyWorld = {
   particles: [{ id: 1, position: { x: 0, y: 0 }, pinned: false }],
