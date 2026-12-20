@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn the A3 implementer with `phase_subagent` (`A3` is active). A3's fresh detail passed the acceptance check.
+Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A3 of plan-a.` Implementer receipt: `1cd8853..dcb5732`, fast gate pass, browser load pass desktop and phone (138 particles, 225 constraints, zero console errors). Relevant implementer comments: none (phase not compressed by implementer; next row is SV closing survey, which stays ready). User-specific test result: not required.
 
 ## Current state
 
-A1, A2r, A4, A2, A3r, A3r2 done. A3 is active and detailed in `phases/A3-tearing-pinning-and-cloth-checks.md`; acceptance check passed (stretchLimit: 8 in createWorld, in-place tearing at start of solveClothConstraints, render line-4 doc only, four bare-scoped check blocks with zero new top-level declarations and existing imports, docs/cloth.md; 0 new test functions; branch-local with stepFallingBodies kept until merge). Pair plan-a-coding-done+plan-b-B3 settled and closed. After A3 only SV, UT and REL remain.
+A1, A2r, A4, A2, A3r, A3r2 done. A3 is implemented and committed at `dcb5732` through its review loop; awaiting review and advance. After A3 the next rows are SV (closing survey), UT (user test), REL (release); cleanup stage starts after A3 is accepted.
 
 ## Learned rules
