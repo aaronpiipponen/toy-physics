@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the D2r implementer: `phase_subagent` with phase `D2r`.
+Review and advance D2r: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `4d34bdc..674f8bd`.
 
 ## Current state
 
-D1 is done. Pair `plan-c-coding-done+plan-d-D2` is resolved with shared design `PLANS/shared/plan-c-coding-done+plan-d-D2.md`; D2r is detailed in `phases/D2r-controller-app-state-and-paused-transition.md` and passed the orchestrator acceptance check. D2 stays planned and will be re-detailed fresh after D2r lands.
+D1 is done. D2r implementation completed at commit `674f8bd` (base `4d34bdc`) with a clean review and green fast and browser gates. D2 is planned and must be re-detailed fresh after D2r is accepted.
 
 ## Learned rules
