@@ -1,4 +1,4 @@
-// Cloth patches and distance constraint solving for the world.
+// Cloth patches, soft-body loops, ropes and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
@@ -34,6 +34,56 @@ export function makeClothPatch(world, origin, columns, rows, spacing) {
     }
   }
   return grid.flat();
+}
+
+/** Append a ring of unpinned soft-body particles around a center with closed-loop constraints to the world and return the particles in loop order. */
+export function makeSoftBodyLoop(world, center, count, radius) {
+  const particles = [];
+  for (let index = 0; index < count; index += 1) {
+    const angle = (index / count) * Math.PI * 2 - Math.PI / 2;
+    const position = {
+      x: center.x + radius * Math.cos(angle),
+      y: center.y + radius * Math.sin(angle),
+    };
+    const particle = {
+      id: world.nextId++,
+      kind: "softBody",
+      position,
+      previous: { ...position },
+      pinned: false,
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < count; index += 1) {
+    const a = particles[index];
+    const b = particles[(index + 1) % count];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
+}
+
+/** Append a rope of particles hanging below a start point with optional pinned start and end to the world and return the particles from the start end to the free end. */
+export function makeRope(world, start, segments, spacing, pinStart = false, pinEnd = false) {
+  const particles = [];
+  for (let index = 0; index <= segments; index += 1) {
+    const position = { x: start.x, y: start.y + index * spacing };
+    const particle = {
+      id: world.nextId++,
+      kind: "rope",
+      position,
+      previous: { ...position },
+      pinned: (pinStart && index === 0) || (pinEnd && index === segments),
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < segments; index += 1) {
+    const a = particles[index];
+    const b = particles[index + 1];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
 }
 
 /** Pin a particle in place so the step stops integrating it. The world is the seam runtime tools pass. */
