@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`, then start A1's implementer.
+Start A1's implementer (`phase_subagent` A1), then on its receipt run a fresh advancer with `REVIEW AND ADVANCE` for A1.
 
 ## Current state
 
-The plan is scoped, and the initial active phase A1 is detailed in `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`. No code is implemented yet.
+The plan is scoped and A1 is detailed and accepted; A1 is `active`. No code is implemented yet.
 
 ## Learned rules

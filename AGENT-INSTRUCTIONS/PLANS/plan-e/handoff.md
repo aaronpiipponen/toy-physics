@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/E1-performance-counts-and-the-stress-preset.md`, then start E1's implementer.
+Start E1's phase-implementer (`phase_subagent` with E1). When it returns, check its receipt, then start the REVIEW AND ADVANCE advancer.
 
 ## Current state
 
-The plan is scoped, and the initial active phase E1 is detailed in `phases/E1-performance-counts-and-the-stress-preset.md`. No code is implemented yet.
+Orchestrator acceptance check of `phases/E1-performance-counts-and-the-stress-preset.md` passed. No code is implemented yet. E1 is the active phase.
 
 ## Learned rules
