@@ -39,7 +39,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {}, wind: { x: 300, y: 0 }, stretchLimit: 24 },
+    settings: { gravityY: 900, damping: 0.9999, constraintIterations: 3, kinds: {}, wind: { x: 300, y: 0 }, stretchLimit: 24 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -50,15 +50,23 @@ export function createWorld(seed, width, height) {
 
 /** Populate a world with the seeded opening cloth patches, falling circles, soft body and rope. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeClothPatch(world, { x: 120, y: 300 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
-  const softCenter = { x: world.width * 0.25 + world.rng.next() * 40, y: 480 + world.rng.next() * 10 };
+  const spacing = Math.min(28, world.width / 26);
+  const leftX = Math.max(spacing, world.width * 0.1);
+  makeClothPatch(world, { x: leftX, y: world.height * 0.11 }, 10, 6, spacing);
+  makeClothPatch(world, { x: world.width * 0.5, y: world.height * 0.36 }, 10, 6, spacing);
+  makeFallingCircle(world, { x: world.width * 0.208, y: world.height * 0.148 }, 18);
+  makeFallingCircle(world, { x: world.width * 0.333, y: world.height * 0.074 }, 14);
+  makeFallingCircle(world, { x: world.width * 0.438, y: world.height * 0.222 }, 22);
+  const softCenter = {
+    x: world.width * 0.25 + world.rng.next() * 40,
+    y: world.height * 0.84 + world.rng.next() * 10,
+  };
   const softBody = makeSoftBody(world, softCenter, 16, 8);
   pinParticle(world, softBody[0]);
-  const ropeOrigin = { x: 40 + world.rng.next() * 30, y: 450 + world.rng.next() * 10 };
+  const ropeOrigin = {
+    x: Math.max(20, world.width * 0.05) + world.rng.next() * 30,
+    y: world.height * 0.78 + world.rng.next() * 10,
+  };
   makeRope(world, ropeOrigin, 6, 10, true, false);
   return world;
 }

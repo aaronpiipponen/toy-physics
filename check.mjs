@@ -1,7 +1,8 @@
 // Headless deterministic check for the opening world, ids, outlines, the grab pull, recorded events,
-// pinned particles, constraint settle, kind overrides, seeded placement, soft-body loops, ropes,
-// wind, tearing, pin and unpin of every particle kind, release from rest on unpin, and a draped
-// cloth settle.
+// pinned particles, constraint settle, kind overrides, seeded placement, braced soft-body loops,
+// ropes, wind, tearing, pin and unpin of every particle kind, release from rest on unpin, a
+// responsive opening layout at phone and desktop sizes, sustained sway under the default damping,
+// and a draped cloth settle.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { makeClothPatch, makeRope, makeSoftBody } from "./js/cloth.js";
@@ -15,6 +16,9 @@ function snapshot(world) {
     bodies: world.bodies.map((body) => ({ ...body.position })),
   };
 }
+
+const joined = (constraint, left, right) =>
+  (constraint.a === left && constraint.b === right) || (constraint.a === right && constraint.b === left);
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
@@ -69,12 +73,118 @@ for (const start of pinnedAtStart) {
     throw new Error(`pinned particle ${start.id} moved from its tick zero position`);
   }
 }
-if (first.constraints.length !== 221) {
-  throw new Error(`the opening world has ${first.constraints.length} constraints at tick ${first.tick}, not 221`);
+if (first.constraints.length !== 227) {
+  throw new Error(`the opening world has ${first.constraints.length} constraints at tick ${first.tick}, not 227`);
 }
 for (const constraint of first.constraints) {
   const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
   if (stretch > 2) throw new Error(`constraint stretched ${stretch} pixels from its rest length at tick ${first.tick}`);
+}
+const layoutWorlds = [createWorld(SEED, 360, 640), createWorld(SEED, 390, 750), createWorld(SEED, 960, 540)];
+for (const world of layoutWorlds) {
+  const cloth = world.particles.filter((particle) => particle.kind === "cloth");
+  if (cloth.length !== 120) throw new Error(`a ${world.width}x${world.height} opening world has ${cloth.length} cloth particles`);
+  if (!(cloth[60].position.x > cloth[9].position.x)) {
+    throw new Error(`the ${world.width}x${world.height} opening cloth patches are not side by side`);
+  }
+  if (!(cloth[60].position.y > cloth[0].position.y)) {
+    throw new Error(`the ${world.width}x${world.height} right cloth patch is not lower than the left patch`);
+  }
+  for (const particle of world.particles) {
+    if (
+      !(
+        particle.position.x >= 0 &&
+        particle.position.x <= world.width &&
+        particle.position.y >= 0 &&
+        particle.position.y <= world.height
+      )
+    ) {
+      throw new Error(`opening particle ${particle.id} starts outside the ${world.width}x${world.height} canvas`);
+    }
+  }
+  for (const body of world.bodies) {
+    if (
+      !(
+        body.position.x - body.radius >= 0 &&
+        body.position.x + body.radius <= world.width &&
+        body.position.y - body.radius >= 0 &&
+        body.position.y + body.radius <= world.height
+      )
+    ) {
+      throw new Error(`opening body ${body.id} starts outside the ${world.width}x${world.height} canvas`);
+    }
+  }
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(world);
+  if (world.constraints.length !== 227) {
+    throw new Error(`the ${world.width}x${world.height} opening world holds ${world.constraints.length} constraints at tick 600`);
+  }
+  for (const constraint of world.constraints) {
+    const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
+    if (stretch > 2) {
+      throw new Error(`a ${world.width}x${world.height} constraint stretched ${stretch} pixels at tick 600`);
+    }
+  }
+  for (const particle of world.particles) {
+    if (
+      !(
+        particle.position.x > 0 &&
+        particle.position.x < world.width &&
+        particle.position.y > 0 &&
+        particle.position.y < world.height
+      )
+    ) {
+      throw new Error(`particle ${particle.id} was clamped against a wall in the ${world.width}x${world.height} world`);
+    }
+  }
+  const rightmostCloth = Math.max(...cloth.map((particle) => particle.position.x));
+  if (!(rightmostCloth < world.width)) {
+    throw new Error(`wind-blown cloth clamped flat on the right wall of the ${world.width}x${world.height} world`);
+  }
+  for (const body of world.bodies) {
+    if (
+      !(
+        body.position.x - body.radius >= 0 &&
+        body.position.x + body.radius <= world.width &&
+        body.position.y - body.radius >= 0 &&
+        body.position.y + body.radius <= world.height
+      )
+    ) {
+      throw new Error(`body ${body.id} left the ${world.width}x${world.height} canvas by tick 600`);
+    }
+  }
+}
+const swayWorld = layoutWorlds[2];
+for (let tick = 0; tick < 1800; tick += 1) stepWorld(swayWorld);
+const swayStart = swayWorld.particles.map((particle) => ({
+  kind: particle.kind,
+  position: { ...particle.position },
+}));
+for (let tick = 0; tick < 60; tick += 1) stepWorld(swayWorld);
+for (const kind of ["cloth", "soft", "rope"]) {
+  let maxDisplacement = 0;
+  for (let index = 0; index < swayStart.length; index += 1) {
+    if (swayStart[index].kind !== kind) continue;
+    const displacement = distance(swayStart[index].position, swayWorld.particles[index].position);
+    if (displacement > maxDisplacement) maxDisplacement = displacement;
+  }
+  if (!(maxDisplacement > 0.5)) {
+    throw new Error(`the ${kind} particles did not sway between ticks 2400 and 2460`);
+  }
+}
+if (swayWorld.constraints.length !== 227) {
+  throw new Error(`the 960x540 opening world holds ${swayWorld.constraints.length} constraints at tick 2460`);
+}
+for (const particle of swayWorld.particles) {
+  if (
+    !(
+      particle.position.x > 0 &&
+      particle.position.x < swayWorld.width &&
+      particle.position.y > 0 &&
+      particle.position.y < swayWorld.height
+    )
+  ) {
+    throw new Error(`particle ${particle.id} was clamped against a wall in the 960x540 world at tick 2460`);
+  }
 }
 const overridden = createWorld(SEED, 960, 540);
 const openingKinds = new Set(overridden.particles.map((particle) => particle.kind));
@@ -133,16 +243,20 @@ const softSet = new Set(softParticles);
 const softConstraints = first.constraints.filter(
   (constraint) => softSet.has(constraint.a) && softSet.has(constraint.b),
 );
-if (softParticles.length < 3 || softConstraints.length !== softParticles.length) {
-  throw new Error("soft body is not a closed loop of internal constraints");
+if (softParticles.length < 4 || softConstraints.length !== softParticles.length * 2 - 2) {
+  throw new Error("soft body is not a closed braced ring of internal constraints");
 }
-const appearances = new Map(softParticles.map((particle) => [particle, 0]));
-for (const constraint of softConstraints) {
-  appearances.set(constraint.a, appearances.get(constraint.a) + 1);
-  appearances.set(constraint.b, appearances.get(constraint.b) + 1);
-}
-for (const [particle, count] of appearances) {
-  if (count !== 2) throw new Error(`soft-body particle ${particle.id} appears in ${count} constraints`);
+for (let index = 0; index < softParticles.length; index += 1) {
+  const next = softParticles[(index + 1) % softParticles.length];
+  if (!softConstraints.some((constraint) => joined(constraint, softParticles[index], next))) {
+    throw new Error(`soft-body particles ${index} and ${(index + 1) % softParticles.length} are not joined`);
+  }
+  if (
+    index + 2 < softParticles.length &&
+    !softConstraints.some((constraint) => joined(constraint, softParticles[index], softParticles[index + 2]))
+  ) {
+    throw new Error(`soft-body particles ${index} and ${index + 2} are not joined by a chord`);
+  }
 }
 
 const ropeParticles = first.particles.filter((particle) => particle.kind === "rope");
@@ -242,8 +356,6 @@ try {
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
-const joined = (constraint, left, right) =>
-  (constraint.a === left && constraint.b === right) || (constraint.a === right && constraint.b === left);
 const tearWorld = createWorld(SEED, 960, 540);
 tearWorld.settings.wind = { x: 0, y: 0 };
 tearWorld.settings.stretchLimit = 5;
@@ -254,22 +366,23 @@ stretchLoop[0].position.y -= 40;
 stretchLoop[0].previous = { ...stretchLoop[0].position };
 const tearCount = tearWorld.constraints.length;
 stepWorld(tearWorld);
-if (tearWorld.constraints.length !== tearCount - 2) {
-  throw new Error("tearing did not remove exactly two constraints past the stretch limit");
+if (tearWorld.constraints.length !== tearCount - 3) {
+  throw new Error("tearing did not remove exactly three constraints past the stretch limit");
 }
 const loopSet = new Set(stretchLoop);
 const loopConstraints = tearWorld.constraints.filter(
   (constraint) => loopSet.has(constraint.a) && loopSet.has(constraint.b),
 );
-if (loopConstraints.length !== 2) throw new Error("tearing did not leave two soft-loop constraints");
+if (loopConstraints.length !== 3) throw new Error("tearing did not leave three soft-loop constraints");
 if (loopConstraints.some((constraint) => constraint.a === stretchLoop[0] || constraint.b === stretchLoop[0])) {
   throw new Error("a torn soft-loop constraint touching the stretched particle remains");
 }
 if (
   !loopConstraints.some((constraint) => joined(constraint, stretchLoop[1], stretchLoop[2])) ||
-  !loopConstraints.some((constraint) => joined(constraint, stretchLoop[2], stretchLoop[3]))
+  !loopConstraints.some((constraint) => joined(constraint, stretchLoop[2], stretchLoop[3])) ||
+  !loopConstraints.some((constraint) => joined(constraint, stretchLoop[1], stretchLoop[3]))
 ) {
-  throw new Error("the remaining soft-loop constraints do not link particles 1 to 2 and 2 to 3");
+  throw new Error("the remaining soft-loop constraints do not link particles 1 to 2, 2 to 3 and 1 to 3");
 }
 const intactSet = new Set(intactRope);
 if (
