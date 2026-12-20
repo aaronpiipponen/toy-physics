@@ -2,10 +2,10 @@
 
 ## Next action
 
-Review and advance D1: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `76186fe..4d34bdc`.
+D2 is active and held under coordinator pair `plan-c-coding-done+plan-d-D2`; awaiting the coordinator channel/resolution before detailing and implementing D2.
 
 ## Current state
 
-D1 implementation completed at commit `4d34bdc` (base `76186fe`) with a clean review loop and green fast gate plus browser load gate. D2 is held by coordinator pair `plan-c-coding-done+plan-d-D2` until the channel opens.
+D1 is done (`phases/done/D1-seeded-presets-and-exact-reset.md`). D2 is active with no phase file, pending the coordinator settlement for the shared `js/app.js` and `index.html` contract.
 
 ## Learned rules
