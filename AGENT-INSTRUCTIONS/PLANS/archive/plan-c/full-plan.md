@@ -23,7 +23,7 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | C4 | Closing survey remediation | done | standard | - | `phases/done/C4-closing-survey-remediation.md` | the survey findings are fixed: erased items leave no trail while paused, `docs/interaction.md` matches the built behavior and reach wording, and a headless prune assertion covers erased trails | gates green, survey remediation verified |
 | UT | User test | done | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
