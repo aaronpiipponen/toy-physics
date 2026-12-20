@@ -2,10 +2,10 @@
 
 ## Next action
 
-Detail active remediation phase P1: fresh `phase-advancer` in `DETAIL ACTIVE` mode from the closing survey note `findings/2026-12-20-closing-survey.md` (findings 1-5).
+Start the P1 implementer: `phase_subagent` with phase `P1`.
 
 ## Current state
 
-All implementation and resolution phases are done at `70c14e2`. The closing survey note is written; `SV` is planned pending acceptance and its remediation `P1` is active with no phase file. The survey fixes are: `docs/scenarios.md` Opening/seed and slot-name trimming wording; duplicate particle/body id rejection in `deserializeWorld`; loaded constraint-count assertion and generic extra plain-field round-trip assertion in `check.mjs`.
+All implementation/resolution phases are done at `70c14e2`. Closing survey note `findings/2026-12-20-closing-survey.md` is written; `SV` is planned pending acceptance. P1 is active, detailed in `phases/P1-survey-remediation.md`, and passed the orchestrator acceptance check. P1 fixes survey findings 1-5.
 
 ## Learned rules
