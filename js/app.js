@@ -6,6 +6,7 @@
  * `aria-pressed` to the new state then reports it through `hooks.onTogglePause(paused)`,
  * `setSlots(names)` replaces the saved-slot select options and disables the select and Load
  * button when no names are given, and `setScenarioMessage(text)` shows or hides the alert text.
+ * Mount calls `setPaused(false)` once, the only `hooks.onTogglePause` call during mount.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -80,5 +81,6 @@ export function mountApp(document, hooks) {
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
   }
+  setPaused(false);
   return { update, setPaused, setSlots, setScenarioMessage };
 }
