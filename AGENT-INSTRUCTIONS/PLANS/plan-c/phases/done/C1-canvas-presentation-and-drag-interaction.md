@@ -15,5 +15,4 @@
 - No configuration key, persisted record or migration is added; `style.css`, `docs/` and the starting page's other controls are unchanged. A held body's continued collision with other bodies is outside this phase.
 
 **Carry-over findings:**
-- `js/interaction.js:7` doc comment says a polygon point must lie "on the convex polygon outline", but the implementation and `check.mjs:80` treat interior points as contained too. C2 build step 1 corrects this comment, with no behavior change or extra test.
-- `js/app.js:1` module header mentions only Pause and Reset button wiring and omits the Drag button wiring added in `js/app.js:11` and `js/app.js:22-24`. C2 build step 6 rewrites the header, with no behavior change or extra test.
+- `js/interaction.js:7` doc comment says a polygon point must lie "on the convex polygon outline", while the implementation and `check.mjs:80` treat interior points as contained too. C2 build step 4 corrects this comment, with no behavior change or extra test.

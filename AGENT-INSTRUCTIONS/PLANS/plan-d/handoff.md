@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the D2r review to return; it should compress D2r and promote and detail D2 from current code.
+Start D2's implementer with `phase_subagent`, then handle its receipt.
 
 ## Current state
 
-D2r is implemented at `6fd1836` with a green receipt (fast gate and browser load gate, no user-specific test). A fresh advancer is reviewing D2r and, per the D2r checklist, promoting and detailing D2 for save, load, export and import. The shared pair channel is closed.
+D1, D2r and the shared pair settlement (`plan-d-D2+plan-c-C2`) are done. D2 is active and detailed in `phases/D2-save-load-export-and-import.md`; it passed the orchestrator acceptance check. No D2 code is implemented yet.
 
 ## Learned rules
