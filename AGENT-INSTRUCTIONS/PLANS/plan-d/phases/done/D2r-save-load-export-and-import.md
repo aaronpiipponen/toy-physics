@@ -12,6 +12,8 @@
 
 **Watch out.** D2's controls inherit plan-e's shared control styles at the release merge; do not add CSS naming a control id or `data-group`.
 
+**Carry-over to D3:** fold the `js/app.js` file header into one sentence naming only the controls the module wires and the Pause button's `aria-pressed`; the trailing `on toggles and a selected tool` clause names controls the file does not wire.
+
 **Checks and verification.** `check.mjs` stays one script with inline assertions and adds serialization round-trip, slot round-trip, JSON round-trip and bad-version and bad-shape assertions through one small in-memory storage fake; zero test functions added or deleted, and D1's checks are unchanged. Verified range `9cb027c..6364eb6` on branch `plan-d`: the fast gate passed (`node check.mjs`, `node --check` per `js/` file, `py_compile`, `git diff --check`); the browser load gate passed at 1280 by 800 and 390 by 844 on the code at `f53edab` (later commit `6364eb6` changes comment wording only, with the fast gate rerun): zero console errors, advancing counters, the controls inside the Scenarios group, save, load, export and import operations and restored pause, the alert hidden on success and visible on a bad import without changing the world.
 
 **Exit state.** Named `localStorage` slots and JSON export and import round trip a scenario with its particles, bodies, constraints, settings and paused or playing state; bad shape or version stops with a loud error; load and import clear transient grab and recorded events, restore the Pause state through `setPaused`, and leave the selected preset unchanged so Reset rebuilds it; the controls sit inside the existing `scenarios` group with accessible names and no panel restructuring or CSS.

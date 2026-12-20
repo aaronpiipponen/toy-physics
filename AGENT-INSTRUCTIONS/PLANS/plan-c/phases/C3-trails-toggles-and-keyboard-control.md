@@ -1,6 +1,6 @@
 ## Phase C3 - Trails, toggles and keyboard control
 
-**Status:** active.
+**Status:** planned.
 **Depends on:** C2 (frozen contract in `phases/done/C2-tools-camera-and-touch.md`) and C1 (frozen contract in `phases/done/C1-canvas-presentation-and-drag-interaction.md`).
 **Scope:** recent-position trails for bodies and particles drawn when the Trails toggle is on; toggles in the existing `toggles` panel group for trails, collision shapes and the stats readout; keyboard controls for pause, single step and reset through the existing hooks; and keyboard equivalents for every pointer tool that record the same events as the pointer tools (items 34 to 36 and 61). Create `docs/interaction.md` describing the tools, camera, toggles and keyboard controls as built.
 **Gate level:** standard - user-visible interaction, overlay rendering and keyboard input over the existing headless world and panel, with no durable state, config or security seam; headless trail and color checks plus the fast gate and the browser load gate with scripted desktop, phone and keyboard checks bound the risk.

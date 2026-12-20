@@ -1,6 +1,6 @@
 ## Phase B2 - Spatial hash and SAT contacts
 
-**Status:** active.
+**Status:** planned.
 **Depends on:** B1 (`phases/done/B1-rigid-bodies-in-the-step-core.md`) and B2r (`phases/done/B2r-shared-step-core-conformance.md`).
 **Scope:** add one convex polygon maker `makePolygonBody` and polygon outlines in `bodyOutline`; generalize the body floor contact to the polygon's lowest outline point; add a uniform-grid spatial hash `candidatePairs` in `js/spatial-hash.js` that rebuilds on each call and returns candidate pairs in deterministic body-id order; add a SAT narrowphase `contactBetween` in `js/narrowphase.js` for circle-circle, circle-polygon and polygon-polygon pairs; call the hash and narrowphase from `stepRigidBodies` and store the contacts on transient `world.contacts` each substep; extend `check.mjs`. This phase is plan-b's side of `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`: it edits `js/bodies.js`, creates `js/spatial-hash.js` and `js/narrowphase.js`, and edits `check.mjs` with B2 assertions only, leaving `js/world.js` and `js/vec2.js` untouched. The release merge-resolution pass owns the `js/world.js` target shape in design section 1 and the `check.mjs` assertion-block merge in design section 4.
 **Gate level:** standard - bounded simulation behavior in the DOM-free core, no durable state, config or security seam; targeted headless checks plus the fast gate and the browser load gate bound the risk.
