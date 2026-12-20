@@ -16,7 +16,8 @@
 | B3 | Impulse solver, friction and stacks | done | standard | B2 | `phases/done/B3-impulse-solver-friction-and-stacks.md` | contacts resolve by impulse, stacks settle and sleep, and a held body keeps colliding | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | P4 | Closing survey remediation | done | standard | B3 | `phases/done/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: SAT containment penetration and inline regression, docs and requirements wording, and the autonomous-decision record | gates green; survey remediation accepted |
-| UT | User test | ready | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | done | - | SV | - | the browser stories pass: the opening circles fall and come to rest on the floor, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| P5 | User test remediation | active | standard | UT | `phases/P5-user-test-remediation.md` | user test problems P1 and P2 are fixed: the opening cloth patch visibly animates and a visible floor line shows settled circles fully within the canvas | gates green; browser check shows the cloth animating and the floor line and circles fully visible at desktop and phone widths |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -59,6 +60,10 @@ The impulse solver in deterministic contact order by body `id`, per-material-pai
 ### P4 - Closing survey remediation
 
 Fix the seven survey findings in `findings/closing-survey-2026-12-20.md`: the `js/sat.js` polygon-polygon containment penetration formula plus an inline `check.mjs` contained-square assertion (and optional reversed-argument call), the `docs/bodies.md` polygon-precondition, wall-response, floor-mechanics and positive-phrasing wordings, the `js/bodies.js` and `js/hash.js` comment wordings, the `docs/requirements.md` items 19, 21 and 25 wording, and the `autonomous-decisions.md` item 1 record. Zero new test functions and no behavior change beyond the containment formula.
+
+### P5 - User test remediation
+
+Fix the user test report problems P1 and P2 in `user-stories/report.md`: P1 the opening cloth patch is a static rectangular grid and must visibly animate in the opening scene; P2 the floor line is not visible and settled circles sit flush against the bottom canvas edge and must be fully visible resting on a clearly drawn floor line within the canvas. Neither fix adds fluid simulation, cloth self-collision, a build step, an external asset or new test functions beyond inline checks if needed.
 
 ## Cleanup
 
