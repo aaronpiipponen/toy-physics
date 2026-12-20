@@ -2,10 +2,10 @@
 
 ## Next action
 
-`REVIEW AND ADVANCE` advancer for A2r2 is running; it should compress A2r2 and re-detail A2 fresh citing both shared designs (`PLANS/shared/plan-a-A2+plan-b-B2.md` and `PLANS/shared/plan-a-A2+plan-e-coding-done.md`).
+A2 implementer start attempted while phase A2 is held for pair plan-a-A2+plan-d-coding-done (plan-d leads); awaiting the channel / coordinator settlement.
 
 ## Current state
 
-A1, A2r and A2r2 are implemented (A2r2 no-code conformance on unchanged head `6767717`; fast gate passed, no mismatch). Both shared designs are written and the plan-b and plan-e pair channels are closed and holds released. A coordinator hold is armed for pair plan-a-A2+plan-d-coding-done (plan-d leads; overlap on `js/world.js` serialization and `check.mjs`); its refusal must be recorded at the A2 implementer start. A2 is planned and being re-detailed fresh.
+A1, A2r and A2r2 are done and compressed. A2 is active and freshly detailed at `phases/A2-soft-bodies-and-ropes.md` citing both `PLANS/shared/plan-a-A2+plan-b-B2.md` and `PLANS/shared/plan-a-A2+plan-e-coding-done.md`; the orchestrator acceptance check passed. The coordinator armed a HOLD for pair plan-a-A2+plan-d-coding-done (overlap on `js/world.js` serialization seam and `check.mjs`); the A2 `phase_subagent` call was refused and recorded the stop. `docs-pass.md` holds deferred comment fixes.
 
 ## Learned rules

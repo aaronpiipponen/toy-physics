@@ -2,11 +2,11 @@
 
 ## Next action
 
-Run `REVIEW AND ADVANCE` for C3r through a fresh phase-advancer with the unchanged-head receipt at `52b218a..52b218a`; the advancer may re-detail C3 fresh even though C3 is held by pair `plan-c-C3+plan-e-coding-done` (plan-e leads). After it returns, run the acceptance check on the fresh C3 detail and make the held `phase_subagent` call for C3 to record the stop, then follow the coordinator refusal.
+Make the held `phase_subagent` call for C3 (`phases/C3-trails-toggles-and-keyboard-control.md`). The coordinator armed pair `plan-c-C3+plan-e-coding-done` with plan-e leading; follow the COORDINATOR HOLD refusal, start nothing else, and wait for the coordinator or partner message.
 
 ## Current state
 
-C1 and C2 are complete (`phases/done/`). The plan-b/plan-c overlap is settled in `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B2+plan-c-coding-done.md`. C3r is implemented as a no-code conformance phase with fast-gate evidence at unchanged head `52b218a` and awaits independent review and compression. The coordinator armed a second hold, `plan-c-C3+plan-e-coding-done`, affecting the shared `js/app.js` mount contract, `js/main.js`, `index.html` and `check.mjs`; plan-e leads and no channel is open yet. C3 is held; after C3 come `SV`, `UT` and `REL`; the user test runs once at the `UT` milestone.
+C1, C2 and C3r are complete with frozen contracts in `phases/done/`. The plan-b/plan-c overlap is settled in `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B2+plan-c-coding-done.md`. C3 is active and freshly re-detailed citing both shared designs, but held by pair `plan-c-C3+plan-e-coding-done` over the shared `js/app.js` mount contract, `js/main.js`, `index.html` and `check.mjs`; plan-e leads and no channel is open yet. After C3 come `SV`, `UT` and `REL`; the user test runs once at the `UT` milestone.
 
 ## Learned rules
 
