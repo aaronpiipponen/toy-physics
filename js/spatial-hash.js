@@ -55,7 +55,6 @@ export function candidatePairs(bodies, cellSize) {
       for (let second = first + 1; second < members.length; second += 1) {
         let a = members[first];
         let b = members[second];
-        if (a.id === b.id) continue;
         if (a.id > b.id) {
           const swap = a;
           a = b;

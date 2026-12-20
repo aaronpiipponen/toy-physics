@@ -9,7 +9,7 @@ function unitVector(vector) {
   return { x: vector.x / magnitude, y: vector.y / magnitude };
 }
 
-/** Return the outward edge normals of a boundary-ordered outline point list. */
+/** Return the edge normals of a boundary-ordered outline point list. */
 function edgeNormals(points) {
   const normals = [];
   for (let index = 0; index < points.length; index += 1) {
