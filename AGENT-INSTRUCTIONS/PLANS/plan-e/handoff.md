@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run E1's implementer; on return extract its verification receipt and start the E1 `REVIEW AND ADVANCE` advancer.
+Running the E1 `REVIEW AND ADVANCE` advancer on receipt `76186feb..969ee0e1`; on its return run the acceptance check on the next-phase handoff.
 
 ## Current state
 
-The plan is scoped, and the initial active phase E1 is detailed in `phases/E1-performance-counts-and-the-stress-preset.md`. The orchestrator accepted E1's detail as written; E1's implementer is starting. No code is implemented yet.
+E1 is implemented and its receipt returned: commit `969ee0e16c4d270779a4b21a6c646ebf7d35e82a`, all fast gates and the desktop/phone browser load passed, review clean, no new test functions. The E1 review-and-advance step is starting.
 
 ## Learned rules

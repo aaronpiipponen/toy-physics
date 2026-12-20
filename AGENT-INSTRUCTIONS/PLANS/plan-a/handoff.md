@@ -2,10 +2,10 @@
 
 ## Next action
 
-A1 implementer is running: implement `phases/A1-cloth-patch-and-constraints-in-the-step-core.md`. When it returns, check the receipt and start the `REVIEW AND ADVANCE` advancer for A1.
+`REVIEW AND ADVANCE` advancer for A1 is running.
 
 ## Current state
 
-The orchestrator acceptance check passed for A1. The implementer for A1 has been started. No other phase is detailed.
+A1 implementer returned a complete receipt on `76186fe..6767717` (two commits: implementation `8f577c5`, comment-only `6767717`). All fast gates and the browser load gate passed; no user-specific test required. The advancer is reviewing A1 and will report its next-phase handoff or a decision request.
 
 ## Learned rules
