@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events and the seeded presets.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the seeded presets and scenario serialization.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "./js/world.js";
 import "./js/cloth.js";
@@ -108,7 +108,7 @@ const savedPreset = PRESETS.find((preset) => preset.name === "Cloth drape");
 const savedWorld = buildPreset(savedPreset, 960, 540);
 for (let tick = 0; tick < 5; tick += 1) stepWorld(savedWorld);
 savedWorld.settings.gravityY = 500;
-const transientTarget = savedWorld.bodies[0];
+const transientTarget = savedWorld.particles[0];
 savedWorld.grab = { target: transientTarget, point: { x: 10, y: 10 } };
 recordEvent(savedWorld, { type: "pin", targetId: savedWorld.particles[0].id });
 if (savedWorld.recordedEvents.length === 0) throw new Error("no event was recorded for the save check");

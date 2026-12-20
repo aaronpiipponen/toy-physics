@@ -97,7 +97,7 @@ export function serializeScenario(world, paused) {
 /**
  * Rebuild a scenario from a saved record at the given viewport width and height, returning
  * `{ world, paused }`. Throws an `Error` when the record is not an object, when `paused` is not a
- * boolean, or when the world record fails `deserializeWorld` validation; it validates before any
+ * boolean, or when the world record fails `deserializeWorld` validation. It validates before any
  * caller replaces a live world.
  */
 export function deserializeScenario(data, width, height) {
