@@ -15,6 +15,20 @@ export function recordEvent(world, event) {
   return stamped;
 }
 
+/**
+ * Apply the events due at the world's current tick in recorded order. Starting at `cursor`, each
+ * event with `tick === world.tick` is re-recorded through `recordEvent` at that tick, and the
+ * function stops at the first event with another tick or at the end of `events`. Returns the next
+ * cursor.
+ */
+export function applyReplayEvents(world, events, cursor) {
+  while (cursor < events.length && events[cursor].tick === world.tick) {
+    recordEvent(world, events[cursor]);
+    cursor += 1;
+  }
+  return cursor;
+}
+
 /** Apply one recorded event to the world. Throws on an unknown event type or a missing target id. */
 export function applyEvent(world, event) {
   switch (event.type) {

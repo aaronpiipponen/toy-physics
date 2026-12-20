@@ -1,5 +1,6 @@
-// Named seeded scene presets built from a world's generator and scenario record wrappers.
-import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
+// Named seeded scene presets built from a world's generator, scenario record wrappers and deterministic replay.
+import { createWorld, createOpeningState, stepWorld, serializeWorld, deserializeWorld } from "./world.js";
+import { applyReplayEvents } from "./events.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -108,4 +109,24 @@ export function deserializeScenario(data, width, height) {
     throw new Error("invalid scenario: paused must be a boolean");
   }
   return { world: deserializeWorld(data, width, height), paused: data.paused };
+}
+
+/**
+ * Replay a record `{ seed, preset, events }` at the given viewport width and height up to
+ * `targetTick`, returning the world at that tick. The world builds from `createWorld` plus the
+ * named preset's `build`, and each recorded event is applied at its own tick before the step that
+ * advances the world from that tick. Events stamped `targetTick` or later stay unapplied. Throws an
+ * `Error` when `record.preset` names no preset.
+ */
+export function replayScenario(record, width, height, targetTick) {
+  const preset = PRESETS.find((candidate) => candidate.name === record.preset);
+  if (preset === undefined) throw new Error(`unknown preset: ${record.preset}`);
+  const world = createWorld(record.seed, width, height);
+  preset.build(world);
+  let cursor = 0;
+  while (world.tick < targetTick) {
+    cursor = applyReplayEvents(world, record.events, cursor);
+    stepWorld(world);
+  }
+  return world;
 }

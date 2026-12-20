@@ -15,6 +15,7 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const replayButton = document.getElementById("replay-button");
   const presetSelect = document.getElementById("preset-select");
   const slotNameInput = document.getElementById("slot-name-input");
   const saveSlotButton = document.getElementById("save-slot-button");
@@ -35,6 +36,9 @@ export function mountApp(document, hooks) {
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
+  });
+  replayButton.addEventListener("click", () => {
+    hooks.onReplayScenario();
   });
   presetSelect.addEventListener("change", () => {
     hooks.onSelectPreset(presetSelect.value);

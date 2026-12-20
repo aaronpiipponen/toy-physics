@@ -1,10 +1,10 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the seeded presets and scenario serialization.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the seeded presets, scenario serialization and deterministic replay.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
-import { PRESETS, serializeScenario, deserializeScenario } from "./js/scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario, replayScenario } from "./js/scenarios.js";
 
 function snapshot(world) {
   return {
@@ -104,7 +104,7 @@ if (JSON.stringify(tickZero) !== JSON.stringify(snapshot(rebuilt))) {
   throw new Error("a rebuild after 600 ticks differs from the preset tick zero positions");
 }
 
-const savedPreset = PRESETS.find((preset) => preset.name === "Cloth drape");
+const savedPreset = PRESETS.find((preset) => preset.name === "Opening");
 const savedWorld = buildPreset(savedPreset, 960, 540);
 for (let tick = 0; tick < 5; tick += 1) stepWorld(savedWorld);
 savedWorld.settings.gravityY = 500;
@@ -245,4 +245,20 @@ try {
   badPausedThrew = error instanceof Error && error.message.length > 0;
 }
 if (!badPausedThrew) throw new Error("deserializeScenario accepted a non-boolean paused flag");
+const replayLive = buildPreset(PRESETS.find((preset) => preset.name === "Opening"), 960, 540);
+const replayLoose = replayLive.particles.find((particle) => !particle.pinned);
+recordEvent(replayLive, { type: "pin", targetId: replayLoose.id });
+for (let tick = 0; tick < 10; tick += 1) stepWorld(replayLive);
+recordEvent(replayLive, { type: "unpin", targetId: replayLoose.id });
+for (let tick = 0; tick < 20; tick += 1) stepWorld(replayLive);
+const replayRecord = {
+  seed: replayLive.seed,
+  preset: "Opening",
+  events: replayLive.recordedEvents.map((event) => ({ ...event })),
+};
+const replayed = replayScenario(replayRecord, 960, 540, replayLive.tick);
+if (replayed.tick !== replayLive.tick) throw new Error("a replay did not reach the checked tick");
+if (JSON.stringify(snapshot(replayed)) !== JSON.stringify(snapshot(replayLive))) {
+  throw new Error("a replay differs from the live run at the checked tick");
+}
 console.log("ok");

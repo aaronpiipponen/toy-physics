@@ -1,8 +1,9 @@
-// Fixed step frame loop, entry point and scenario save, load, export and import for the page.
+// Fixed step frame loop, entry point and scenario save, load, export, import and replay for the page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS, serializeScenario, deserializeScenario } from "./scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario, replayScenario } from "./scenarios.js";
+import { applyReplayEvents } from "./events.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -29,6 +30,9 @@ let selectedPreset = presetSelect.value;
 let paused = false;
 let lastTime = null;
 let accumulator = 0;
+let runPreset = selectedPreset;
+let replayEvents = [];
+let replayCursor = 0;
 
 function rebuild() {
   sizeCanvas();
@@ -37,6 +41,9 @@ function rebuild() {
   world = createWorld(SEED, canvas.width, canvas.height);
   preset.build(world);
   accumulator = 0;
+  runPreset = selectedPreset;
+  replayEvents = [];
+  replayCursor = 0;
 }
 
 let world = null;
@@ -90,6 +97,21 @@ const controller = mountApp(document, {
   onImportScenario(file) {
     importFile(file);
   },
+  onReplayScenario() {
+    if (runPreset === null) {
+      controller.setScenarioMessage("Reset the scenario before replaying.");
+      return;
+    }
+    const appliedEvents = world.recordedEvents.map((event) => ({ ...event }));
+    const pendingEvents = replayEvents.slice(replayCursor).map((event) => ({ ...event }));
+    const record = { seed: world.seed, preset: runPreset, events: [...appliedEvents, ...pendingEvents] };
+    sizeCanvas();
+    world = replayScenario(record, canvas.width, canvas.height, 0);
+    replayEvents = record.events;
+    replayCursor = 0;
+    accumulator = 0;
+    controller.setScenarioMessage("");
+  },
 });
 
 /** Read the chosen JSON file and apply it through the shared scenario load path. */
@@ -110,6 +132,9 @@ function applyScenario(data) {
   const loaded = deserializeScenario(data, canvas.width, canvas.height);
   world = loaded.world;
   accumulator = 0;
+  runPreset = null;
+  replayEvents = [];
+  replayCursor = 0;
   controller.setPaused(loaded.paused);
   controller.setScenarioMessage("");
 }
@@ -132,6 +157,7 @@ function frame() {
     accumulator += elapsed;
     let ticks = 0;
     while (accumulator >= FIXED_DT && ticks < 5) {
+      replayCursor = applyReplayEvents(world, replayEvents, replayCursor);
       stepWorld(world);
       accumulator -= FIXED_DT;
       ticks += 1;
