@@ -16,7 +16,7 @@
 | A3 | Tearing, pinning and cloth presets | done | standard | A2 | `phases/done/A3-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | A4 | Survey remediation: test and cloth documentation fixes | done | standard | A3 | `phases/done/A4-survey-remediation-test-and-cloth-documentation-fixes.md` | the closing survey defects are fixed and the survey note's remediation is done | gates green and the survey remedial findings verified |
-| A5 | User-review remediation: unpin releases particles at rest | active | standard | A4 | `phases/A5-unpin-releases-particles-at-rest.md` | unpinning a particle clears its pre-pin velocity so it resumes from rest | gates green and the unpin-at-rest assertion passes |
+| A5 | User-review remediation: unpin releases particles at rest | done | standard | A4 | `phases/done/A5-unpin-releases-particles-at-rest.md` | unpinning a particle clears its pre-pin velocity so it resumes from rest | gates green and the unpin-at-rest assertion passes |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
