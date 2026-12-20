@@ -33,7 +33,7 @@
    `normal` is a unit vector pointing from `a` to `b`, `depth` is the smallest positive overlap along the tested axes, and `point` is the world-space midpoint between the support point of `a` along `+normal` and the support point of `b` along `-normal` (a circle's support point along a direction `d` is `center + d * radius`; a polygon's is its vertex maximizing the dot product with `d`). Return `null` when any axis has no positive overlap. Import `bodyOutline` from `./bodies.js` and reuse `js/vec2.js` helpers; do not edit `js/vec2.js`.
 6. `js/bodies.js`, `stepRigidBodies(world, dt)` - after the integrate-and-floor-contact loop over all bodies, rebuild contacts for the substep: `candidatePairs(world.bodies, HASH_CELL_SIZE)` with `const HASH_CELL_SIZE = 64;` (world units) passed to the hash, map each pair `{ a, b }` through `contactBetween(a, b)`, keep non-null contacts in pair order and assign the fresh array to `world.contacts`. `world.contacts` is transient derived state overwritten on every substep for the B3 solver and checks; it is never saved. The existing `stepWorld` call site and substep order stay unchanged, and `js/world.js` is not edited.
 7. `check.mjs` - extend the one script with the assertions listed under Tests.
-8. Comments - update the module headers and doc comments that B2 makes stale: the `js/bodies.js` module header names rigid circle and polygon bodies; the `bodyOutline` doc comment covers circle and polygon outlines; the `resolveFloorContact` doc comment describes floor contact through the body outline rather than clamping the center one radius above the floor; the `stepRigidBodies` doc comment names the rebuilt `world.contacts`; the `check.mjs` header lists the extended checks. Permanent comments never name a plan or a phase.
+8. Comments - update the module headers and doc comments that B2 makes stale: the `js/bodies.js` module header names rigid circle and polygon bodies; the `bodyOutline` doc comment covers circle and polygon outlines; the `resolveFloorContact` doc comment describes floor contact through the body outline rather than clamping the center one radius above the floor; the `stepRigidBodies` doc comment names the rebuilt `world.contacts`; the inline comment in `resolveFloorContact` about the contact point offset matches the contact point from `bodyOutline`; the `check.mjs` header lists the extended checks. Permanent comments never name a plan or a phase.
 9. `docs/` - no page is created, updated or deleted in B2. `docs/bodies.md` is written by B3 after contact resolution and sleeping land; `README.md` already presents a rigid-body playground and needs no change.
 
 **Callers / wiring to update:**
@@ -48,7 +48,7 @@
 
 **Touched files:**
 <!-- touched-files:start -->
-- `js/bodies.js` - changed: `makePolygonBody`, polygon `bodyOutline`, generalized floor contact, step stores rebuilt `world.contacts` from the hash and SAT, updated headers/doc comments
+- `js/bodies.js` - changed: `makePolygonBody`, polygon `bodyOutline`, generalized floor contact, step stores rebuilt `world.contacts` from the hash and SAT, updated headers, doc comments and floor contact comment
 - `js/spatial-hash.js` - created: uniform-grid `candidatePairs` broadphase rebuilt each call
 - `js/narrowphase.js` - created: SAT `contactBetween` for circle and polygon pairs
 - `check.mjs` - changed: polygon shape and floor assertions, candidate pair growth, SAT contacts and rebuilt contacts, updated header
@@ -88,7 +88,7 @@
 - [ ] Named check assertions pass and the browser load shows the rigid circles at rest with zero console errors.
 - [ ] Test budget respected (REPO-RULES §3a); receipt reports 0 functions added and 0 deleted.
 - [ ] Fast phase gate and the browser-load conditional gate pass; no slow gate.
-- [ ] `js/world.js` and `js/vec2.js` are unchanged; changed module headers and doc comments describe polygon bodies, outline floor contact, rebuilt contacts and the extended checks, and no docs page is stale or wrong (none changes in B2).
+- [ ] `js/world.js` and `js/vec2.js` are unchanged; changed module headers, doc comments and inline comments (including the floor contact offset comment) describe polygon bodies, outline floor contact, rebuilt contacts and the extended checks, and no docs page is stale or wrong (none changes in B2).
 - [ ] Safety commit on branch `plan-b` and a revision-bound verification receipt.
 - [ ] On passing evidence: compress this file into `phases/done/B2-spatial-hash-and-sat-contacts.md` (frozen contract only) and flip the `full-plan.md` row to `done`.
 - [ ] `REVIEW AND ADVANCE` continues in the same session: promote B3 and detail it, unless the next row is the user-test phase; then leave its `UT` row `ready` and report it.
