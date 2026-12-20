@@ -2,11 +2,11 @@
 
 ## Next action
 
-Make the C2 phase-implementer start call; C2 is held by armed pair plan-d-coding-done+plan-c-C2 (plan-d leads), so the call is expected to be refused with COORDINATOR HOLD and I then report and stop until the channel opens.
+Spawn the phase-implementer for no-code resolution phase C2r6 (`phases/C2r6-shared-replay-tools-and-camera-contract.md`), then REVIEW AND ADVANCE it to promote and re-detail C2 fresh against `shared/plan-d-coding-done+plan-c-C2.md`, then implement C2, C3, SV, UT and stop at the user-test milestone.
 
 ## Current state
 
-C1, C2r, C2r2, C2r3, C2r4, C2r5 done on branch plan-c (head `6515d5e`). C2 active and detailed in `phases/C2-tools-camera-and-touch.md` against C2r5; it awaits the plan-d shared design settlement on main.js/app.js/index.html/check.mjs/events.js overlap with D3. Earlier shared designs settled with plan-a, plan-b, plan-d D2, plan-e. The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3, C2r4, C2r5 done on branch plan-c (head `6515d5e`). Pair plan-d-coding-done+plan-c-C2 settled; shared design `shared/plan-d-coding-done+plan-c-C2.md`; C2r6 active (no-code contract/verification), C2 planned. Earlier shared designs with plan-a, plan-b, plan-d D2, plan-e remain in force. The plan includes a user test (`UT`).
 
 ## Learned rules
 
