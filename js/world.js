@@ -35,7 +35,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {} },
     particles: [],
     constraints: [],
     bodies: [],
@@ -44,22 +44,30 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the seeded opening cloth patches and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: 20, y: 60 }, 4, 4, 24);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
+/**
+ * Integrate verlet particles for one substep with gravity and damping. A particle's kind may carry
+ * `gravityY` or `damping` overrides in `world.settings.kinds`; each override replaces the world
+ * value for that particle when it is defined, including zero.
+ */
 function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const override = world.settings.kinds[particle.kind] ?? {};
+    const gravityY = override.gravityY ?? world.settings.gravityY;
+    const damping = override.damping ?? world.settings.damping;
+    const gravityStep = gravityY * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
     particle.position.x += vx;
@@ -123,7 +131,11 @@ function collideBodies(world) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/**
+ * Advance the world by exactly one fixed tick. Each substep integrates particles, pulls the grab,
+ * steps the falling bodies, solves cloth constraints `world.settings.constraintIterations` times
+ * and clamps particles and bodies to the walls.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
