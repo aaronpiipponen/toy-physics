@@ -22,7 +22,7 @@ A soft-body loop is a ring of particles with constraints between each particle a
 
 ## Ropes
 
-A rope is a chain of particles joined by constraints, with optional pinned start and end. The opening rope has 9 particles, a pinned start and a free end.
+A rope is a chain of particles joined by constraints, with optional pinned start and end. The opening rope has nine particles, a pinned start and a free end.
 
 ## Distance constraints
 

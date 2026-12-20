@@ -96,20 +96,6 @@ export function unpinParticle(world, particle) {
   particle.pinned = false;
 }
 
-/**
- * Remove every constraint in the world whose length exceeds its rest length times
- * `world.settings.stretchLimit`. Modifies `world.constraints` in place.
- */
-export function breakStretchedConstraints(world) {
-  for (let index = world.constraints.length - 1; index >= 0; index -= 1) {
-    const constraint = world.constraints[index];
-    const length = distance(constraint.a.position, constraint.b.position);
-    if (length > constraint.rest * world.settings.stretchLimit) {
-      world.constraints.splice(index, 1);
-    }
-  }
-}
-
 /** Satisfy every distance constraint in the world the given number of times. */
 export function solveClothConstraints(world, iterations) {
   for (let iteration = 0; iteration < iterations; iteration += 1) {
@@ -133,6 +119,20 @@ export function solveClothConstraints(world, iterations) {
         b.position.x -= dx * difference * 0.5;
         b.position.y -= dy * difference * 0.5;
       }
+    }
+  }
+}
+
+/**
+ * Remove every constraint in the world whose length exceeds its rest length times
+ * `world.settings.stretchLimit`. Modifies `world.constraints` in place.
+ */
+export function breakStretchedConstraints(world) {
+  for (let index = world.constraints.length - 1; index >= 0; index -= 1) {
+    const constraint = world.constraints[index];
+    const length = distance(constraint.a.position, constraint.b.position);
+    if (length > constraint.rest * world.settings.stretchLimit) {
+      world.constraints.splice(index, 1);
     }
   }
 }
