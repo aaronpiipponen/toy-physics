@@ -1,0 +1,3 @@
+# Autonomous decisions - plan-a
+
+- **Serial-run scope reconciliation.** `scope.md` and the A1 MUST NOT list said the shared step-core files change only through a coordinator resolution, while the approved `full-plan.md` scopes A1 to edit `js/world.js` and the run brief says this is a serial run with no coordinator and no parallel plans. Reason: the approved plan's A1 scope is the authority in this serial run; the coordinator wording was a parallel-run artifact. Change: `scope.md` now says the shared files are edited only within this plan's authorized phases, and the A1 rules list forbids changing the step order inside `stepWorld` instead of the coordinator wording. How to undo: restore both sentences.

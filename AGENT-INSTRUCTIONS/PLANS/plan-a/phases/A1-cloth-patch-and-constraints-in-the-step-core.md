@@ -36,7 +36,7 @@
 - `check.mjs` - changed: pin, settle and override assertions.
 
 **Rules / MUST NOT:**
-- Shared step-core files `js/world.js` and `js/vec2.js` change only through a coordinator resolution with the rigid-body plan.
+- Do not change the step order inside `stepWorld`; this phase keeps the existing passes and only adds `kinds` to settings, the per-kind override in particle integration and the second patch in `js/world.js`, plus `kind` in `js/cloth.js`.
 - The `pullGrab` call stays in the step and no particle path writes `world.grab`.
 - No build step, backend, dependency, external asset or absolute path.
 - All randomness from `js/rng.js`. No `Math.random` in the core.

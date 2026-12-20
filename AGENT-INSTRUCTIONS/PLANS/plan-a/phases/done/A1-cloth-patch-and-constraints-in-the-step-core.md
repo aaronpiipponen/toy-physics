@@ -1,0 +1,10 @@
+## Phase A1 - Cloth patch and constraints in the step core
+
+Frozen contract. The world step loop, particle kinds and per-kind overrides below hold for later phases.
+
+- `js/world.js`, `createWorld(seed, width, height)`: `settings` carries `kinds: {}` beside `gravityY`, `damping` and `constraintIterations`. `settings.kinds` maps a particle kind to optional `{ gravityY, damping }` overrides that replace the world values for particles of that kind; absent or missing fields fall back to the world values.
+- `js/world.js`, `integrateParticles(world, dt)`: skips pinned particles, applies `settings.kinds[particle.kind]` overrides through `??` fallbacks, and runs verlet integration with the world values otherwise. The step order in `stepWorld` is unchanged: particle integration, `pullGrab`, `stepFallingBodies`, `solveClothConstraints(world, world.settings.constraintIterations)`, particle wall clamp, body wall clamp, two substeps per tick.
+- `js/cloth.js`, `makeClothPatch(world, origin, columns, rows, spacing)`: every particle carries `kind: "cloth"`, a fresh `world.nextId`, initial `position`, matching `previous` and `pinned` on row zero; ring constraints are `{ a, b, rest }` pairs in `world.constraints`.
+- Opening state: two patches through `makeClothPatch`, a 10 by 6 patch at `{ x: 120, y: 60 }` with spacing 28 and an 8 by 6 patch at `{ x: 120, y: 260 }` with spacing 28, both top rows pinned and the second hanging clear of the first, plus the three falling circles.
+- `check.mjs` asserts: unique and repeatable ids, identical positions between two builds after 600 ticks, the circle outline, pinned particles keep their tick zero position, every constraint sits within 2 pixels of its rest length, a `cloth` gravity override of 0 holds unpinned cloth particles at their tick zero position after one tick while world `gravityY` stays 900, the grab pull wakes and pulls a body without entering `world.constraints`, and the recorded pin, unpin and unknown event behavior. The script adds no new test functions.
+- Pinning goes through `pinParticle` and `unpinParticle`, and no particle path writes `world.grab`.
