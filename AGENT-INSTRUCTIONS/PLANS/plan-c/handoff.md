@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn REVIEW AND ADVANCE for C2r; after it promotes held phase C2, make the C2 implementer start call (held by pair plan-e-coding-done+plan-c-C2) and follow any COORDINATOR HOLD refusal.
+Make the C2 phase-implementer start call; phase C2 is held by armed pair plan-e-coding-done+plan-c-C2 (plan-e leads), so the call is expected to be refused with COORDINATOR HOLD and I then report and stop until the channel opens.
 
 ## Current state
 
-C1 and C2r (shared controller core, `mountApp` returns `{update, setPaused, setSelectedTool}`) are done on branch plan-c; head after C2r is `bec7a98`. Held phase C2 is planned and undetailed. Pair plan-e-coding-done+plan-c-C2 is armed: plan-e leads the settlement, C2 is held. The plan includes a user test (`UT`). C1's outside-scope recordEvent finding is recorded in `autonomous-decisions.md`.
+C1, C2r are done on branch plan-c (head `bec7a98`). C2 is active and detailed in `phases/C2-tools-camera-and-touch.md`; it needs the plan-e shared design settlement before implementation. Pair plan-e-coding-done+plan-c-C2 is armed with plan-e leading. The plan includes a user test (`UT`). C1's outside-scope recordEvent finding is recorded in `autonomous-decisions.md`; the C2r advancer noted `js/bodies.js` `stepFallingBodies` ignores `sleeping` (belongs to the rigid-body plan, unfixed).
 
 ## Learned rules
 
