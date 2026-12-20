@@ -4,13 +4,15 @@ import { bodyOutline, MATERIALS } from "./bodies.js";
 /** Draw the floor, cloth constraints, particles and falling circles. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#3a3c5a";
+  ctx.fillRect(0, world.height, width, height - world.height);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, world.height);
+  ctx.lineTo(width, world.height);
   ctx.stroke();
-  ctx.strokeStyle = "#ececf2";
+  ctx.strokeStyle = "#e0a458";
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const constraint of world.constraints) {

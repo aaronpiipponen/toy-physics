@@ -1,16 +1,21 @@
-// HUD counters, Pause, Reset, preset and scenario control wiring and the app controller setters.
+// HUD counters, tool, Pause, Reset, preset and scenario control wiring and the app controller setters.
 
 /**
- * Mount the HUD, buttons and scenario controls and return the app controller. `update(world)`
- * writes the four counters from the world, `setPaused(paused)` sets the Pause button label and
- * `aria-pressed` to the new state then reports it through `hooks.onTogglePause(paused)`,
+ * Mount the HUD, controls and return the app controller. `update(world, stepMs, fpsRate)` writes
+ * the six counters from the world, the mean step time in milliseconds and the frame rate.
+ * `setPaused(paused)` normalizes the value to a boolean, writes the Pause button label and
+ * `aria-pressed`, then calls `hooks.onTogglePause` with the boolean. `setSelectedTool(tool)` writes
+ * `aria-pressed` on each tool button, true only for the button whose `data-tool` matches `tool`.
  * `setSelectedPreset(name)` writes the Preset selector, `setSlots(names)` replaces the saved-slot
- * select options with one disabled `No saved slots` option and disables the select and Load
- * button when no names are given, and `setScenarioMessage(text)` shows or hides the alert text.
- * Mount calls `setPaused(false)` once, the only `hooks.onTogglePause` call during mount.
+ * select options with one disabled `No saved slots` option and disables the select and Load button
+ * when no names are given, and `setScenarioMessage(text)` shows or hides the alert text. Mounting
+ * calls `setSelectedTool(null)` once and calls `setPaused(initialPaused)` once with the document's
+ * reduced-motion preference, which is the only `hooks.onTogglePause` call during mount.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
+  const step = document.getElementById("counter-step");
+  const fps = document.getElementById("counter-fps");
   const bodies = document.getElementById("counter-bodies");
   const particles = document.getElementById("counter-particles");
   const constraints = document.getElementById("counter-constraints");
@@ -25,12 +30,28 @@ export function mountApp(document, hooks) {
   const exportButton = document.getElementById("export-button");
   const importInput = document.getElementById("import-input");
   const scenarioMessage = document.getElementById("scenario-message");
+  const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
+
   function setPaused(paused) {
     const nextPaused = Boolean(paused);
     pauseButton.textContent = nextPaused ? "Play" : "Pause";
     pauseButton.setAttribute("aria-pressed", String(nextPaused));
     hooks.onTogglePause(nextPaused);
   }
+
+  function setSelectedTool(tool) {
+    for (const toolButton of toolButtons) {
+      toolButton.setAttribute("aria-pressed", String(toolButton.dataset.tool === tool));
+    }
+  }
+
+  for (const toolButton of toolButtons) {
+    toolButton.addEventListener("click", () => {
+      const pressed = toolButton.getAttribute("aria-pressed") === "true";
+      hooks.onSelectTool(pressed ? null : toolButton.dataset.tool);
+    });
+  }
+
   pauseButton.addEventListener("click", () => {
     const paused = pauseButton.getAttribute("aria-pressed") === "true";
     setPaused(!paused);
@@ -58,9 +79,11 @@ export function mountApp(document, hooks) {
     importInput.value = "";
     if (file) hooks.onImportScenario(file);
   });
+
   function setSelectedPreset(name) {
     presetSelect.value = name;
   }
+
   function setSlots(names) {
     const previous = slotSelect.value;
     slotSelect.replaceChildren();
@@ -89,16 +112,24 @@ export function mountApp(document, hooks) {
     slotSelect.disabled = false;
     loadSlotButton.disabled = false;
   }
+
   function setScenarioMessage(text) {
     scenarioMessage.textContent = text;
     scenarioMessage.hidden = text === "";
   }
-  function update(world) {
+
+  setSelectedTool(null);
+  const initialPaused = document.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setPaused(initialPaused);
+
+  function update(world, stepMs, fpsRate) {
     tick.textContent = String(world.tick);
+    step.textContent = stepMs.toFixed(2);
+    fps.textContent = String(Math.round(fpsRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
   }
-  setPaused(false);
-  return { update, setPaused, setSelectedPreset, setSlots, setScenarioMessage };
+
+  return { update, setPaused, setSelectedTool, setSelectedPreset, setSlots, setScenarioMessage };
 }
