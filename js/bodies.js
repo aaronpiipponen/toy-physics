@@ -12,8 +12,8 @@ export const MATERIALS = {
 
 /** Return the contact friction as the geometric mean of two materials' friction coefficients and the restitution as the larger of their restitution values, throwing `unknown material: <name>` for an unknown material name. */
 function materialContact(materialA, materialB) {
-  if (!(materialA in MATERIALS)) throw new Error(`unknown material: ${materialA}`);
-  if (!(materialB in MATERIALS)) throw new Error(`unknown material: ${materialB}`);
+  if (!Object.hasOwn(MATERIALS, materialA)) throw new Error(`unknown material: ${materialA}`);
+  if (!Object.hasOwn(MATERIALS, materialB)) throw new Error(`unknown material: ${materialB}`);
   const a = MATERIALS[materialA];
   const b = MATERIALS[materialB];
   return {
