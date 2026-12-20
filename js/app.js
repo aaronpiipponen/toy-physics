@@ -1,6 +1,6 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and Pause, Reset and Drag button wiring. An on toggle or a selected tool carries aria-pressed="true".
 
-/** Mount the HUD and buttons and return the world counter update function. */
+/** Mount the HUD and buttons and return the world counter update function. `hooks` carries `onReset()`, `onTogglePause(paused)` and `onSelectTool(toolId)`. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
   const bodies = document.getElementById("counter-bodies");
@@ -8,7 +8,9 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const dragButton = document.getElementById("drag-button");
   let paused = false;
+  let selectedTool = null;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
     pauseButton.textContent = paused ? "Play" : "Pause";
@@ -17,6 +19,12 @@ export function mountApp(document, hooks) {
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
+  });
+  dragButton.addEventListener("click", () => {
+    if (selectedTool === "drag") return;
+    selectedTool = "drag";
+    dragButton.setAttribute("aria-pressed", "true");
+    hooks.onSelectTool(selectedTool);
   });
   return function update(world) {
     tick.textContent = String(world.tick);
