@@ -77,6 +77,10 @@ section.panel-group:not(:has(button, select, input)) {
   color: #a3a4b8;
 }
 
+.readout[hidden] {
+  display: none;
+}
+
 .counter {
   font-size: 15px;
   color: #a3a4b8;
@@ -203,6 +207,7 @@ input:focus-visible {
   width: 100%;
   height: 100%;
   background: #1a1b28;
+  touch-action: none;
 }
 
 @media (max-width: 640px) {

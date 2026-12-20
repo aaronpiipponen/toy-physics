@@ -1,4 +1,4 @@
-// HUD counters, tool, Pause, Reset, preset and scenario control wiring and the app controller setters.
+// HUD counters, tool, camera, toggle, Pause, Reset, preset and scenario control wiring and the app controller setters.
 
 /**
  * Mount the HUD, controls and return the app controller. `update(world, stepMs, fpsRate)` writes
@@ -6,11 +6,15 @@
  * `setPaused(paused)` normalizes the value to a boolean, writes the Pause button label and
  * `aria-pressed`, then calls `hooks.onTogglePause` with the boolean. `setSelectedTool(tool)` writes
  * `aria-pressed` on each tool button, true only for the button whose `data-tool` matches `tool`.
- * `setSelectedPreset(name)` writes the Preset selector, `setSlots(names)` replaces the saved-slot
- * select options with one disabled `No saved slots` option and disables the select and Load button
- * when no names are given, and `setScenarioMessage(text)` shows or hides the alert text. Mounting
- * calls `setSelectedTool(null)` once and calls `setPaused(initialPaused)` once with the document's
- * reduced-motion preference, which is the only `hooks.onTogglePause` call during mount.
+ * `setToggle(name, on)` writes `aria-pressed` on the toggle button whose `data-toggle` matches
+ * `name`, shows or hides the readout for the `stats` toggle, and throws `unknown toggle: <name>`
+ * for an unknown name. `setSelectedPreset(name)` writes the Preset selector, `setSlots(names)`
+ * replaces the saved-slot select options with one disabled `No saved slots` option and disables
+ * the select and Load button when no names are given, and `setScenarioMessage(text)` shows or
+ * hides the alert text. Mounting calls `setSelectedTool(null)` once and calls
+ * `setPaused(initialPaused)` once with the document's reduced-motion preference, which is the only
+ * `hooks.onTogglePause` call during mount. Tool, camera and toggle clicks call `hooks.onSelectTool`,
+ * `hooks.onCameraAction` and `hooks.onToggle`.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -31,6 +35,9 @@ export function mountApp(document, hooks) {
   const importInput = document.getElementById("import-input");
   const scenarioMessage = document.getElementById("scenario-message");
   const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
+  const cameraButtons = [...document.querySelectorAll('[data-group="camera"] button')];
+  const readout = document.querySelector(".readout");
+  const toggleButtons = [...document.querySelectorAll('[data-group="toggles"] button[data-toggle]')];
 
   function setPaused(paused) {
     const nextPaused = Boolean(paused);
@@ -45,13 +52,31 @@ export function mountApp(document, hooks) {
     }
   }
 
+  function setToggle(name, on) {
+    const toggleButton = toggleButtons.find((button) => button.dataset.toggle === name);
+    if (toggleButton === undefined) throw new Error(`unknown toggle: ${name}`);
+    const nextOn = Boolean(on);
+    toggleButton.setAttribute("aria-pressed", String(nextOn));
+    if (name === "stats") readout.hidden = !nextOn;
+  }
+
   for (const toolButton of toolButtons) {
     toolButton.addEventListener("click", () => {
       const pressed = toolButton.getAttribute("aria-pressed") === "true";
       hooks.onSelectTool(pressed ? null : toolButton.dataset.tool);
     });
   }
-
+  for (const cameraButton of cameraButtons) {
+    cameraButton.addEventListener("click", () => {
+      hooks.onCameraAction(cameraButton.dataset.cameraAction);
+    });
+  }
+  for (const toggleButton of toggleButtons) {
+    toggleButton.addEventListener("click", () => {
+      const pressed = toggleButton.getAttribute("aria-pressed") === "true";
+      hooks.onToggle(toggleButton.dataset.toggle, !pressed);
+    });
+  }
   pauseButton.addEventListener("click", () => {
     const paused = pauseButton.getAttribute("aria-pressed") === "true";
     setPaused(!paused);
@@ -131,5 +156,13 @@ export function mountApp(document, hooks) {
     constraints.textContent = String(world.constraints.length);
   }
 
-  return { update, setPaused, setSelectedTool, setSelectedPreset, setSlots, setScenarioMessage };
+  return {
+    update,
+    setPaused,
+    setSelectedTool,
+    setToggle,
+    setSelectedPreset,
+    setSlots,
+    setScenarioMessage,
+  };
 }

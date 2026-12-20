@@ -1,10 +1,14 @@
-// Fixed step frame loop, entry point and scenario save, load, export, import and replay for the page.
-import { createWorld, stepWorld, SEED } from "./world.js";
-import { drawWorld } from "./render.js";
+// Fixed step frame loop, entry point, scenario save, load, export, import and replay, and interaction controls for the page.
+import { createWorld, stepWorld, SEED, resizeWorld } from "./world.js";
+import { drawWorld, drawTrails, drawCollisionShapes } from "./render.js";
 import { mountApp } from "./app.js";
 import { advanceClock, recordStepMs } from "./clock.js";
 import { PRESETS, serializeScenario, deserializeScenario, replayScenario } from "./scenarios.js";
 import { applyReplayEvents } from "./events.js";
+import { createCamera, resetCamera, dispatchCameraAction, screenToWorld } from "./camera.js";
+import { createPointerTools, applyPointTool, toggleGrabAt } from "./interaction.js";
+import { createTrails, recordTrails, pruneTrails } from "./trails.js";
+import { createKeyboardControls } from "./keyboard.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -14,8 +18,12 @@ const FLOOR_BAND_HEIGHT = 24;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  const width = Math.max(1, Math.floor(box.width));
+  const height = Math.max(1, Math.floor(box.height));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
+  return { width, height, dpr };
 }
 
 /** Return the saved slot names in sorted order without the `localStorage` key prefix. */
@@ -29,8 +37,15 @@ function listSlotNames() {
 }
 
 let selectedPreset = presetSelect.value;
+let viewport = sizeCanvas();
 let paused = false;
+let selectedTool = null;
 let lastTime = null;
+let world = null;
+const camera = createCamera();
+const pointerTools = createPointerTools(canvas, () => world, () => camera, () => viewport);
+const toggles = { trails: false, collisionShapes: false, stats: true };
+let trails = createTrails();
 const clock = { accumulator: 0 };
 const stepStats = { stepMs: 0, samples: [] };
 const FRAME_RATE_SAMPLES = 30;
@@ -38,14 +53,26 @@ const frameTimes = [];
 let runPreset = selectedPreset;
 let replayEvents = [];
 let replayCursor = 0;
-let world = null;
+
+function stepAndRecord() {
+  replayCursor = applyReplayEvents(world, replayEvents, replayCursor);
+  const start = performance.now();
+  stepWorld(world);
+  recordStepMs(stepStats, performance.now() - start);
+  recordTrails(trails, world);
+}
+
+function viewCentreWorld() {
+  return screenToWorld(camera, { x: viewport.width / 2, y: viewport.height / 2 });
+}
 
 function rebuild() {
-  sizeCanvas();
+  viewport = sizeCanvas();
   const preset = PRESETS.find((candidate) => candidate.name === selectedPreset);
   if (preset === undefined) throw new Error(`unknown preset: ${selectedPreset}`);
-  world = createWorld(SEED, canvas.width, canvas.height - FLOOR_BAND_HEIGHT);
+  world = createWorld(SEED, viewport.width, viewport.height - FLOOR_BAND_HEIGHT);
   preset.build(world);
+  trails = createTrails();
   clock.accumulator = 0;
   runPreset = selectedPreset;
   replayEvents = [];
@@ -53,9 +80,10 @@ function rebuild() {
   controller.setScenarioMessage("");
 }
 
-const controller = mountApp(document, {
+const hooks = {
   onReset() {
     rebuild();
+    resetCamera(camera);
   },
   onSelectPreset(name) {
     selectedPreset = name;
@@ -112,12 +140,53 @@ const controller = mountApp(document, {
     const appliedEvents = world.recordedEvents.map((event) => ({ ...event }));
     const pendingEvents = replayEvents.slice(replayCursor).map((event) => ({ ...event }));
     const record = { seed: world.seed, preset: runPreset, events: [...appliedEvents, ...pendingEvents] };
-    sizeCanvas();
-    world = replayScenario(record, canvas.width, canvas.height - FLOOR_BAND_HEIGHT, 0);
+    viewport = sizeCanvas();
+    world = replayScenario(record, viewport.width, viewport.height - FLOOR_BAND_HEIGHT, 0);
+    trails = createTrails();
     replayEvents = record.events;
     replayCursor = 0;
     clock.accumulator = 0;
     controller.setScenarioMessage("");
+  },
+  onSelectTool(tool) {
+    selectedTool = tool;
+    pointerTools.setTool(selectedTool);
+    controller.setSelectedTool(selectedTool);
+  },
+  onCameraAction(action) {
+    dispatchCameraAction(camera, action, viewport);
+  },
+  onToggle(name, on) {
+    controller.setToggle(name, on);
+    toggles[name] = on;
+  },
+};
+
+const controller = mountApp(document, hooks);
+
+for (const [name, on] of Object.entries(toggles)) controller.setToggle(name, on);
+
+createKeyboardControls(window, {
+  togglePause() {
+    controller.setPaused(!paused);
+  },
+  step() {
+    stepAndRecord();
+  },
+  reset() {
+    hooks.onReset();
+  },
+  grab() {
+    toggleGrabAt(world, viewCentreWorld());
+  },
+  addBody() {
+    applyPointTool(world, viewCentreWorld(), "addBody");
+  },
+  addCloth() {
+    applyPointTool(world, viewCentreWorld(), "addCloth");
+  },
+  erase() {
+    applyPointTool(world, viewCentreWorld(), "erase");
   },
 });
 
@@ -136,9 +205,10 @@ async function importFile(file) {
  * validation error leaves the world, selected preset, paused state and accumulator untouched.
  */
 function applyScenario(data) {
-  sizeCanvas();
-  const loaded = deserializeScenario(data, canvas.width, canvas.height - FLOOR_BAND_HEIGHT);
+  viewport = sizeCanvas();
+  const loaded = deserializeScenario(data, viewport.width, viewport.height - FLOOR_BAND_HEIGHT);
   world = loaded.world;
+  trails = createTrails();
   clock.accumulator = 0;
   runPreset = null;
   replayEvents = [];
@@ -153,9 +223,8 @@ rebuild();
 controller.setSlots(listSlotNames());
 
 addEventListener("resize", () => {
-  sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height - FLOOR_BAND_HEIGHT;
+  viewport = sizeCanvas();
+  resizeWorld(world, viewport.width, viewport.height - FLOOR_BAND_HEIGHT);
 });
 
 function currentFps(time) {
@@ -173,14 +242,17 @@ function frame() {
   lastTime = time;
   if (!paused) {
     advanceClock(clock, elapsed, () => {
-      replayCursor = applyReplayEvents(world, replayEvents, replayCursor);
-      const start = performance.now();
-      stepWorld(world);
-      recordStepMs(stepStats, performance.now() - start);
+      stepAndRecord();
     });
   }
   const fps = currentFps(time);
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+  pruneTrails(trails, world);
+  if (toggles.trails) drawTrails(ctx, trails, camera);
+  drawWorld(ctx, world, viewport.width, viewport.height, camera);
+  if (toggles.collisionShapes) drawCollisionShapes(ctx, world, camera);
   controller.update(world, stepStats.stepMs, fps);
 }
 
