@@ -1,7 +1,7 @@
 # Performance and Polish Plan
 
 > **Status:** scoped forward plan on branch `plan-e`.
-> **Scope:** performance counters and fixed-tick timing, accessibility, interface presentation and polish, and the README (`docs/requirements.md` items 37, 59, 60, 62 to 66, 69 and 71, plus the visible presentation clauses of items 35 and 38). The requirements file runs items 1 to 71, and item 71 is the last item. This plan owns how the UI looks and communicates: panel grouping and layout, visible control state, and item 71 polish, applied to the starting panel groups that every part of the playground fills.
+> **Scope:** performance counters and fixed-tick timing, accessibility, interface presentation and polish, and the README (`docs/requirements.md` items 37, 39, 59, 60, 62 to 66, 69 and 71, plus the visible presentation clauses of items 35 and 38). The requirements file runs items 1 to 71, and item 71 is the last item. This plan owns how the UI looks and communicates: panel grouping and layout, visible control state, and item 71 polish, applied to the starting panel groups that every part of the playground fills.
 > **Out of scope:** cloth physics (the cloth plan); rigid collision and its scaling, item 58 (the rigid-body plan); drag tools, camera and keyboard equivalents for the pointer tools, item 61 (the interaction plan); scenarios and replay (the scenarios plan); the docs pages of item 67, which each of those plans writes for its own area.
 > **Verified after the final merge, outside the plans:** item 57 and the browser frame rate of item 27 (an interactive frame rate with thousands of bodies in a desktop browser), item 68 (`docs/requirements.md` matches the finished playground) and item 70 (the final browser check of the finished playground at desktop and phone width). No phase of this plan claims them, because no single branch holds the finished playground.
 > **Target:** a static playground whose timing is frame-rate independent and which holds its layout and access at phone width.
@@ -30,7 +30,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- This plan edits `index.html`, `style.css`, `js/app.js` and `js/main.js` and creates `js/clock.js`.
+- This plan edits `index.html`, `style.css`, `js/app.js`, `js/main.js`, `js/render.js` and `README.md` and creates `js/clock.js`.
 - This plan carries no engineered conflict. Its edits to `index.html`, `js/app.js` and `js/main.js` overlap parallel edits by the interaction and scenarios plans to the same files; they are ordinary parallel work resolved at merge. This plan does not edit `js/world.js`.
 - Presentation rules apply by selector, never by naming another part's control: groups by `section.panel-group`, state by `[aria-pressed="true"]`, controls by element (`button`, `select`, `input`), so controls added anywhere take the same look.
 - No timing assertion in any check.
