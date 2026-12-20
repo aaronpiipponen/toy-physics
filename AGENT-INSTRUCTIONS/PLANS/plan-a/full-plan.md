@@ -50,7 +50,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### A2 - Soft bodies and ropes
 
-Soft-body loops with internal constraints and ropes as pinned or free chains, placed from the world seed, with a wind force in world settings; the opening state gains one soft body and one rope.
+Soft-body loops with internal constraints and ropes as pinned or free chains, placed from the world seed; the opening state gains one soft body and one rope. Wind, `settings.wind` and its integration in `integrateParticles` are already in the world from A2r and are not changed here.
 
 ### A3 - Tearing, pinning and cloth presets
 

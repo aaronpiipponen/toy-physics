@@ -37,7 +37,7 @@
    - **merge-only work assigned to the release merge-resolution pass:** form `createBaseWorld` from plan-a's `createWorld` object literal with the union of both plans' settings defaults; make `createWorld` return `createOpeningState(createBaseWorld(...))`; keep plan-d's `serializeWorld`/`deserializeWorld` beside it; merge the `check.mjs` assertions as the union above. This work runs at the release merge, not in A4, A2 or A3.
 4. If a check fails or the branch differs from the branch contract, stop and report the mismatch, the failed command and its output to the orchestrator; do not edit repository files to close the gap.
 5. A clean match leaves the worktree unchanged at its committed head; no branch commit is expected. Return the revision-bound verification receipt naming that unchanged head and this phase's verification evidence.
-6. On passing evidence, compress this phase into `phases/done/A4-shared-world-base-and-serialization-seam-contract.md` as frozen contract only, flip the `full-plan.md` `A4` row to `done`, and leave the `A2` row `planned` with its `Phase file` at `-`. `REVIEW AND ADVANCE` then promotes A2 and re-details it fresh from current code.
+6. On passing evidence, compress this phase into `phases/done/A4-shared-world-base-and-serialization-seam-contract.md` as frozen contract only, flip the `full-plan.md` `A4` row to `done` and set its `Phase file` cell to `phases/done/A4-shared-world-base-and-serialization-seam-contract.md`, and leave the `A2` row `planned` with its `Phase file` at `-`. `REVIEW AND ADVANCE` then promotes A2 and re-details it fresh from current code.
 
 **Callers / wiring to update:**
 - No caller or wiring changes in this phase.
@@ -89,7 +89,7 @@
 - [ ] Fast gate passes; no conditional gate is triggered; no slow gate exists.
 - [ ] The merged seam contract and the merge-only release merge-resolution assignment are recorded in this phase and its compressed done contract; no `docs/` page changed and `docs/requirements.md` stays accurate.
 - [ ] Revision-bound verification receipt names the verified unchanged head; acceptance test ran with agent evidence.
-- [ ] On passing evidence: compress this file into `phases/done/A4-shared-world-base-and-serialization-seam-contract.md` (frozen contract only) and flip the `full-plan.md` `A4` row to `done`; leave `A2` `planned` with `Phase file` at `-`.
+- [ ] On passing evidence: compress this file into `phases/done/A4-shared-world-base-and-serialization-seam-contract.md` (frozen contract only), flip the `full-plan.md` `A4` row to `done` with its `Phase file` cell at `phases/done/A4-shared-world-base-and-serialization-seam-contract.md`, and leave `A2` `planned` with `Phase file` at `-`.
 - [ ] `REVIEW AND ADVANCE` continues in the same session: promote `A2` and detail it fresh from current code, unless the next row is the user-test phase.
 
 **Exit:** branch `plan-a` is confirmed to match the shared design for the base-world, opening-state and serialization seam, the merged seam contract and the merge-only release merge-resolution assignment are recorded in the A4 frozen contract, no repository file changed, and A2 is ready to be detailed fresh.
