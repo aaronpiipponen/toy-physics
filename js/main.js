@@ -7,14 +7,15 @@ import { createCamera, panCamera, zoomCamera, PAN_STEP, ZOOM_FACTOR } from "./ca
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
-const pixelRatio = window.devicePixelRatio || 1;
 let viewWidth = 1;
 let viewHeight = 1;
+let pixelRatio = 1;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
   viewWidth = Math.max(1, box.width);
   viewHeight = Math.max(1, box.height);
+  pixelRatio = window.devicePixelRatio || 1;
   canvas.width = Math.round(viewWidth * pixelRatio);
   canvas.height = Math.round(viewHeight * pixelRatio);
 }

@@ -98,8 +98,9 @@ export function nearestEraseTarget(world, point) {
 /**
  * Register pointer handlers on the canvas that record `grab`, `move`, `release`, `addBody`,
  * `addCloth` and `erase` events for the world returned by `getWorld`. A handler records nothing
- * while no tool is set, when a press misses every target or while another drag pointer is active.
- * The handlers never write the world directly. Screen coordinates map through `camera`. Returns a
+ * while no tool is set; a drag records nothing while another drag pointer is active or when a
+ * press misses a grabbable target, and erase records nothing when a press misses a target. The
+ * handlers never write the world directly. Screen coordinates map through `camera`. Returns a
  * controller whose `setTool(toolId)` sets the active tool to "drag", "addBody", "addCloth",
  * "erase" or null.
  */
