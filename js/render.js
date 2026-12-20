@@ -10,14 +10,22 @@ export const KIND_COLORS = {
 
 const GRAB_MARK_COLOR = "#ff5d73";
 
-/** Draw the floor, cloth constraints, particles, falling circles and the grabbed-target mark. */
-export function drawWorld(ctx, world, width, height) {
-  ctx.clearRect(0, 0, width, height);
+/**
+ * Draw the floor, cloth constraints, particles, falling circles and the grabbed-target mark in
+ * world coordinates through the camera. `viewport` carries `width` and `height` in CSS pixels and
+ * the device pixel ratio `dpr`. The backing store is cleared in device pixels and every element is
+ * drawn at the camera's zoom and offset scaled by `dpr`, so the view renders at CSS pixel scale.
+ */
+export function drawWorld(ctx, world, viewport, camera) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const scale = viewport.dpr * camera.zoom;
+  ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, world.height - 1);
+  ctx.lineTo(world.width, world.height - 1);
   ctx.stroke();
   ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;

@@ -1,7 +1,7 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import { makeFallingCircle, stepFallingBodies, wakeBody, bodyOutline } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -51,6 +51,34 @@ export function createOpeningState(world) {
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
   return world;
+}
+
+/**
+ * Set the world bounds and clamp every body inside them using its outline radius. A body beyond
+ * an edge is placed on that edge and its velocity along that axis is reversed to point back inside.
+ * A body already inside the bounds keeps its position and velocity.
+ */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    const radius = outline.radius;
+    if (body.position.x < radius) {
+      body.position.x = radius;
+      body.velocity.x = Math.abs(body.velocity.x);
+    } else if (body.position.x > width - radius) {
+      body.position.x = width - radius;
+      body.velocity.x = -Math.abs(body.velocity.x);
+    }
+    if (body.position.y < radius) {
+      body.position.y = radius;
+      body.velocity.y = Math.abs(body.velocity.y);
+    } else if (body.position.y > height - radius) {
+      body.position.y = height - radius;
+      body.velocity.y = -Math.abs(body.velocity.y);
+    }
+  }
 }
 
 /** Integrate verlet particles for one substep with gravity and damping. */

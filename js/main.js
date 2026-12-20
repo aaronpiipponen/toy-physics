@@ -1,39 +1,55 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { createWorld, stepWorld, FIXED_DT, SEED, resizeWorld } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { createPointerDrag } from "./interaction.js";
+import { createCamera, panCamera, zoomCamera } from "./camera.js";
+import { createPointerTools } from "./interaction.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
+/**
+ * Size the canvas backing store to the CSS box times the device pixel ratio and return the
+ * viewport `{ width, height, dpr }` in CSS pixels and device pixel ratio.
+ */
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
-  canvas.width = Math.max(1, Math.floor(box.width));
-  canvas.height = Math.max(1, Math.floor(box.height));
+  const dpr = window.devicePixelRatio || 1;
+  const width = Math.max(1, Math.floor(box.width));
+  const height = Math.max(1, Math.floor(box.height));
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
+  return { width, height, dpr };
 }
 
-sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let viewport = sizeCanvas();
+let world = createWorld(SEED, viewport.width, viewport.height);
+let camera = createCamera();
 let paused = false;
-const pointerDrag = createPointerDrag(canvas, () => world);
+const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    viewport = sizeCanvas();
+    world = createWorld(SEED, viewport.width, viewport.height);
+    camera = createCamera();
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
   onSelectTool(tool) {
-    pointerDrag.setActive(tool === "drag");
+    pointerTools.setTool(tool);
+  },
+  onPan(horizontalSteps, verticalSteps) {
+    panCamera(camera, horizontalSteps, verticalSteps);
+  },
+  onZoom(steps) {
+    zoomCamera(camera, steps, viewport.width, viewport.height);
   },
 });
 
 addEventListener("resize", () => {
-  sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  viewport = sizeCanvas();
+  resizeWorld(world, viewport.width, viewport.height);
 });
 
 let lastTime = null;
@@ -54,7 +70,7 @@ function frame() {
     }
     if (accumulator >= FIXED_DT) accumulator = 0;
   }
-  drawWorld(ctx, world, canvas.width, canvas.height);
+  drawWorld(ctx, world, viewport, camera);
   update(world);
 }
 

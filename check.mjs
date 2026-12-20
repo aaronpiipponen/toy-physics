@@ -1,11 +1,12 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, pointer hit tests and display colors.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, pointer hit tests, tools, camera math, resize bounds and display colors.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
+import { createWorld, stepWorld, SEED, resizeWorld } from "./js/world.js";
+import { makeClothPatch } from "./js/cloth.js";
 import { bodyOutline, MATERIALS } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
-import { outlineContains, nearestGrabbable } from "./js/interaction.js";
+import { outlineContains, nearestGrabbable, nearestErasable } from "./js/interaction.js";
+import { PAN_STEP, createCamera, panCamera, zoomCamera } from "./js/camera.js";
 import { KIND_COLORS } from "./js/render.js";
 
 function snapshot(world) {
@@ -164,4 +165,186 @@ for (const [name, color] of palette) {
   if (seenColors.has(color)) throw new Error(`${name} shares color ${color} with ${seenColors.get(color)}`);
   seenColors.set(color, name);
 }
+const addBodyWorld = createWorld(SEED, 960, 540);
+const addBodyCount = addBodyWorld.bodies.length;
+const addBodyPoint = { x: 300, y: 200 };
+recordEvent(addBodyWorld, { type: "addBody", point: addBodyPoint });
+const addedBody = addBodyWorld.bodies[addBodyWorld.bodies.length - 1];
+if (addBodyWorld.bodies.length !== addBodyCount + 1) throw new Error("addBody event did not add one body");
+if (addedBody.position.x !== addBodyPoint.x || addedBody.position.y !== addBodyPoint.y) {
+  throw new Error("addBody event did not place the body at the event point");
+}
+if (addedBody.radius !== 16 || addedBody.material !== "default") {
+  throw new Error("addBody event did not create a radius 16 default-material body");
+}
+const addBodyRecorded = addBodyWorld.recordedEvents[addBodyWorld.recordedEvents.length - 1];
+if (addBodyRecorded.type !== "addBody" || addBodyRecorded.tick !== 0) {
+  throw new Error("addBody event was not stamped and recorded");
+}
+
+const addClothWorld = createWorld(SEED, 960, 540);
+const clothReference = { nextId: 0, particles: [], constraints: [] };
+const clothOrigin = { x: 160, y: 90 };
+makeClothPatch(clothReference, clothOrigin, 4, 3, 20);
+if (clothReference.particles.length !== 12 || clothReference.constraints.length !== 17) {
+  throw new Error("makeClothPatch did not build 12 particles and 17 constraints");
+}
+const addClothParticles = addClothWorld.particles.length;
+const addClothConstraints = addClothWorld.constraints.length;
+recordEvent(addClothWorld, { type: "addCloth", point: clothOrigin });
+if (addClothWorld.particles.length !== addClothParticles + 12) {
+  throw new Error("addCloth event did not add 12 particles");
+}
+if (addClothWorld.constraints.length !== addClothConstraints + 17) {
+  throw new Error("addCloth event did not add 17 constraints");
+}
+const firstClothParticle = addClothWorld.particles[addClothParticles];
+if (!firstClothParticle.pinned || firstClothParticle.position.x !== clothOrigin.x || firstClothParticle.position.y !== clothOrigin.y) {
+  throw new Error("addCloth event did not pin the first particle at the event point");
+}
+
+const eraseWorld = createWorld(SEED, 960, 540);
+const erasedParticle = eraseWorld.particles.find(
+  (particle) => particle.pinned && eraseWorld.constraints.some((constraint) => constraint.a === particle || constraint.b === particle),
+);
+if (erasedParticle === undefined) throw new Error("opening cloth has no constrained pinned particle");
+const referencingConstraints = eraseWorld.constraints.filter(
+  (constraint) => constraint.a === erasedParticle || constraint.b === erasedParticle,
+).length;
+const eraseParticles = eraseWorld.particles.length;
+const eraseConstraints = eraseWorld.constraints.length;
+eraseWorld.bodies[0].sleeping = true;
+recordEvent(eraseWorld, { type: "erase", targetId: erasedParticle.id });
+if (eraseWorld.particles.includes(erasedParticle) || eraseWorld.particles.length !== eraseParticles - 1) {
+  throw new Error("erase event did not remove the targeted particle");
+}
+if (eraseWorld.constraints.length !== eraseConstraints - referencingConstraints) {
+  throw new Error("erase event did not drop the constraints referencing the erased particle");
+}
+if (eraseWorld.constraints.some((constraint) => constraint.a === erasedParticle || constraint.b === erasedParticle)) {
+  throw new Error("erase event kept a constraint on the erased particle");
+}
+if (eraseWorld.bodies[0].sleeping) throw new Error("erase event did not wake a sleeping body");
+let eraseUnknownThrew = false;
+try {
+  applyEvent(eraseWorld, { tick: eraseWorld.tick, type: "erase", targetId: 999999 });
+} catch (error) {
+  eraseUnknownThrew = error.message.startsWith("no target with id");
+}
+if (!eraseUnknownThrew) throw new Error("an erase event with an unknown target id did not throw");
+
+const eraseBodyWorld = createWorld(SEED, 960, 540);
+const erasedBody = eraseBodyWorld.bodies[0];
+const wokenBody = eraseBodyWorld.bodies[1];
+const eraseBodies = eraseBodyWorld.bodies.length;
+wokenBody.sleeping = true;
+eraseBodyWorld.grab = { target: erasedBody, point: { x: erasedBody.position.x, y: erasedBody.position.y } };
+recordEvent(eraseBodyWorld, { type: "erase", targetId: erasedBody.id });
+if (eraseBodyWorld.bodies.includes(erasedBody) || eraseBodyWorld.bodies.length !== eraseBodies - 1) {
+  throw new Error("erase event did not remove the targeted body");
+}
+if (eraseBodyWorld.grab !== null) throw new Error("erase event did not clear a grab on the erased body");
+if (wokenBody.sleeping) throw new Error("erase event did not wake every remaining body");
+
+const eraseScene = {
+  particles: [{ id: 1, position: { x: 0, y: 0 }, pinned: true }],
+  bodies: [{ id: 4, kind: "circle", position: { x: 100, y: 100 }, radius: 20 }],
+};
+const eraseParticleTarget = nearestErasable(eraseScene, { x: 10, y: 0 });
+if (eraseParticleTarget === null || eraseParticleTarget.id !== 1) {
+  throw new Error("nearestErasable did not find a pinned particle within 24 pixels");
+}
+const eraseBodyTarget = nearestErasable(eraseScene, { x: 105, y: 100 });
+if (eraseBodyTarget === null || eraseBodyTarget.id !== 4) {
+  throw new Error("nearestErasable did not find a body inside its outline");
+}
+if (nearestErasable(eraseScene, { x: 200, y: 200 }) !== null) {
+  throw new Error("nearestErasable did not return null on empty space");
+}
+
+if (PAN_STEP !== 80) throw new Error("PAN_STEP is not 80 CSS pixels");
+const panCameraState = createCamera();
+panCamera(panCameraState, 1, 0);
+if (panCameraState.x !== 80 || panCameraState.y !== 0) {
+  throw new Error("panCamera did not move x by 80 CSS pixels at zoom 1");
+}
+const zoomedPan = createCamera();
+zoomedPan.zoom = 2;
+panCamera(zoomedPan, 1, 0);
+if (zoomedPan.x !== 40 || zoomedPan.y !== 0) {
+  throw new Error("panCamera did not move x by 80 divided by the zoom or changed y");
+}
+panCamera(zoomedPan, 0, 1);
+if (zoomedPan.x !== 40 || zoomedPan.y !== 40) {
+  throw new Error("panCamera changed x on a vertical step or did not move y by 80 divided by the zoom");
+}
+
+const zoomViewWidth = 800;
+const zoomViewHeight = 600;
+const zoomCameraState = createCamera();
+const centerX = zoomCameraState.x + zoomViewWidth / (2 * zoomCameraState.zoom);
+const centerY = zoomCameraState.y + zoomViewHeight / (2 * zoomCameraState.zoom);
+zoomCamera(zoomCameraState, 1, zoomViewWidth, zoomViewHeight);
+if (Math.abs(zoomCameraState.zoom - 1.25) > 1e-9) {
+  throw new Error("zoomCamera did not multiply zoom by 1.25 for one step");
+}
+if (
+  Math.abs(zoomCameraState.x + zoomViewWidth / (2 * zoomCameraState.zoom) - centerX) > 1e-9 ||
+  Math.abs(zoomCameraState.y + zoomViewHeight / (2 * zoomCameraState.zoom) - centerY) > 1e-9
+) {
+  throw new Error("zoomCamera did not hold the viewport center fixed");
+}
+zoomCamera(zoomCameraState, -1, zoomViewWidth, zoomViewHeight);
+if (Math.abs(zoomCameraState.zoom - 1) > 1e-9) {
+  throw new Error("zoomCamera did not reverse a zoom-in step with one zoom-out step");
+}
+const clampedIn = createCamera();
+for (let step = 0; step < 20; step += 1) zoomCamera(clampedIn, 1, zoomViewWidth, zoomViewHeight);
+if (clampedIn.zoom !== 4) throw new Error("zoomCamera did not clamp repeated zoom-in steps at 4");
+const clampedOut = createCamera();
+for (let step = 0; step < 20; step += 1) zoomCamera(clampedOut, -1, zoomViewWidth, zoomViewHeight);
+if (clampedOut.zoom !== 0.5) throw new Error("zoomCamera did not clamp repeated zoom-out steps at 0.5");
+
+const resizedWorld = createWorld(SEED, 960, 540);
+const resizedBody = resizedWorld.bodies[0];
+const resizedRadius = bodyOutline(resizedBody).radius;
+resizedBody.position = { x: -50, y: 100 };
+resizedBody.velocity = { x: -10, y: 0 };
+resizeWorld(resizedWorld, 800, 600);
+if (resizedWorld.width !== 800 || resizedWorld.height !== 600) {
+  throw new Error("resizeWorld did not set the world bounds");
+}
+if (resizedBody.position.x !== resizedRadius || resizedBody.position.y !== 100 || resizedBody.velocity.x !== 10) {
+  throw new Error("resizeWorld did not clamp a body beyond the left edge at its radius");
+}
+resizedBody.position = { x: 1000, y: 100 };
+resizedBody.velocity = { x: 10, y: 0 };
+resizeWorld(resizedWorld, 800, 600);
+if (resizedBody.position.x !== 800 - resizedRadius || resizedBody.velocity.x !== -10) {
+  throw new Error("resizeWorld did not clamp a body beyond the right edge at its radius");
+}
+resizedBody.position = { x: 400, y: -20 };
+resizedBody.velocity = { x: 0, y: -5 };
+resizeWorld(resizedWorld, 800, 600);
+if (resizedBody.position.y !== resizedRadius || resizedBody.position.x !== 400 || resizedBody.velocity.y !== 5) {
+  throw new Error("resizeWorld did not clamp a body beyond the top edge at its radius");
+}
+resizedBody.position = { x: 400, y: 1000 };
+resizedBody.velocity = { x: 0, y: 5 };
+resizeWorld(resizedWorld, 800, 600);
+if (resizedBody.position.y !== 600 - resizedRadius || resizedBody.velocity.y !== -5) {
+  throw new Error("resizeWorld did not clamp a body beyond the bottom edge at its radius");
+}
+resizedBody.position = { x: 300, y: 200 };
+resizedBody.velocity = { x: 3, y: 4 };
+resizeWorld(resizedWorld, 800, 600);
+if (
+  resizedBody.position.x !== 300 ||
+  resizedBody.position.y !== 200 ||
+  resizedBody.velocity.x !== 3 ||
+  resizedBody.velocity.y !== 4
+) {
+  throw new Error("resizeWorld changed a body already inside the bounds");
+}
+
 console.log("ok");

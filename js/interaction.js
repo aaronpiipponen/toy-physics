@@ -1,4 +1,4 @@
-// Pointer hit testing and the canvas drag handlers that record grab, move and release events.
+// Pointer hit testing and the canvas pointer tools that record drag, add and erase events.
 import { bodyOutline } from "./bodies.js";
 import { recordEvent } from "./events.js";
 
@@ -25,53 +25,44 @@ export function outlineContains(outline, point) {
  * the outline center.
  */
 export function nearestGrabbable(world, point) {
-  let nearestParticle = null;
-  let nearestParticleDistance = Infinity;
-  for (const particle of world.particles) {
-    if (particle.pinned) continue;
-    const distance = Math.hypot(particle.position.x - point.x, particle.position.y - point.y);
-    if (distance <= GRAB_RADIUS && distance < nearestParticleDistance) {
-      nearestParticle = particle;
-      nearestParticleDistance = distance;
-    }
-  }
-  if (nearestParticle !== null) return nearestParticle;
-  let nearestBody = null;
-  let nearestBodyDistance = Infinity;
-  for (const body of world.bodies) {
-    const outline = bodyOutline(body);
-    if (!outlineContains(outline, point)) continue;
-    const center = outlineCenter(outline);
-    const distance = Math.hypot(center.x - point.x, center.y - point.y);
-    if (distance < nearestBodyDistance) {
-      nearestBody = body;
-      nearestBodyDistance = distance;
-    }
-  }
-  return nearestBody;
+  return nearestParticle(world, point, false) ?? nearestBody(world, point);
 }
 
 /**
- * Create the canvas drag controller. `setActive(true)` attaches the pointer handlers and
- * `setActive(false)` detaches them and records the release of a drag in progress. A press over a
- * grabbable target records `{ type: "grab", targetId, point }`, each held move records
- * `{ type: "move", point }` and the release records `{ type: "release" }`. A drag ends without
- * recording an event when `getWorld()` returns a different world than the one that recorded its
- * grab. The handlers call only `recordEvent` and read the current world through `getWorld()`.
+ * Return the nearest particle within 24 pixels of the point, including pinned particles, else the
+ * nearest body whose `bodyOutline` contains the point, else null. Bodies are ranked by the distance
+ * from the point to the outline center.
  */
-export function createPointerDrag(canvas, getWorld) {
-  let active = false;
+export function nearestErasable(world, point) {
+  return nearestParticle(world, point, true) ?? nearestBody(world, point);
+}
+
+/**
+ * Create the canvas pointer tools controller. `setTool(tool)` selects `null`, `"drag"`,
+ * `"addBody"`, `"addCloth"` or `"erase"` and ends a drag in progress by recording its release when
+ * `getWorld()` returns the dragged world. The controller attaches the pointer listeners once
+ * and returns early from the handlers while the tool is null. A press maps the pointer through the
+ * camera from `getCamera()` into world coordinates. One pointer at a time: while a drag is held, a
+ * second press is ignored. `"drag"` records `grab`, `move` and `release`, `"erase"` records
+ * `erase` with the nearest target's id, and `"addBody"` and `"addCloth"` record the event type with
+ * the press point. A drag ends without recording a release when `getWorld()` returns a different
+ * world than the one that recorded its grab. The handlers call only `recordEvent` for world
+ * changes and read the current world through `getWorld()`.
+ */
+export function createPointerTools(canvas, getWorld, getCamera) {
+  let tool = null;
   let drag = null;
 
-  function worldPoint(event, world) {
+  function worldPoint(event) {
     const rect = canvas.getBoundingClientRect();
+    const camera = getCamera();
     return {
-      x: (event.clientX - rect.left) * (world.width / rect.width),
-      y: (event.clientY - rect.top) * (world.height / rect.height),
+      x: camera.x + (event.clientX - rect.left) / camera.zoom,
+      y: camera.y + (event.clientY - rect.top) / camera.zoom,
     };
   }
 
-  function finishDrag(recordRelease) {
+  function endDrag(recordRelease) {
     const { pointerId } = drag;
     drag = null;
     if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
@@ -79,50 +70,83 @@ export function createPointerDrag(canvas, getWorld) {
   }
 
   function onPointerDown(event) {
-    if (event.button !== 0 || drag !== null) return;
+    if (tool === null || event.button !== 0 || drag !== null) return;
     const world = getWorld();
-    const point = worldPoint(event, world);
-    const target = nearestGrabbable(world, point);
-    if (target === null) return;
-    drag = { pointerId: event.pointerId, targetId: target.id, world };
-    canvas.setPointerCapture(event.pointerId);
-    recordEvent(world, { type: "grab", targetId: target.id, point });
+    const point = worldPoint(event);
+    if (tool === "drag") {
+      const target = nearestGrabbable(world, point);
+      if (target === null) return;
+      drag = { pointerId: event.pointerId, world };
+      canvas.setPointerCapture(event.pointerId);
+      recordEvent(world, { type: "grab", targetId: target.id, point });
+      return;
+    }
+    if (tool === "erase") {
+      const target = nearestErasable(world, point);
+      if (target === null) return;
+      recordEvent(world, { type: "erase", targetId: target.id });
+      return;
+    }
+    recordEvent(world, { type: tool, point });
   }
 
   function onPointerMove(event) {
-    if (drag === null || event.pointerId !== drag.pointerId) return;
+    if (tool === null || drag === null || event.pointerId !== drag.pointerId) return;
     const world = getWorld();
     if (world !== drag.world) {
       // A reset creates a fresh world with a null grab, so a held drag ends without recording an event.
-      finishDrag(false);
+      endDrag(false);
       return;
     }
-    recordEvent(world, { type: "move", point: worldPoint(event, world) });
+    recordEvent(world, { type: "move", point: worldPoint(event) });
   }
 
   function onPointerEnd(event) {
-    if (drag === null || event.pointerId !== drag.pointerId) return;
-    finishDrag(getWorld() === drag.world);
+    if (tool === null || drag === null || event.pointerId !== drag.pointerId) return;
+    endDrag(getWorld() === drag.world);
   }
 
-  function setActive(nextActive) {
-    if (active === nextActive) return;
-    active = nextActive;
-    if (active) {
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerEnd);
-      canvas.addEventListener("pointercancel", onPointerEnd);
-      return;
+  function setTool(nextTool) {
+    if (drag !== null) endDrag(getWorld() === drag.world);
+    tool = nextTool;
+  }
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerEnd);
+  canvas.addEventListener("pointercancel", onPointerEnd);
+
+  return { setTool };
+}
+
+function nearestParticle(world, point, includePinned) {
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const particle of world.particles) {
+    if (!includePinned && particle.pinned) continue;
+    const distance = Math.hypot(particle.position.x - point.x, particle.position.y - point.y);
+    if (distance <= GRAB_RADIUS && distance < nearestDistance) {
+      nearest = particle;
+      nearestDistance = distance;
     }
-    if (drag !== null) finishDrag(getWorld() === drag.world);
-    canvas.removeEventListener("pointerdown", onPointerDown);
-    canvas.removeEventListener("pointermove", onPointerMove);
-    canvas.removeEventListener("pointerup", onPointerEnd);
-    canvas.removeEventListener("pointercancel", onPointerEnd);
   }
+  return nearest;
+}
 
-  return { setActive };
+function nearestBody(world, point) {
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const body of world.bodies) {
+    const outline = bodyOutline(body);
+    if (!outlineContains(outline, point)) continue;
+    const center = outlineCenter(outline);
+    const distance = Math.hypot(center.x - point.x, center.y - point.y);
+    if (distance < nearestDistance) {
+      nearest = body;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
 }
 
 function polygonContains(points, point) {
