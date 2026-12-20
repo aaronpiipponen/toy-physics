@@ -1,6 +1,6 @@
 # Physics playground controls
 
-The canvas provides pointer and keyboard tools, camera controls, display toggles and playback controls for the physics playground.
+The playground provides pointer and keyboard tools, camera controls, display toggles and playback controls.
 
 ## Pointer tools
 
