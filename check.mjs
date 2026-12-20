@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state, ids, rigid-body mass and floor settling, outlines, the grab pull, recorded events, spatial hash candidate pairs and SAT contacts.
+// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs and SAT contacts.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { makeFallingCircle, bodyOutline } from "./js/bodies.js";
+import { makeFallingCircle, makeConvexPolygon, bodyOutline } from "./js/bodies.js";
 import { CELL_SIZE, rebuildSpatialHash } from "./js/spatialHash.js";
 import { outlineContact } from "./js/narrowphase.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -54,6 +54,55 @@ for (const body of first.bodies) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
+const squareVertices = [
+  { x: -10, y: -10 },
+  { x: 10, y: -10 },
+  { x: 10, y: 10 },
+  { x: -10, y: 10 },
+];
+const shapeWorld = createWorld(SEED, 960, 540);
+const polygonShape = makeConvexPolygon(shapeWorld, { x: 100, y: 100 }, squareVertices, 2);
+if (polygonShape.kind !== "polygon") throw new Error("polygon maker did not create a polygon body");
+if (Math.abs(polygonShape.mass - 800) > 1e-6) throw new Error("polygon mass does not follow polygon area and density");
+if (Math.abs(polygonShape.inertia - (2 * 8 * 10000) / 3) > 1e-6) {
+  throw new Error("polygon inertia does not follow the polygon second moment");
+}
+const zeroAnglePolygonPoints = [
+  { x: 90, y: 90 },
+  { x: 110, y: 90 },
+  { x: 110, y: 110 },
+  { x: 90, y: 110 },
+];
+const polygonOutline = bodyOutline(polygonShape);
+if (polygonOutline.kind !== "polygon" || polygonOutline.points.length !== zeroAnglePolygonPoints.length) {
+  throw new Error("polygon outline is not a four-point polygon");
+}
+for (let index = 0; index < zeroAnglePolygonPoints.length; index += 1) {
+  const point = polygonOutline.points[index];
+  const expected = zeroAnglePolygonPoints[index];
+  if (Math.abs(point.x - expected.x) > 1e-9 || Math.abs(point.y - expected.y) > 1e-9) {
+    throw new Error(`angle zero polygon outline point ${index} is wrong`);
+  }
+}
+polygonShape.angle = Math.PI / 2;
+const rotatedPolygonPoints = [
+  { x: 110, y: 90 },
+  { x: 110, y: 110 },
+  { x: 90, y: 110 },
+  { x: 90, y: 90 },
+];
+const rotatedOutline = bodyOutline(polygonShape);
+if (rotatedOutline.kind !== "polygon" || rotatedOutline.points.length !== rotatedPolygonPoints.length) {
+  throw new Error("rotated polygon outline is not a four-point polygon");
+}
+for (let index = 0; index < rotatedPolygonPoints.length; index += 1) {
+  const point = rotatedOutline.points[index];
+  const expected = rotatedPolygonPoints[index];
+  if (Math.abs(point.x - expected.x) > 1e-9 || Math.abs(point.y - expected.y) > 1e-9) {
+    throw new Error(`rotated polygon outline point ${index} is wrong`);
+  }
+}
 
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
@@ -157,6 +206,31 @@ if (!(overlapped.depth > 0)) throw new Error("contact depth is not positive");
 if (Math.abs(Math.hypot(overlapped.normal.x, overlapped.normal.y) - 1) > 1e-9) {
   throw new Error("contact normal is not unit length");
 }
+
+const polygonWorld = createWorld(SEED, 960, 540);
+const polygonA = makeConvexPolygon(polygonWorld, { x: 200, y: 300 }, squareVertices);
+const polygonB = makeConvexPolygon(polygonWorld, { x: 215, y: 300 }, squareVertices);
+const polygonC = makeConvexPolygon(polygonWorld, { x: 420, y: 300 }, squareVertices);
+const polygonCircle = makeFallingCircle(polygonWorld, { x: 408, y: 300 }, 5);
+stepWorld(polygonWorld);
+if (!polygonWorld.candidatePairs.some((pair) => pair.a === polygonA && pair.b === polygonB)) {
+  throw new Error("stepWorld did not report the overlapping polygon pair as a candidate");
+}
+if (!polygonWorld.candidatePairs.some((pair) => pair.a === polygonC && pair.b === polygonCircle)) {
+  throw new Error("stepWorld did not report the overlapping polygon and circle as a candidate");
+}
+const polygonPairContact = polygonWorld.contacts.find((entry) => entry.a === polygonA && entry.b === polygonB);
+if (polygonPairContact === undefined) throw new Error("stepWorld reported no polygon-polygon contact");
+if (Math.abs(polygonPairContact.normal.x - 1) > 1e-9 || Math.abs(polygonPairContact.normal.y) > 1e-9) {
+  throw new Error("polygon-polygon contact normal is wrong");
+}
+if (Math.abs(polygonPairContact.depth - 5) > 1e-9) throw new Error("polygon-polygon contact depth is wrong");
+const polygonCircleContact = polygonWorld.contacts.find((entry) => entry.a === polygonC && entry.b === polygonCircle);
+if (polygonCircleContact === undefined) throw new Error("stepWorld reported no polygon-circle contact");
+if (Math.abs(polygonCircleContact.normal.x + 1) > 1e-9 || Math.abs(polygonCircleContact.normal.y) > 1e-9) {
+  throw new Error("polygon-circle contact normal is wrong");
+}
+if (Math.abs(polygonCircleContact.depth - 3) > 1e-9) throw new Error("polygon-circle contact depth is wrong");
 
 const candidateCounts = {};
 for (const count of [256, 512]) {
