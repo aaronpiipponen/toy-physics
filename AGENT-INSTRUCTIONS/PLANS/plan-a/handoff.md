@@ -2,10 +2,10 @@
 
 ## Next action
 
-A2's detailed phase passed the acceptance check. Its implementer start is held by the coordinator (pair plan-a-A2+plan-b-B2; plan-a leads). Make the A2 `phase_subagent` call; if refused with COORDINATOR HOLD, stop and end the turn.
+Spawn the A2r implementer with `phase_subagent` (`A2r` is active). A2r's resolution phase passed the acceptance check.
 
 ## Current state
 
-A1 is done (`phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md`). A2 is active and detailed in `phases/A2-soft-bodies-and-ropes.md`; acceptance check passed (makers, wind, opening placements, check assertions grounded; no scope creep; no new test functions). A3 is planned; SV, UT and REL follow. The coordinator hold is armed on A2, which overlaps B2 on `js/world.js` and `js/vec2.js`; a shared design is needed before A2 implementation when the channel opens.
+A1 is done. Pair plan-a-A2+plan-b-B2 was settled: shared design at `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`, channel closed, both holds released. The resolution advancer wrote `plan-a/phases/A2r-wind-in-world-settings-and-particle-integration.md` (active) and `plan-b/phases/B2r-spatial-hash-and-sat-contact-detection.md`; both passed acceptance. A2r covers the wind settings/integration slice; A2 remains planned with no phase file and is detailed fresh after A2r lands. A3 is planned; SV, UT and REL follow. The hold on A2 is released.
 
 ## Learned rules

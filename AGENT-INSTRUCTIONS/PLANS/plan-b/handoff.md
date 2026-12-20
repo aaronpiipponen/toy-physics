@@ -2,10 +2,10 @@
 
 ## Next action
 
-Call `phase_subagent` for active phase B2; it is held by pair `plan-a-A2+plan-b-B2`, so expect a COORDINATOR HOLD refusal that records the stop.
+Start the B2r implementer with `phase_subagent` for phase B2r.
 
 ## Current state
 
-B1 is done and compressed into `phases/done/B1-rigid-bodies-in-the-step-core.md`; verified head `d4612be`, worktree clean. Full-plan status table now marks B2 active with no phase document yet, awaiting the coordinator pair settlement for `plan-a-A2+plan-b-B2` (plan-a leads) before it is detailed. No code for B2 exists.
+B1 is done at verified head `d4612be`. Pair `plan-a-A2+plan-b-B2` is resolved (shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md`), and plan-b's resolution phase B2r in `phases/B2r-spatial-hash-and-sat-contact-detection.md` is active and passed the orchestrator acceptance check. The held phase B2 stays planned until B2r completes and is detailed fresh.
 
 ## Learned rules
