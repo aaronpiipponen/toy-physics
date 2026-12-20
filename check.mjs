@@ -2,7 +2,7 @@
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { bodyOutline, bodyBounds, makePolygon, makeFallingCircle } from "./js/bodies.js";
+import { bodyOutline, bodyBounds, makeFallingCircle, makePolygon } from "./js/bodies.js";
 import { candidatePairs, CELL_SIZE } from "./js/spatialHash.js";
 import { contactBetween } from "./js/sat.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -78,14 +78,14 @@ try {
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
-const squarePoints = [
+const square = [
   { x: -10, y: -10 },
   { x: 10, y: -10 },
   { x: 10, y: 10 },
   { x: -10, y: 10 },
 ];
 const polygonWorld = createWorld(SEED, 960, 540);
-const polygon = makePolygon(polygonWorld, { x: 100, y: 80 }, squarePoints, 2);
+const polygon = makePolygon(polygonWorld, { x: 100, y: 80 }, square, 2);
 if (Math.abs(polygon.mass - 2 * 400) > 1e-9) throw new Error("polygon mass is wrong");
 const expectedInertia = (2 * (20 * 20 + 20 * 20) * 400) / 12;
 if (Math.abs(polygon.inertia - expectedInertia) > 1e-9) throw new Error("polygon inertia is wrong");
@@ -104,7 +104,7 @@ if (Math.abs(mapped.x - 90) > 1e-9 || Math.abs(mapped.y - 90) > 1e-9) {
   throw new Error("rotated polygon vertex does not map to (90, 90)");
 }
 const wallPolygonWorld = createWorld(SEED, 960, 540);
-const wallPolygon = makePolygon(wallPolygonWorld, { x: 30, y: 50 }, squarePoints);
+const wallPolygon = makePolygon(wallPolygonWorld, { x: 30, y: 50 }, square);
 wallPolygon.velocity.x = -200;
 for (let tick = 0; tick < 600; tick += 1) stepWorld(wallPolygonWorld);
 if (bodyBounds(wallPolygon).minX < 0) throw new Error("polygon crossed the left wall");
@@ -123,8 +123,8 @@ for (const clusterCount of [32, 128]) {
     const centerX = (column * 8 + 4.5) * CELL_SIZE;
     const centerY = (row * 8 + 4.5) * CELL_SIZE;
     for (let member = 0; member < 2; member += 1) {
-      const jitterX = clusterRng.next() * 4 - 2;
-      const jitterY = clusterRng.next() * 4 - 2;
+      const jitterX = (clusterRng.next() - 0.5) * 4;
+      const jitterY = (clusterRng.next() - 0.5) * 4;
       makeFallingCircle(hashWorld, { x: centerX + jitterX, y: centerY + jitterY }, 6);
     }
   }
@@ -143,8 +143,9 @@ for (const clusterCount of [32, 128]) {
 }
 
 const satWorld = createWorld(SEED, 960, 540);
-const squareA = makePolygon(satWorld, { x: 100, y: 100 }, squarePoints);
-const squareB = makePolygon(satWorld, { x: 118, y: 100 }, squarePoints);
+satWorld.bodies.length = 0;
+const squareA = makePolygon(satWorld, { x: 100, y: 100 }, square);
+const squareB = makePolygon(satWorld, { x: 118, y: 100 }, square);
 const squareContact = contactBetween(bodyOutline(squareA), bodyOutline(squareB));
 if (squareContact === null) throw new Error("overlapping squares gave no contact");
 if (Math.abs(squareContact.normal.x - 1) > 1e-9 || Math.abs(squareContact.normal.y) > 1e-9) {
@@ -170,7 +171,7 @@ if (
   throw new Error("circle contact point is wrong");
 }
 const circleSquare = makeFallingCircle(satWorld, { x: 90, y: 100 }, 15);
-const squareC = makePolygon(satWorld, { x: 110, y: 100 }, squarePoints);
+const squareC = makePolygon(satWorld, { x: 110, y: 100 }, square);
 const circleSquareContact = contactBetween(bodyOutline(circleSquare), bodyOutline(squareC));
 if (circleSquareContact === null) throw new Error("overlapping circle and square gave no contact");
 if (
@@ -207,8 +208,8 @@ if (
 ) {
   throw new Error("reversed circle and square contact point is wrong");
 }
-const separatedA = makeFallingCircle(satWorld, { x: 0, y: 200 }, 10);
-const separatedB = makeFallingCircle(satWorld, { x: 30, y: 200 }, 10);
+const separatedA = makeFallingCircle(satWorld, { x: 0, y: 0 }, 10);
+const separatedB = makeFallingCircle(satWorld, { x: 30, y: 0 }, 10);
 if (contactBetween(bodyOutline(separatedA), bodyOutline(separatedB)) !== null) {
   throw new Error("separated circles returned a contact");
 }

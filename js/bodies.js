@@ -1,4 +1,4 @@
-// Rigid circle and convex polygon bodies, their mass, inertia, outlines, floor contact and contacts for the world.
+// Rigid circle and convex polygon bodies, their mass and inertia, and their floor contact for the world.
 import { candidatePairs } from "./spatialHash.js";
 import { contactBetween } from "./sat.js";
 
@@ -12,7 +12,7 @@ const FLOOR_RESTITUTION = 0.2;
 /** Minimum upward speed a floor bounce keeps. */
 const REST_SPEED = 1;
 
-/** Maximum vertical gap between polygon vertices that contact the floor together. */
+/** Vertices within this vertical distance of the lowest support share the floor contact. */
 const FLOOR_SUPPORT_EPSILON = 1e-6;
 
 /**
@@ -209,11 +209,11 @@ function floorSupportPoint(body) {
 }
 
 /**
- * Resolve a rigid body's contact with the floor at its lowest support point. A body reaching the
- * floor is placed on it. The contact point's downward velocity bounces with the floor restitution
- * when the reflected upward speed reaches the rest speed, and stops otherwise. The floor friction
- * reduces the contact point's tangential velocity up to the Coulomb limit, changing the body's
- * linear and angular velocity together.
+ * Resolve a rigid body's contact with the floor at its lowest support point. A body whose support
+ * reaches the floor is placed on it. The contact point's normal velocity bounces with the floor
+ * restitution when the reflected upward speed reaches the rest speed, and stops otherwise. The
+ * normal and tangential contact impulses act at the contact offset, with friction bounded by the
+ * Coulomb limit, and change the body's linear and angular velocity together.
  */
 function resolveFloorContact(world, body) {
   const support = floorSupportPoint(body);
@@ -238,8 +238,23 @@ function resolveFloorContact(world, body) {
 }
 
 /**
- * Integrate every rigid body for one substep under gravity and damping, resolve its floor
- * contact, and rebuild `world.contacts` from the spatial hash candidate pairs and their
+ * Clamp a rigid body inside the world side walls by its world-space bounds, reflecting its
+ * horizontal velocity at a wall.
+ */
+function resolveSideWalls(world, body) {
+  const bounds = bodyBounds(body);
+  if (bounds.minX < 0) {
+    body.position.x -= bounds.minX;
+    body.velocity.x = Math.abs(body.velocity.x);
+  } else if (bounds.maxX > world.width) {
+    body.position.x -= bounds.maxX - world.width;
+    body.velocity.x = -Math.abs(body.velocity.x);
+  }
+}
+
+/**
+ * Integrate every rigid body for one substep under gravity and damping, resolve its floor and
+ * side-wall contact, and rebuild `world.contacts` from the spatial hash candidate pairs and their
  * separating axis contacts.
  */
 export function stepRigidBodies(world, dt) {
@@ -253,6 +268,7 @@ export function stepRigidBodies(world, dt) {
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
     resolveFloorContact(world, body);
+    resolveSideWalls(world, body);
   }
   const outlines = new Map();
   for (const body of world.bodies) outlines.set(body.id, bodyOutline(body));

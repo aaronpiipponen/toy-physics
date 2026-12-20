@@ -1,33 +1,14 @@
 // Separating axis test narrowphase contacts for circle and polygon outlines.
-
-function subtract(a, b) {
-  return { x: a.x - b.x, y: a.y - b.y };
-}
-
-function add(a, b) {
-  return { x: a.x + b.x, y: a.y + b.y };
-}
-
-function scale(vector, factor) {
-  return { x: vector.x * factor, y: vector.y * factor };
-}
-
-function dot(a, b) {
-  return a.x * b.x + a.y * b.y;
-}
-
-function length(vector) {
-  return Math.sqrt(vector.x * vector.x + vector.y * vector.y);
-}
+import { add, dot, length, scale, sub } from "./vec2.js";
 
 function normalize(vector) {
   const magnitude = length(vector);
   if (magnitude === 0) return { x: 0, y: 0 };
-  return { x: vector.x / magnitude, y: vector.y / magnitude };
+  return scale(vector, 1 / magnitude);
 }
 
 function addScaled(origin, direction, factor) {
-  return { x: origin.x + direction.x * factor, y: origin.y + direction.y * factor };
+  return add(origin, scale(direction, factor));
 }
 
 function polygonEdges(points) {
@@ -53,20 +34,10 @@ function projectPoints(points, axis) {
   return { min, max };
 }
 
-function averagePoint(points) {
-  let sumX = 0;
-  let sumY = 0;
-  for (const point of points) {
-    sumX += point.x;
-    sumY += point.y;
-  }
-  return { x: sumX / points.length, y: sumY / points.length };
-}
-
 function closestPointOnSegment(point, start, end) {
-  const edge = subtract(end, start);
+  const edge = sub(end, start);
   const lengthSquared = dot(edge, edge);
-  const offset = subtract(point, start);
+  const offset = sub(point, start);
   const t =
     lengthSquared === 0
       ? 0
@@ -75,7 +46,7 @@ function closestPointOnSegment(point, start, end) {
 }
 
 function circleCircleContact(circleA, circleB) {
-  const delta = subtract(circleB.center, circleA.center);
+  const delta = sub(circleB.center, circleA.center);
   const distance = length(delta);
   if (distance >= circleA.radius + circleB.radius) return null;
   const normal = distance === 0 ? { x: 1, y: 0 } : scale(delta, 1 / distance);
@@ -92,7 +63,7 @@ function circlePolygonContact(circle, polygon) {
   let closestEdge = null;
   for (const edge of edges) {
     const candidate = closestPointOnSegment(center, edge.start, edge.end);
-    const distance = length(subtract(candidate, center));
+    const distance = length(sub(candidate, center));
     if (distance < closestDistance) {
       closestDistance = distance;
       closestPoint = candidate;
@@ -100,19 +71,19 @@ function circlePolygonContact(circle, polygon) {
     }
   }
   const outside = edges.some(
-    (edge) => dot(subtract(center, edge.start), edge.normal) > 0,
+    (edge) => dot(sub(center, edge.start), edge.normal) > 0,
   );
   if (outside && closestDistance >= circle.radius) return null;
   if (outside) {
     return {
-      normal: normalize(subtract(closestPoint, center)),
+      normal: normalize(sub(closestPoint, center)),
       penetration: circle.radius - closestDistance,
       points: [closestPoint],
     };
   }
   const outward =
     closestDistance > 0
-      ? normalize(subtract(closestPoint, center))
+      ? normalize(sub(closestPoint, center))
       : closestEdge.normal;
   return {
     normal: scale(outward, -1),
@@ -121,88 +92,101 @@ function circlePolygonContact(circle, polygon) {
   };
 }
 
+function supportFeature(points, direction) {
+  let maximum = -Infinity;
+  for (const point of points) {
+    const projection = dot(point, direction);
+    if (projection > maximum) maximum = projection;
+  }
+  const feature = [];
+  for (const point of points) {
+    if (maximum - dot(point, direction) <= 1e-9) {
+      feature.push({ x: point.x, y: point.y });
+    }
+  }
+  return feature;
+}
+
+function tangentInterval(feature, tangent) {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const point of feature) {
+    const projection = dot(point, tangent);
+    if (projection < min) min = projection;
+    if (projection > max) max = projection;
+  }
+  return { min, max };
+}
+
+function supportPointAt(feature, tangent, coordinate) {
+  if (feature.length === 1) {
+    return { x: feature[0].x, y: feature[0].y };
+  }
+  const ordered = [...feature].sort(
+    (left, right) => dot(left, tangent) - dot(right, tangent),
+  );
+  const start = ordered[0];
+  const end = ordered[ordered.length - 1];
+  const startCoordinate = dot(start, tangent);
+  const endCoordinate = dot(end, tangent);
+  if (endCoordinate === startCoordinate) return { x: start.x, y: start.y };
+  const factor = (coordinate - startCoordinate) / (endCoordinate - startCoordinate);
+  return add(start, scale(sub(end, start), factor));
+}
+
 function polygonPolygonContact(polygonA, polygonB) {
   const pointsA = polygonA.points;
   const pointsB = polygonB.points;
-  const edgesA = polygonEdges(pointsA);
-  const edgesB = polygonEdges(pointsB);
-  const axes = [];
-  for (const edge of edgesA) axes.push({ edge, owner: "A", normal: edge.normal });
-  for (const edge of edgesB) axes.push({ edge, owner: "B", normal: edge.normal });
   let best = null;
-  for (const candidate of axes) {
-    const projectionA = projectPoints(pointsA, candidate.normal);
-    const projectionB = projectPoints(pointsB, candidate.normal);
-    const overlap =
-      Math.min(projectionA.max, projectionB.max) -
-      Math.max(projectionA.min, projectionB.min);
-    if (overlap <= 0) return null;
-    if (best === null || overlap < best.penetration) {
-      best = {
-        edge: candidate.edge,
-        owner: candidate.owner,
-        axis: candidate.normal,
-        penetration: overlap,
-      };
+  for (const points of [pointsA, pointsB]) {
+    for (const edge of polygonEdges(points)) {
+      const axis = edge.normal;
+      const projectionA = projectPoints(pointsA, axis);
+      const projectionB = projectPoints(pointsB, axis);
+      const pushB = projectionA.max - projectionB.min;
+      const pushA = projectionB.max - projectionA.min;
+      if (pushB <= 0 || pushA <= 0) return null;
+      const candidate =
+        pushB <= pushA
+          ? { normal: axis, penetration: pushB }
+          : { normal: scale(axis, -1), penetration: pushA };
+      if (best === null || candidate.penetration < best.penetration) {
+        best = candidate;
+      }
     }
   }
-  const centroidA = averagePoint(pointsA);
-  const centroidB = averagePoint(pointsB);
-  let normal = best.axis;
-  if (dot(subtract(centroidB, centroidA), normal) < 0) normal = scale(normal, -1);
-  const referenceEdge = best.edge;
-  const referenceOutward = best.owner === "A" ? normal : scale(normal, -1);
-  const otherEdges = best.owner === "A" ? edgesB : edgesA;
-  let incidentEdge = null;
-  let minimumDot = Infinity;
-  for (const edge of otherEdges) {
-    const alignment = dot(edge.normal, referenceOutward);
-    if (alignment < minimumDot) {
-      minimumDot = alignment;
-      incidentEdge = edge;
-    }
+  const normal = best.normal;
+  const penetration = best.penetration;
+  const featureA = supportFeature(pointsA, normal);
+  const featureB = supportFeature(pointsB, scale(normal, -1));
+  const tangent = { x: -normal.y, y: normal.x };
+  const intervalA = tangentInterval(featureA, tangent);
+  const intervalB = tangentInterval(featureB, tangent);
+  const low = Math.max(intervalA.min, intervalB.min);
+  const high = Math.min(intervalA.max, intervalB.max);
+  if (low > high) {
+    const middleB = (intervalB.min + intervalB.max) / 2;
+    const clamped = Math.max(intervalA.min, Math.min(intervalA.max, middleB));
+    return {
+      normal,
+      penetration,
+      points: [supportPointAt(featureA, tangent, clamped)],
+    };
   }
-  const incidentStart = incidentEdge.start;
-  const incidentEnd = incidentEdge.end;
-  const incidentDirection = subtract(incidentEnd, incidentStart);
-  const referenceDirection = subtract(referenceEdge.end, referenceEdge.start);
-  const referenceLengthSquared = dot(referenceDirection, referenceDirection);
-  const startProjection = dot(subtract(incidentStart, referenceEdge.start), referenceDirection);
-  const endProjection = dot(subtract(incidentEnd, referenceEdge.start), referenceDirection);
-  const projectionDelta = endProjection - startProjection;
-  let tMin = 0;
-  let tMax = 1;
-  if (projectionDelta === 0) {
-    if (startProjection < 0 || startProjection > referenceLengthSquared) {
-      return fallbackContact(normal, best.penetration, incidentStart, incidentEnd);
-    }
-  } else {
-    const tFirst = (0 - startProjection) / projectionDelta;
-    const tSecond = (referenceLengthSquared - startProjection) / projectionDelta;
-    tMin = Math.max(tMin, Math.min(tFirst, tSecond));
-    tMax = Math.min(tMax, Math.max(tFirst, tSecond));
+  if (high - low <= 1e-9) {
+    return {
+      normal,
+      penetration,
+      points: [supportPointAt(featureA, tangent, low)],
+    };
   }
-  if (tMin > tMax) {
-    return fallbackContact(normal, best.penetration, incidentStart, incidentEnd);
-  }
-  const clipped = [addScaled(incidentStart, incidentDirection, tMin)];
-  if (tMax > tMin) clipped.push(addScaled(incidentStart, incidentDirection, tMax));
-  const behindFace = clipped.filter(
-    (point) => dot(subtract(point, referenceEdge.start), referenceOutward) <= 0,
-  );
-  if (behindFace.length > 0) {
-    return { normal, penetration: best.penetration, points: behindFace };
-  }
-  const midpoint =
-    clipped.length === 2 ? scale(add(clipped[0], clipped[1]), 0.5) : clipped[0];
-  return { normal, penetration: best.penetration, points: [midpoint] };
-}
-
-function fallbackContact(normal, penetration, start, end) {
   return {
     normal,
     penetration,
-    points: [scale(add(start, end), 0.5)],
+    points: [
+      supportPointAt(featureA, tangent, low),
+      supportPointAt(featureA, tangent, high),
+    ],
   };
 }
 
