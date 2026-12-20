@@ -1,9 +1,16 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { bodyBounds, makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import {
+  bodyBounds,
+  makeFallingCircle,
+  stepRigidBodies,
+  updateBodySleep,
+  wakeBody,
+} from "./bodies.js";
 import { findCandidatePairs } from "./hash.js";
 import { satContact } from "./sat.js";
+import { solveContacts } from "./solver.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -144,9 +151,11 @@ export function stepWorld(world) {
     pullGrab(world);
     stepRigidBodies(world, dt);
     detectBodyContacts(world);
+    solveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
+    updateBodySleep(world, dt);
   }
   world.tick += 1;
 }
