@@ -12,7 +12,7 @@ Each substep integrates unpinned particles with gravity, damping and wind, pulls
 
 `settings.gravityY` defaults to 900 pixels per second squared and `settings.damping` defaults to 0.99. `settings.kinds` maps a particle kind to optional `{ gravityY, damping }` overrides that replace the world values for that kind. An absent kind or field falls back to the world values and a zero override is honored.
 
-`settings.constraintIterations` defaults to three and sets the solver passes per substep. `settings.wind` defaults to `{ x: 120, y: 0 }` and is a wind acceleration in pixels per second squared applied to every unpinned particle in both axes, with no per-kind override. `settings.stretchLimit` defaults to two and is the multiple of a constraint's rest length at which the constraint breaks.
+`settings.constraintIterations` defaults to three and sets the solver passes per substep. `settings.wind` defaults to `{ x: 120, y: 0 }` and is a wind acceleration in pixels per second squared applied to every unpinned particle in both axes, with no per-kind override. `settings.stretchLimit` defaults to two and is the multiple of a constraint's rest length above which the constraint breaks.
 
 ## Cloth
 
