@@ -1,17 +1,28 @@
-// Fixed step frame loop and entry point for the playground page.
+// Fixed step frame loop, entry point and scenario save, load, export and import for the page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { PRESETS } from "./scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 const presetSelect = document.getElementById("preset-select");
+const SLOT_PREFIX = "scenario:";
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(box.width));
   canvas.height = Math.max(1, Math.floor(box.height));
+}
+
+/** Return the saved slot names in sorted order without the `localStorage` key prefix. */
+function listSlotNames() {
+  const names = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key !== null && key.startsWith(SLOT_PREFIX)) names.push(key.slice(SLOT_PREFIX.length));
+  }
+  return names.sort();
 }
 
 let selectedPreset = presetSelect.value;
@@ -40,8 +51,71 @@ const controller = mountApp(document, {
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
+  onSaveScenario(name) {
+    const trimmed = name.trim();
+    if (trimmed === "") {
+      controller.setScenarioMessage("Enter a slot name.");
+      return;
+    }
+    localStorage.setItem(
+      SLOT_PREFIX + trimmed,
+      JSON.stringify(serializeScenario(world, paused)),
+    );
+    controller.setSlots(listSlotNames());
+    controller.setScenarioMessage("");
+  },
+  onLoadScenario(name) {
+    const stored = localStorage.getItem(SLOT_PREFIX + name);
+    if (stored === null) {
+      controller.setScenarioMessage(`No saved slot named "${name}".`);
+      return;
+    }
+    try {
+      applyScenario(JSON.parse(stored));
+    } catch (error) {
+      controller.setScenarioMessage(error.message);
+    }
+  },
+  onExportScenario() {
+    const json = JSON.stringify(serializeScenario(world, paused));
+    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "scenario.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  },
+  onImportScenario(file) {
+    importFile(file);
+  },
 });
+
+/** Read the chosen JSON file and apply it through the shared scenario load path. */
+async function importFile(file) {
+  try {
+    applyScenario(JSON.parse(await file.text()));
+  } catch (error) {
+    controller.setScenarioMessage(error.message);
+  }
+}
+
+/**
+ * Replace the live world with a validated scenario record and restore its paused state through the
+ * controller. A validation error leaves the world, paused state and accumulator untouched.
+ */
+function applyScenario(data) {
+  sizeCanvas();
+  const loaded = deserializeScenario(data, canvas.width, canvas.height);
+  world = loaded.world;
+  accumulator = 0;
+  controller.setPaused(loaded.paused);
+  controller.setScenarioMessage("");
+}
+
 rebuild();
+controller.setSlots(listSlotNames());
 
 addEventListener("resize", () => {
   sizeCanvas();

@@ -1,10 +1,10 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events and the seeded presets.
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "./js/world.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
-import { PRESETS } from "./js/scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario } from "./js/scenarios.js";
 
 function snapshot(world) {
   return {
@@ -103,4 +103,146 @@ if (rebuilt.tick !== 0) throw new Error("a rebuilt preset did not start at tick 
 if (JSON.stringify(tickZero) !== JSON.stringify(snapshot(rebuilt))) {
   throw new Error("a rebuild after 600 ticks differs from the preset tick zero positions");
 }
+
+const savedPreset = PRESETS.find((preset) => preset.name === "Cloth drape");
+const savedWorld = buildPreset(savedPreset, 960, 540);
+for (let tick = 0; tick < 5; tick += 1) stepWorld(savedWorld);
+savedWorld.settings.gravityY = 500;
+const transientTarget = savedWorld.bodies[0];
+savedWorld.grab = { target: transientTarget, point: { x: 10, y: 10 } };
+recordEvent(savedWorld, { type: "pin", targetId: savedWorld.particles[0].id });
+if (savedWorld.recordedEvents.length === 0) throw new Error("no event was recorded for the save check");
+const savedRecord = serializeWorld(savedWorld);
+if (savedRecord.version !== 1) throw new Error("serialized scenario version is not 1");
+for (const key of ["grab", "recordedEvents", "rng", "width", "height", "paused"]) {
+  if (key in savedRecord) throw new Error(`serialized world carries ${key}`);
+}
+const savedParticleIds = new Set(savedWorld.particles.map((particle) => particle.id));
+if (savedRecord.constraints.length !== savedWorld.constraints.length || savedRecord.constraints.length === 0) {
+  throw new Error("serialized constraints do not match the world constraints");
+}
+for (let index = 0; index < savedRecord.constraints.length; index += 1) {
+  const constraint = savedRecord.constraints[index];
+  const source = savedWorld.constraints[index];
+  if (!savedParticleIds.has(constraint.a) || !savedParticleIds.has(constraint.b)) {
+    throw new Error("serialized constraint endpoints are not particle ids");
+  }
+  if (constraint.rest !== source.rest) throw new Error("serialized constraint rest length changed");
+}
+if (savedRecord.settings.gravityY !== 500) throw new Error("serialized settings lost the changed value");
+const parsedRecord = JSON.parse(JSON.stringify(savedRecord));
+if (JSON.stringify(parsedRecord) !== JSON.stringify(savedRecord)) {
+  throw new Error("scenario record does not round trip through JSON");
+}
+const loadedWorld = deserializeWorld(parsedRecord, 960, 540);
+if (loadedWorld.grab !== null || loadedWorld.recordedEvents.length !== 0) {
+  throw new Error("a loaded world kept transient grab or recorded events");
+}
+if (
+  loadedWorld.seed !== savedWorld.seed ||
+  loadedWorld.tick !== savedWorld.tick ||
+  loadedWorld.nextId !== savedWorld.nextId ||
+  loadedWorld.settings.gravityY !== 500 ||
+  loadedWorld.width !== 960 ||
+  loadedWorld.height !== 540
+) {
+  throw new Error("a loaded world lost seed, tick, nextId, settings or dimensions");
+}
+if (
+  loadedWorld.particles.length !== savedWorld.particles.length ||
+  loadedWorld.bodies.length !== savedWorld.bodies.length ||
+  JSON.stringify(snapshot(loadedWorld)) !== JSON.stringify(snapshot(savedWorld))
+) {
+  throw new Error("a loaded world differs in entity counts or positions");
+}
+for (let index = 0; index < loadedWorld.constraints.length; index += 1) {
+  const constraint = loadedWorld.constraints[index];
+  const source = savedWorld.constraints[index];
+  if (
+    !loadedWorld.particles.includes(constraint.a) ||
+    !loadedWorld.particles.includes(constraint.b) ||
+    constraint.a.id !== source.a.id ||
+    constraint.b.id !== source.b.id ||
+    constraint.rest !== source.rest
+  ) {
+    throw new Error("a loaded constraint does not resolve its endpoint objects or rest length");
+  }
+}
+savedWorld.grab = null;
+for (let tick = 0; tick < 30; tick += 1) {
+  stepWorld(savedWorld);
+  stepWorld(loadedWorld);
+}
+if (JSON.stringify(snapshot(savedWorld)) !== JSON.stringify(snapshot(loadedWorld))) {
+  throw new Error("a loaded world diverged from its source after stepping");
+}
+
+const badRecordCases = [
+  [
+    "a version other than 1",
+    (bad) => {
+      bad.version = 2;
+    },
+  ],
+  [
+    "a missing particles array",
+    (bad) => {
+      delete bad.particles;
+    },
+  ],
+  [
+    "a missing settings.gravityY",
+    (bad) => {
+      delete bad.settings.gravityY;
+    },
+  ],
+  [
+    "a non-finite settings.gravityY",
+    (bad) => {
+      bad.settings.gravityY = null;
+    },
+  ],
+  [
+    "a constraint endpoint that names no particle",
+    (bad) => {
+      bad.constraints[0].a = 999999;
+    },
+  ],
+];
+for (const [label, mutate] of badRecordCases) {
+  const bad = JSON.parse(JSON.stringify(savedRecord));
+  mutate(bad);
+  let threw = false;
+  try {
+    deserializeWorld(bad, 960, 540);
+  } catch (error) {
+    threw = error instanceof Error && error.message.length > 0;
+  }
+  if (!threw) throw new Error(`deserializeWorld did not throw for ${label}`);
+}
+
+const scenarioRecord = serializeScenario(savedWorld, true);
+if (scenarioRecord.paused !== true || scenarioRecord.version !== 1) {
+  throw new Error("serializeScenario did not carry the paused state beside the world record");
+}
+const loadedScenario = deserializeScenario(JSON.parse(JSON.stringify(scenarioRecord)), 960, 540);
+if (loadedScenario.paused !== true || loadedScenario.world.tick !== savedWorld.tick) {
+  throw new Error("deserializeScenario did not round trip the paused state and world");
+}
+const missingPaused = JSON.parse(JSON.stringify(scenarioRecord));
+delete missingPaused.paused;
+let pausedThrew = false;
+try {
+  deserializeScenario(missingPaused, 960, 540);
+} catch (error) {
+  pausedThrew = error instanceof Error && error.message.length > 0;
+}
+if (!pausedThrew) throw new Error("deserializeScenario accepted a record with no paused flag");
+let badPausedThrew = false;
+try {
+  deserializeScenario({ ...JSON.parse(JSON.stringify(scenarioRecord)), paused: "yes" }, 960, 540);
+} catch (error) {
+  badPausedThrew = error instanceof Error && error.message.length > 0;
+}
+if (!badPausedThrew) throw new Error("deserializeScenario accepted a non-boolean paused flag");
 console.log("ok");

@@ -1,5 +1,5 @@
-// Named seeded scene presets built from a world's generator through the cloth and body makers.
-import { createOpeningState } from "./world.js";
+// Named seeded scene presets built from a world's generator and scenario record wrappers.
+import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -85,3 +85,27 @@ export const PRESETS = [
   { name: "Stack corner", build: buildStackCorner },
   { name: "Stress", build: buildStress },
 ];
+
+/**
+ * Return the saved scenario record for a world and paused state. The record matches
+ * `serializeWorld(world)` plus a boolean `paused` flag.
+ */
+export function serializeScenario(world, paused) {
+  return { ...serializeWorld(world), paused };
+}
+
+/**
+ * Rebuild a scenario from a saved record at the given viewport width and height, returning
+ * `{ world, paused }`. Throws an `Error` when the record is not an object, when `paused` is not a
+ * boolean, or when the world record fails `deserializeWorld` validation; it validates before any
+ * caller replaces a live world.
+ */
+export function deserializeScenario(data, width, height) {
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    throw new Error("invalid scenario: record must be an object");
+  }
+  if (typeof data.paused !== "boolean") {
+    throw new Error("invalid scenario: paused must be a boolean");
+  }
+  return { world: deserializeWorld(data, width, height), paused: data.paused };
+}

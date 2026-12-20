@@ -1,7 +1,9 @@
-// The DOM free fixed step world and its step loop.
+// The DOM free fixed step world, its step loop and scenario serialization.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+
+const SCENARIO_VERSION = 1;
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -26,7 +28,12 @@ export const GRAB_PULL_RATE = 12;
  * as `js/events.js` describes.
  */
 export function createWorld(seed, width, height) {
-  const world = {
+  return createOpeningState(createBaseWorld(seed, width, height));
+}
+
+/** Return an empty world with seeded generator, default settings and null grab. */
+function createBaseWorld(seed, width, height) {
+  return {
     seed,
     rng: createRng(seed),
     tick: 0,
@@ -40,7 +47,111 @@ export function createWorld(seed, width, height) {
     constraints: [],
     bodies: [],
   };
-  createOpeningState(world);
+}
+
+/** Return a fresh JSON round-trip copy of a plain value. */
+function clonePlain(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+/** Return whether value is a plain non-null, non-array object. */
+function isPlainObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Return whether value is a finite number. */
+function isFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+/** Throw a validation error naming the offending scenario field. */
+function fail(message) {
+  throw new Error(`invalid scenario: ${message}`);
+}
+
+/** Throw when value is not an object carrying finite x and y numbers. */
+function requirePoint(value, field) {
+  if (!isPlainObject(value) || !isFiniteNumber(value.x) || !isFiniteNumber(value.y)) {
+    fail(`${field} must have finite x and y numbers`);
+  }
+}
+
+/**
+ * Return the saved record for a world. The record carries the format version, seed, tick,
+ * `nextId`, copied settings, copied particles and bodies, and constraints whose two endpoints are
+ * written as particle ids, so every plain field added to a particle, constraint or body saves with
+ * the world. It leaves out `rng`, `grab`, `recordedEvents` and the viewport dimensions.
+ */
+export function serializeWorld(world) {
+  return {
+    version: SCENARIO_VERSION,
+    seed: world.seed,
+    tick: world.tick,
+    nextId: world.nextId,
+    settings: clonePlain(world.settings),
+    particles: world.particles.map((particle) => clonePlain(particle)),
+    constraints: world.constraints.map((constraint) =>
+      clonePlain({ ...constraint, a: constraint.a.id, b: constraint.b.id }),
+    ),
+    bodies: world.bodies.map((body) => clonePlain(body)),
+  };
+}
+
+/**
+ * Rebuild a world from a saved record at the given viewport width and height. Throws an `Error`
+ * before building anything when the record is not an object of version 1, when seed, tick,
+ * `nextId`, settings values or entity fields are missing or wrong-typed, or when a constraint
+ * endpoint names no particle in the record. The rebuilt world resolves each constraint's endpoint
+ * ids to particle objects in the new particle array, gets a fresh generator from the seed, and
+ * keeps `grab` null and `recordedEvents` empty.
+ */
+export function deserializeWorld(data, width, height) {
+  if (!isPlainObject(data)) fail("record must be an object");
+  if (data.version !== SCENARIO_VERSION) fail("version must be 1");
+  for (const field of ["seed", "tick", "nextId"]) {
+    if (!isFiniteNumber(data[field])) fail(`${field} must be a finite number`);
+  }
+  if (!isPlainObject(data.settings)) fail("settings must be an object");
+  for (const key of ["gravityY", "damping", "constraintIterations"]) {
+    if (!isFiniteNumber(data.settings[key])) fail(`settings.${key} must be a finite number`);
+  }
+  for (const field of ["particles", "constraints", "bodies"]) {
+    if (!Array.isArray(data[field])) fail(`${field} must be an array`);
+  }
+  for (const particle of data.particles) {
+    if (!isPlainObject(particle) || !isFiniteNumber(particle.id)) fail("particle must have a finite id");
+    requirePoint(particle.position, "particle.position");
+    requirePoint(particle.previous, "particle.previous");
+    if (typeof particle.pinned !== "boolean") fail("particle.pinned must be a boolean");
+  }
+  for (const body of data.bodies) {
+    if (!isPlainObject(body) || !isFiniteNumber(body.id)) fail("body must have a finite id");
+    requirePoint(body.position, "body.position");
+    requirePoint(body.velocity, "body.velocity");
+    if (!isFiniteNumber(body.radius)) fail("body.radius must be a finite number");
+  }
+  const particleIds = new Set(data.particles.map((particle) => particle.id));
+  for (const constraint of data.constraints) {
+    if (!isPlainObject(constraint) || !isFiniteNumber(constraint.rest)) {
+      fail("constraint must have a finite rest length");
+    }
+    if (!particleIds.has(constraint.a) || !particleIds.has(constraint.b)) {
+      fail("constraint endpoint names no particle");
+    }
+  }
+  const world = createBaseWorld(data.seed, width, height);
+  world.tick = data.tick;
+  world.nextId = data.nextId;
+  world.settings = clonePlain(data.settings);
+  world.particles = data.particles.map((particle) => clonePlain(particle));
+  world.bodies = data.bodies.map((body) => clonePlain(body));
+  const particlesById = new Map(world.particles.map((particle) => [particle.id, particle]));
+  world.constraints = data.constraints.map((constraint) => {
+    const copy = clonePlain(constraint);
+    copy.a = particlesById.get(copy.a);
+    copy.b = particlesById.get(copy.b);
+    return copy;
+  });
   return world;
 }
 
