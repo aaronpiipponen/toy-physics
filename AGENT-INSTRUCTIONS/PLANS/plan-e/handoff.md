@@ -2,10 +2,10 @@
 
 ## Next action
 
-Await the REVIEW AND ADVANCE advancer's result for E3. When E3 is accepted, load the `cleanup` skill and run the closing survey `SV` (no phase document).
+Wait for the `user-story-writer` child to write the plan-e suite under `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/`. When it completes, tell the user the suite is ready and that `/user-test` is theirs to run, then stop at the `UT` milestone.
 
 ## Current state
 
-E1, E2, E4, E5 and E3 are implemented; E3 is at head `e601db4` on branch `plan-e` with its receipt and its implementer already compressed the phase and flipped the E3 row to done. Awaiting the E3 review-and-advance advancer. Pair `plan-b-B3+plan-e-coding-done` is RESOLVED; plan-e's landed `check.mjs` stays frozen. Outside-scope finding for harness owners: `AGENT-INSTRUCTIONS/LOCAL/project.md` repository map omits `js/clock.js`. Ports 8912/8913 were held by other listeners; not stopped per `gates.md`.
+All implementation phases E1, E2, E4, E5, E3 are done and `SV` is done with the user's acceptance of `findings/closing-survey-2026-12-20.md`. `UT` is ready: the user-story writer has been started. `REL` is ready after UT. `docs-pass.md` is "None." Pair `plan-b-B3+plan-e-coding-done` is RESOLVED; plan-e's landed `check.mjs` stays frozen for the release merge. Outside-scope findings for harness owners: `AGENT-INSTRUCTIONS/LOCAL/project.md` repository map omits `js/clock.js`.
 
 ## Learned rules
