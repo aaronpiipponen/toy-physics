@@ -2,11 +2,11 @@
 
 ## Next action
 
-E2 was implemented at `f64af13`. A fresh advancer is reviewing and advancing phase E2 of plan-e.
+E4 detailed phase passed the orchestrator acceptance check. Start E4's implementer on `phases/E4-grouped-panel-and-visible-control-states.md`.
 
 ## Current state
 
-E2 is implemented and under review. E4, E5 and E3 remain planned; SV, UT and REL follow.
+E1 and E2 are done. E4 is active and detailed. E5 and E3 remain planned; SV, UT and REL follow.
 
 ## Learned rules
 
