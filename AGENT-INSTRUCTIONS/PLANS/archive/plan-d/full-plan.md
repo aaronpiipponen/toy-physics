@@ -23,7 +23,7 @@
 | P1 | Survey remediation: docs wording, duplicate-id validation and scenario checks | done | standard | SV | `phases/done/P1-survey-remediation.md` | survey findings 1-5 are fixed: `docs/scenarios.md` is accurate for Opening and slot-name trimming, `deserializeWorld` rejects duplicate particle/body ids, and `check.mjs` asserts the loaded constraint count and generic extra plain-field round trip | gates green; survey note accepted |
 | UT | User test | done | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | P2 | User-test remediation: scenario panel, presets, rendering and export | done | standard | UT | `phases/done/P2-user-test-remediation.md` | all 14 problems in `user-stories/report.md` are fixed: long/empty slot-name and control layout (P1, P2, P4, P5, P7), visible scenario section grouping and page fit (P3, P6), phone-width layout and touch (P8), animated Rope drop, Cloth drape, Stack corner and Stress presets (P9, P10, P13, P14), observable Export download (P11), and consistent Preset selector after Load (P12) | gates green; all report problems resolved |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
