@@ -3,10 +3,10 @@
 /** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
 export const MATERIALS = { default: { color: "#ececf2" } };
 
-/** Return the friction coefficient of a rigid body's contact with the floor. */
+/** Friction coefficient of a rigid body's contact with the floor. */
 export const FLOOR_FRICTION = 0.4;
 
-/** Return the restitution of a rigid body's contact with the floor. */
+/** Restitution of a rigid body's contact with the floor. */
 export const FLOOR_RESTITUTION = 0.2;
 
 // Vertical speeds under this threshold stop bouncing so a floor contact comes to rest.
@@ -15,7 +15,7 @@ const REST_SPEED = 1;
 /**
  * Append one rigid circle to the world and return it. The circle has zero velocity and angular
  * velocity, a fresh world id, mass from its area and density, disc inertia and an awake state.
- * Density and material default to 1 and "default"; an unknown material throws.
+ * Density and material default to 1 and "default". An unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
@@ -46,7 +46,7 @@ export function bodyOutline(body) {
   throw new Error(`no outline for body kind ${body.kind}`);
 }
 
-/** Wake a body so it integrates again. */
+/** Clear a body's sleeping flag so it is awake. */
 export function wakeBody(body) {
   body.sleeping = false;
 }
