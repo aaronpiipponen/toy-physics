@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run `REVIEW AND ADVANCE` for A4 with a fresh advancer using the A4 implementer receipt. After A4 is done, return SV for user acceptance; then start the UT user-story writer when reaching the user test.
+User test (UT): start the `user-story-writer` child to write the suite under `AGENT-INSTRUCTIONS/PLANS/plan-a/user-stories/`, wait for completion, then tell the user the suite is ready and stop for the user to run `/user-test`. Survey acceptance (SV) and user-review items 1-2 in `findings/closing-survey-2026-12-20.md` also await the user's answer.
 
 ## Current state
 
-A1, A2r, A3r done; A2, A3 not applicable. SV closing survey note exists and remediation A4 is implemented at code head `86b7aeb` (base `3e8fb32`), awaiting advancer review/advancement. UT and REL ready.
+A1, A2r, A3r, A4 done; A2, A3 not applicable. Closing survey note at `findings/closing-survey-2026-12-20.md`; SV planned pending user acceptance. Code head `86b7aeb`. UT ready; REL ready.
 
 ## Learned rules
