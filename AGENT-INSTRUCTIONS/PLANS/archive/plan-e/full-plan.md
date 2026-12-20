@@ -23,7 +23,7 @@
 | UT | User test | done | - | E3r | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | E6r | Shared floor band, camera and panel contract | done | minimal | E3r | `phases/done/E6r-shared-floor-band-camera-and-panel-contract.md` | the merged renderer, frame entry, stylesheet, scene colors and E6 detail basis for the plan-c C2 overlap are recorded, and plan-e's branch state and E6 detail basis are confirmed; no product, test or doc change and no branch commit | gates green, contract recorded |
 | E6 | User-test remediation | done | standard | E6r | `phases/done/E6-user-test-remediation.md` | the approved user-test problems P1 to P4 are fixed: layout verified at phone and desktop story viewports plus the 1280 by 720 tester viewport, bodies and floor stay fully visible, no empty-looking panel sections, and particles and constraints have distinct colors | gates green, browser checks at desktop and phone width and 1280 by 720 pass |
-| REL | Release | ready | - | E6 | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | E6 | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
