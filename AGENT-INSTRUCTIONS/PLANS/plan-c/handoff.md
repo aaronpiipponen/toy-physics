@@ -2,7 +2,7 @@
 
 ## Next action
 
-Spawn REVIEW AND ADVANCE for C3; after it confirms C3, run the closing survey SV (`cleanup` skill) and then the UT milestone (start user-story writer, mark UT done, send one closing message, stop before release).
+Run the closing survey SV: parallel area scouts, cross-check scout, write the dated survey note, run the final browser load and report survey results to the user for acceptance; then UT milestone, then stop before release.
 
 ## Current state
 
