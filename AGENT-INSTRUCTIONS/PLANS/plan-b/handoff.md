@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for phase B2r.
+Start the B2 implementer with `phase_subagent` for phase B2.
 
 ## Current state
 
-B1 is done at `d4612be`. B2r implementation returned commit `1429fe9` with receipt: node check.mjs ok; node --check all js files and check.mjs pass; py_compile pass; git diff --check clean; browser-load gate at 1280x800 and 390x844 pass (zero console errors, tick advancing, opening scene unchanged, circles at rest, no horizontal scroll at phone width); seeded spread 256 -> 324 pairs, 512 -> 621 pairs. Reviewer pass complete with one wording-only finding fixed at `1429fe9`. Relevant implementer comments: B2r file needs advancer compression and status flip; all checklist items satisfied apart from that. User-specific test: NOT REQUIRED. Next is B2r review and advancement; held phase B2 stays planned.
+B1 is done at `d4612be`; B2r is done and compressed to `phases/done/B2r-spatial-hash-and-sat-contact-detection.md`, verified head `1429fe9`, worktree clean. B2 is active and detailed in `phases/B2-convex-polygon-bodies-and-polygon-outlines.md`, passed the orchestrator acceptance check, and passes phase-spec-auditor. B3 remains planned.
 
 ## Learned rules

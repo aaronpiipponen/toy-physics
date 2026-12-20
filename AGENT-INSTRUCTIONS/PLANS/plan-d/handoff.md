@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the D2 implementer: `phase_subagent` with phase `D2`.
+Review and advance D2: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `674f8bd..843f0f5`.
 
 ## Current state
 
-D1 and D2r are done. D2 is detailed in `phases/D2-save-load-export-and-import.md` and passed the orchestrator acceptance check. D3 is held under coordinator pair `plan-a-coding-done+plan-d-D3` until its resolution; D2 is not held.
+D1 and D2r are done. D2 implementation completed at commit `843f0f5` (base `674f8bd`) with a clean review loop and green fast and browser gates. D3 is held under coordinator pair `plan-a-coding-done+plan-d-D3`; continue to its implementer start to record the stop.
 
 ## Learned rules

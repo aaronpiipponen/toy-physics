@@ -48,13 +48,13 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 `makeFallingCircle` returns a rigid circle with angle, angular velocity, and mass and inertia from its radius and density; `stepRigidBodies(world, dt)` in `js/bodies.js` replaces `stepFallingBodies` in `stepWorld`; floor contact with friction 0.4 and restitution 0.2.
 
-### B2 - Spatial hash and SAT contacts
+### B2 - Convex polygon bodies and polygon outlines
 
-Convex polygon bodies through one polygon maker, with their outline in `bodyOutline`; a spatial hash rebuilt each step whose candidate pairs grow linearly with body count for a seeded spread (item 58, a structural check with no timing); SAT narrowphase for polygon and circle pairs.
+One convex polygon body maker beside `makeFallingCircle`, with shape-derived mass and inertia, and the world-space `{ kind: "polygon", points }` branch in `bodyOutline`. The spatial hash and SAT contacts land in the resolution phase B2r; this phase proves polygon-polygon and circle-polygon contacts through `stepWorld`.
 
 ### B3 - Impulse solver, friction and stacks
 
-The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held. `docs/bodies.md` describes rigid bodies, materials, collision and sleeping as built.
+The impulse solver in deterministic contact order by body `id`, per-material-pair friction and restitution, an off-center impulse that changes angle and angular velocity (item 23), stacks that settle and hold, and sleeping bodies that skip integration and wake on contact with a moving body. Contact resolution covers floor and wall contacts for polygon bodies as well as body contacts. The grab target never sleeps. A headless check sets `world.grab` on one body, pulls it into another, and asserts the two never overlap past the contact tolerance while held. `docs/bodies.md` describes rigid bodies, materials, collision and sleeping as built.
 
 ## Cleanup
 
