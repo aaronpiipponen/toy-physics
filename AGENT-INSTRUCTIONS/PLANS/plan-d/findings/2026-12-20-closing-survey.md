@@ -36,7 +36,7 @@
 
 ## Remediation
 
-One remediation phase `P1` is added for the in-scope fixes: findings 1, 2, 3, 4 and 5 (documentation accuracy in `docs/scenarios.md`, duplicate id rejection in `deserializeWorld`, and two small assertion additions in the existing `check.mjs` script; no new test functions). Findings 10, 12, 13, 16 and 17 are recorded for the release merge pass; all other findings are accepted/pre-existing/out-of-scope and need no change.
+One remediation phase `P1` is added for the in-scope fixes: findings 1, 2, 3, 4 and 5 (documentation accuracy in `docs/scenarios.md`, duplicate id rejection in `deserializeWorld`, and two small assertion additions in the existing `check.mjs` script; no new test functions). **P1 is done at head `9d17d0f`** (`phases/done/P1-survey-remediation.md`): findings 1-5 fixed, node check `ok`, fast gate clean, browser-load gate passed at desktop 1280x800 and phone 390x844 with zero console errors, 0 test functions added or deleted. Findings 10, 12, 13, 16 and 17 are recorded for the release merge pass; all other findings are accepted/pre-existing/out-of-scope and need no change.
 
 ## User-review list
 

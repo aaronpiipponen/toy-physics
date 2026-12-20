@@ -2,10 +2,10 @@
 
 ## Next action
 
-Review and advance P1: fresh `phase-advancer` in `REVIEW AND ADVANCE` mode with receipt `70c14e2..9d17d0f`.
+Report the closing survey results (`findings/2026-12-20-closing-survey.md`) for user acceptance; after acceptance mark SV done, start the `user-story-writer` for UT, and wait for its completion message.
 
 ## Current state
 
-All implementation/resolution phases and P1 implementation are complete at `9d17d0f`; P1 is active detailed at `phases/P1-survey-remediation.md` (implementer reported clean review and green gates). Closing survey note is `findings/2026-12-20-closing-survey.md`; `SV` is planned pending acceptance and UT is ready.
+All implementation/resolution phases and survey remediation P1 are done at head `9d17d0f`. The closing survey note is written and P1 fixed findings 1-5. `SV` is `planned` pending user acceptance; `UT` is `ready` with no phase document; `REL` is `ready`.
 
 ## Learned rules

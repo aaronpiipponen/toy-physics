@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase A3r2 of plan-a.` Implementer receipt: unchanged head `1cd8853` (no repository file changed), fast gate pass, contract checks pass. Relevant implementer comments: none (one wording-only fix in the frozen contract after review: only the loop center and rope origin are drawn from `world.rng.next()`). User-specific test result: not required.
+Spawn the A3 implementer with `phase_subagent` (`A3` is active). A3's fresh detail passed the acceptance check.
 
 ## Current state
 
-A1, A2r, A4, A2, A3r done. A3r2 no-code contract phase compressed to `phases/done/A3r2-shared-world-settings-and-check-allocation-contract.md` and row flipped by implementer; awaiting review and advance. The advancer must verify, promote A3 to active and detail A3 fresh from current code on top of A3r2 and shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-b-B3.md` (four new check blocks bare-scoped with zero new top-level declarations; settings stretchLimit only; render doc only; docs/cloth.md). Pair plan-a-coding-done+plan-b-B3 is settled and closed. After A3 only SV, UT and REL remain.
+A1, A2r, A4, A2, A3r, A3r2 done. A3 is active and detailed in `phases/A3-tearing-pinning-and-cloth-checks.md`; acceptance check passed (stretchLimit: 8 in createWorld, in-place tearing at start of solveClothConstraints, render line-4 doc only, four bare-scoped check blocks with zero new top-level declarations and existing imports, docs/cloth.md; 0 new test functions; branch-local with stepFallingBodies kept until merge). Pair plan-a-coding-done+plan-b-B3 settled and closed. After A3 only SV, UT and REL remain.
 
 ## Learned rules
