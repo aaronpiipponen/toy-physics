@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start D2r's implementer with `phase_subagent`, then review its receipt.
+Wait for the D2r review to return; it should compress D2r and promote and detail D2 from current code.
 
 ## Current state
 
-D1 is done at `e56f176`. Shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-d-D2+plan-c-C2.md` is settled and the pair channel is closed. Both resolution phase files passed acceptance. D2r is active to adopt only the shared `mountApp` controls contract (`{ update, setPaused }`, combined header, `controls.update(world)` in `js/main.js`), with no feature change.
+D2r is implemented at `6fd1836` with a green receipt (fast gate and browser load gate, no user-specific test). A fresh advancer is reviewing D2r and, per the D2r checklist, promoting and detailing D2 for save, load, export and import. The shared pair channel is closed.
 
 ## Learned rules
