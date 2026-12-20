@@ -26,4 +26,4 @@ After a **Load** or **Import**, the active scenario has no preset it started fro
 
 ## Readout
 
-The readout shows the elapsed **tick**, **bodies**, **particles** and **constraints** counts for the active scenario. The values update as the scene runs.
+The readout shows the elapsed **tick**, the mean step time in milliseconds, the frame rate, and the **bodies**, **particles** and **constraints** counts for the active scenario. The values update as the scene runs.
