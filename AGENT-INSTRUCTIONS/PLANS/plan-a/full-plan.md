@@ -14,7 +14,8 @@
 | A1 | Cloth patch and constraints in the step core | done | standard | - | `phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md` | the cloth constraints and per-kind gravity and damping run from world settings and a second patch hangs clear of the first | gates green, browser load shows both patches |
 | A2r | Soft bodies and ropes | done | standard | A1 | `phases/done/A2r-soft-bodies-and-ropes.md` | soft-body loops, ropes and wind run from world settings and seeded placement on branch `plan-a`, with `stepWorld` and `js/vec2.js` unchanged | gates green |
 | A2 | Soft bodies and ropes | not applicable | standard | A1 | - | delivered by A2r | - |
-| A3 | Tearing, pinning and cloth presets | active | standard | A2r | `phases/A3-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
+| A3r | Tearing, pinning and cloth presets | active | standard | A2r | `phases/A3r-tearing-pinning-and-cloth-presets.md` | constraints break past a stretch limit and particles pin at runtime | gates green |
+| A3 | Tearing, pinning and cloth presets | planned | standard | A2r | - | constraints break past a stretch limit and particles pin at runtime | gates green |
 | SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
