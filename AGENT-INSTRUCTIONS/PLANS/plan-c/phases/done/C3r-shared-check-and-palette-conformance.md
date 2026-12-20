@@ -1,0 +1,21 @@
+## Phase C3r - Shared check and palette conformance
+
+**Status:** done.
+**Depends on:** C2.
+
+**Frozen contract:**
+- Plan-c stays on branch `plan-c` at C2 head `52b218a` with a clean working tree. This phase changes no branch file, test, doc or configuration, makes no commit and adds or deletes no test function.
+- The plan-c files at `52b218a` conform to `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B2+plan-c-coding-done.md` sections 1, 2 and 4 and `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-A2+plan-b-B2.md` sections 2, 4 and 5:
+  - `js/render.js` exports the shared design palette: `BACKGROUND_COLOR`, `KIND_COLORS`, `GRABBED_MARK_COLOR` and `drawWorld(ctx, world, width, height, camera)`; the floor stroke is an inline literal outside the exported palette and its color check.
+  - `js/bodies.js` `MATERIALS` holds the single `default` entry `#ececf2`; `js/vec2.js` stays untouched; `js/world.js` `resizeWorld(world, width, height)` stays as C2 owns it and `collideBodies(world)` stays circle-only.
+  - `check.mjs` keeps the side-effect `import "./js/cloth.js";` and the C1/C2 assertions until the release merge, and its color check maps every `MATERIALS` entry through `Object.values(MATERIALS)`.
+  - `js/trails.js`, `docs/interaction.md`, `js/spatial-hash.js`, `js/narrowphase.js`, `js/softbody.js` and `js/rope.js` are absent.
+- Plan-c's C3 contract conforms to the shared design sections 1, 2 and 4: C3 creates `js/trails.js` and `docs/interaction.md` and edits `js/interaction.js`, `js/render.js`, `js/app.js`, `js/main.js`, `index.html`, `style.css` and `check.mjs`. It adds `TRAIL_COLOR = "#7ee787"` and `COLLISION_SHAPE_COLOR = "#ff9f43"` in `js/render.js`, leaves `js/bodies.js`, `js/world.js` and `js/vec2.js` untouched, adds no material entry, adds no plan-b module or assertion, keeps the side-effect cloth import, and limits its headless additions to trail assertions with local names and the extended pairwise-distinct drawing-color check including `GRABBED_MARK_COLOR`, `TRAIL_COLOR` and `COLLISION_SHAPE_COLOR`. Keyboard and toggle controls are proven by C3's browser load gate.
+- Release merge-resolution ownership is fixed:
+  - The release merge resolves `check.mjs` to one script whose import list is the de-duplicated union of live imports: one bodies import `{ bodyOutline, makeFallingCircle, makePolygonBody, MATERIALS }`, one import from each of `js/world.js`, `js/events.js`, `js/rng.js`, `js/interaction.js`, `js/camera.js`, `js/render.js`, `js/trails.js`, `js/spatial-hash.js` and `js/narrowphase.js`, plus any other live imports from other plans' assertion blocks, and no side-effect `import "./js/cloth.js";`. It keeps every assertion block from plan-c C3 and plan-b B2 and B3 with unique top-level local names.
+  - Plan-c's merged `check.mjs` remains authoritative for the whole `MATERIALS` table and checks every material entry against the background, every `KIND_COLORS` value, `GRABBED_MARK_COLOR`, `TRAIL_COLOR`, `COLLISION_SHAPE_COLOR` and every other material color. Plan-b B3's material colors in `js/bodies.js` must satisfy that contract and need no new plan-c renderer check.
+  - The release merge combines plan-c's `resizeWorld(world, width, height)` from `js/world.js` with plan-b B3's generalized polygon-capable `collideBodies(world)`, which clamps circle and polygon bodies inside `world.width` and `world.height` through `bodyOutline` with the same signature and no second resize path. Neither branch edits the other's side before the release merge.
+- No plan-b branch file, plan-b plan file, plan-b status table or plan-b resolution phase is written or edited by plan-c.
+- The fast gate passes at unchanged head `52b218a` (`node check.mjs` prints `ok`, `node --check` once per module, `python3 -m py_compile serve.py`, `git diff --check`). No conditional or slow gate applies because no page, module, stylesheet or server changes.
+
+**Exit:** plan-c's branch baseline and its C3 assignment confirm plan-c's side of the shared design with no branch file change, release merge-resolution ownership of the `check.mjs` merge, palette conformance for later plan-b B3 materials and the `resizeWorld` plus generalized `collideBodies` combination is recorded, and the C3 row is ready for fresh detail citing both shared designs.
