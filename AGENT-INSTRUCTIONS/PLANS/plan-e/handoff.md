@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the E2 `REVIEW AND ADVANCE` advancer on receipt `969ee0e..542e3d3` and the returned base/head details; it will review E2 and detail the next active phase E4. After its E4 detail, run the acceptance check and make the held E4 `phase_subagent` call, following its COORDINATOR HOLD refusal.
+Attempt the held E4 implementer call; it should refuse with COORDINATOR HOLD for pair plan-e-E4+plan-d-D2, after which I stop and wait for the coordinator to open the channel.
 
 ## Current state
 
-E1 is done and compressed. E2 is implemented and its receipt returned at commit `542e3d3` (base `969ee0e`): fast gates and desktop/phone browser load passed, review clean, zero new test functions. E2's review-and-advance step is starting. Pair plan-e-E4+plan-d-D2 holds E4 (I lead the settlement); the channel opens only after I make the held E4 implementer call.
+E1 and E2 are done and compressed. E4 is detailed at `phases/E4-grouped-panel-and-visible-control-states.md` and accepted by the orchestrator; it is held by pair plan-e-E4+plan-d-D2 (I lead the settlement). The held E4 `phase_subagent` call is being made to record the stop.
 
 ## Learned rules
