@@ -2,11 +2,11 @@
 
 ## Next action
 
-Run the review-and-advance advancer for B3r with the implementer receipt; expect B3r done, superseded B3 marked `not applicable`, and the plan reported ready for the closing survey `SV`.
+Closing survey `SV` is active: dispatch area `ops-scout`s (body modules, step/render/docs, tests/gates), then one cross-check `ops-scout`, write the dated survey note in `findings/`, run the final browser load, report the survey to the user for acceptance, then the user-story writer for `UT`.
 
 ## Current state
 
-B1 done (`5951faa`), B2 done (`5b2d3c6`), B3r active with implementer receipt `5b2d3c6..29ce0f5`: all fast gates pass, browser load gate passed on own port 8932 under the serve lock (8912 held by another listener, not stopped; own PID stopped), 3 review passes clean, test budget 0/0, `docs/bodies.md` created, `js/world.js`/`js/vec2.js`/`js/render.js`/`js/spatialHash.js`/`js/sat.js` unchanged. Pairs `plan-b-B3+plan-e-coding-done` and `plan-b-coding-done+plan-c-C2` resolved and closed with shared designs in `PLANS/shared/`. Advancer outside-scope notes: `js/world.js:111` `collideBodies` uses `body.radius` (no-op for polygons), clamps sleeping bodies, duplicates body-step handling; `js/cloth.js:33,39` stale doc comments; `js/render.js:13` constraint stroke color equals default material color on plan-b branch. B3r's implementer also made material-name guards own-property checks so prototype keys throw.
+B3r done (`29ce0f5`, compressed to `phases/done/B3r-impulse-solver-friction-and-stacks.md`); superseded B3 `not applicable`; no coding phases remain. `SV` marked active by the orchestrator. Pairs `plan-b-B3+plan-e-coding-done` and `plan-b-coding-done+plan-c-C2` resolved/closed with shared designs in `PLANS/shared/`. Advancer outside-scope notes for survey: `js/world.js:111` `collideBodies` uses `body.radius` (no-op for polygons), clamps sleeping bodies, duplicates body-step handling; `js/cloth.js:33,39` stale doc comments; `js/render.js:13` constraint stroke color equals default material color on plan-b branch. `docs/pass` file `docs-pass.md` currently says None. Branch base `76186fe`.
 
 ## Learned rules
 
@@ -17,3 +17,4 @@ B1 done (`5951faa`), B2 done (`5b2d3c6`), B3r active with implementer receipt `5
 - A resolution phase (`<id>r`) replaces the held phase's scope; after it lands, mark the superseded row `not applicable` (delivered by `<id>r`), as plan-a did with A2r/A2.
 - On implementer BLOCKED with a proven spec conflict, re-detail the same active phase with a fresh advancer rather than weakening the check or letting the implementer reinterpret the contract.
 - Resume an interrupted/unfinished implementer session on its phase after a re-detail once the coordination hold clears.
+- Closing survey: one read-only ops-scout per area in parallel, then one cross-check ops-scout on all findings, then the orchestrator writes the dated survey note.
