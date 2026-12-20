@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for phase B2.
+Spawn a fresh phase-advancer in `DETAIL RESOLUTION` mode to write both resolution phases B3r (plan-b) and C2r3 (plan-c) from `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B3+plan-c-C2.md`.
 
 ## Current state
 
-B1 is done at `d4612be`; B2r is done at `1429fe9`. B2 implementation returned commit `0a31588` with receipt: node check.mjs ok; node --check all js files and check.mjs pass; py_compile pass; git diff --check clean; browser-load gate at 1280x800 and 390x844 pass (zero console errors, tick advancing, 3 bodies/60 particles/104 constraints, opening scene unchanged, no horizontal scroll at phone width); reviewer pass 1 NO PROBLEMS. Relevant implementer comments: advancer owns B2 compression/status flip and promoting/detailing B3; reviewer noted circle-only renderer and wall clamps for polygons deferred outside B2 scope. User-specific test: NOT REQUIRED. Next is B2 review and advancement. Pair `plan-b-B3+plan-c-C2` hold is armed; B3 is held and plan-b leads that settlement.
+B1/B2r/B2 are done and compressed. B3 is active and detailed but held by pair `plan-b-B3+plan-c-C2` (plan-b leads). The shared design is agreed and written at `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-B3+plan-c-C2.md`. Plan-c's resolution phase id is C2r3. After both resolution phase files pass the lead's acceptance check, close the channel and continue plan-b's loop with B3r.
 
 ## Learned rules
