@@ -7,13 +7,13 @@ export const MATERIALS = { default: { color: "#ececf2" } };
 const FLOOR_FRICTION = 0.4;
 const FLOOR_RESTITUTION = 0.2;
 
-/** Downward speed below which a floor contact does not bounce. */
+/** Minimum upward speed a floor bounce keeps. */
 const REST_SPEED = 1;
 
 /**
  * Append one rigid circle with zero velocity, zero angle, zero angular velocity, a fresh world id
  * and an awake state to the world and return it. Mass is density times the disc area and inertia is
- * half the mass times the radius squared. Density and material default to 1 and "default"; an
+ * half the mass times the radius squared. Density and material default to 1 and "default". An
  * unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
@@ -53,9 +53,10 @@ export function wakeBody(body) {
 
 /**
  * Resolve a rigid circle's contact with the floor. A circle whose bottom reaches the floor is
- * placed on it. A downward velocity at or above rest speed is reflected with the floor restitution,
- * and a slower one is zeroed. The floor friction reduces the tangential velocity at the contact
- * point up to the Coulomb limit, changing the body's linear and angular velocity together.
+ * placed on it. Its downward velocity bounces with the floor restitution when the reflected upward
+ * speed reaches the rest speed, and stops otherwise. The floor friction reduces the tangential
+ * velocity at the contact point up to the Coulomb limit, changing the body's linear and angular
+ * velocity together.
  */
 function resolveFloorContact(world, body) {
   const floorY = world.height - body.radius;
@@ -63,16 +64,16 @@ function resolveFloorContact(world, body) {
   body.position.y = floorY;
   const downward = body.velocity.y;
   if (downward <= 0) return;
-  const restitution = downward >= REST_SPEED ? FLOOR_RESTITUTION : 0;
-  const normalImpulse = body.mass * (1 + restitution) * downward;
+  const reflected = FLOOR_RESTITUTION * downward;
+  const bounce = reflected >= REST_SPEED ? reflected : 0;
+  const normalImpulse = body.mass * (downward + bounce);
   const contactVelocityX = body.velocity.x - body.angularVelocity * body.radius;
   const maxFriction = FLOOR_FRICTION * normalImpulse;
   const effectiveMass = 1 / (1 / body.mass + (body.radius * body.radius) / body.inertia);
   const friction = Math.max(-maxFriction, Math.min(maxFriction, -effectiveMass * contactVelocityX));
   body.velocity.x += friction / body.mass;
   body.angularVelocity += (-body.radius * friction) / body.inertia;
-  body.velocity.y = -restitution * downward;
-  if (Math.abs(body.velocity.y) < REST_SPEED) body.velocity.y = 0;
+  body.velocity.y = -bounce;
 }
 
 /** Integrate every rigid body for one substep under gravity and damping, and resolve its floor contact. */
