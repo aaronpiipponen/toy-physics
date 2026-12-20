@@ -2,7 +2,7 @@
 
 ## Next action
 
-Stop at the `UT` user milestone and wait for the user to run `/user-test`, which leaves the merged report at `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/report.md`. When the user hands over the approved report, add remediation phases for approved non-interactive problems (UI-interactive problems are the user's shadow session), run them, then mark `UT` done and report ready for release.
+Await the user's decision on the user-test report mismatch: the report at `user-stories/report.md` describes the page served on port 8912 (plan-c's listener PID 2183150, branch `plan-c`: Drag button, `js/interaction.js`, `paused = false`, no Controls panel, no step/fps counters, no pressed/hover styles, 33 px buttons), not the plan-e worktree at `e601db4`, which fixes P1, P2, P4, P5, P6, P7, P8 and P12 and lacks the Drag tool/interaction code referenced by P3 and P11. Recommend re-running `/user-test` against the plan-e worktree (own server at `base_url` once port 8912 is freed, or an agreed port) before adding a UT remediation phase for P1-P12. No remediation phase has been added yet; UT stays ready.
 
 ## Current state
 
