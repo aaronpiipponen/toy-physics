@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase P1r of plan-a.` Implementer receipt: unchanged head `dcb5732`, fast gate pass, read-only contract checks pass. Relevant implementer comments: no repository file changed; phase file only; compress P1r to done and promote/detail P1 fresh. User-specific test result: not required.
+Spawn the P1 implementer with `phase_subagent` (`P1` is active). P1's fresh detail passed the acceptance check.
 
 ## Current state
 
-A1, A2r, A4, A2, A3r, A3r2, A3 done at head `dcb5732`. Closing survey note at `findings/2026-12-21-closing-survey.md`. P1r is a no-code contract/verification resolution phase at unchanged head; awaiting review and advance. The advancer must verify, compress P1r, flip its row to done, promote P1 to active and detail it fresh from current code on top of the P1r contract and shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-a-coding-done.md` (strengthened sheared-cloth drape block with 0.1 px tolerance comment, docs/cloth.md technical-page style and units, js/world.js:59 doc comment only; 0 new test functions; three files only). Pair plan-b-coding-done+plan-a-coding-done resolved. SV planned; UT and REL ready.
+A1, A2r, A4, A2, A3r, A3r2, A3, P1r done at head `dcb5732`. Closing survey note at `findings/2026-12-21-closing-survey.md`; SV planned. P1 is active and detailed in `phases/P1-survey-remediation-cloth-drape-check-and-cloth-documentation.md`; acceptance check passed (lifted 12 px cloth drape block inside existing bare block with 0.1 px tolerance comment and downward >10 px assertion, 0 new top-level declarations/imports/test functions; docs/cloth.md exact technical-page text with units, spelled small numbers, tolerance section, no internal symbols; js/world.js:59 doc comment only). After P1: compress P1 and mark SV done, then UT (user-story writer, user test) and REL remain.
 
 ## Learned rules

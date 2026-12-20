@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer `DETAIL ACTIVE` for remediation phase C4 (`phases/C4-closing-survey-remediation.md`) using the saved survey findings; then implement C4, review-and-advance it, run the final browser load for the survey, write the dated survey note in `findings/`, and report survey results to me for acceptance before UT.
+Spawn the phase-implementer for active remediation phase C4 (`phases/C4-closing-survey-remediation.md`). On its report, do REVIEW AND ADVANCE C4 (or confirm done and compress), run the final browser load for the closing survey, write the dated survey note in `findings/`, then report survey results to the user for acceptance. After acceptance, mark SV done, start the user-story writer for UT, mark UT done and send one closing message, then stop before release.
 
 ## Current state
 
-Branch `plan-c` head `847b0f2`; C1, C2r..C2r6, C2, C3 done. Closing survey SV ran with four area ops-scouts and one cross-check scout; returns saved in `AGENT-INSTRUCTIONS/PLANS/plan-c/findings/sv-2026-12-21-area-{a,b,c,d}-*.md` and `sv-2026-12-21-cross-check.md`, plus `sv-2026-12-21-cross-check.md`. Orchestrator plan-record cleanups done: stale duplicate `phases/C1-canvas-presentation-and-drag-interaction.md` removed; `**Status:** done.` added to done C1/C2r/C2r2 files; `full-plan.md` bodyOutline wording made branch-aware. Table: SV `planned`, new remediation row C4 `active`, UT/REL `ready`. C4 scope: fix trail of erased item lingering while paused (prune stale trail ids in draw path/frame without recording duplicates; `pruneTrails` in js/trails.js used by recordTrails and frame; headless assertion block, 0 test functions), docs/interaction.md accuracy (24 world units/default zoom reach wording, Drag/Erase/G/E rows, Reset in touch, "from zoom 0.5 to 4"), js/interaction.js JSDoc world-units wording. No plan/phase ids in permanent files; no new test functions. Remaining out-of-scope items are listed in survey/cross-check notes.
+Branch `plan-c` head `847b0f2` (no code changes since C3). C1, C2r..C2r6, C2, C3 done. SV `planned`; C4 (Closing survey remediation) `active` and detailed at `phases/C4-closing-survey-remediation.md`; UT and REL `ready`. Survey area and cross-check returns saved in `findings/sv-2026-12-21-*.md`. Plan-record cleanups D1/D2/D3 done. C4 scope: `pruneTrails` seam in `js/trails.js` + per-frame call in `js/main.js`, `docs/interaction.md` wording fixes, `js/interaction.js` comment-only world-units wording, `check.mjs` prune assertion block (0 new test functions), browser-load gate desktop/phone under toy-physics-serve lock.
 
 ## Learned rules
 
