@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, cloth settle, per-kind overrides, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, cloth settle, per-kind overrides, the soft-body loop, the rope, wind, outlines, the grab pull and recorded events.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -53,6 +53,39 @@ for (const constraint of first.constraints) {
     throw new Error(`constraint ${constraint.a.id}-${constraint.b.id} rests at ${length.toFixed(2)} against ${constraint.rest.toFixed(2)}`);
   }
 }
+const softParticles = first.particles.filter((particle) => particle.kind === "soft");
+if (softParticles.length !== 12) throw new Error("soft-body loop does not hold 12 particles");
+const softConstraints = first.constraints.filter(
+  (constraint) => constraint.a.kind === "soft" && constraint.b.kind === "soft",
+);
+if (softConstraints.length !== 12) throw new Error("soft-body loop does not hold 12 loop constraints");
+for (const particle of softParticles) {
+  const degree = softConstraints.filter(
+    (constraint) => constraint.a === particle || constraint.b === particle,
+  ).length;
+  if (degree !== 2) throw new Error(`soft particle ${particle.id} sits in ${degree} soft constraints`);
+  if (particle.pinned) throw new Error(`soft particle ${particle.id} is pinned`);
+}
+const ropeParticles = first.particles.filter((particle) => particle.kind === "rope");
+if (ropeParticles.length !== 13) throw new Error("rope does not hold 13 particles");
+const ropeConstraints = first.constraints.filter(
+  (constraint) => constraint.a.kind === "rope" && constraint.b.kind === "rope",
+);
+if (ropeConstraints.length !== 12) throw new Error("rope does not hold 12 chain constraints");
+if (ropeParticles.filter((particle) => particle.pinned).length !== 1 || !ropeParticles[0].pinned) {
+  throw new Error("rope does not pin exactly its first particle");
+}
+if (ropeParticles[ropeParticles.length - 1].pinned) throw new Error("rope pins its last particle");
+const windWorld = createWorld(SEED, 960, 540);
+windWorld.settings.gravityY = 0;
+windWorld.settings.wind = { x: 200, y: 0 };
+const soft = windWorld.particles.find((particle) => particle.kind === "soft");
+const zero = { x: soft.position.x, y: soft.position.y };
+stepWorld(windWorld);
+if (!(soft.position.x > zero.x)) throw new Error("wind did not move a free soft-body particle along its direction");
+if (Math.abs(soft.position.y - zero.y) > 0.01) {
+  throw new Error("wind moved a free soft-body particle across its direction");
+}
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
 
@@ -84,6 +117,7 @@ if (!unknownThrew) throw new Error("an unknown event type did not throw");
 const overridden = createWorld(SEED, 960, 540);
 const worldGravity = overridden.settings.gravityY;
 overridden.settings.kinds.cloth = { gravityY: 0 };
+overridden.settings.wind = { x: 0, y: 0 };
 const clothAtZero = overridden.particles
   .filter((particle) => particle.kind === "cloth")
   .map((particle) => ({ x: particle.position.x, y: particle.position.y }));
