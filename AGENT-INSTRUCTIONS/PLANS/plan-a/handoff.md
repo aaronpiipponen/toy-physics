@@ -2,10 +2,10 @@
 
 ## Next action
 
-Detail resolution phases A3r (plan-a) and C2r2 (plan-c) via a fresh advancer using shared design `PLANS/shared/plan-a-coding-done+plan-c-C2.md`. After acceptance and `channel_close`, continue the loop with A3r.
+Start the A3r implementer (`phase_subagent` A3r). Pair `plan-a-coding-done+plan-c-C2` is closed and the channel shut.
 
 ## Current state
 
-A1 and A2r are done (A2 not applicable). A3 was active and held by the coordinator; pair `plan-a-coding-done+plan-c-C2` is settled with the shared design written. No A3 code exists.
+A1 and A2r are done (A2 not applicable). A3r is detailed and accepted at `phases/A3r-tearing-pinning-and-cloth-presets.md`, active. A3 remains planned behind A3r; no A3r code exists yet.
 
 ## Learned rules

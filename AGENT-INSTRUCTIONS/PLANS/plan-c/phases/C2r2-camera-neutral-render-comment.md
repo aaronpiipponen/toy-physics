@@ -18,7 +18,8 @@
 - `js/main.js` - the `drawWorld` call on line 54.
 - `check.mjs` - the `KIND_COLORS` import on line 8 and the baseline assertions.
 - `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - doc-comment wording rules.
-- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate for a documentation-only change.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate for a documentation-only change and the browser load conditional gate triggered by a changed `js/` module.
+- `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - the port for the browser load gate.
 
 **Build plan:**
 1. `js/render.js`, `drawWorld` doc comment (line 28) - replace `/** Draw the floor, cloth constraints, particles, falling bodies and the grabbed target mark. */` with `/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark. */`. Leave the header, imports, `KIND_COLORS`, `traceOutline` and the `drawWorld(ctx, world, width, height)` signature and body byte-for-byte unchanged.
@@ -48,7 +49,7 @@
 **Tests:**
 - New/changed/deleted: none. `check.mjs` is not changed and no test function is added.
 - Fast gate: re-read `js/render.js` and run `git diff --check` (documentation-only change per `AGENT-INSTRUCTIONS/LOCAL/gates.md`).
-- Conditional gates: none; the comment change cannot affect runtime behavior, the page, module syntax or server.
+- Conditional gates: browser load, because `js/render.js` is a `js/` module that changed, per the conditional-gate table in `AGENT-INSTRUCTIONS/LOCAL/gates.md`; serve the root on port 8912 (the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`) under the `toy-physics-serve` lock, open the page at desktop and phone widths, confirm the counters move with zero console errors and look at a screenshot at each width.
 - Slow gate (>2 minutes): none.
 
 **Acceptance test:**
@@ -56,12 +57,13 @@
 - Re-read `js/render.js` line 28 and confirm it is exactly `/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark. */` and that the line above `export function drawWorld(ctx, world, width, height)` is the only changed line (`git diff -- js/render.js`).
 - Run `git diff --check` and confirm it prints nothing.
 - Confirm `git status` shows only `js/render.js` changed in the code tree and no `docs/`, `check.mjs` or `README.md` change.
+- Run the browser load gate: serve the root from the plan-c worktree on port 8912 (the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`) with `python3 serve.py --port 8912` while holding the `toy-physics-serve` lock, and stop only the PID that command started while holding the lock. At desktop width open the page, confirm the counters move and the console carries no error, and look at a screenshot. At phone width confirm the page loads, the counters move and the console carries no error, and look at a screenshot.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
 - [ ] `js/render.js` line 28 carries the exact camera-neutral doc comment and no other line of `js/render.js` changed; `drawWorld(ctx, world, width, height)` behavior, colors and geometry are unchanged.
 - [ ] `check.mjs`, `js/main.js`, `docs/` and `README.md` are unchanged; zero test functions added.
-- [ ] Changed-file reread and `git diff --check` pass.
+- [ ] Changed-file reread, `git diff --check` and the browser load gate pass at desktop and phone widths with zero console errors.
 - [ ] Safety commit on branch `plan-c` and a revision-bound verification receipt.
 - [ ] On passing evidence: compress this file into `phases/done/C2r2-camera-neutral-render-comment.md` (frozen contract only) and flip the `full-plan.md` status row C2r2 to `done`.
 - [ ] `REVIEW AND ADVANCE` continues in the same session and handles the next row after C2r2 (C2 freshly detailed from current code).
