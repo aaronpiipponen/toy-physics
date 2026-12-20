@@ -1,7 +1,31 @@
 // Canvas drawing of the world state.
 import { bodyOutline, MATERIALS } from "./bodies.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Display colors for pinned particles, free particles and constraints. */
+export const KIND_COLORS = {
+  pinnedParticle: "#ff9d5c",
+  freeParticle: "#5ce1c2",
+  constraint: "#7fb7ff",
+};
+
+function traceOutline(ctx, outline) {
+  if (outline.kind === "circle") {
+    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    return;
+  }
+  if (outline.kind === "polygon") {
+    const points = outline.points;
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let index = 1; index < points.length; index += 1) {
+      ctx.lineTo(points[index].x, points[index].y);
+    }
+    ctx.closePath();
+    return;
+  }
+  throw new Error(`no outline kind ${outline.kind}`);
+}
+
+/** Draw the floor, cloth constraints, particles, falling bodies and the grabbed target mark. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
@@ -10,7 +34,7 @@ export function drawWorld(ctx, world, width, height) {
   ctx.moveTo(0, height - 1);
   ctx.lineTo(width, height - 1);
   ctx.stroke();
-  ctx.strokeStyle = "#ececf2";
+  ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const constraint of world.constraints) {
@@ -18,8 +42,8 @@ export function drawWorld(ctx, world, width, height) {
     ctx.lineTo(constraint.b.position.x, constraint.b.position.y);
   }
   ctx.stroke();
-  ctx.fillStyle = "#a98ae0";
   for (const particle of world.particles) {
+    ctx.fillStyle = particle.pinned ? KIND_COLORS.pinnedParticle : KIND_COLORS.freeParticle;
     ctx.beginPath();
     ctx.arc(particle.position.x, particle.position.y, particle.pinned ? 3 : 2, 0, Math.PI * 2);
     ctx.fill();
@@ -28,7 +52,24 @@ export function drawWorld(ctx, world, width, height) {
     const outline = bodyOutline(body);
     ctx.fillStyle = MATERIALS[body.material].color;
     ctx.beginPath();
-    ctx.arc(outline.center.x, outline.center.y, outline.radius, 0, Math.PI * 2);
+    traceOutline(ctx, outline);
     ctx.fill();
+  }
+  if (world.grab !== null) {
+    const target = world.grab.target;
+    ctx.strokeStyle = "#ff4d6d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if ("velocity" in target) {
+      const outline = bodyOutline(target);
+      if (outline.kind === "circle") {
+        ctx.arc(outline.center.x, outline.center.y, outline.radius + 4, 0, Math.PI * 2);
+      } else {
+        traceOutline(ctx, outline);
+      }
+    } else {
+      ctx.arc(target.position.x, target.position.y, 6, 0, Math.PI * 2);
+    }
+    ctx.stroke();
   }
 }

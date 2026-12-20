@@ -8,6 +8,7 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const dragButton = document.getElementById("drag-button");
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;
@@ -17,6 +18,9 @@ export function mountApp(document, hooks) {
   });
   resetButton.addEventListener("click", () => {
     hooks.onReset();
+  });
+  dragButton.addEventListener("click", () => {
+    dragButton.setAttribute("aria-pressed", "true");
   });
   return function update(world) {
     tick.textContent = String(world.tick);
