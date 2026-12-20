@@ -202,8 +202,8 @@ try {
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
-const joined = (constraint, first, second) =>
-  (constraint.a === first && constraint.b === second) || (constraint.a === second && constraint.b === first);
+const joined = (constraint, left, right) =>
+  (constraint.a === left && constraint.b === right) || (constraint.a === right && constraint.b === left);
 const tearWorld = createWorld(SEED, 960, 540);
 tearWorld.settings.wind = { x: 0, y: 0 };
 tearWorld.settings.stretchLimit = 5;
