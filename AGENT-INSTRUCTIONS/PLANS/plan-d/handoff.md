@@ -2,11 +2,11 @@
 
 ## Next action
 
-Wait for the user to accept the closing survey note at `findings/closing-survey-2026-12-20.md`; after acceptance, start the user-story writer for `UT`.
+Wait for the user-story writer to finish the suite under `AGENT-INSTRUCTIONS/PLANS/plan-d/user-stories/`, then tell the user the suite is ready for `/user-test`.
 
 ## Current state
 
-All implementation phases are done (latest code head `4bd9f6f`, including four survey text fixes). The closing survey note is written; `SV` remains `active` until the user accepts it. `UT` and `REL` remain ready. No remediation phase was needed.
+All implementation phases and the closing survey (`SV`) are done; survey note `findings/closing-survey-2026-12-20.md` is accepted. Latest code head `4bd9f6f`. `UT` is the active milestone: a user-story writer child is writing the suite. `REL` stays ready for a separate release session.
 
 ## Learned rules
 
