@@ -48,7 +48,7 @@ const SLEEP_TIME = 0.5;
  * and "default". An unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   const mass = density * Math.PI * radius * radius;
   const inertia = 0.5 * mass * radius * radius;
   const body = {
@@ -80,7 +80,7 @@ export function makeFallingCircle(world, position, radius, density = 1, material
  * not strictly convex throws.
  */
 export function makePolygon(world, position, points, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   if (points.length < 3) throw new Error("a polygon needs at least three points");
   const vertices = points.map((point) => ({ x: point.x, y: point.y }));
   let area2 = 0;
