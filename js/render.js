@@ -25,7 +25,7 @@ function traceOutline(ctx, outline) {
   throw new Error(`no outline kind ${outline.kind}`);
 }
 
-/** Draw the floor, cloth constraints, particles, falling bodies and the grabbed target mark. */
+/** Draw the floor, distance constraints, particles, bodies and the grabbed target mark. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
