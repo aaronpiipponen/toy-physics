@@ -1,0 +1,86 @@
+// Named seeded scene presets built from a world's generator through the cloth and body makers.
+import { createOpeningState } from "./world.js";
+import { makeClothPatch } from "./cloth.js";
+import { makeFallingCircle } from "./bodies.js";
+
+function clearScene(world) {
+  world.particles.length = 0;
+  world.constraints.length = 0;
+  world.bodies.length = 0;
+}
+
+function buildClothDrape(world) {
+  clearScene(world);
+  const columns = 12;
+  const rows = 8;
+  const spacing = 24;
+  const spanX = Math.max(0, world.width - 40 - (columns - 1) * spacing);
+  const origin = {
+    x: 40 + world.rng.next() * spanX,
+    y: 40 + world.rng.next() * Math.max(0, world.height * 0.25),
+  };
+  makeClothPatch(world, origin, columns, rows, spacing);
+}
+
+function buildRopeDrop(world) {
+  clearScene(world);
+  const rows = 18;
+  const spacing = 14;
+  const origin = {
+    x: 40 + world.rng.next() * Math.max(0, world.width - 80),
+    y: 30 + world.rng.next() * Math.max(0, world.height * 0.15),
+  };
+  makeClothPatch(world, origin, 1, rows, spacing);
+}
+
+function buildBallRain(world) {
+  clearScene(world);
+  for (let index = 0; index < 24; index += 1) {
+    const radius = 6 + world.rng.next() * 12;
+    const x = radius + world.rng.next() * Math.max(0, world.width - 2 * radius);
+    const y = radius + world.rng.next() * Math.max(0, world.height * 0.4);
+    makeFallingCircle(world, { x, y }, radius);
+  }
+}
+
+function buildStackCorner(world) {
+  clearScene(world);
+  let bottom = world.height;
+  for (let index = 0; index < 8; index += 1) {
+    const radius = 8 + world.rng.next() * 10;
+    const centerY = bottom - radius;
+    const x = radius + 6 + world.rng.next() * 4;
+    makeFallingCircle(world, { x, y: centerY }, radius);
+    bottom = centerY - radius;
+  }
+}
+
+function buildStress(world) {
+  clearScene(world);
+  const radius = 4;
+  for (let index = 0; index < 2000; index += 1) {
+    const x = radius + world.rng.next() * Math.max(0, world.width - 2 * radius);
+    const y = radius + world.rng.next() * Math.max(0, world.height - 2 * radius);
+    makeFallingCircle(world, { x, y }, radius);
+  }
+}
+
+/**
+ * List the named scene presets in panel order. Each entry carries a unique `name` and a
+ * `build(world)` that clears the world's particles, constraints and bodies and fills the scene
+ * from `world.rng`, so a build from the same seed produces identical positions.
+ */
+export const PRESETS = [
+  {
+    name: "Opening",
+    build(world) {
+      clearScene(world);
+      createOpeningState(world);
+    },
+  },
+  { name: "Cloth drape", build: buildClothDrape },
+  { name: "Rope drop", build: buildRopeDrop },
+  { name: "Ball rain", build: buildBallRain },
+  { name: "Stack corner", build: buildStackCorner },
+  { name: "Stress", build: buildStress },
+];

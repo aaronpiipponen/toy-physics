@@ -2,9 +2,11 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { PRESETS } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
+const presetSelect = document.getElementById("preset-select");
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
@@ -12,27 +14,40 @@ function sizeCanvas() {
   canvas.height = Math.max(1, Math.floor(box.height));
 }
 
-sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let selectedPreset = presetSelect.value;
 let paused = false;
+let lastTime = null;
+let accumulator = 0;
+
+function rebuild() {
+  sizeCanvas();
+  const preset = PRESETS.find((candidate) => candidate.name === selectedPreset);
+  if (preset === undefined) throw new Error(`unknown preset: ${selectedPreset}`);
+  world = createWorld(SEED, canvas.width, canvas.height);
+  preset.build(world);
+  accumulator = 0;
+}
+
+let world = null;
 const update = mountApp(document, {
   onReset() {
-    sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    rebuild();
+  },
+  onSelectPreset(name) {
+    selectedPreset = name;
+    rebuild();
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
   },
 });
+rebuild();
 
 addEventListener("resize", () => {
   sizeCanvas();
   world.width = canvas.width;
   world.height = canvas.height;
 });
-
-let lastTime = null;
-let accumulator = 0;
 
 function frame() {
   const time = performance.now();
