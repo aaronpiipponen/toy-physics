@@ -25,7 +25,7 @@
 - `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-c-C2.md` and `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-d-D3.md` - earlier merge-target controller, markup, stylesheet and check union contracts for plan-c and plan-d.
 - `AGENT-INSTRUCTIONS/PLANS/plan-c/phases/done/C2r3-shared-outline-bounds-and-world-resize.md` and `C2r4-shared-world-settings-render-doc-and-check-split-contract.md` - plan-c's `outlineBounds`, `resizeWorld`, `drawWorld` doc comment and check-split contract that arrive at merge.
 - `index.html`, `style.css`, `js/main.js`, `js/app.js`, `js/render.js`, `js/world.js`, `js/bodies.js`, `check.mjs`, `README.md` - the plan-e branch state above.
-- `../plan-c/js/camera.js` (created by C2), `../plan-c/js/render.js`, `../plan-c/js/main.js`, `../plan-c/style.css` as read-only partner branch context for the merge target names and values; do not modify or merge that worktree.
+- `../plan-c/js/render.js`, `../plan-c/js/main.js`, `../plan-c/style.css`, `../plan-c/js/world.js` and `../plan-c/js/bodies.js` as read-only partner branch context for plan-c's `KIND_COLORS`, camera, resize and render contract; do not modify or merge that worktree.
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - fast gate, browser-load trigger and port `8912` context.
 - `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - governs prose of any doc edit, and this phase writes no product doc edit.
 
