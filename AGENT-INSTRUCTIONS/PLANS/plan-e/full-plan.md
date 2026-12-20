@@ -19,7 +19,8 @@
 | E5 | Finished presentation at desktop and phone width | done | standard | E4r | `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| E3r | Shared controller, panel and check contract | active | standard | E3 | `phases/E3r-shared-controller-panel-and-check-contract.md` | `check.mjs` accessible-name scan accepts a non-empty associated `<label for="id">` for controls with an `id` beside `aria-label` and button text while keeping the no-controls and missing-name failures; the merge-target controller, state, markup and check contract is frozen against plan-d D3 | gates green, widened accessible-name scan passes |
+| UT | User test | ready | - | E3r | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan

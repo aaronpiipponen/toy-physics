@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn the phase-implementer for resolution phase C2r3 (`phases/C2r3-shared-outline-bounds-and-world-resize.md`), then REVIEW AND ADVANCE it to re-detail held phase C2 fresh from current code on top of C2r3's contract, then C2, C3 and the cleanup rows.
+Reach REVIEW AND ADVANCE for C2r3; after it promotes and re-details C2 fresh from current code (without `resizeWorld`, `outlineBounds` or the resize check), prepare for C2's implementer.
 
 ## Current state
 
-C1, C2r, C2r2 done on branch plan-c (head `3626fe9`). Pair plan-b-B3+plan-c-C2 settled; shared design `shared/plan-b-B3+plan-c-C2.md`; C2r3 is active and detailed; C2 is planned. Other shared designs: `plan-c-coding-done+plan-d-D2.md`, `plan-e-coding-done+plan-c-C2.md`. Release merge integrates cross-branch pieces (plan-b polygons/contacts, plan-e clock/step/fps/reduced-motion, plan-d scenarios) and the check.mjs union. The plan includes a user test (`UT`).
+C1, C2r, C2r2 done; C2r3 implemented at head `6515d5e` with green receipt; C2 is planned. Shared designs settled with plan-b, plan-d and plan-e; release merge integrates cross-branch pieces and the check.mjs union. The plan includes a user test (`UT`).
 
 ## Learned rules
 

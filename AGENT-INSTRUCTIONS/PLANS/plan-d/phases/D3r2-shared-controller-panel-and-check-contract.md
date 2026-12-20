@@ -32,7 +32,7 @@
 - `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-c-C2.md` - the earlier controller and markup contract referenced by the shared design and kept at merge.
 - `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/done/D2r-controller-app-state-and-paused-transition.md` - the D2r controller contract, including its no-mount-call sentence that this phase amends.
 - `AGENT-INSTRUCTIONS/PLANS/plan-d/phases/done/D3r-shared-world-base-and-serialization-seam-contract.md` - D3 scope kept intact and the release merge-only work.
-- `../../../../../../plan-d/js/app.js` is the worktree path; inside this branch read `js/app.js` lines 1 to 84 - the controller and the doc comment to amend.
+- `js/app.js` lines 1 to 84 - the controller and the doc comment to amend.
 - `js/main.js` lines 28 to 143 - state, `rebuild()`, `applyScenario()`, hooks and `frame()` that stay unchanged.
 - `index.html` lines 10 to 44 and `style.css` lines 1 to 65 - plan-d's markup and stylesheet that D3r2 does not change.
 - `check.mjs` lines 55 and 107 - the existing `loose` and `savedPreset` identifiers referenced by the distinct-identifier rule.
