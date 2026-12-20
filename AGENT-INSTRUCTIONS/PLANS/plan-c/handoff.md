@@ -2,11 +2,11 @@
 
 ## Next action
 
-Make the C2 phase-implementer start call; C2 is held by armed pair plan-a-coding-done+plan-c-C2 (plan-a leads), so the call is expected to be refused with COORDINATOR HOLD and I then report and stop until the channel opens.
+Spawn the phase-implementer for no-code resolution phase C2r4 (`phases/C2r4-shared-world-settings-render-doc-and-check-split-contract.md`), then REVIEW AND ADVANCE it to promote and re-detail C2 fresh on top of C2r4 (with the exact merged `drawWorld` doc wording and release-merge assignment), then run C2, C3 and the cleanup rows.
 
 ## Current state
 
-C1, C2r, C2r2, C2r3 done on branch plan-c (head `6515d5e`). C2 is active and re-detailed in `phases/C2-tools-camera-and-touch.md`; it awaits the plan-a shared design settlement about `js/world.js`, `drawWorld` and `check.mjs`. Shared designs settled with plan-b, plan-d and plan-e. The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3 done on branch plan-c (head `6515d5e`). Pair plan-a-coding-done+plan-c-C2 settled; shared design `shared/plan-a-coding-done+plan-c-C2.md`; C2r4 active (no-code contract/verification), C2 planned. Shared designs settled with plan-b, plan-d, plan-e. Release merge integrates all cross-branch pieces and the full check.mjs union. The plan includes a user test (`UT`).
 
 ## Learned rules
 
