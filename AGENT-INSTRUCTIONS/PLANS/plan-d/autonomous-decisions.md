@@ -1,3 +1,5 @@
 # Autonomous decisions
 
-- D1 acceptance check: the detailed D1 phase follows the plan intent, uses only existing seams (`PRESETS`, `makeClothPatch`, `makeFallingCircle`, `createOpeningState`, `createWorld`), adds no test functions beyond extending `check.mjs`, and sets no persisted record. Approved for implementation. The shared `js/app.js` and `index.html` edits remain subject to the coordinator overlap with the interaction plan, as phase D1's MUST NOT states.
+- D1 acceptance check: approved the detailed D1 phase. The shared `js/app.js` and `index.html` edits remained subject to the coordinator overlap; no hold was present when D1 started, and the implementer's edits are on branch `plan-d` for merge resolution.
+- D1 review: accepted the advancer verdict (done) and its carry-over of the `mountApp` doc comment into D2.
+- D2 hold: coordinator HOLD ARMED for the plan-e-E4/plan-d-D2 overlap, plan-e leading. D2 cannot be detailed until the pair settlement writes `AGENT-INSTRUCTIONS/PLANS/shared/<pair>.md`.

@@ -15,3 +15,5 @@
 - Save, load, export, import, replay and scenario stats belong to D2 and D3.
 
 **Exit state.** Five named presets and `Stress` build from the world seed, the panel selects among them with `Opening` at load, and Reset reproduces the selected preset at tick zero.
+
+**Carry-over to D2:** update the `mountApp` doc comment in `js/app.js` to name the preset select beside the HUD and buttons it mounts.
