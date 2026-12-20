@@ -2,11 +2,11 @@
 
 ## Next action
 
-E1 implementer is running on the accepted detailed phase `phases/E1-performance-counts-and-the-stress-preset.md`. When it returns, check its receipt and start the REVIEW AND ADVANCE advancer for E1.
+E1 was implemented at `cb9522c`. A fresh advancer is reviewing and advancing phase E1 of plan-e.
 
 ## Current state
 
-The plan is scoped, and E1 is detailed, acceptance-checked and now being implemented. E2, E4, E5 and E3 remain planned; SV, UT and REL follow.
+E1 is implemented and under review. E2, E4, E5 and E3 remain planned; SV, UT and REL follow.
 
 ## Learned rules
 
