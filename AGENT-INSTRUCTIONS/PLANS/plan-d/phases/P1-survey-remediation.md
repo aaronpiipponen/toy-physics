@@ -38,7 +38,7 @@
 10. `docs/scenarios.md`, `Saving, exporting and importing` - state in the Save paragraph that **Save** trims surrounding whitespace from the slot name before storing it, and that `Enter a slot name.` appears when the trimmed name is empty. Leave the rest of the page accurate as it is.
 
 **Callers / wiring to update:**
-- `js/main.js:62-74` and `js/scenarios.js:104-112` - callers of `deserializeWorld`/`deserializeScenario` need no edit; they already catch and show `error.message` in `#scenario-message`, so the new duplicate-id error surfaces through the existing path.
+- `js/main.js:75-86` and `js/main.js:119-125` (through `applyScenario` at `js/main.js:131-141`) and `js/scenarios.js:104-112` - callers of `deserializeWorld`/`deserializeScenario` need no edit; they already catch and show `error.message` in `#scenario-message`, so the new duplicate-id error surfaces through the existing path.
 - No other caller, import or wiring change.
 
 **Config / schema / migrations:**

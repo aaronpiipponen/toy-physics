@@ -1,68 +1,127 @@
 ## Phase B3 - Impulse solver, friction and stacks
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** B3r3 (`phases/done/B3r3-shared-world-settings-and-check-allocation-contract.md`), B3r2, B3r, B2, B2r and B1 (`phases/done/`), and the shared designs `plan-a-coding-done+plan-b-B3.md`, `plan-b-B3+plan-c-C2.md`, `plan-b-coding-done+plan-d-D3.md` and `plan-a-A2+plan-b-B2.md`.
+**Scope:** Resolve body contacts and floor and wall contacts for circles and polygons through a deterministic impulse solver with material-pair friction and restitution, angular response and position correction; let stacks settle; put resting bodies to sleep and wake them when a moving body contacts them; keep a grabbed body awake and colliding; update `check.mjs` and create `docs/bodies.md`. This phase does not merge other branches, add scenarios, presets, rendering changes, tools, camera, resize, serialization, replay or release work.
+**Gate level:** standard - bounded simulation behavior in `js/bodies.js`, a new DOM-free `js/solver.js`, `stepWorld` wiring, the headless check and one developer-facing docs page, with no secrets, persistence or network.
+**Simplicity statement:** One sequential impulse solver pass per substep uses simple material-pair combining (geometric-mean friction, maximum restitution) and linear penetration correction. The phase does not add iterative solver passes, warm starting, contact manifolds, continuous collision, joint constraints, friction cones, per-scenario material settings or legacy shapes. Unknown body kinds and outline kinds keep raising from the existing outline helpers. The private circle floor resolver and its floor constants in `js/bodies.js` are deleted.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/bodies.js` exports `MATERIALS = { default: { color: "#ececf2" } }`, `makeFallingCircle(world, position, radius, density = 1, material = "default")`, `makeConvexPolygon(world, position, vertices, density = 1, material = "default")`, `bodyOutline(body)`, `outlineBounds(outline)`, `wakeBody(body)` and `stepRigidBodies(world, dt)`. Bodies carry `id`, `kind`, `position`, `velocity`, `angle`, `angularVelocity`, `density`, `material`, `mass`, `inertia` and `sleeping` (`radius` for circles, `vertices` for polygons). `wakeBody(body)` sets only `sleeping = false`. `js/bodies.js` holds private `FLOOR_REST_SPEED = 1`, `FLOOR_FRICTION = 0.4`, `FLOOR_RESTITUTION = 0.2` and `resolveFloorContact(world, body)`, which resolves circle floor contact and returns early for polygons. `stepRigidBodies` applies gravity and damping, advances position and angle, then calls `resolveFloorContact`. No body carries `restTimer`, and there are no sleep constants, sleep logic or `isBodyMoving`.
+- `js/solver.js` does not exist.
+- `js/world.js` imports `makeFallingCircle`, `stepRigidBodies` and `wakeBody` from `./bodies.js`; `createWorld` holds `settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 }`, `contacts: []` and `candidatePairs: []`. Each substep of `stepWorld` calls `integrateParticles(world, dt)`, `pullGrab(world)`, `stepRigidBodies(world, dt)`, `rebuildSpatialHash(world)`, `detectContacts(world)`, `solveClothConstraints(world, world.settings.constraintIterations)`, `collideParticles(world)` and `collideBodies(world)`. `pullGrab` calls `wakeBody(target)` and eases a body target's velocity toward the point without setting its position. `collideBodies` clamps circles by radius inside the side walls and below the floor and writes `velocity.x`.
+- `js/narrowphase.js` exports `outlineContact(outlineA, outlineB)` returning `{ normal, depth }` with unit `normal` from A toward B and positive `depth`, and `detectContacts(world)` replacing `world.contacts` with `{ a, b, normal, depth }` entries in sorted candidate-pair order derived from body ids. `js/spatialHash.js` exports `CELL_SIZE = 48` and `rebuildSpatialHash(world)` with `world.candidatePairs` sorted by `a.id` then `b.id`. `js/vec2.js` exports `perpendicular(a)` returning `{ x: -a.y, y: a.x }` and has no new helper.
+- `check.mjs` is one top-level script of 253 lines with no test functions. Its body import is `{ makeFallingCircle, makeConvexPolygon, bodyOutline }`, it has no `MATERIALS`, `outlineBounds`, `CONTACT_TOLERANCE` or `heldContact`, and its top-level name set is the one listed in B3r3. Its `overlap` fixture builds `seedCircle` and adds an overlapping circle as `overlap.bodies[3]` before `stepWorld(overlap)`; its `polygonWorld` fixture builds `polygonA`, `polygonB`, `polygonC` and `polygonCircle` before `stepWorld(polygonWorld)`.
+- `docs/` holds only `docs/requirements.md`; `docs/bodies.md` does not exist. `docs-pass.md` is `None.`. Branch `plan-b` is at `c6a4c79fc873afe60adfcbe8c144524863792713`.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `js/bodies.js` - exact `MATERIALS`, body maker signatures and body fields, `bodyOutline`, `outlineBounds`, `wakeBody`, `stepRigidBodies` and the floor resolver and constants deleted by this phase.
+- `js/world.js` - current imports, `createWorld` settings, `stepWorld` substep order, `pullGrab`, `collideBodies` and the doc comments this phase edits.
+- `js/narrowphase.js` - `outlineContact(outlineA, outlineB)` returns `{ normal, depth }` with `normal` from A toward B; `detectContacts(world)` returns `{ a, b, normal, depth }` in body-id order in `world.contacts`.
+- `js/spatialHash.js` and `js/vec2.js` - sorted candidate pairs and the `perpendicular` helper; neither file changes.
+- `check.mjs` - the single top-level script, its existing fixtures, top-level names and line-1 header; B3 edits it only as described below.
+- `AGENT-INSTRUCTIONS/PLANS/plan-b/phases/done/B3r3-shared-world-settings-and-check-allocation-contract.md` and `AGENT-INSTRUCTIONS/PLANS/plan-b/phases/done/B1-rigid-bodies-in-the-step-core.md`, `B2r-spatial-hash-and-sat-contact-detection.md`, `B2-convex-polygon-bodies-and-polygon-outlines.md`, `B3r-shared-outline-bounds-helper.md` - the frozen contracts and merge boundary this phase must preserve.
+- `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-b-B3.md`, `plan-b-B3+plan-c-C2.md` and `plan-b-coding-done+plan-d-D3.md` - the settled merged `js/world.js`, `check.mjs` import and top-level-name allocation, render/docs boundary and replay/serialization ownership that B3 must not cross.
+- `docs/requirements.md` items 15 to 26 and 28, item 30's held-body clause and item 67 - the required behavior and doc subject.
+- `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the binding prose rules for `docs/bodies.md` and for changed file headers and doc comments.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `js/bodies.js`, `MATERIALS` - replace the single default entry with exactly these four entries, each `{ color, friction, restitution }`:
+   - `default`: color `"#ececf2"`, friction `0.4`, restitution `0.2`.
+   - `wood`: color `"#b08968"`, friction `0.5`, restitution `0.1`.
+   - `stone`: color `"#8d99ae"`, friction `0.8`, restitution `0`.
+   - `rubber`: color `"#e5383b"`, friction `0.9`, restitution `0.8`.
+   Update its doc comment to state that each entry carries the material's display color, friction coefficient and restitution coefficient. All colors stay distinct from each other and from the page background `#232434`.
+2. `js/bodies.js`, body makers, sleep constants and helpers:
+   - Add private sleep constants in this file: `SLEEP_SPEED = 4` (world pixels per second), `SLEEP_SPIN = 0.5` (radians per second) and `SLEEP_TIME = 0.5` (seconds).
+   - Add `export function isBodyMoving(body)`: return `Math.hypot(body.velocity.x, body.velocity.y) > SLEEP_SPEED || Math.abs(body.angularVelocity) > SLEEP_SPIN`. Document the thresholds.
+   - Add `restTimer: 0` to both body literals in `makeFallingCircle` and `makeConvexPolygon` beside `sleeping: false`; keep every other field and both signatures unchanged. Update their doc comments to mention the awake state and zero rest timer.
+   - Change `wakeBody(body)` to set `body.sleeping = false` and `body.restTimer = 0`; keep its signature and doc comment current.
+   - Delete the private `FLOOR_REST_SPEED`, `FLOOR_FRICTION`, `FLOOR_RESTITUTION` constants and `resolveFloorContact(world, body)`.
+   - Rewrite `stepRigidBodies(world, dt)` with the same signature: for each body, `continue` when `body.sleeping` is true. Compute `held = world.grab !== null && world.grab.target === body`. When `held` is true, set `body.sleeping = false` and `body.restTimer = 0`. Otherwise, when `isBodyMoving(body)` is true, set `body.restTimer = 0`; when it is false, add `dt` to `body.restTimer`, and if the timer reaches or exceeds `SLEEP_TIME`, set `body.sleeping = true`, set `velocity.x`, `velocity.y` and `angularVelocity` to `0`, and `continue` without integrating that body. Every non-sleeping, non-continued body then gets `velocity.x *= world.settings.damping`, `velocity.y = velocity.y * world.settings.damping + world.settings.gravityY * dt`, `angularVelocity *= world.settings.damping`, advances `position.x += velocity.x * dt`, `position.y += velocity.y * dt`, and `angle += angularVelocity * dt`. No floor or wall work remains in `stepRigidBodies`. Update the file header and function doc comments to describe rigid bodies, materials, outlines, bounds, sleeping and integration, with no floor contact there.
+3. `js/solver.js` - create this DOM-free module with one-sentence header naming the impulse solver for body and world-surface contacts. Imports: `bodyOutline`, `outlineBounds`, `MATERIALS`, `wakeBody` and `isBodyMoving` from `./bodies.js`, and `perpendicular` from `./vec2.js`. Add private `REST_SPEED = 1` (rebound speed in world pixels per second below which restitution becomes zero, matching the deleted floor behavior).
+   - Export `export function solveContacts(world)`. It resolves `world.contacts` in their existing array order, then resolves each awake body against the floor and side walls in `world.bodies` order. It never writes `world.contacts` or `world.candidatePairs` and returns `world.contacts`.
+   - Material-pair combination: for materials `ma` and `mb`, friction is `Math.sqrt(ma.friction * mb.friction)` and restitution is `Math.max(ma.restitution, mb.restitution)`. Body-body contacts pair `MATERIALS[a.material]` and `MATERIALS[b.material]`. Floor and wall contacts pair the body's material with `MATERIALS.default`.
+   - Contact point: for an outline and unit direction `direction`, a circle's support point is `center + direction * radius`; a polygon's support point is the average of its vertices whose projection on `direction` is within `1e-9` of the maximum projection (ties on a flat edge average to the edge midpoint). For a body-body contact with normal `n` from A toward B, the contact point is the midpoint of A's support point in direction `n` and B's support point in direction `-n`. For a floor or wall contact with normal `n` from the surface toward the body, the contact point is the body's support point in direction `-n`.
+   - Body-body contact processing:
+     - If both bodies are sleeping, skip the contact.
+     - If exactly one body is sleeping and the awake body is not `isBodyMoving`, resolve the contact with the sleeping body treated as immovable (zero inverse mass and inverse inertia) and do not wake it.
+     - If exactly one body is sleeping and the awake body is `isBodyMoving`, call `wakeBody(sleepingBody)` and resolve both bodies normally.
+     - For a body with inverse mass `invMass = 1 / body.mass` and inverse inertia `invInertia = 1 / body.inertia`, let `r = contactPoint - body.position`. The velocity of a point is `{ x: velocity.x - angularVelocity * r.y, y: velocity.y + angularVelocity * r.x }`. Let `vRel = vB - vA` at the contact point. With `approach = -dot(vRel, n)`, do no normal impulse when `approach <= 0`. Otherwise let pair restitution be `e`; when `approach * e < REST_SPEED`, use `e = 0`. Effective normal mass inverse is `invMassA + invMassB + cross(rA, n)^2 / inertiaA + cross(rB, n)^2 / inertiaB` (use zero inverse terms for an immovable sleeping side), and the normal impulse magnitude is `jn = (1 + e) * approach / K`. Apply `+jn * n` to B and `-jn * n` to A: each body adds `impulse * invMass` to `velocity` and `cross(r, impulse) * invInertia` to `angularVelocity`, where `cross(p, q) = p.x * q.y - p.y * q.x`.
+     - Friction: after the normal impulse, recompute `vRel` at the same contact point and `t = perpendicular(n)`. Let `vt = dot(vRel, t)` and `Kt = invMassA + invMassB + cross(rA, t)^2 / inertiaA + cross(rB, t)^2 / inertiaB` with the same zero immovable terms. The unclamped impulse is `jt = -vt / Kt`; clamp `jt` to `[-mu * jn, mu * jn]` with `mu` the pair friction. Apply `+jt * t` to B and `-jt * t` to A with the same linear and angular updates.
+     - Position correction: when `depth > 0`, separate by the full `depth` along `n`: A moves by `-n * depth * invMassA / (invMassA + invMassB)` and B by `+n * depth * invMassB / (invMassA + invMassB)`, using only the awake body's inverse mass when the other side is treated as immovable. No rotation is changed by position correction.
+   - Static floor and wall contacts: for each awake body, compute `outline = bodyOutline(body)` and `bounds = outlineBounds(outline)`. If `bounds.maxY > world.height`, resolve a contact with `normal = { x: 0, y: -1 }` and `depth = bounds.maxY - world.height`. If `bounds.minX < 0`, resolve a contact with `normal = { x: 1, y: 0 }` and `depth = -bounds.minX`. If `bounds.maxX > world.width`, resolve a contact with `normal = { x: -1, y: 0 }` and `depth = bounds.maxX - world.width`. Each uses the same contact-point, normal-impulse, friction and position-correction rules against an immovable surface, with `r = contactPoint - body.position`, point velocity built from the body's linear and angular velocity, `approach = -dot(pointVelocity, normal)`, and position correction `body.position += normal * depth`. Sleeping bodies get no static contact work. Each body may resolve floor, left wall and right wall contacts in that order.
+4. `js/world.js`, wiring:
+   - Extend the `./bodies.js` import to `{ makeFallingCircle, stepRigidBodies, wakeBody, bodyOutline, outlineBounds }` and add `import { solveContacts } from "./solver.js";`.
+   - In `stepWorld`, add `solveContacts(world);` directly after `detectContacts(world);` and before `solveClothConstraints(world, world.settings.constraintIterations);`. Update the `stepWorld` doc comment to state that each substep detects and solves body contacts after the body step and before the cloth constraint pass.
+   - Rewrite `collideBodies(world)` to clamp every body using `outlineBounds(bodyOutline(body))` without writing `velocity`: shift `body.position.x -= bounds.minX` when `bounds.minX < 0`, otherwise `body.position.x -= bounds.maxX - world.width` when `bounds.maxX > world.width`; shift `body.position.y -= bounds.maxY - world.height` when `bounds.maxY > world.height`. Update its doc comment. Do not touch `createWorld`, `settings`, `createOpeningState`, `integrateParticles`, `pullGrab`, `contacts`, `candidatePairs` or `resizeWorld` (no `resizeWorld` exists on this branch).
+5. `check.mjs` - keep one top-level script with no test functions. Update line 1 to name the added checks (material colors, friction and restitution pairs, polygon wall contact, off-center impulse, stack settling, sleeping and waking, held-body contact). Extend the `./js/bodies.js` import to `{ makeFallingCircle, makeConvexPolygon, bodyOutline, MATERIALS, outlineBounds }`; add no other import and no cloth import. Keep every existing top-level name and add only the two new top-level declarations `const CONTACT_TOLERANCE = 1e-6` and `let heldContact = false`.
+   - Existing fixtures: before `stepWorld(overlap)` set `seedCircle.sleeping = true` and `overlap.bodies[3].sleeping = true`, leaving `const added = overlap.bodies[3]` where it is. Before `stepWorld(polygonWorld)` set `polygonA.sleeping = true`, `polygonB.sleeping = true`, `polygonC.sleeping = true` and `polygonCircle.sleeping = true`. Keep every existing assertion and expected value.
+   - Append B3 assertion blocks after the existing candidate-pair linearity block and before `console.log("ok")`, each block a bare `{ ... }` so every variable other than `CONTACT_TOLERANCE` and `heldContact` stays block-scoped. Each scratch world is its own `createWorld(SEED, 960, 540)` and no world is shared between blocks; scratch settings may be set on that world for isolated fixtures:
+     - Material colors block: iterate `MATERIALS` and throw if any entry's color equals `#232434` or appears on more than one entry.
+     - Restitution pair block: set that world's `settings.gravityY = 0` and `settings.damping = 1`; add a default circle at `{ x: 200, y: 200 }` radius `10` and a rubber circle at `{ x: 220, y: 200 }` radius `10`; set the first circle's `velocity.x = 100`; call `stepWorld(world)`; throw unless the first circle's `velocity.x` is within `1e-6` of `10` and the rubber circle's `velocity.x` is within `1e-6` of `90`.
+     - Friction pair block: same zero-gravity, unit-damping world with the same two circles, and set the default circle's `velocity` to `{ x: 100, y: 500 }`; call `stepWorld(world)`; throw unless the default circle's velocity is within `1e-6` of `{ x: 10, y: 446 }` and the rubber circle's velocity is within `1e-6` of `{ x: 90, y: 54 }`.
+     - Polygon wall contact block: same zero-gravity, unit-damping world; add a default polygon at `{ x: 5, y: 300 }` with `squareVertices` and set its `velocity.x = -100`; call `stepWorld(world)`; throw unless its `velocity.x` is within `1e-6` of `20` and `outlineBounds(bodyOutline(body)).minX` is at least `0`.
+     - Off-center impulse block: create a world with `settings.gravityY = 0` and `settings.damping = 1`; add a default rectangle with vertices `[{ x: -15, y: -5 }, { x: 15, y: -5 }, { x: 15, y: 5 }, { x: -15, y: 5 }]` at `{ x: 480, y: 500 }`; set its `angle = Math.PI / 6`; add `world.height - outlineBounds(bodyOutline(rectangle)).maxY` to `rectangle.position.y` so the lowest vertex sits at the floor; set `rectangle.velocity.y = 50`; call `stepWorld(world)`; throw unless `rectangle.angularVelocity < 0` and `rectangle.angle < Math.PI / 6`.
+     - Stack and sleep block: create a world and add three default polygons with `squareVertices` at `{ x: 480, y: 500 }`, `{ x: 480, y: 475 }` and `{ x: 480, y: 450 }`; run `stepWorld(world)` 600 times; throw unless all three bodies have `sleeping === true`, unless their `position.y` values are within `0.5` of `530`, `510` and `490` in that order, and unless a 30-tick further stepping leaves every position unchanged within `1e-9`. Then add a moving default circle of radius `10` at `{ x: 464, y: 530 }` with `velocity.x = 200`, call `stepWorld(world)` once, and throw unless the bottom stacked polygon has `sleeping === false`.
+     - Held-body contact block: create a world with `settings.gravityY = 0` and `settings.damping = 1`; add a held default circle at `{ x: 200, y: 200 }` radius `18` and another default circle at `{ x: 260, y: 200 }` radius `18` with density `1000`; set `world.grab = { target: held, point: { x: 300, y: 200 } }`. For 120 ticks call `stepWorld(world)`; after each tick compute `outlineContact(bodyOutline(held), bodyOutline(other))` and throw if a contact is returned with `depth > CONTACT_TOLERANCE`, throw if `held.sleeping`, and set `heldContact = true` when `world.contacts` contains a contact whose `a` and `b` are the held and other bodies in either order. After the loop throw unless `heldContact` is true.
+     - Held-target awake block: create a world; take `bodies[0]`, place its `position.y` at `world.height - body.radius`, zero its `velocity.x`, `velocity.y` and `angularVelocity`, set `restTimer = 0` and set `world.grab = { target: body, point: { x: body.position.x, y: body.position.y } }`; run `stepWorld(world)` 200 times and throw unless `body.sleeping === false`.
+6. `docs/bodies.md` - create this technical page in the same change, following `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md`: present-tense current behavior only, no plan or phase references, one H1 `# Rigid bodies and collision`, a one-sentence first paragraph of at most 30 words with no links or formatting, and H2 sections covering bodies and outlines, materials, collision and sleeping. It states the four material entries and their color, friction and restitution values, the pair rules (`Math.sqrt` friction combination, maximum restitution), floor and walls using the `default` material, the geometric-mean and maximum combination, the 1 unit per second rebound cutoff, impulse order derived from body ids, off-center contact changing angle and angular velocity, outline-bounds floor and wall contacts, `collideBodies` clamping with no velocity write, body sleeping thresholds of 4 units per second linear speed or 0.5 radians per second spin, the 0.5 second rest time, sleeping bodies skipping integration and acting as static support until a moving body wakes them, `wakeBody` resetting the rest timer, and a grabbed body waking and staying awake while colliding. Do not edit `docs/requirements.md`, `README.md` or `docs-pass.md`.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/world.js:4` - extend the `./bodies.js` import with `bodyOutline` and `outlineBounds`.
+- `js/world.js:6` - add `import { solveContacts } from "./solver.js";` beside the narrowphase import.
+- `js/world.js:142` - add `solveContacts(world);` between `detectContacts(world)` and `solveClothConstraints`.
+- `js/world.js:116-129` - replace the circle-radius `collideBodies` with the outline-bounds clamp and no velocity writes.
+- `js/world.js:131-134` - update the `stepWorld` doc comment to name contact solving.
+- `js/events.js`, `js/main.js`, `js/render.js`, `js/app.js`, `js/cloth.js` - callers of `wakeBody`, `stepRigidBodies`, `createWorld` and `bodyOutline` need no signature changes; no edit.
+- `check.mjs:1-8` - header, body import and the two fixture sleeping marks.
+- `check.mjs:235-253` - insert the B3 assertion blocks before `console.log("ok")`.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No world settings key, persistence schema, migration, generated file or store is added or changed.
+- Retained records and their named consumer/owner: none. `restTimer` is transient body state consumed by `stepRigidBodies` and `wakeBody`; `MATERIALS` friction and restitution are consumed by `js/solver.js`; no new durable record is kept.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/bodies.js` - changed: material friction, restitution and colors, rest timer, sleep constants and `isBodyMoving`, wake timer reset, sleeping integration and deletion of the private floor resolver.
+- `js/solver.js` - created: DOM-free impulse solver for body contacts and floor and wall contacts.
+- `js/world.js` - changed: solver and body imports, `solveContacts` substep call, outline-bounds `collideBodies` clamp without velocity writes, and doc comments.
+- `check.mjs` - changed: header, `MATERIALS` and `outlineBounds` import, sleeping marks on existing fixtures, B3 assertion blocks, and the two new top-level names.
+- `docs/bodies.md` - created: technical page on rigid bodies, materials, collision and sleeping.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Do not edit `js/world.js` beyond the listed imports, the `solveContacts` call, `collideBodies` and doc comments. Preserve `createWorld`, `settings`, `createOpeningState`, `integrateParticles`, `pullGrab`, `contacts`, `candidatePairs` and every shared step-order position.
+- Do not edit `js/cloth.js`, `js/vec2.js`, `js/spatialHash.js`, `js/narrowphase.js`, `js/render.js`, `js/main.js`, `js/app.js`, `js/events.js`, `index.html`, `style.css`, `serve.py`, `docs/requirements.md`, `README.md` or `docs-pass.md`. Do not create `js/scenarios.js` or add serialization, replay, presets, resize, camera, tools or debug draw.
+- Keep the solver DOM-free and deterministic. Contact order must derive from body ids through `world.contacts` and stored body order. Never use `Math.random`, wall clock or iteration over a `Map`/`Set` to order resolution.
+- One material definition and one pair-combination rule live in `js/solver.js`; do not duplicate the old floor constants or a second friction/restitution path. Do not hardcode material names in solver behavior; read `MATERIALS` by `body.material` and let unknown materials throw from the makers.
+- Do not add test functions to `check.mjs`. Keep it one top-level script and add no top-level declarations beyond `CONTACT_TOLERANCE` and `heldContact`; every other new variable must be inside its bare block. Do not cram separate behaviors into one block or assert exact wording of errors.
+- Do not add defensive checks, legacy-format support, speculative recovery or extra solver iterations.
+- `docs/bodies.md` states current behavior only, names no plan or phase, and no source comment or header mentions a plan, history or the doc page.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: `check.mjs` - no test functions added or deleted; adapt the existing single top-level script by adding the sleeping marks to the `overlap` and `polygonWorld` fixtures and the B3 material color, restitution pair, friction pair, polygon wall contact, off-center impulse, stack/sleep/wake and held-body contact blocks listed in the build plan. Test functions added: 0, deleted: 0.
+- Fast gate: `node check.mjs`; `node --check` once for every `js/` file including `js/solver.js` and `node --check check.mjs`; `python3 -m py_compile serve.py`; `git diff --check`; re-read every changed file and the new doc page for accuracy.
+- Conditional gates: Browser load is required because `js/bodies.js`, `js/solver.js` and `js/world.js` changed. Run it on port `8912` from `AGENT-INSTRUCTIONS/LOCAL/user-test.json` under the shared `toy-physics-serve` lock: take the lock, start `python3 serve.py --port 8912` from the worktree with its own captured PID in the form `(cd <worktree> && exec python3 serve.py --port 8912) > <log> 2>&1 & pid=$!`, open the page, confirm the tick advances, counters show three bodies, 60 particles and 104 constraints, zero console errors, the opening circles rest on the floor, no horizontal scroll, and inspect a screenshot at desktop width (1280x800) and phone width (390x844). Stop only the captured PID, confirm the port no longer listens with `ss -ltn` or a failing `curl`, and release the lock. Never kill a listener you did not start. Agent generation is not required because no agent file or generator changed.
+- Slow gate (>2 minutes): none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** not required.
+- Not required - automated phase gates prove acceptance. Browser load is a conditional gate run by the phase implementer, not separate acceptance.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/B3-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `js/bodies.js` carries the four materials, `restTimer`, sleep constants, `isBodyMoving`, timer reset in `wakeBody`, sleeping integration and no private floor resolver.
+- [ ] `js/solver.js` exports `solveContacts(world)` and resolves body contacts in `world.contacts` order plus outline-bounds floor and wall contacts with material-pair friction and restitution, angular impulses and position correction.
+- [ ] `js/world.js` imports and calls `solveContacts` between `detectContacts` and `solveClothConstraints`, and `collideBodies` clamps by outline bounds without writing velocity; no other world region changed.
+- [ ] `check.mjs` has the two fixture sleeping marks, all B3 blocks and only the two listed new top-level names; every existing assertion still passes.
+- [ ] `docs/bodies.md` is created in this change and matches the built behavior with no stale or wrong claim and no plan reference.
+- [ ] Named tests and the fast gate pass; the browser-load conditional gate passes at desktop and phone widths under the lock with the captured server stopped and the port confirmed closed.
+- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added and deleted (0 and 0).
+- [ ] Safety commit on branch `plan-b` after the change.
+- [ ] Revision-bound verification receipt exists; no separate acceptance is required.
+- [ ] On passing evidence: compress this file into `phases/done/B3-impulse-solver-friction-and-stacks.md` (frozen contract only) and flip the `B3` row in `full-plan.md` to `done` with that path. Leave the cleanup rows `SV`, `UT` and `REL` as they stand and report the plan ready for the closing survey; cleanup rows are never detailed by this role.
 
-**Exit:** <observable end state>.
+**Exit:** Rigid circle and polygon contacts resolve through one deterministic impulse solver with material-pair friction and restitution, angular response and position correction; floor and wall contacts work for polygons; stacks settle and sleep; a moving body wakes a sleeping body; a grabbed body stays awake and keeps colliding without overlapping past `CONTACT_TOLERANCE`; `check.mjs` proves these behaviors; `docs/bodies.md` describes the built behavior; the fast and browser-load gates are green on a committed head.
