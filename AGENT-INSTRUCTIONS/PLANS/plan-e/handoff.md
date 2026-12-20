@@ -2,15 +2,15 @@
 
 ## Next action
 
-User-test milestone: the story suite is under `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/` and the page is served from the plan-e worktree at `http://127.0.0.1:8912/` (PID `3879821`, log `/tmp/opencode/plan-e-ut-server.log`, `toy-physics-serve` lock held). `UT` stays `ready` while `/user-test` runs. When the user approves the merged user-test report, add remediation phase(s) for approved non-interactive problems, or mark `UT` done if none; then report ready for the release milestone.
+E6 "User-test remediation" is active (`phases/E6-user-test-remediation.md`, to be detailed). User-test report approved all four problems P1-P4 as real and non-interactive; one remediation phase covers them. Start the DETAIL ACTIVE advancer for E6 from the report and current code.
 
 ## Current state
 
-All implementation and resolution phases (E1, E2, E4, E4r, E5, E3, SV, E3r) are done. `UT` and `REL` rows remain ready. Plan-e branch head `3896203`, clean worktree.
+E1, E2, E4, E4r, E5, E3, SV, E3r and UT are done. E6 is active and awaiting detail. REL remains ready. Branch head `3896203`; user-test report at `user-stories/report.md`; UT server on 8912 stopped and port closed.
 
 ## Learned rules
 
 - No question tool in this run; routine decisions are taken autonomously and recorded in `autonomous-decisions.md`.
-- User milestones (UT, release) are reported ready and stopped at; release is never run in this session; never run `/user-test` yourself.
+- User milestones (UT run, release) are reported ready and stopped at; release is never run in this session; never run `/user-test` yourself.
 - The `toy-physics-serve` port is shared; take its lock before starting `serve.py` and stop only the server PID started here.
 - Shared designs: `PLANS/shared/plan-e-coding-done+plan-c-C2.md` and `PLANS/shared/plan-e-coding-done+plan-d-D3.md`.
