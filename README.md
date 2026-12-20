@@ -26,6 +26,7 @@ The playground simulates a seeded soft-body and rigid-body scene directly from p
 - `serve.py` serves the page from the repository root for local use.
 - `check.mjs` runs headless checks on the world, clock, events and page controls.
 - [the playground's requirements](/docs/requirements.md) state the behavior the playground provides.
+- [the scenarios documentation](/docs/scenarios.md) describes presets, saving, export, import and replay.
 
 ## Features
 
@@ -39,7 +40,7 @@ Simulation speed follows elapsed time in fixed ticks and ignores the display fra
 
 ### Panel controls and responsive layout
 
-The control panel sits beside the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. A section that holds no controls is not shown unless it is the `Readout` section. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the `Reset` button. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
+The control panel sits above the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. A section that holds no controls is not shown unless it is the `Readout` section. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the preset selector, `Reset`, `Replay` and the save, load, export and import controls. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
 
 ### Accessibility
 
@@ -61,12 +62,12 @@ Every control carries an accessible name and shows a visible focus outline. Coun
 ### Repository layout
 
 - [the js folder](/js/) holds the simulation, drawing and interface modules.
-- [the docs folder](/docs/) holds the playground's requirements.
+- [the docs folder](/docs/) holds the playground's requirements and scenario documentation.
 - `index.html`, `style.css`, `serve.py` and `check.mjs` are the root files.
 
 ## Data and limits
 
-The page runs from plain files with no backend, network play or external assets. Simulation state lives in the page and is rebuilt on load and on `Reset`. All randomness comes from the one seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic for a given seed. The scene is bounded by the canvas floor and side walls.
+The page runs from plain files with no backend, network play or external assets. Live simulation state lives in the page and is rebuilt on load and on `Reset`. Named scenarios save in the browser's local storage and can be loaded, exported and imported. All randomness comes from the one seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic for a given seed. The scene is bounded by the canvas floor and side walls.
 
 ## Run your own copy
 

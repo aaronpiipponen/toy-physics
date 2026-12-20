@@ -1,15 +1,16 @@
-// HUD counters, tool, Pause and Reset button wiring and the app controller setters.
+// HUD counters, tool, Pause, Reset, preset and scenario control wiring and the app controller setters.
 
 /**
- * Mount the HUD, tool, Pause and Reset controls and return the app controller.
- *
- * `update(world, stepMs, fpsRate)` writes the six counters from the world, the mean step time in
- * milliseconds and the frame rate. `setPaused(paused)` normalizes the value to a boolean, writes
- * the Pause button label and `aria-pressed`, then calls `hooks.onTogglePause` with the boolean.
- * `setSelectedTool(tool)` writes `aria-pressed` on each tool button, true only for the button
- * whose `data-tool` matches `tool`. Mounting calls `setSelectedTool(null)` once and calls
- * `setPaused(initialPaused)` once with the document's reduced-motion preference, which is the
- * only `hooks.onTogglePause` call during mount.
+ * Mount the HUD, controls and return the app controller. `update(world, stepMs, fpsRate)` writes
+ * the six counters from the world, the mean step time in milliseconds and the frame rate.
+ * `setPaused(paused)` normalizes the value to a boolean, writes the Pause button label and
+ * `aria-pressed`, then calls `hooks.onTogglePause` with the boolean. `setSelectedTool(tool)` writes
+ * `aria-pressed` on each tool button, true only for the button whose `data-tool` matches `tool`.
+ * `setSelectedPreset(name)` writes the Preset selector, `setSlots(names)` replaces the saved-slot
+ * select options with one disabled `No saved slots` option and disables the select and Load button
+ * when no names are given, and `setScenarioMessage(text)` shows or hides the alert text. Mounting
+ * calls `setSelectedTool(null)` once and calls `setPaused(initialPaused)` once with the document's
+ * reduced-motion preference, which is the only `hooks.onTogglePause` call during mount.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -20,6 +21,15 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const replayButton = document.getElementById("replay-button");
+  const presetSelect = document.getElementById("preset-select");
+  const slotNameInput = document.getElementById("slot-name-input");
+  const saveSlotButton = document.getElementById("save-slot-button");
+  const slotSelect = document.getElementById("slot-select");
+  const loadSlotButton = document.getElementById("load-slot-button");
+  const exportButton = document.getElementById("export-button");
+  const importInput = document.getElementById("import-input");
+  const scenarioMessage = document.getElementById("scenario-message");
   const toolButtons = [...document.querySelectorAll('[data-group="tools"] button')];
 
   function setPaused(paused) {
@@ -49,6 +59,64 @@ export function mountApp(document, hooks) {
   resetButton.addEventListener("click", () => {
     hooks.onReset();
   });
+  replayButton.addEventListener("click", () => {
+    hooks.onReplayScenario();
+  });
+  presetSelect.addEventListener("change", () => {
+    hooks.onSelectPreset(presetSelect.value);
+  });
+  saveSlotButton.addEventListener("click", () => {
+    hooks.onSaveScenario(slotNameInput.value);
+  });
+  loadSlotButton.addEventListener("click", () => {
+    hooks.onLoadScenario(slotSelect.value);
+  });
+  exportButton.addEventListener("click", () => {
+    hooks.onExportScenario();
+  });
+  importInput.addEventListener("change", () => {
+    const file = importInput.files[0];
+    importInput.value = "";
+    if (file) hooks.onImportScenario(file);
+  });
+
+  function setSelectedPreset(name) {
+    presetSelect.value = name;
+  }
+
+  function setSlots(names) {
+    const previous = slotSelect.value;
+    slotSelect.replaceChildren();
+    if (names.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No saved slots";
+      option.disabled = true;
+      option.selected = true;
+      slotSelect.appendChild(option);
+      slotSelect.disabled = true;
+      loadSlotButton.disabled = true;
+      return;
+    }
+    for (const name of names) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      slotSelect.appendChild(option);
+    }
+    if (names.includes(previous)) {
+      slotSelect.value = previous;
+    } else {
+      slotSelect.selectedIndex = 0;
+    }
+    slotSelect.disabled = false;
+    loadSlotButton.disabled = false;
+  }
+
+  function setScenarioMessage(text) {
+    scenarioMessage.textContent = text;
+    scenarioMessage.hidden = text === "";
+  }
 
   setSelectedTool(null);
   const initialPaused = document.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,5 +131,5 @@ export function mountApp(document, hooks) {
     constraints.textContent = String(world.constraints.length);
   }
 
-  return { update, setPaused, setSelectedTool };
+  return { update, setPaused, setSelectedTool, setSelectedPreset, setSlots, setScenarioMessage };
 }

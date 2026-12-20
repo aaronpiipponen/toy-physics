@@ -33,9 +33,10 @@ export function wakeBody(body) {
   body.sleeping = false;
 }
 
-/** Apply gravity to falling circles for one step and bounce them on the floor. */
+/** Integrate awake falling circles under gravity, bounce them on the floor and hold sleeping bodies in place. */
 export function stepFallingBodies(world, dt) {
   for (const body of world.bodies) {
+    if (body.sleeping) continue;
     body.velocity.y += world.settings.gravityY * dt;
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
