@@ -1,4 +1,4 @@
-// HUD counters, Pause and Reset buttons, preset selection and saved-scenario control wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters, Pause and Reset buttons, preset selection and saved-scenario control wiring, with aria-pressed="true" on toggles and a selected tool.
 
 /**
  * Mount the HUD counters, Pause button, Reset button, preset select and saved-scenario controls

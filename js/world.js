@@ -58,7 +58,7 @@ function clonePlain(value) {
 /**
  * Return a plain-data copy of a world's saved state: its seed, tick, dimensions, next id,
  * settings, particles, constraints and bodies. Constraint endpoints are written as particle ids.
- * The seeded generator, `grab` and `recordedEvents` are omitted; every plain field on a particle,
+ * The seeded generator, `grab` and `recordedEvents` are omitted. Every plain field on a particle,
  * constraint or body is copied.
  */
 export function serializeWorld(world) {
