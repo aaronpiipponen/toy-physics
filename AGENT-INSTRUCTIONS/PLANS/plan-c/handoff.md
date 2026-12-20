@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn the phase-implementer for no-code resolution phase C2r5 (`phases/C2r5-shared-floor-band-camera-and-panel-contract.md`), then REVIEW AND ADVANCE it to promote and re-detail C2 fresh against the shared floor-band/camera/panel contract, then run C2, C3 and the cleanup rows.
+Spawn REVIEW AND ADVANCE for C2r5; after it promotes and re-details C2, make the C2 phase-implementer start call (held by pair plan-d-coding-done+plan-c-C2, plan-d leads) and follow the COORDINATOR HOLD refusal.
 
 ## Current state
 
-C1, C2r, C2r2, C2r3, C2r4 done on branch plan-c (head `6515d5e`). Pair plan-e-coding-done+plan-c-coding-done settled; shared design `shared/plan-e-coding-done+plan-c-coding-done.md`; C2r5 active (no-code contract/verification), C2 planned. Shared designs settled with plan-a, plan-b, plan-d, plan-e (earlier). Release merge integrates all cross-branch pieces and the full check.mjs union. The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3, C2r4, C2r5 done on branch plan-c (head `6515d5e`, unchanged). C2 planned; armed hold pair plan-d-coding-done+plan-c-C2 (plan-d leads) overlaps C2 with D3 on main.js, app.js, index.html, check.mjs and events.js. Shared designs settled: plan-a, plan-b, plan-d D2, plan-e (two). The plan includes a user test (`UT`).
 
 ## Learned rules
 
@@ -21,4 +21,3 @@ C1, C2r, C2r2, C2r3, C2r4 done on branch plan-c (head `6515d5e`). Pair plan-e-co
 - `js/bodies.js` `stepFallingBodies` ignores `sleeping` (belongs to rigid-body plan item 25).
 - `js/world.js` `createOpeningState` literal positions vs seeded-scene comment (item 12).
 - Stale `phases/C1-canvas-presentation-and-drag-interaction.md` duplicate beside `phases/done/C1-...`.
-- Corrected a slip in C2r5 plan file: camera state fields are `camera.offsetX`/`camera.offsetY` (not `camera.x`/`camera.y`), per plan-c's camera module contract.
