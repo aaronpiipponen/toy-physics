@@ -35,7 +35,7 @@ The playground opens on a scene built from seed `1234` so every load starts from
 
 ### Fixed ticks and readout counters
 
-Simulation speed follows elapsed time in fixed ticks and ignores the display frame rate. The frame loop catches up at most 5 ticks per frame and drops leftover time when that cap is reached. The `Readout` section shows the tick, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts.
+Simulation speed follows elapsed time in fixed ticks and ignores the display frame rate. The frame loop catches up at most 5 ticks per frame and resets the accumulator to zero when a whole tick or more remains past that cap. The `Readout` section shows the tick, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts.
 
 ### Panel controls and responsive layout
 
@@ -60,8 +60,8 @@ Every control carries an accessible name and shows a visible focus outline. Coun
 
 ### Repository layout
 
-- [`js/`](/js/) holds the simulation, drawing and interface modules.
-- [`docs/`](/docs/) holds the playground's requirements.
+- [the js folder](/js/) holds the simulation, drawing and interface modules.
+- [the docs folder](/docs/) holds the playground's requirements.
 - `index.html`, `style.css`, `serve.py` and `check.mjs` are the root files.
 
 ## Data and limits
