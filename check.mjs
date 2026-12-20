@@ -1,7 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides and wind.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides, wind, soft-body loops, ropes and seeded placement.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
-import "./js/cloth.js";
+import { makeRope } from "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { distance } from "./js/vec2.js";
@@ -18,6 +18,95 @@ const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
+if (JSON.stringify(first.particles.map((particle) => particle.position)) !== JSON.stringify(second.particles.map((particle) => particle.position))) {
+  throw new Error("same-seed tick zero particle positions differ");
+}
+const otherSeed = createWorld(SEED + 1, 960, 540);
+const placed = (world, kind) =>
+  world.particles.filter((particle) => particle.kind === kind).map((particle) => ({ ...particle.position }));
+if (JSON.stringify(placed(first, "softbody")) === JSON.stringify(placed(otherSeed, "softbody"))) {
+  throw new Error("soft-body loop placement does not vary with the seed");
+}
+if (JSON.stringify(placed(first, "rope")) === JSON.stringify(placed(otherSeed, "rope"))) {
+  throw new Error("rope placement does not vary with the seed");
+}
+if (JSON.stringify(placed(first, "cloth")) !== JSON.stringify(placed(otherSeed, "cloth"))) {
+  throw new Error("cloth placement varies with the seed");
+}
+const loop = first.particles.filter((particle) => particle.kind === "softbody");
+if (loop.length !== 10) throw new Error("opening soft-body loop does not hold 10 particles");
+if (!loop[0].pinned) throw new Error("opening soft-body loop top particle is not pinned");
+for (let index = 1; index < loop.length; index += 1) {
+  if (loop[index].pinned) throw new Error("opening soft-body loop pins a particle other than the top");
+}
+const loopConstraints = first.constraints.filter(
+  (constraint) => constraint.a.kind === "softbody" || constraint.b.kind === "softbody",
+);
+if (loopConstraints.length !== 10) throw new Error("opening soft-body loop does not hold 10 constraints");
+for (const constraint of loopConstraints) {
+  if (constraint.a.kind !== "softbody" || constraint.b.kind !== "softbody") {
+    throw new Error("soft-body loop constraint joins a particle outside the loop");
+  }
+  const rest = distance(constraint.a.position, constraint.b.position);
+  if (Math.abs(constraint.rest - rest) > 1e-9 || !(constraint.rest > 0)) {
+    throw new Error("soft-body loop constraint rest length does not match its chord");
+  }
+}
+for (const particle of loop) {
+  const degree = loopConstraints.filter((constraint) => constraint.a === particle || constraint.b === particle).length;
+  if (degree !== 2) throw new Error("soft-body loop particle is not in exactly two constraints");
+}
+const visitedLoop = [];
+let currentLoop = loop[0];
+let previousLoop = null;
+for (let walk = 0; walk < loop.length; walk += 1) {
+  visitedLoop.push(currentLoop);
+  const neighbours = [];
+  for (const constraint of loopConstraints) {
+    if (constraint.a === currentLoop) neighbours.push(constraint.b);
+    else if (constraint.b === currentLoop) neighbours.push(constraint.a);
+  }
+  const nextLoop = neighbours.find((particle) => particle !== previousLoop);
+  if (nextLoop === undefined) throw new Error("soft-body loop walk has no next neighbour");
+  previousLoop = currentLoop;
+  currentLoop = nextLoop;
+}
+if (currentLoop !== loop[0]) throw new Error("soft-body loop walk does not return to its first particle");
+for (const particle of loop) {
+  if (visitedLoop.indexOf(particle) === -1 || visitedLoop.lastIndexOf(particle) !== visitedLoop.indexOf(particle)) {
+    throw new Error("soft-body loop walk does not visit every particle once");
+  }
+}
+const rope = first.particles.filter((particle) => particle.kind === "rope");
+if (rope.length !== 8) throw new Error("opening rope does not hold 8 particles");
+if (!rope[0].pinned) throw new Error("opening rope first particle is not pinned");
+if (rope[7].pinned) throw new Error("opening rope last particle is pinned");
+for (let index = 1; index < 7; index += 1) {
+  if (rope[index].pinned) throw new Error("opening rope pins an inner particle");
+}
+const ropeConstraints = first.constraints.filter(
+  (constraint) => constraint.a.kind === "rope" || constraint.b.kind === "rope",
+);
+if (ropeConstraints.length !== 7) throw new Error("opening rope does not hold 7 constraints");
+for (const constraint of ropeConstraints) {
+  if (constraint.a.kind !== "rope" || constraint.b.kind !== "rope") {
+    throw new Error("rope constraint joins a particle outside the rope");
+  }
+  const rest = distance(constraint.a.position, constraint.b.position);
+  if (Math.abs(constraint.rest - rest) > 1e-9 || !(constraint.rest > 0)) {
+    throw new Error("rope constraint rest length does not match its spacing");
+  }
+}
+for (let index = 0; index < 7; index += 1) {
+  if (!ropeConstraints.some((constraint) => constraint.a === rope[index] && constraint.b === rope[index + 1])) {
+    throw new Error(`rope constraint ${index} does not join consecutive particles`);
+  }
+}
+const loopTopStart = { ...loop[0].position };
+const ropeTopStart = { ...rope[0].position };
+const loopBottom = loop.reduce((lowest, particle) => (particle.position.y > lowest.position.y ? particle : lowest));
+const loopBottomStart = { ...loopBottom.position };
+const ropeBottomStart = { ...rope[7].position };
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 const pinnedParticle = first.particles.find((particle) => particle.pinned);
@@ -49,6 +138,18 @@ if (pinnedParticle.position.x !== pinnedStart.x || pinnedParticle.position.y !==
 for (const constraint of first.constraints) {
   const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
   if (stretch > 2) throw new Error(`constraint stretched ${stretch} pixels from rest at tick ${first.tick}`);
+}
+if (loop[0].position.x !== loopTopStart.x || loop[0].position.y !== loopTopStart.y) {
+  throw new Error("opening soft-body loop top left its tick zero position");
+}
+if (rope[0].position.x !== ropeTopStart.x || rope[0].position.y !== ropeTopStart.y) {
+  throw new Error("opening rope first particle left its tick zero position");
+}
+if (loopBottom.position.x === loopBottomStart.x && loopBottom.position.y === loopBottomStart.y) {
+  throw new Error("opening soft-body loop bottom did not move");
+}
+if (rope[7].position.x === ropeBottomStart.x && rope[7].position.y === ropeBottomStart.y) {
+  throw new Error("opening rope last particle did not move");
 }
 const overridden = createWorld(SEED, 960, 540);
 const clothStart = overridden.particles
@@ -98,4 +199,33 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+const freeWorld = createWorld(SEED, 960, 540);
+const freeRope = makeRope(freeWorld, { x: 40, y: 40 }, 4, 10, false, false);
+const freeStart = freeRope.map((particle) => ({ ...particle.position }));
+stepWorld(freeWorld);
+for (let index = 0; index < freeRope.length; index += 1) {
+  if (!(freeRope[index].position.y > freeStart[index].y)) {
+    throw new Error(`free rope particle ${index} did not fall`);
+  }
+}
+const topWorld = createWorld(SEED, 960, 540);
+const topRope = makeRope(topWorld, { x: 40, y: 40 }, 4, 10, true, false);
+const topStart = topRope.map((particle) => ({ ...particle.position }));
+stepWorld(topWorld);
+if (topRope[0].position.x !== topStart[0].x || topRope[0].position.y !== topStart[0].y) {
+  throw new Error("top-pinned rope first particle moved");
+}
+if (!(topRope[3].position.y > topStart[3].y)) {
+  throw new Error("top-pinned rope last particle did not fall");
+}
+const bottomWorld = createWorld(SEED, 960, 540);
+const bottomRope = makeRope(bottomWorld, { x: 40, y: 40 }, 4, 10, false, true);
+const bottomStart = bottomRope.map((particle) => ({ ...particle.position }));
+stepWorld(bottomWorld);
+if (bottomRope[3].position.x !== bottomStart[3].x || bottomRope[3].position.y !== bottomStart[3].y) {
+  throw new Error("bottom-pinned rope last particle moved");
+}
+if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y === bottomStart[0].y) {
+  throw new Error("bottom-pinned rope first particle did not move");
+}
 console.log("ok");

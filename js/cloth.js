@@ -1,4 +1,4 @@
-// Cloth patches and distance constraint solving for the world.
+// Cloth patches, soft-body loops, ropes and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
 /**
@@ -68,4 +68,61 @@ export function solveClothConstraints(world, iterations) {
       }
     }
   }
+}
+
+/**
+ * Append a closed loop of `count` particles of kind `softbody` around `center` at `radius` with
+ * fresh world ids and one constraint between each consecutive pair, including the last to the
+ * first, and return its particles. Particle 0 sits at the top of the loop, and `pinTop` pins it.
+ * Each constraint rest length is the initial distance between its two particles.
+ */
+export function makeSoftBodyLoop(world, center, radius, count, pinTop) {
+  const particles = [];
+  for (let index = 0; index < count; index += 1) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
+    const position = { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) };
+    const particle = {
+      id: world.nextId++,
+      kind: "softbody",
+      position,
+      previous: { ...position },
+      pinned: pinTop && index === 0,
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index < count; index += 1) {
+    const a = particles[index];
+    const b = particles[(index + 1) % count];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
+}
+
+/**
+ * Append a vertical chain of `count` particles of kind `rope` downward from `origin` at `spacing`
+ * with fresh world ids and one constraint between each consecutive pair, and return its particles.
+ * `pinFirst` pins particle 0 and `pinLast` pins the last particle. Each constraint rest length is
+ * the initial distance between its two particles.
+ */
+export function makeRope(world, origin, count, spacing, pinFirst, pinLast) {
+  const particles = [];
+  for (let index = 0; index < count; index += 1) {
+    const position = { x: origin.x, y: origin.y + index * spacing };
+    const particle = {
+      id: world.nextId++,
+      kind: "rope",
+      position,
+      previous: { ...position },
+      pinned: (index === 0 && pinFirst) || (index === count - 1 && pinLast),
+    };
+    world.particles.push(particle);
+    particles.push(particle);
+  }
+  for (let index = 0; index + 1 < count; index += 1) {
+    const a = particles[index];
+    const b = particles[index + 1];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  return particles;
 }

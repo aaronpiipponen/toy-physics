@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeRope, makeSoftBodyLoop, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
@@ -25,7 +25,8 @@ export const GRAB_PULL_RATE = 12;
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
  * `damping` values that replace the world values for particles of that kind. `settings.wind` is an
- * acceleration in pixels per second squared applied to every unpinned particle.
+ * acceleration in pixels per second squared applied to every unpinned particle. The opening scene
+ * holds two cloth patches, three falling circles, a pinned soft-body loop and a rope.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -52,13 +53,17 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patches and falling circles. */
+/** Populate a world with the seeded opening cloth patches, falling circles, soft-body loop and rope. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
   makeClothPatch(world, { x: 120, y: 260 }, 10, 6, 28);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  const loopCenter = { x: 44 + (world.rng.next() - 0.5) * 16, y: 440 + (world.rng.next() - 0.5) * 16 };
+  makeSoftBodyLoop(world, loopCenter, 24, 10, true);
+  const ropeOrigin = { x: 100 + (world.rng.next() - 0.5) * 20, y: 430 + (world.rng.next() - 0.5) * 20 };
+  makeRope(world, ropeOrigin, 8, 10, true, false);
   return world;
 }
 
