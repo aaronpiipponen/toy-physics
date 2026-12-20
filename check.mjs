@@ -117,6 +117,13 @@ if (stats.samples.length !== 60 || stats.stepMs !== 40.5) {
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const controlTags = [...html.matchAll(/<(button|select|input)\b([^>]*)>/gi)];
 if (controlTags.length === 0) throw new Error("index.html contains no control elements");
+const labels = new Map();
+for (const label of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)) {
+  const forMatch = /\bfor\s*=\s*(["'])(.*?)\1/i.exec(label[1]);
+  if (forMatch) {
+    labels.set(forMatch[2].trim(), label[2].replace(/<[^>]*>/g, "").trim());
+  }
+}
 for (const match of controlTags) {
   const tagName = match[1].toLowerCase();
   const labelMatch = /\baria-label\s*=\s*(["'])(.*?)\1/i.exec(match[2]);
@@ -127,7 +134,10 @@ for (const match of controlTags) {
     const end = after.search(/<\/button\s*>/i);
     if (end !== -1) text = after.slice(0, end).replace(/<[^>]*>/g, "").trim();
   }
-  if (ariaLabel === "" && text === "") {
+  const idMatch = /\bid\s*=\s*(["'])(.*?)\1/i.exec(match[2]);
+  const controlId = idMatch ? idMatch[2].trim() : "";
+  const labelText = controlId === "" ? "" : (labels.get(controlId) ?? "");
+  if (ariaLabel === "" && text === "" && labelText === "") {
     throw new Error(`index.html ${tagName} has no accessible name`);
   }
 }
