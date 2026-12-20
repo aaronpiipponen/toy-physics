@@ -40,6 +40,16 @@ for (let index = 0; index < a.bodies.length; index += 1) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+const sample = first.bodies[1];
+const discMass = sample.density * Math.PI * sample.radius * sample.radius;
+if (Math.abs(sample.mass - discMass) > 1e-9 || Math.abs(sample.inertia - 0.5 * discMass * sample.radius * sample.radius) > 1e-9) {
+  throw new Error("circle mass and inertia do not follow the disc formulas");
+}
+for (const rigid of first.bodies) {
+  if (Math.abs(rigid.position.y - (first.height - rigid.radius)) > 1e-6) {
+    throw new Error(`body ${rigid.id} did not settle one radius above the floor`);
+  }
+}
 
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
