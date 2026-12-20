@@ -1,5 +1,6 @@
 ## Phase C2r2 - Controller shape resolution
 
+**Status:** done.
 **Outcome:** `mountApp` on plan-c's branch calls `setPaused(false)` once at mount, so mounting makes one `hooks.onTogglePause(false)` notification. That amends C2r's clause "makes no `onTogglePause` call during mount" and keeps the rest of C2r's controller contract.
 
 **Frozen contract (later phases depend on):**

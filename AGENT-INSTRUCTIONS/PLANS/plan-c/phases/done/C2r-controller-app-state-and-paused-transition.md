@@ -1,5 +1,6 @@
 ## Phase C2r - Controller app state and paused transition
 
+**Status:** done.
 **Outcome:** `mountApp(document, hooks)` returns the app controller with `update(world)`, `setPaused(paused)` and `setSelectedTool(tool)`. `js/main.js` owns `paused` and `selectedTool`, and `js/app.js` reports gestures through the unchanged hooks and reflects externally changed state through its setters.
 
 **Frozen contract (later phases depend on):**

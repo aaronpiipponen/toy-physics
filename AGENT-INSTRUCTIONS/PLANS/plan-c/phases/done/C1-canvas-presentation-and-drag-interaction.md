@@ -1,5 +1,6 @@
 ## Phase C1 - Canvas presentation and drag interaction
 
+**Status:** done.
 **Outcome:** a pointer drag on a canvas target enters the replay log as `grab`, `move` and `release` events, pulls the grabbed body or particle toward the pointer through the starting `pullGrab`, marks the grabbed target, and every kind, material and the page background render in distinct colors; the `Drag` tool button selects the drag tool with `aria-pressed`.
 
 **Frozen contract (later phases depend on):**

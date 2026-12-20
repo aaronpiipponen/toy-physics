@@ -20,7 +20,8 @@
 | C2r6 | Shared replay, tools and camera contract | done | minimal | C2r5 | `phases/done/C2r6-shared-replay-tools-and-camera-contract.md` | plan-c's branch at `6515d5e` has no plan-d code and C2's detail is confirmed compatible; the merge-target controller, state and frame loop, events, panel/styles and check union contract, the viewport discipline, and the merge-only release merge-resolution assignment are frozen; no repository file changes and no branch commit | gates green, contract recorded |
 | C2 | Tools, camera and touch | done | standard | C2r6 | `phases/done/C2-tools-camera-and-touch.md` | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
 | C3 | Trails, toggles and keyboard control | done | standard | C2 | `phases/done/C3-trails-toggles-and-keyboard-control.md` | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| C4 | Closing survey remediation | active | standard | - | - | the survey findings are fixed: erased items leave no trail while paused, `docs/interaction.md` matches the built behavior and reach wording, and a headless prune assertion covers erased trails | gates green, survey remediation verified |
 | UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
@@ -40,7 +41,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 - `world.grab`: null or `{ target, point }`. The `grab`, `move` and `release` cases write it; the starting step's `pullGrab` pulls the target toward `point`.
 - `wakeBody(body)` and `sleeping` in `js/bodies.js`: grabbing goes through `pullGrab`, which wakes the target; the `erase` case calls `wakeBody` on every body in the world.
 - `makeFallingCircle(world, position, radius)` and `makeClothPatch(world, origin, columns, rows, spacing)`: the `addBody` and `addCloth` cases call them.
-- `bodyOutline(body)` in `js/bodies.js`: grabbing, drawing and the collision-shape toggle read a body's shape only through it, handling both the `circle` and the `polygon` outline kinds.
+- `bodyOutline(body)` in `js/bodies.js`: grabbing, drawing and the collision-shape toggle read a body's shape only through it; on this branch it returns `circle` outlines, and the merged rigid-body plan adds the `polygon` outline kind.
 - `MATERIALS` in `js/bodies.js`: a body is drawn in its material's color.
 - Ids: events name particles and bodies by `id`.
 - `hooks.onReset()` and `hooks.onTogglePause(paused)` from `mountApp`: the keyboard calls the same hooks as the buttons.
