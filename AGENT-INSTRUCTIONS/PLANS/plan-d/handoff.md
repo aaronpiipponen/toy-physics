@@ -2,11 +2,11 @@
 
 ## Next action
 
-Wait for the D2 review to return; it should compress D2 and promote and detail D3.
+Attempt D3's implementer start to record the coding-done coordinator hold, then follow the `COORDINATOR HOLD` message.
 
 ## Current state
 
-D2 is implemented at `c8c53ac` with a green receipt (fast gate and browser load gate on port 8913 because plan-c's server holds 8912; own server stopped and lock released; no user-specific test). A fresh advancer is reviewing D2 and, per the D2 checklist, promoting and detailing D3 for deterministic replay and scenario stats.
+D1, D2r and D2 are done (latest code head `c8c53ac`). D3 is active and detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`; it passed the orchestrator acceptance check and is ready for its implementer. Pair `plan-a-A3+plan-d-coding-done` is armed with plan-a leading because both branches conflict in `js/world.js` settings and the tail of `check.mjs`. No D3 code is implemented yet.
 
 ## Learned rules
 

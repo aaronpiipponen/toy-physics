@@ -1,68 +1,104 @@
 ## Phase E3 - Documentation and release polish
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** E5 (frozen contract in `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md`: the panel has a visible `Controls` title, captions are 12 px weight 600 in `#a3a4b8`, controls show hover and active paint states, the pressed state stays visible, and both widths load with zero console errors).
+**Scope:** rewrite `README.md` to present the playground, state how to run it and its checks, and link the documentation pages under `docs/` (item 66), and prove a clean page load with zero console errors at desktop width (960 by 540) and phone width (390 by 844) (item 69). Only `README.md` changes. No code, markup, stylesheet, server, check, or `docs/` file changes. The four area documentation pages (`docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md`, `docs/scenarios.md`) belong to the cloth, rigid-body, interaction and scenarios plans and arrive at the release merge; E3 links them and creates none. `docs/requirements.md` stays unchanged (item 68 is checked after the final merge, outside the plans).
+**Gate level:** minimal - a documentation-only change with no runtime, behavior, markup, state, config or security seam. The browser load gate runs as the phase's own proof of item 69, not because a browser seam changed.
+**Simplicity statement:** this phase rewrites the one root `README.md` file from the product requirements and current tree, and adds no code, page, image, badge, logo, diagram, build step, script, test, config key or other file. It deliberately leaves out sections the repository has no source for: no logo, deployment links, badges, screenshots, license section or third-party standing section. It deletes the current one-paragraph README and introduces no placeholder or deferred section.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `README.md` - ten lines: `# toy-physics`, one summary sentence, a `sh` code fence with `python3 serve.py` and `node check.mjs`, and one sentence pointing at `docs/requirements.md`. It has no contents list, sections, prerequisites, visible command results, docs-page links, architecture, technology table, data and limits statement, or run steps.
+- Root tree at `657c467` - `index.html`, `style.css`, `serve.py`, `check.mjs`, `README.md`, `docs/requirements.md` and `js/` holding ten modules: `app.js`, `bodies.js`, `clock.js`, `cloth.js`, `events.js`, `main.js`, `render.js`, `rng.js`, `vec2.js`, `world.js`. There is no license file, logo asset, CI configuration, package manifest, screenshot asset or docs index.
+- `serve.py` - `python3 serve.py [--port PORT]` serves the repository root on `127.0.0.1` with Python's standard-library `http.server`; default port `8911`; it prints `http://127.0.0.1:<port>/` before serving. `--port PORT` selects another port. No other dependencies.
+- `check.mjs` - run from the repository root as `node check.mjs`; imports only built-in `node:fs` and `./js/` modules; ends with `console.log("ok")` and prints `ok` when every headless check passes. No dependencies.
+- `docs/` - on this branch holds only `docs/requirements.md`, the authoritative description of the finished playground. The four area pages are declared by the sibling plans at `docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md` and `docs/scenarios.md` and are absent on this branch until the release merge; no automated link checker runs in this workspace.
+- `js/` module responsibilities from `AGENT-INSTRUCTIONS/LOCAL/project.md` - `main.js` is the fixed-step frame loop entry point, `world.js` the DOM-free fixed-step world and step loop, `clock.js` the fixed-tick accumulator and step timing, `render.js` canvas drawing, `app.js` HUD counters and control wiring, `bodies.js` the body maker, outlines, materials and wake, `cloth.js` cloth patches, pin helpers and constraint solving, `events.js` recorded input events, `rng.js` the one seeded generator, and `vec2.js` pure 2D vector helpers.
+- `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md` - governs the root README header, contents, section order and elements; the README is outside the documentation checker and its wording follows `DOCUMENTATION-STYLE-GUIDE.md`.
+- `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md` and `AGENT-INSTRUCTIONS/LOCAL/docs-tools.md` - the documentation set is `README.md`, `docs/requirements.md` and the pages the product plans add; the workspace has no documentation checker, screenshot capture, chart generator or published pages.
+- Browser state at `657c467` - the page loads with zero console errors and advancing counters at 960 by 540 and at 390 by 844 (E5 evidence).
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `README.md` - the current ten-line file to replace.
+- `AGENT-INSTRUCTIONS/BUILDING/README-GUIDE.md` - the header, contents, section order and element rules for the root README.
+- `AGENT-INSTRUCTIONS/BUILDING/DOCUMENTATION-STYLE-GUIDE.md` - the binding wording rules and self-check to apply to every README line.
+- `docs/requirements.md` - items 37, 59, 60, 62 to 66, 69 and 71 and the product overview, the only source for product claims and limits.
+- `serve.py` - `main()`, the `--port` argument with default `8911`, and the printed `http://127.0.0.1:<port>/` line.
+- `check.mjs` - the `node check.mjs` invocation and final `console.log("ok")`.
+- `index.html`, `style.css`, `js/*.js` - file names, module responsibilities and the absence of dependencies or build files.
+- `AGENT-INSTRUCTIONS/LOCAL/project.md`, `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md`, `AGENT-INSTRUCTIONS/LOCAL/docs-tools.md`, `AGENT-INSTRUCTIONS/LOCAL/gates.md`.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `README.md` - rewrite the whole file to the `README-GUIDE.md` shape, keeping plain Markdown and the guide's section order, with these exact sections and verified facts:
+   - **Header:** the H1 `# toy-physics`, then one summary sentence of at most 30 words with no links or formatting that states the static soft-body, cloth and rigid-body physics playground runs from plain files at the repository root, then a horizontal rule `---`. No logo, deployment links or badges, because the repository has none. Then a bold **Contents** label and a list linking each top-level section by its heading slug: `#why-it-exists`, `#what-exists-in-the-project`, `#features`, `#tech-stack`, `#architecture`, `#data-and-limits`, `#run-your-own-copy`.
+   - **`## Why it exists`:** the playground runs a seeded world of particles, cloth, soft bodies, ropes and rigid bodies in the browser so motion can be watched and controlled directly, from plain files with no build step, no dependencies, no backend and no network play. State the principles from `docs/requirements.md`: one seeded generator, fixed ticks, deterministic replay, a canvas the page renders, and a layout that holds at phone width.
+   - **`## What exists in the project`:** one line per part: `README.md`, `index.html`, `style.css`, the modules under `js/`, `serve.py`, `check.mjs`, and the documentation under `docs/` including the requirements page linked as [`docs/requirements.md`](/docs/requirements.md).
+   - **`## Features`:** one `###` subsection per feature area from `docs/requirements.md`, each a short present-tense paragraph and each linking its area page once:
+     - `### Particles, cloth, soft bodies and ropes` linking [`docs/cloth.md`](/docs/cloth.md): verlet particles in fixed ticks with substeps, distance constraints and a world iteration count, world and per-kind gravity and damping, wind, floor and wall collision, seeded placement, cloth patches with pinned rows, soft-body loops, ropes, breakable constraints, pin and unpin, and the drape-and-settle headless check.
+     - `### Rigid bodies and collision` linking [`docs/bodies.md`](/docs/bodies.md): circle and convex polygon bodies with angle and angular velocity, mass and inertia from shape and density, a spatial hash broadphase, a separating axis narrowphase, an impulse solver with material-pair friction and restitution, floor and wall collision, off-center impulses, stacks, sleeping bodies that wake on contact, deterministic contact order, the debug-shape data and near-linear step growth with body count.
+     - `### Interaction and presentation` linking [`docs/interaction.md`](/docs/interaction.md): canvas drawing of particles, constraints, rigid bodies, falling bodies and trails, pointer drag and grab, touch operation at phone size, tools to add a body or cloth patch and erase, camera pan and zoom, keyboard pause, single tick, reset and pointer-tool equivalents, toggles for trails, collision shapes and the stats readout, the labelled control panel grouped into tools, toggles, scenarios and camera, visible selected-tool and toggle state, canvas resize at the device pixel ratio, recorded pointer events and distinguishable kind and material colors.
+     - `### Scenarios and replay` linking [`docs/scenarios.md`](/docs/scenarios.md): five seeded built-in presets, exact Reset, named `localStorage` save slots, JSON export, JSON import with a loud error on a bad shape or version, saved seed, bodies, particles, constraints, settings, paused state and format version, deterministic replay from a seed and recorded events, per-scenario counts and elapsed ticks in the readout, and the preset running on page load.
+     - `### Performance and accessibility` (no separate area page exists; the requirements page is linked once in `What exists in the project`, so this subsection repeats no link): simulation speed from elapsed time in fixed ticks, the capped catch-up ticks per frame, the current frame rate and step time counters, accessible names and visible focus, reduced motion starting paused, the phone-width layout with 40 px controls and 8 px gaps, and 12 px counter and label text.
+   - **`## Tech stack`:** a Markdown table with a header row and one row per layer: the page interface (HTML, CSS and JavaScript ES modules, no build step, browser runtime), the simulation (`js/` ES modules, no dependencies), the local server (`serve.py`, Python 3 standard library `http.server`), and the headless check (`check.mjs`, Node.js with the built-in `node:fs` only). State that no dependency or tool version is pinned in the repository.
+   - **`## Architecture`:** one short paragraph stating that `js/world.js` owns the DOM-free world and step order, `js/cloth.js`, `js/bodies.js`, `js/events.js`, `js/vec2.js` and `js/rng.js` hold the simulation concepts, `js/clock.js` owns fixed-tick accumulation and step timing, `js/main.js` owns the frame loop, `js/render.js` draws the world, and `js/app.js` wires the HUD and controls in `index.html`. Then `### Repository layout` listing the top-level folders, each linked with one line: [`js/`](/js/) holds the DOM-free simulation modules and the page modules, and [`docs/`](/docs/) holds the requirements and the area documentation pages.
+   - **`## Data and limits`:** what the playground depends on (plain files at the repository root, a browser, the one seeded generator in `js/rng.js`, and named scenario slots in browser `localStorage` plus JSON import and export) and the limits from `docs/requirements.md`: no fluid or gas simulation, no cloth self-collision, no 3D, no backend or network play, no build step, and no external assets or libraries.
+   - **`## Run your own copy`:** a requirements list naming Python 3 for `serve.py`, Node.js for `check.mjs`, and a browser, then numbered steps with the exact command and its visible result: step 1, from the repository root run `python3 serve.py`; it prints `http://127.0.0.1:8911/`; open that address in a browser and the playground runs. State that `python3 serve.py --port <port>` serves on another port and prints `http://127.0.0.1:<port>/` with that port. Step 2, from the repository root run `node check.mjs`; it prints `ok`. No setup page exists, so no setup link is added.
+   - Leave out the license section and the third-party standing section because no license file, third-party data or named organization exists. Use no images or diagrams because the workspace has no capture setup or diagram need.
+2. `README.md`, links - every repository link starts with `/` and names its target: `/docs/requirements.md`, `/docs/cloth.md`, `/docs/bodies.md`, `/docs/interaction.md`, `/docs/scenarios.md`, `/js/` and `/docs/`. The four area page paths are the declared documentation paths of the sibling plans and land at the release merge; verify `/docs/requirements.md` exists in this tree and create none of the four area pages.
+3. `README.md`, wording - apply `DOCUMENTATION-STYLE-GUIDE.md` to every line: plain present-tense English, no history or backstory words, no future or plan words, no dashes used as punctuation, no semicolons, no first person, no filler, no humor, no `etc.`, numbers one to nine spelled out and 10 and above or any value with a unit in digits, interface labels bold, inline code for files, commands, identifiers and literal values, and a self-check pass over the final file.
+4. No other file changes. `index.html`, `style.css`, `serve.py`, `check.mjs`, `js/` and `docs/` stay untouched.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `README.md` - it is the repository's root page and states commands that call `serve.py` and `check.mjs`; it has no code callers and no other file links to it. The commands it states must match `serve.py` and `check.mjs` exactly.
+- `docs/requirements.md` - no change; `README.md` links it instead of referring to it by bare inline code.
+- `docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md`, `docs/scenarios.md` - no change and not created; `README.md` links their declared paths.
+- `AGENT-INSTRUCTIONS/LOCAL/documentation-pages.md` - no change; the documentation set and the absence of a checker or capture setup stay as stated.
+- No wiring, import, script or style change.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No configuration key, stored state, migration, saved record or test fixture is added. Retained records: none.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `README.md` - changed: the product overview, contents, feature sections, tech stack, architecture, data and limits, and run steps with docs links.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- This is a documentation-only phase: change `README.md` alone. Do not edit `index.html`, `style.css`, `serve.py`, `check.mjs`, any file under `js/` or `docs/`, or any agent instruction file. Do not create `docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md`, `docs/scenarios.md` or any docs index page.
+- No build step, backend, dependency, external asset, package manifest or new file; every path stays relative where a path is a served asset, and Markdown links to repository files start with `/`.
+- Link only targets named in this phase: `/docs/requirements.md`, `/docs/cloth.md`, `/docs/bodies.md`, `/docs/interaction.md`, `/docs/scenarios.md`, `/js/`, `/docs/`. Never link `AGENT-INSTRUCTIONS/`, `AGENTS.md`, a plan or a phase, and never link a nonexistent setup or license page.
+- Follow `DOCUMENTATION-STYLE-GUIDE.md` in full: present tense, current behavior only, no history or backstory words (`currently`, `now`, `new`, `previously`, `still`, `will`, `planned`, `existing`, `unchanged` and the other listed words), no dashes as punctuation, no semicolons, no first-person words, no praise or filler words, no `TODO` or placeholder, no author, date or version stamp, and no humor. State limits plainly as `docs/requirements.md` lines 5 and the item entries state them.
+- Follow `README-GUIDE.md`: header before contents, sections in its order, sentence-case headings with no numbering, no heading deeper than H3, table only for the tech stack, no logo, badges, deployment links, screenshots, diagram or license section. No HTML beyond what the guide allows for a header.
+- Commands and outputs in `README.md` must match source: `python3 serve.py` prints `http://127.0.0.1:8911/`, `python3 serve.py --port <port>` prints `http://127.0.0.1:<port>/`, and `node check.mjs` prints `ok`. Do not claim any other invocation, option or output.
+- Do not edit `check.mjs`; it is frozen on this branch by `PLANS/shared/plan-b-B3+plan-e-coding-done.md` and no test function is added or deleted. No timing assertion. No stylesheet text assertion.
+- Do not claim features, defaults or counts beyond `docs/requirements.md` and current source. Do not add screenshots or images because the workspace has no capture setup.
+- Permanent files never name a plan, a phase or an agent role.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- New/changed/deleted: none. `README.md` is documentation only and `check.mjs` stays unchanged; zero new test functions is justified because the browser load gate proves item 69 and the changed-file reread and command runs prove the README.
+- Fast gate: changed-file reread of `README.md` against `README-GUIDE.md`, `DOCUMENTATION-STYLE-GUIDE.md` and these facts; `node check.mjs` prints `ok`; `git diff --check`.
+- Conditional gates: browser load gate is required as the phase's own proof of item 69 even though no page, script, stylesheet or server changed. Take the `toy-physics-serve` lock, serve the root with `python3 serve.py --port <port>`, drive Playwright Chromium at 960 by 540 and 390 by 844, confirm the page loads, the tick counter increases over 500 ms and zero console errors occur. Use the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json` (`8912`); when another session's listener already holds that port, start this session's own server on another free port under the same lock and never stop or kill the other listener. Stop only the PID this session started while holding the lock, then release the lock.
+- Slow gate: none.
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- Run `node check.mjs` from the repository root and confirm it prints `ok`.
+- Run `git diff --check` and confirm it passes with no output.
+- Re-read `README.md` and confirm: the header is `# toy-physics` with one summary sentence of at most 30 words and a horizontal rule; a bold **Contents** list links every top-level section by heading slug; the sections appear in `README-GUIDE.md` order (`Why it exists`, `What exists in the project`, `Features`, `Tech stack`, `Architecture` with `Repository layout`, `Data and limits`, `Run your own copy`); the feature subsections name and link their area docs pages once; every repository link starts with `/` and is one of the targets this phase names; the run steps show `python3 serve.py` printing `http://127.0.0.1:8911/`, the `--port <port>` printed URL, and `node check.mjs` printing `ok`; no style-guide forbidden words, dashes used as punctuation, semicolons, first-person words, placeholders, dates or plan references occur; no screenshot, badge, logo or license section is present.
+- Confirm link targets against the tree: `docs/requirements.md` exists; `docs/cloth.md`, `docs/bodies.md`, `docs/interaction.md` and `docs/scenarios.md` are the sibling plans' declared paths and are not created by this phase, so their absence on this branch is expected until the release merge.
+- Browser load: take the `toy-physics-serve` lock and start `python3 serve.py --port 8912` (or `python3 serve.py --port 8914` when port 8912 is held by a listener this session did not start, never stopping that listener). Confirm the command prints the matching `http://127.0.0.1:<port>/` line. With Playwright Chromium at 960 by 540 and normal motion, open the printed address, confirm the page loads, the tick counter increases over 500 ms and zero console errors are recorded. Repeat at 390 by 844, confirming the page loads, the tick counter increases and zero console errors are recorded.
+- Stop only the server process this check started while holding the lock, then release `toy-physics-serve`.
+- No user-only step is required; the user judges the finished interface in the `UT` stories.
 
 **Completion checklist (gate):**
-- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/E3-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a (`minimal`) are satisfied; `README.md` was re-read after editing and the commands it states were run.
+- [ ] `README.md` presents the product, its parts, tech stack, architecture, data and limits, and states how to run the playground and its checks with exact commands and visible results (item 66).
+- [ ] `README.md` follows `README-GUIDE.md` order and `DOCUMENTATION-STYLE-GUIDE.md` wording, links `/docs/requirements.md` plus the four area docs pages and the top-level folders, and carries no history, future, plan, phase, author, date, placeholder or forbidden punctuation.
+- [ ] The browser load gate passes at 960 by 540 and 390 by 844: the page loads, the tick counter increases and zero console errors occur (item 69).
+- [ ] Link targets match the tree and the sibling plans' declared docs paths; no docs page or other file was created or edited; `index.html`, `style.css`, `serve.py`, `check.mjs`, `js/` and `docs/` are unchanged.
+- [ ] Test budget respected (REPO-RULES §3a); zero test functions added or deleted; receipt reports functions added/deleted.
+- [ ] Fast gate passes (`node check.mjs`, `git diff --check`); the browser load gate was run once by this implementer; no slow gate applies.
+- [ ] Safety commit on branch `plan-e` and a revision-bound verification receipt; the receipt states that the four area docs pages are absent on this branch until the release merge and were not created.
+- [ ] On passing evidence: compress this file into `phases/done/E3-documentation-and-release-polish.md` (frozen contract only) and flip the `full-plan.md` status row to `done`; the next row is the closing survey `SV`, which has no phase document and is not detailed.
 
-**Exit:** <observable end state>.
+**Exit:** `README.md` presents the playground, its parts, architecture and limits, states how to run it and its checks with verified commands and visible results, and links the docs pages under `docs/`; the page loads with zero console errors and advancing counters at 960 by 540 and at 390 by 844; no file other than `README.md` changed in this phase.

@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the A3r implementer (`phase_subagent` A3r). Pair `plan-a-coding-done+plan-c-C2` is closed and the channel shut.
+Run `REVIEW AND ADVANCE` for A3r with a fresh advancer using the A3r implementer receipt. Pair `plan-a-A3+plan-d-coding-done` is armed with plan-a leading; follow the coordinator hold at the held phase start or status change.
 
 ## Current state
 
-A1 and A2r are done (A2 not applicable). A3r is detailed and accepted at `phases/A3r-tearing-pinning-and-cloth-presets.md`, active. A3 remains planned behind A3r; no A3r code exists yet.
+A1, A2r done (A2 not applicable). A3r is implemented on `plan-a` at head `3e8fb32` (base `d1113e8`) and awaits advancer review/advancement. A3 remains planned behind A3r. Pair `plan-a-A3+plan-d-coding-done` hold is armed.
 
 ## Learned rules
