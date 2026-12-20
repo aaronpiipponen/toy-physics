@@ -2,10 +2,10 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/B1-rigid-bodies-in-the-step-core.md`, then start B1's implementer.
+Run the B1 review-and-advance advancer with receipt head `0972b71` (base `76186fe`), then acceptance-check the next active phase.
 
 ## Current state
 
-The plan is scoped, and the initial active phase B1 is detailed in `phases/B1-rigid-bodies-in-the-step-core.md`. No code is implemented yet.
+B1 is implemented on branch `plan-b` at `0972b71`; implementer receipt says fast gate and browser load gate green, 0 test functions added, no user-specific test required. Review and advance are pending.
 
 ## Learned rules
