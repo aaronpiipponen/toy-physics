@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the B3r4 implementer with `phase_subagent` for phase B3r4.
+Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for phase B3r4.
 
 ## Current state
 
-All plan-b coding phases through B3 are done at verified head `ec51cff`. Pair `plan-b-coding-done+plan-a-coding-done` is settled and closed: shared design at `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-a-coding-done.md`, resolution phases B3r4 (plan-b, active minimal no-code contract) and P1r (plan-a) both passed acceptance. After B3r4, plan-b has no coding phase left; cleanup rows SV/UT/REL remain, with UT as a user milestone.
+All coding phases through B3 are done at verified head `ec51cff`. B3r4 verified the merged check/world contract at unchanged head `ec51cff` with receipt: node check.mjs ok; node --check all files pass; py_compile pass; git diff --check clean; worktree clean; read-only contract checks pass; review pass 1 one documentation-only finding fixed. Relevant implementer comments: NONE. User-specific test: NOT REQUIRED. Next is B3r4 review and advancement; then cleanup rows SV/UT/REL remain and UT is a user milestone.
 
 ## Learned rules
