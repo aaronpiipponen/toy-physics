@@ -32,7 +32,7 @@ The opening soft-body loop and rope are placed from the world's seeded generator
 
 ## Pinning
 
-`pinParticle` and `unpinParticle` set and clear a particle's `pinned` flag. A pin or unpin action is recorded with its tick and applied to the particle named by its `id`. A pin event holds that particle at its current position through further steps and an unpin event lets it integrate again.
+`pinParticle` and `unpinParticle` set and clear a particle's `pinned` flag. A pin or unpin action is recorded with its tick and applied to the particle named by its `id`. A pin event holds that particle at its current position through further steps unless a pointer grab moves it, and an unpin event lets it integrate again.
 
 A pinned endpoint of a distance constraint holds fixed while the solver moves only the other endpoint. The solver skips a constraint with both endpoints pinned.
 
