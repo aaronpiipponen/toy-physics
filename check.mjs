@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints and per-kind overrides.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides and wind.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -56,6 +56,7 @@ const clothStart = overridden.particles
   .map((particle) => ({ x: particle.position.x, y: particle.position.y }));
 if (clothStart.length === 0) throw new Error("opening state holds no cloth particles");
 overridden.settings.kinds.cloth = { gravityY: 0 };
+overridden.settings.wind = { x: 0, y: 0 };
 stepWorld(overridden);
 const clothAfter = overridden.particles.filter((particle) => particle.kind === "cloth");
 for (let index = 0; index < clothStart.length; index += 1) {
@@ -65,6 +66,14 @@ for (let index = 0; index < clothStart.length; index += 1) {
   }
 }
 if (overridden.settings.gravityY !== 900) throw new Error("zero gravity override changed the world gravity");
+const windy = createWorld(SEED, 960, 540);
+windy.settings.gravityY = 0;
+const windParticle = windy.particles.find((particle) => !particle.pinned);
+const windStartX = windParticle.position.x;
+stepWorld(windy);
+if (!(windParticle.position.x < windStartX)) {
+  throw new Error("wind did not move an unpinned particle in its negative x direction");
+}
 const grabbed = createWorld(SEED, 960, 540);
 const body = grabbed.bodies[0];
 const point = { x: body.position.x + 200, y: body.position.y };

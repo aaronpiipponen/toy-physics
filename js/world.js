@@ -24,7 +24,8 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
- * `damping` values that replace the world values for particles of that kind.
+ * `damping` values that replace the world values for particles of that kind. `settings.wind` is an
+ * acceleration in pixels per second squared applied to every unpinned particle.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -36,7 +37,13 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3, kinds: {} },
+    settings: {
+      gravityY: 900,
+      damping: 0.99,
+      constraintIterations: 3,
+      kinds: {},
+      wind: { x: -200, y: 0 },
+    },
     particles: [],
     constraints: [],
     bodies: [],
@@ -56,10 +63,14 @@ export function createOpeningState(world) {
 }
 
 /**
- * Integrate verlet particles for one substep with gravity and damping from world settings. An entry
- * in `settings.kinds` for a particle's kind replaces the world gravity or damping for that kind.
+ * Integrate verlet particles for one substep under gravity, wind and damping from world settings.
+ * Gravity and wind are accelerations applied to every unpinned particle. Pinned particles do not
+ * move. An entry in `settings.kinds` for a particle's kind replaces the world gravity or damping
+ * for that kind.
  */
 function integrateParticles(world, dt) {
+  const windXStep = world.settings.wind.x * dt * dt;
+  const windYStep = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const override = world.settings.kinds[particle.kind];
@@ -70,8 +81,8 @@ function integrateParticles(world, dt) {
     const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windXStep;
+    particle.position.y += vy + gravityStep + windYStep;
   }
 }
 
