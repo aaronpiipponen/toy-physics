@@ -1,0 +1,13 @@
+## Phase A3 - Tearing, pinning and cloth presets
+
+**Status:** done.
+**Depends on:** A2 (`phases/done/A2-soft-bodies-and-ropes.md`) and A1 (`phases/done/A1-cloth-patch-and-constraints-in-the-step-core.md`).
+
+**Frozen contract:**
+- `world.settings.stretchLimit` defaults to `1.5`.
+- `breakStretchedConstraints(world)` in `js/cloth.js` iterates `world.constraints` from the last index down to `0` and removes each constraint whose `distance(a.position, b.position)` is greater than `rest * world.settings.stretchLimit`. It modifies `world.constraints` in place and touches no particle. It runs once in each substep of `stepWorld` after `stepFallingBodies` and before `solveClothConstraints`, for every constraint in `world.constraints` regardless of kind. A constraint at or below the limit stays. A broken constraint is removed from `world.constraints` only, with no torn-constraint record.
+- Pinning and unpinning reuse `pinParticle`, `unpinParticle` and the recorded `pin`/`unpin` events in `js/events.js` for every particle kind. No second pin path is added, and pinning or unpinning does not reset a particle's previous position. `world.grab` and `pullGrab` stay unchanged, and the grab never enters `world.constraints`.
+- `js/vec2.js`, `js/events.js`, `js/app.js`, `js/bodies.js` and `js/main.js` are unchanged. `js/render.js` changes only the `drawWorld` doc comment to name constraints generally. `js/world.js` changes only the `./cloth.js` import, the `stretchLimit` setting, the substep call and the `stepWorld` doc comment. The `createWorld` doc comment is unchanged.
+- `check.mjs` asserts opening counts (95 particles, 146 constraints, 3 bodies and `stretchLimit` 1.5) and no constraint loss over 600 ticks at the default limit, a 6 by 6 cloth patch at spacing 20 pinned at its top row drapes with zero wind, keeps 60 constraints, has every constraint within 2 pixels of rest and settles within 0.01 pixels over 120 further ticks, a world at `stretchLimit` 0 loses all 146 constraints across cloth, soft-body and rope in one `stepWorld` tick (128, 10 and 8 per kind), a two-particle pinned rope of rest 20 keeps its constraint at length 30 and breaks it at length 30.1, and recorded `pin`/`unpin` events hold one particle of each kind at its position and apply at their tick. Existing seeded placement, loop and rope structure, end-pinned rope, wind, per-kind override, grab, outline and unknown-event assertions stay.
+- `docs/cloth.md` describes particles, movement and walls, cloth patches, soft-body loops, ropes, distance constraints, pinning, tearing and the world settings table as built. `docs/requirements.md` and `README.md` are unchanged.
+- Test budget: 0 test functions added or deleted in `check.mjs`.
