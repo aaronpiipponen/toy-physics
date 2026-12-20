@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start D2r's implementer (`phase_subagent` D2r).
+Spawn `phase-advancer` in `REVIEW AND ADVANCE` for D2r with its receipt, then continue the loop.
 
 ## Current state
 
-D1 is done (`9cb027c`). Resolution phase D2r is detailed, passed the orchestrator acceptance check, and is active against the settled shared design `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-E4+plan-d-D2.md`. D2 remains planned and will be detailed fresh after D2r. D3 planned.
+D2r is implemented on branch `plan-d` at `6364eb6` (base `9cb027c`), verification receipt passed (fast gate, browser load gate at desktop and phone widths). D1 done, D2 planned (to be detailed fresh after D2r), D3 planned.
 
 ## Learned rules
