@@ -2,6 +2,7 @@
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
+import { PRESETS } from "./scenarios.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -13,15 +14,27 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+const presetSelect = document.getElementById("preset-select");
+function buildPreset(name) {
+  const preset = PRESETS.find((entry) => entry.name === name);
+  if (!preset) throw new Error(`unknown preset: ${name}`);
+  return preset.build(createWorld(SEED, canvas.width, canvas.height));
+}
+let selectedPreset = presetSelect.value;
+let world = buildPreset(selectedPreset);
 let paused = false;
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = buildPreset(selectedPreset);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+  },
+  onPresetChange(name) {
+    selectedPreset = name;
+    sizeCanvas();
+    world = buildPreset(selectedPreset);
   },
 });
 
