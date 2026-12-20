@@ -1,14 +1,15 @@
 // Canvas drawing of the world state.
 import { bodyOutline, MATERIALS } from "./bodies.js";
+import { FLOOR_INSET } from "./world.js";
 
-/** Draw the floor, cloth constraints, particles and falling circles. */
+/** Draw the floor, constraints, particles and falling circles. */
 export function drawWorld(ctx, world, width, height) {
   ctx.clearRect(0, 0, width, height);
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, height - 1);
-  ctx.lineTo(width, height - 1);
+  ctx.moveTo(0, height - FLOOR_INSET);
+  ctx.lineTo(width, height - FLOOR_INSET);
   ctx.stroke();
   ctx.strokeStyle = "#ececf2";
   ctx.lineWidth = 1;
