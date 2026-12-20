@@ -1,7 +1,16 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, makeRope, makeSoftBody, pinParticle, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, wakeBody } from "./bodies.js";
+import {
+  bodyBounds,
+  makeFallingCircle,
+  stepRigidBodies,
+  updateBodySleep,
+  wakeBody,
+} from "./bodies.js";
+import { findCandidatePairs } from "./hash.js";
+import { satContact } from "./sat.js";
+import { solveContacts } from "./solver.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -27,7 +36,8 @@ export const GRAB_PULL_RATE = 12;
  * `damping` overrides that replace the world values for that kind. `settings.wind` is a wind
  * acceleration `{ x, y }` in world units per second squared applied to unpinned particles.
  * `settings.stretchLimit` is the excess length in world units beyond a constraint's rest length
- * above which the constraint pass removes the constraint.
+ * above which the constraint pass removes the constraint. `contacts` holds the narrowphase
+ * contacts of the last substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -43,6 +53,7 @@ export function createWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
   };
   createOpeningState(world);
   return world;
@@ -133,19 +144,29 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and above the floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    const bounds = bodyBounds(body);
+    if (bounds.minX < 0) {
+      body.position.x -= bounds.minX;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (bounds.maxX > world.width) {
+      body.position.x -= bounds.maxX - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (bounds.maxY > world.height) {
+      body.position.y -= bounds.maxY - world.height;
     }
+  }
+}
+
+/** Detect narrowphase contacts for the candidate pairs of the world's bodies and store them. */
+function detectBodyContacts(world) {
+  world.contacts = [];
+  for (const pair of findCandidatePairs(world.bodies)) {
+    const contact = satContact(pair.a, pair.b);
+    if (contact !== null) world.contacts.push(contact);
   }
 }
 
@@ -158,10 +179,13 @@ export function stepWorld(world) {
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
+    detectBodyContacts(world);
+    solveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
+    updateBodySleep(world, dt);
   }
   world.tick += 1;
 }
