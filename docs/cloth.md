@@ -53,6 +53,6 @@ At the start of each call, the solve removes a constraint from `world.constraint
 - tearing past `settings.stretchLimit` removes eight of 23 fixture constraints, including a constraint with both endpoints pinned, and every remaining constraint is within 1e-6 pixels of rest.
 - the soft-body loop has eight particles with ring and brace constraints and one pinned particle, the rope has eight particles with chain constraints and its start end pinned, and the soft-body and rope tick zero positions differ from a world built with `SEED + 1`.
 - wind pushes unpinned particles along its direction with zero cross-axis drift, doubles the particle displacement when strength doubles, and gives pinned particles zero displacement.
-- a cloth gravity override and a cloth damping override replace the world values for cloth, a kind without an override keeps the world gravity and damping, and the world values stay unchanged.
-- pinning and unpinning every particle kind by id works through `recordEvent`, a cloth unpin applies through `applyEvent`, pinned soft-body and rope particles do not move during a step, and `applyEvent` throws on an unknown event type.
+- a cloth gravity override and a cloth damping override replace the world values for cloth, a damping-only cloth override falls under world gravity, an unoverridden rope uses world damping, and the world values stay unchanged.
+- pinning every particle kind and unpinning soft-body and rope particles by id works through `recordEvent`, a cloth unpin applies through `applyEvent`, pinned soft-body and rope particles do not move during a step, and `applyEvent` throws on an unknown event type.
 - the grab wakes and pulls a body without adding a constraint.
