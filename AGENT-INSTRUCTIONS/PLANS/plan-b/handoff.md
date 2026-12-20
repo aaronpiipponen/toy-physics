@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `DETAIL RESOLUTION` mode to write both resolution phases B3r4 (plan-b) and P1r (plan-a) from `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-a-coding-done.md`.
+Start the B3r4 implementer with `phase_subagent` for phase B3r4.
 
 ## Current state
 
-All plan-b coding phases B1/B2/B3r/B3r2/B3r3/B3 implemented at head `ec51cff`; cleanup rows SV/UT/REL remain. Pair `plan-b-coding-done+plan-a-coding-done` hold is armed; plan-b leads. Shared design agreed and written at `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-a-coding-done.md`. Resolution phases are minimal no-code contract phases B3r4 (plan-b) and P1r (plan-a), both titled "Merged check script and opening-state comment contract". After both phase files pass acceptance, close the channel and continue plan-b's loop with B3r4.
+All plan-b coding phases through B3 are done at verified head `ec51cff`. Pair `plan-b-coding-done+plan-a-coding-done` is settled and closed: shared design at `AGENT-INSTRUCTIONS/PLANS/shared/plan-b-coding-done+plan-a-coding-done.md`, resolution phases B3r4 (plan-b, active minimal no-code contract) and P1r (plan-a) both passed acceptance. After B3r4, plan-b has no coding phase left; cleanup rows SV/UT/REL remain, with UT as a user milestone.
 
 ## Learned rules
