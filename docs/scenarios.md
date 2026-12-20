@@ -24,7 +24,7 @@ The **Slot** field holds the name of a saved scenario. **Save** stores the curre
 
 ## Replay
 
-**Replay** rebuilds the current preset from the saved seed and applies the recorded input events at their ticks up to the current tick. The paused or playing state does not change. The scene and its counts then match the current scenario at that tick.
+**Replay** rebuilds the current preset from the saved seed and applies the recorded input events at their ticks up to the current tick. The paused or playing state does not change.
 
 A loaded or imported scenario has no preset behind it. In that state **Replay** shows the notice that a reset is needed first and leaves the scene as it is. **Reset** or choosing a preset builds a preset, and **Replay** then runs on the selected preset.
 

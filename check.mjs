@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, seeded presets and scenario serialization.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, seeded presets, scenario serialization and deterministic replay.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "./js/world.js";
 import "./js/cloth.js";
