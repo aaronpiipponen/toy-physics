@@ -6,6 +6,7 @@ import { advanceClock, recordStepMs } from "./clock.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
+const FLOOR_BAND_HEIGHT = 24;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
@@ -14,12 +15,12 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, canvas.width, canvas.height - FLOOR_BAND_HEIGHT);
 let paused = false;
 const controller = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, canvas.width, canvas.height - FLOOR_BAND_HEIGHT);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -29,7 +30,7 @@ const controller = mountApp(document, {
 addEventListener("resize", () => {
   sizeCanvas();
   world.width = canvas.width;
-  world.height = canvas.height;
+  world.height = canvas.height - FLOOR_BAND_HEIGHT;
 });
 
 let lastTime = null;
