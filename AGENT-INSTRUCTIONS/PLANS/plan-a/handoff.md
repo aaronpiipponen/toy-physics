@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the driver's `/user-test` run (UT is `ready` and not done; rows before UT are done and the story suite is ready). When the approved merged report arrives, add one remediation phase for approved non-interactive problems and continue; when the report is approved and any remediation is done, mark UT done. Do not start the release (`/release` is a separate session).
+Detail remediation phase A6 with a fresh `phase-advancer` in `DETAIL ACTIVE` mode from `user-stories/report.md` and the settled scope below, then run A6's implementer and advancer. After A6 passes, all rows before REL are done; report ready for the separate `/release` session and do not start it.
 
 ## Current state
 
-A1, A2, A3, survey remediation A4 and user-review remediation A5 are done (branch head bdc1ff3; receipt and review clean). SV is done: the driver accepted the closing survey note `findings/survey-2026-12-20.md` and its recommendations, and A4/A5 completed the remediation. UT is `ready`, not done, with the story suite ready under `user-stories/` and no phase document. `docs-pass.md` holds release deferrals; `autonomous-decisions.md` records four orchestrator decisions. REL stays ready.
+A1-A5 and SV are done (branch head bdc1ff3). The one user test finished; report at `user-stories/report.md` lists five problems P1-P5, the driver treated all as real non-interactive and marked UT done. A6 is active, not yet detailed. `docs-pass.md` lists release deferrals; `autonomous-decisions.md` records five orchestrator decisions. REL stays ready.
 
 ## Learned rules

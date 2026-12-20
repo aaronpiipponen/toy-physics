@@ -17,7 +17,8 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | A4 | Survey remediation: test and cloth documentation fixes | done | standard | A3 | `phases/done/A4-survey-remediation-test-and-cloth-documentation-fixes.md` | the closing survey defects are fixed and the survey note's remediation is done | gates green and the survey remedial findings verified |
 | A5 | User-review remediation: unpin releases particles at rest | done | standard | A4 | `phases/done/A5-unpin-releases-particles-at-rest.md` | unpinning a particle clears its pre-pin velocity so it resumes from rest | gates green and the unpin-at-rest assertion passes |
-| UT | User test | ready | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | done | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| A6 | User-test remediation: responsive opening scene, braced soft body and sustained wind sway | active | standard | A5 | `phases/A6-user-test-remediation-responsive-opening-scene-braced-soft-body-and-sustained-wind-sway.md` | the user-test problems P1-P5 are fixed: opening layouts fit phone and desktop widths with both patches side by side, the soft body stays a closed ring, and wind-blown items keep swaying | gates green, browser load at desktop and phone widths, and check.mjs passes |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -62,6 +63,10 @@ Fix the closing survey's in-scope defects (`findings/survey-2026-12-20.md`): rem
 ### A5 - User-review remediation: unpin releases particles at rest
 
 The driver approved the survey recommendation that unpinning releases a particle from rest instead of resuming its pre-pin velocity: `unpinParticle` syncs the particle's `previous` position to its current position, `check.mjs` proves a moving pinned particle starts from rest after unpin, and `docs/cloth.md` states the release behavior. No other pin behavior changes.
+
+### A6 - User-test remediation: responsive opening scene, braced soft body and sustained wind sway
+
+Fix the user-test report's problems P1-P5 (`user-stories/report.md`): scale the opening layout from `world.width` and `world.height` so two cloth patches hang side by side with the right patch lower, stay fully inside 360-pixel phone canvases and leave room for wind-blown cloth inside the right wall; place falling circles by width/height fractions; brace the soft-body loop with internal chord constraints so it stays a closed ring under gravity and wind; lower the default particle damping so wind-blown cloth, soft body and rope keep swaying instead of freezing in a static pose; update `check.mjs`, tests and `docs/cloth.md` (and stale frozen-contract notes) to match.
 
 ## Cleanup
 
