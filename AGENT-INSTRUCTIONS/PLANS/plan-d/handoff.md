@@ -2,11 +2,11 @@
 
 ## Next action
 
-Wait for the D3 review to return, then proceed to the cleanup stage (`SV`).
+Wait for the closing survey scouts (`SV`) to return, run the cross-check scout, then write the dated survey note and the final browser-load evidence.
 
 ## Current state
 
-D3 is implemented at `cd6a603` with a green receipt (fast gate, docs reread and browser load gate on port 8913, own server stopped and lock released; no user-specific test). A fresh advancer is reviewing and advancing D3. All implementation phases are done or under review; next is the closing survey `SV`.
+All implementation phases are done (D1, D2r, D2, D3; latest code head `cd6a603`). `SV` closing survey is active. Three read-only area scouts are running in parallel and the orchestrator is running the final browser load. No survey note exists yet.
 
 ## Learned rules
 
