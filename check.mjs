@@ -108,6 +108,10 @@ const savedPreset = PRESETS.find((preset) => preset.name === "Opening");
 const savedWorld = buildPreset(savedPreset, 960, 540);
 for (let tick = 0; tick < 5; tick += 1) stepWorld(savedWorld);
 savedWorld.settings.gravityY = 500;
+savedWorld.settings.extraSetting = "kept";
+savedWorld.particles[0].extraParticle = "kept";
+savedWorld.constraints[0].extraConstraint = "kept";
+savedWorld.bodies[0].extraBody = "kept";
 const transientTarget = savedWorld.particles[0];
 savedWorld.grab = { target: transientTarget, point: { x: 10, y: 10 } };
 recordEvent(savedWorld, { type: "pin", targetId: savedWorld.particles[0].id });
@@ -130,9 +134,25 @@ for (let index = 0; index < savedRecord.constraints.length; index += 1) {
   if (constraint.rest !== source.rest) throw new Error("serialized constraint rest length changed");
 }
 if (savedRecord.settings.gravityY !== 500) throw new Error("serialized settings lost the changed value");
+if (
+  savedRecord.settings.extraSetting !== "kept" ||
+  savedRecord.particles[0].extraParticle !== "kept" ||
+  savedRecord.constraints[0].extraConstraint !== "kept" ||
+  savedRecord.bodies[0].extraBody !== "kept"
+) {
+  throw new Error("serialization dropped an extra plain field");
+}
 const parsedRecord = JSON.parse(JSON.stringify(savedRecord));
 if (JSON.stringify(parsedRecord) !== JSON.stringify(savedRecord)) {
   throw new Error("scenario record does not round trip through JSON");
+}
+if (
+  parsedRecord.settings.extraSetting !== "kept" ||
+  parsedRecord.particles[0].extraParticle !== "kept" ||
+  parsedRecord.constraints[0].extraConstraint !== "kept" ||
+  parsedRecord.bodies[0].extraBody !== "kept"
+) {
+  throw new Error("JSON round trip dropped an extra plain field");
 }
 const loadedWorld = deserializeWorld(parsedRecord, 960, 540);
 if (loadedWorld.grab !== null || loadedWorld.recordedEvents.length !== 0) {
@@ -155,6 +175,9 @@ if (
 ) {
   throw new Error("a loaded world differs in entity counts or positions");
 }
+if (loadedWorld.constraints.length !== savedWorld.constraints.length) {
+  throw new Error("a loaded world differs in constraint count");
+}
 for (let index = 0; index < loadedWorld.constraints.length; index += 1) {
   const constraint = loadedWorld.constraints[index];
   const source = savedWorld.constraints[index];
@@ -167,6 +190,14 @@ for (let index = 0; index < loadedWorld.constraints.length; index += 1) {
   ) {
     throw new Error("a loaded constraint does not resolve its endpoint objects or rest length");
   }
+}
+if (
+  loadedWorld.settings.extraSetting !== "kept" ||
+  loadedWorld.particles[0].extraParticle !== "kept" ||
+  loadedWorld.constraints[0].extraConstraint !== "kept" ||
+  loadedWorld.bodies[0].extraBody !== "kept"
+) {
+  throw new Error("a loaded world dropped an extra plain field");
 }
 savedWorld.grab = null;
 for (let tick = 0; tick < 30; tick += 1) {
@@ -206,6 +237,24 @@ const badRecordCases = [
     "a constraint endpoint that names no particle",
     (bad) => {
       bad.constraints[0].a = 999999;
+    },
+  ],
+  [
+    "a duplicate particle id",
+    (bad) => {
+      bad.particles[1].id = bad.particles[0].id;
+    },
+  ],
+  [
+    "a duplicate body id",
+    (bad) => {
+      bad.bodies[1].id = bad.bodies[0].id;
+    },
+  ],
+  [
+    "a body id that names an existing particle",
+    (bad) => {
+      bad.bodies[0].id = bad.particles[0].id;
     },
   ],
 ];

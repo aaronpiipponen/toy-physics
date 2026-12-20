@@ -4,13 +4,13 @@ This page describes the built-in presets, saving, export and import, replay and 
 
 ## Built-in presets
 
-The **Preset** selector lists six built-in presets in this order: **Opening**, **Cloth drape**, **Rope drop**, **Ball rain**, **Stack corner** and **Stress**. **Opening** is selected when the page loads. Selecting a preset builds its seeded scene at tick zero, and **Reset** rebuilds the selected preset at tick zero with the same positions.
+The **Preset** selector lists six built-in presets in this order: **Opening**, **Cloth drape**, **Rope drop**, **Ball rain**, **Stack corner** and **Stress**. **Opening** is selected when the page loads. Selecting a preset builds its scene at tick zero, and **Reset** rebuilds the selected preset at tick zero with the same positions.
 
-Each preset builds its scene from the world seed. A preset animates from its built state.
+**Opening** uses fixed placements, and the other five presets place their content from the world seed. A preset animates from its built state.
 
 ## Saving, exporting and importing
 
-Type a name in **Slot name** and select **Save** to store the active scenario in the browser's local storage under that name. **Save** reports `Enter a slot name.` when the name is empty.
+Type a name in **Slot name** and select **Save** to store the active scenario in the browser's local storage under the trimmed slot name. **Save** trims surrounding whitespace from the slot name and reports `Enter a slot name.` when the trimmed name is empty.
 
 **Saved slots** lists the stored slot names. Select a slot and select **Load** to rebuild the scenario stored in it.
 

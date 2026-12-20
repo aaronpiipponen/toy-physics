@@ -100,10 +100,10 @@ export function serializeWorld(world) {
 /**
  * Rebuild a world from a saved record at the given viewport width and height. Throws an `Error`
  * before building anything when the record is not an object of version 1, when seed, tick,
- * `nextId`, settings values or entity fields are missing or wrong-typed, or when a constraint
- * endpoint names no particle in the record. The rebuilt world resolves each constraint's endpoint
- * ids to particle objects in the new particle array, gets a fresh generator from the seed, and
- * keeps `grab` null and `recordedEvents` empty.
+ * `nextId`, settings values or entity fields are missing or wrong-typed, when any two particles or
+ * bodies share an id, or when a constraint endpoint names no particle in the record. The rebuilt
+ * world resolves each constraint's endpoint ids to particle objects in the new particle array, gets
+ * a fresh generator from the seed, and keeps `grab` null and `recordedEvents` empty.
  */
 export function deserializeWorld(data, width, height) {
   if (!isPlainObject(data)) fail("record must be an object");
@@ -129,6 +129,11 @@ export function deserializeWorld(data, width, height) {
     requirePoint(body.position, "body.position");
     requirePoint(body.velocity, "body.velocity");
     if (!isFiniteNumber(body.radius)) fail("body.radius must be a finite number");
+  }
+  const entityIds = new Set();
+  for (const entity of [...data.particles, ...data.bodies]) {
+    if (entityIds.has(entity.id)) fail("particle and body ids must be unique");
+    entityIds.add(entity.id);
   }
   const particleIds = new Set(data.particles.map((particle) => particle.id));
   for (const constraint of data.constraints) {
