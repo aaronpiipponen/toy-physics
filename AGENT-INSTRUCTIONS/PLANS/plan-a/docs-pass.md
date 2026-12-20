@@ -1,3 +1,6 @@
 # Documentation pass for the release
 
-None.
+- `AGENT-INSTRUCTIONS/LOCAL/project.md` - line 5 describes `js/cloth.js` as only cloth patches, pin helpers and constraint solving; it now also holds `makeSoftBody`, `makeRope` and stretch-limit tearing. Line 11 says documentation is only `README.md` and `docs/requirements.md`; `docs/cloth.md` now exists. Update the repository map in the same release that ships the plan.
+- `js/render.js` - line 4 doc comment calls all `world.constraints` "cloth constraints"; they now include soft-body loop and rope chain constraints. State distance constraints. Lines 21-27 draw every particle kind with one fill color (`#a98ae0`) and constraints in `#ececf2`, the same as the default body material; requirement 39 asks for a distinct color per kind and material. This file was outside plan-a's phases and belongs to the presentation/polish owner.
+- `js/app.js` - line 1 has a two-sentence header and claims a selected tool carries `aria-pressed="true"` although no tool code exists on this branch (starting-tree text). Recheck when the interaction plan wires tools.
+- `docs/requirements.md` - pre-existing style-guide hits only: line 5 lists absent systems and line 84 uses semicolons. Content matches behavior for items 1-14 and 67.
