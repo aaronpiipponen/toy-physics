@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn the phase-implementer for resolution phase C2r2 (`phases/C2r2-controller-shape-resolution.md`); after its report, REVIEW AND ADVANCE C2r2 so held C2 is promoted and re-detailed fresh against `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-c-C2.md`, then run C2 and C3 and cleanup.
+Reach the REVIEW AND ADVANCE for C2r2; after it promotes and re-details held C2 fresh against `shared/plan-e-coding-done+plan-c-C2.md`, run C2's implementer, then C3 and the cleanup rows.
 
 ## Current state
 
-C1, C2r and C2r2 phase files accepted; shared design for pair plan-e-coding-done+plan-c-C2 is in `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-c-C2.md`; the pair is closed. C2r2 active; C2 planned. Pair plan-c-coding-done+plan-d-D2 shared design in `AGENT-INSTRUCTIONS/PLANS/shared/plan-c-coding-done+plan-d-D2.md` (merged controller also keeps plan-d scenarios wiring and `setPaused` for load). The plan includes a user test (`UT`). Known out-of-scope findings recorded in `autonomous-decisions.md` and handoff notes.
+C1, C2r done; C2r2 implemented at head `3626fe9` with green receipt; shared designs in `AGENT-INSTRUCTIONS/PLANS/shared/plan-e-coding-done+plan-c-C2.md` and `plan-c-coding-done+plan-d-D2.md`. The plan includes a user test (`UT`).
 
 ## Learned rules
 
