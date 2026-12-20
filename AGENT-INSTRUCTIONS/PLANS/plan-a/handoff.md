@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start A4's implementer (`phase_subagent` for A4), then advance A4 with a fresh `phase-advancer` when the implementer returns.
+Detail remediation phase A5 (unpin releases particles at rest) with a fresh `phase-advancer` in `DETAIL ACTIVE` mode, then run A5's implementer and advancer. After A5 is done, mark SV done and signal the user-test suite ready for the driver's one `/user-test` run.
 
 ## Current state
 
-A1, A2 and A3 are done (branch head 36c44bf). The closing survey note is `findings/survey-2026-12-20.md`; final browser load passed. Remediation phase A4 is detailed in `phases/A4-survey-remediation-test-and-cloth-documentation-fixes.md` and passed the orchestrator acceptance check. SV is `planned` while A4 is `active`. `docs-pass.md` holds release deferrals; `autonomous-decisions.md` records the three orchestrator decisions. UT and REL stay ready; after A4 passes, SV returns to ready for acceptance and then the UT writer starts.
+A1, A2, A3 and survey remediation A4 are done (branch head dc584b57). The driver accepted the closing survey note `findings/survey-2026-12-20.md` and its user-review recommendations; unpin-at-rest is now remediation phase A5 (`active`, not yet detailed), so SV stays `planned` until A5 is done under the cleanup rule. The user-story suite is written under `user-stories/`; UT stays `ready` (not done) for the one `/user-test` run. `docs-pass.md` holds release deferrals; `autonomous-decisions.md` records four orchestrator decisions. REL stays ready.
 
 ## Learned rules
