@@ -36,11 +36,12 @@
    - `makeRope(world, { x: 560 + world.rng.next() * 40, y: 70 + world.rng.next() * 20 }, 8, 20, true, false);` so the rope hangs from its pinned start end and the bottom end is free.
    - Update the `createOpeningState` doc comment to name the opening cloth patches, soft body, rope and falling circles.
 8. `check.mjs` - keep the existing assertions and add the soft-body, rope, seeded-placement and wind assertions below (extend the script only; add no test function).
-9. No `docs/` page changes: `docs/requirements.md` items 6, 7, 10 and 12 already state this behavior and `docs/cloth.md` belongs to A3.
+9. `js/render.js` - update only the doc comment at the `drawWorld` declaration to cover every constraint and body kind it now draws, for example: `/** Draw the floor, constraints, particles and bodies. */` Keep the drawing code unchanged.
+10. No `docs/` page changes: `docs/requirements.md` items 6, 7, 10 and 12 already state this behavior and `docs/cloth.md` belongs to A3.
 
 **Callers / wiring to update:**
 - `js/world.js` imports from `./cloth.js` gain `makeSoftBody`, `makeRope` and `pinParticle`.
-- `js/render.js` iterates `world.constraints` and `world.particles`, so soft-body and rope particles and constraints draw with no change. Do not edit `js/render.js`.
+- `js/render.js` iterates `world.constraints` and `world.particles`, so soft-body and rope particles and constraints draw with no change. Only its `drawWorld` doc comment changes; the drawing code stays untouched.
 - `js/main.js` calls `createWorld` and `stepWorld`; no signature changes.
 - `check.mjs` extends its assertions after the existing constraint settle block and updates the per-kind override block as specified below.
 
@@ -54,6 +55,7 @@
 - `js/cloth.js` - changed: header, `makeSoftBody`, `makeRope`.
 - `js/world.js` - changed: imports, `settings.wind`, wind in `integrateParticles`, seeded soft body and rope in `createOpeningState`, doc comments.
 - `check.mjs` - changed: soft-body, rope, seeded-placement and wind assertions; zero wind in the override block; header comment.
+- `js/render.js` - changed: `drawWorld` doc comment only.
 - Adds: configuration key `settings.wind` and particle kinds `"soft"` and `"rope"`.
 <!-- touched-files:end -->
 
@@ -62,7 +64,7 @@
 - Soft-body and rope constraints are plain `{ a, b, rest }` entries in `world.constraints`; do not add a second constraint list.
 - Pin the opening soft body's top particle through `pinParticle`; add no second pin path and have no particle path write `world.grab`.
 - All randomness comes from `world.rng`; no `Math.random` in the core. Keep the opening placement formulas and rng call order above so the opening state stays deterministic.
-- Do not edit `js/render.js`, `style.css`, `index.html` or `js/main.js`; no build step, backend, dependency, external asset or absolute path.
+- Do not change `js/render.js` drawing code, `style.css`, `index.html` or `js/main.js`; no build step, backend, dependency, external asset or absolute path.
 - Do not implement A3 work: no tearing, no runtime pin/unpin actions, no cloth presets, no `docs/cloth.md`.
 - Permanent comments never name a plan or a phase.
 - No new test functions: extend `check.mjs` only.
@@ -76,7 +78,7 @@
     - For every `index` from 0 to 6 assert `hasConstraint(rope[index], rope[index + 1])` (chain).
     - Exactly one soft-body particle is pinned; `rope[0].pinned` is true and every later rope particle is unpinned.
   - Seeded placement: build `otherSeed = createWorld(SEED + 1, 960, 540)`, collect the indices of `first.particles` whose kind is `"soft"` or `"rope"`, and assert at least one of those particles' tick zero position in `start.particles` differs from `otherSeed.particles[index].position`. (`start` already holds `first`'s tick zero positions captured before the 600-tick loop.)
-  - Wind: for each pair `[[0, "x", "y"], [Math.PI / 2, "y", "x"]]`, build `windy = createWorld(SEED, 960, 540)`, set `windy.settings.gravityY = 0` and `windy.settings.wind = { direction, strength: 2000 }`, take `before = snapshot(windy)`, call `stepWorld(windy)`, and for every unpinned particle assert its `position[axis]` exceeded `before.particles[index][axis]` by more than 0.01 and its `position[otherAxis]` differs from the starting value by less than 0.01. Pinned particles are skipped.
+  - Wind: in each iteration of `[[0, "x", "y"], [Math.PI / 2, "y", "x"]]`, measure wind on free particles with `settings.gravityY = 0` and `world.constraints = []` so the constraint solver does not mix its projections into the measurement. A small helper builds `createWorld(SEED, 960, 540)`, sets those settings and `settings.wind = { direction, strength }`, takes `before = snapshot(world)`, calls `stepWorld(world)` and returns each unpinned particle's `position` delta. For each direction, compare a world at `strength` 1000 with one at 2000: every unpinned particle moved along `axis` by the same positive delta within 1e-9 (the two worlds' per-particle deltas; the 2000 world's delta is twice the 1000 world's within 1e-9) and its `position[otherAxis]` delta stays below 1e-9. Pinned particles are skipped. (Verified on a scratch build: all particles share one axis delta, the 2000 delta doubles the 1000 delta, and the cross-axis delta is 0.)
   - Existing per-kind override block: after setting `overridden.settings.kinds.cloth = { gravityY: 0 }`, add `overridden.settings.wind = { direction: 0, strength: 0 }` so the zero-gravity cloth assertion holds with the opening world's wind; the rest of that block stays unchanged.
   - The existing 600-tick determinism and constraint settle assertions now also cover the soft-body and rope constraints; both hold with the opening wind of 60 (verified: maximum stretch stays well under 2 pixels).
 - Fast gate: `node check.mjs`, `node --check` per `js/` file, `python3 -m py_compile serve.py`, `git diff --check`.
@@ -86,7 +88,7 @@
 **Acceptance test:**
 - **Executor:** agent.
 - Run `node check.mjs` and confirm it prints `ok`.
-- Take the `toy-physics-serve` lock, serve the root with `python3 serve.py --port <port>` using the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, open the page at desktop width and at phone width, and confirm: two cloth patches, one round soft-body loop and one hanging rope render; the particle and constraint counter values count them above the starting counts; the counters advance; the console carries zero errors. Stop only the server process started in this session and confirm the port no longer listens before releasing the lock.
+- Take the `toy-physics-serve` lock, serve the root with `python3 serve.py --port <port>` using the port in `AGENT-INSTRUCTIONS/LOCAL/user-test.json`, open the page at desktop width and at phone width, and confirm: two cloth patches, one round soft-body loop and one hanging rope render; the `#counter-particles` readout shows 124 and the `#counter-constraints` readout shows 209; the tick counter advances; the console carries zero errors. Stop only the server process started in this session and confirm the port no longer listens before releasing the lock.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
