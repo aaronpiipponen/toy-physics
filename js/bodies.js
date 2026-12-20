@@ -1,22 +1,27 @@
-// Rigid circle and convex polygon bodies, outlines and bounds with their rigid-body step and floor contact for the world.
+// Rigid circle and convex polygon bodies, materials, outlines, bounds, sleeping and integration for the world.
 
-/** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
-export const MATERIALS = { default: { color: "#ececf2" } };
+/** Return the materials a body may name, keyed by name. Each entry carries the material's display color, friction coefficient and restitution coefficient. */
+export const MATERIALS = {
+  default: { color: "#ececf2", friction: 0.4, restitution: 0.2 },
+  wood: { color: "#b08968", friction: 0.5, restitution: 0.1 },
+  stone: { color: "#8d99ae", friction: 0.8, restitution: 0 },
+  rubber: { color: "#e5383b", friction: 0.9, restitution: 0.8 },
+};
 
-/** Normal rebound speed in units per second below which a floor contact comes to rest instead of bouncing. */
-const FLOOR_REST_SPEED = 1;
+/** Linear speed in world pixels per second above which a body counts as moving. */
+const SLEEP_SPEED = 8;
 
-/** Coefficient of friction between a rigid body and the floor. */
-const FLOOR_FRICTION = 0.4;
+/** Angular speed in radians per second above which a body counts as moving. */
+const SLEEP_SPIN = 0.5;
 
-/** Coefficient of restitution between a rigid body and the floor. */
-const FLOOR_RESTITUTION = 0.2;
+/** Rest time in seconds after which a body below the sleep thresholds sleeps. */
+const SLEEP_TIME = 0.5;
 
 /**
- * Append one rigid circle with zero velocity and angular velocity, a fresh world id and an awake
- * state to the world and return it. Mass is density times the disc area and inertia is one half
- * times mass times radius squared. Density and material default to 1 and "default". An unknown
- * material throws.
+ * Append one rigid circle with zero velocity and angular velocity, a fresh world id, an awake state
+ * and a zero rest timer to the world and return it. Mass is density times the disc area and inertia
+ * is one half times mass times radius squared. Density and material default to 1 and "default". An
+ * unknown material throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
@@ -34,17 +39,19 @@ export function makeFallingCircle(world, position, radius, density = 1, material
     mass,
     inertia: 0.5 * mass * radius * radius,
     sleeping: false,
+    restTimer: 0,
   };
   world.bodies.push(body);
   return body;
 }
 
 /**
- * Append one convex polygon rigid body with zero velocity and angular velocity, a fresh world id and
- * an awake state to the world and return it. `vertices` are the polygon's corners in order as
- * offsets from `position`, the body's center of rotation, so the polygon is convex with at least
- * three vertices. Mass is density times polygon area and inertia is density times the second moment
- * about `position`. Density and material default to 1 and "default". An unknown material throws.
+ * Append one convex polygon rigid body with zero velocity and angular velocity, a fresh world id, an
+ * awake state and a zero rest timer to the world and return it. `vertices` are the polygon's corners
+ * in order as offsets from `position`, the body's center of rotation, so the polygon is convex with
+ * at least three vertices. Mass is density times polygon area and inertia is density times the
+ * second moment about `position`. Density and material default to 1 and "default". An unknown
+ * material throws.
  */
 export function makeConvexPolygon(world, position, vertices, density = 1, material = "default") {
   if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
@@ -74,6 +81,7 @@ export function makeConvexPolygon(world, position, vertices, density = 1, materi
     mass,
     inertia,
     sleeping: false,
+    restTimer: 0,
   };
   world.bodies.push(body);
   return body;
@@ -129,42 +137,52 @@ export function outlineBounds(outline) {
   throw new Error(`no bounds for outline kind ${outline.kind}`);
 }
 
-/** Wake a body so it integrates again. */
+/** Wake a body and reset its rest timer to zero. */
 export function wakeBody(body) {
   body.sleeping = false;
+  body.restTimer = 0;
 }
 
-/** Resolve a floor contact for a rigid circle that reaches below the world floor. Other body kinds return without floor treatment. */
-function resolveFloorContact(world, body) {
-  if (body.kind !== "circle") return;
-  if (body.position.y + body.radius <= world.height) return;
-  body.position.y = world.height - body.radius;
-  const incomingSpeed = body.velocity.y;
-  if (incomingSpeed <= 0) return;
-  const bounceSpeed = incomingSpeed * FLOOR_RESTITUTION;
-  body.velocity.y = bounceSpeed < FLOOR_REST_SPEED ? 0 : -bounceSpeed;
-  const normalImpulse = body.mass * (incomingSpeed - body.velocity.y);
-  // The contact point sits below the center, so its tangential speed combines linear and angular motion.
-  const contactSpeed = body.velocity.x - body.angularVelocity * body.radius;
-  if (contactSpeed === 0) return;
-  const effectiveMass = 1 / (1 / body.mass + (body.radius * body.radius) / body.inertia);
-  const frictionImpulse = Math.max(
-    -FLOOR_FRICTION * normalImpulse,
-    Math.min(FLOOR_FRICTION * normalImpulse, -contactSpeed * effectiveMass),
+/**
+ * Return whether a body moves above the sleep thresholds: linear speed over SLEEP_SPEED in world
+ * pixels per second or absolute angular speed over SLEEP_SPIN in radians per second.
+ */
+export function isBodyMoving(body) {
+  return (
+    Math.hypot(body.velocity.x, body.velocity.y) > SLEEP_SPEED ||
+    Math.abs(body.angularVelocity) > SLEEP_SPIN
   );
-  body.velocity.x += frictionImpulse / body.mass;
-  body.angularVelocity -= (body.radius * frictionImpulse) / body.inertia;
 }
 
-/** Integrate every rigid body for one substep under world gravity and damping, then resolve circle floor contacts. */
+/**
+ * Integrate every awake rigid body for one substep under world gravity and damping. A grabbed body or
+ * a moving body resets its rest timer. A body below the sleep thresholds for SLEEP_TIME seconds
+ * sleeps with its velocity and angular velocity zero and skips integration.
+ */
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
+    if (body.sleeping) continue;
+    const held = world.grab !== null && world.grab.target === body;
+    if (held) {
+      body.sleeping = false;
+      body.restTimer = 0;
+    } else if (isBodyMoving(body)) {
+      body.restTimer = 0;
+    } else {
+      body.restTimer += dt;
+      if (body.restTimer >= SLEEP_TIME) {
+        body.sleeping = true;
+        body.velocity.x = 0;
+        body.velocity.y = 0;
+        body.angularVelocity = 0;
+        continue;
+      }
+    }
     body.velocity.x *= world.settings.damping;
     body.velocity.y = body.velocity.y * world.settings.damping + world.settings.gravityY * dt;
     body.angularVelocity *= world.settings.damping;
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
-    resolveFloorContact(world, body);
   }
 }

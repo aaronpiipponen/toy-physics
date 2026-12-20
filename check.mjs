@@ -1,8 +1,8 @@
-// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs and SAT contacts.
+// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs, SAT contacts, material colors, friction and restitution pairs, polygon wall contact, off-center impulse, stack settling, sleeping and waking and held-body contact.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
-import { makeFallingCircle, makeConvexPolygon, bodyOutline } from "./js/bodies.js";
+import { makeFallingCircle, makeConvexPolygon, bodyOutline, MATERIALS, outlineBounds } from "./js/bodies.js";
 import { CELL_SIZE, rebuildSpatialHash } from "./js/spatialHash.js";
 import { outlineContact } from "./js/narrowphase.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -194,7 +194,9 @@ for (const [label, outlineA, outlineB, normal, depth] of contactCases) {
 
 const overlap = createWorld(SEED, 960, 540);
 const seedCircle = overlap.bodies[0];
+seedCircle.sleeping = true;
 makeFallingCircle(overlap, { x: seedCircle.position.x, y: seedCircle.position.y }, 18);
+overlap.bodies[3].sleeping = true;
 stepWorld(overlap);
 const added = overlap.bodies[3];
 const pairFound =
@@ -212,6 +214,10 @@ const polygonA = makeConvexPolygon(polygonWorld, { x: 200, y: 300 }, squareVerti
 const polygonB = makeConvexPolygon(polygonWorld, { x: 215, y: 300 }, squareVertices);
 const polygonC = makeConvexPolygon(polygonWorld, { x: 420, y: 300 }, squareVertices);
 const polygonCircle = makeFallingCircle(polygonWorld, { x: 408, y: 300 }, 5);
+polygonA.sleeping = true;
+polygonB.sleeping = true;
+polygonC.sleeping = true;
+polygonCircle.sleeping = true;
 stepWorld(polygonWorld);
 if (!polygonWorld.candidatePairs.some((pair) => pair.a === polygonA && pair.b === polygonB)) {
   throw new Error("stepWorld did not report the overlapping polygon pair as a candidate");
@@ -250,4 +256,172 @@ if (!(candidateCounts[512] > candidateCounts[256])) {
 if (candidateCounts[512] > 3 * candidateCounts[256]) {
   throw new Error("candidate pairs grew faster than linearly with body count");
 }
+
+const CONTACT_TOLERANCE = 1e-6;
+let heldContact = false;
+
+{
+  const seenColors = new Set();
+  for (const material of Object.values(MATERIALS)) {
+    if (material.color === "#232434") throw new Error("a material color matches the page background");
+    if (seenColors.has(material.color)) throw new Error(`material color ${material.color} is not distinct`);
+    seenColors.add(material.color);
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.damping = 1;
+  const defaultCircle = makeFallingCircle(world, { x: 200, y: 200 }, 10);
+  const rubberCircle = makeFallingCircle(world, { x: 220, y: 200 }, 10, 1, "rubber");
+  defaultCircle.velocity.x = 100;
+  stepWorld(world);
+  if (Math.abs(defaultCircle.velocity.x - 10) > 1e-6) {
+    throw new Error("default circle velocity in the restitution pair is wrong");
+  }
+  if (Math.abs(rubberCircle.velocity.x - 90) > 1e-6) {
+    throw new Error("rubber circle velocity in the restitution pair is wrong");
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.damping = 1;
+  const defaultCircle = makeFallingCircle(world, { x: 200, y: 200 - 500 / 240 }, 10);
+  const rubberCircle = makeFallingCircle(world, { x: 220, y: 200 }, 10, 1, "rubber");
+  defaultCircle.velocity.x = 100;
+  defaultCircle.velocity.y = 500;
+  stepWorld(world);
+  if (
+    Math.abs(defaultCircle.velocity.x - 10) > 1e-6 ||
+    Math.abs(defaultCircle.velocity.y - 446) > 1e-6
+  ) {
+    throw new Error("default circle velocity in the friction pair is wrong");
+  }
+  if (
+    Math.abs(rubberCircle.velocity.x - 90) > 1e-6 ||
+    Math.abs(rubberCircle.velocity.y - 54) > 1e-6
+  ) {
+    throw new Error("rubber circle velocity in the friction pair is wrong");
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.damping = 1;
+  const polygonBody = makeConvexPolygon(world, { x: 5, y: 300 }, squareVertices);
+  polygonBody.velocity.x = -100;
+  stepWorld(world);
+  if (Math.abs(polygonBody.velocity.x - 20) > 1e-6) {
+    throw new Error("polygon wall contact velocity is wrong");
+  }
+  if (outlineBounds(bodyOutline(polygonBody)).minX < 0) {
+    throw new Error("polygon crossed the left wall");
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.damping = 1;
+  const rectangle = makeConvexPolygon(
+    world,
+    { x: 480, y: 500 },
+    [
+      { x: -15, y: -5 },
+      { x: 15, y: -5 },
+      { x: 15, y: 5 },
+      { x: -15, y: 5 },
+    ],
+  );
+  rectangle.angle = Math.PI / 6;
+  rectangle.position.y += world.height - outlineBounds(bodyOutline(rectangle)).maxY;
+  rectangle.velocity.y = 50;
+  stepWorld(world);
+  if (!(rectangle.angularVelocity < 0)) {
+    throw new Error("off-center floor impulse did not spin the rectangle");
+  }
+  if (!(rectangle.angle < Math.PI / 6)) {
+    throw new Error("off-center floor impulse did not turn the rectangle");
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  const bottom = makeConvexPolygon(world, { x: 480, y: 500 }, squareVertices);
+  const middle = makeConvexPolygon(world, { x: 480, y: 475 }, squareVertices);
+  const top = makeConvexPolygon(world, { x: 480, y: 450 }, squareVertices);
+  for (let tick = 0; tick < 600; tick += 1) stepWorld(world);
+  if (!bottom.sleeping || !middle.sleeping || !top.sleeping) {
+    throw new Error("stacked polygons did not sleep");
+  }
+  if (Math.abs(bottom.position.y - 530) > 0.5) {
+    throw new Error("bottom stacked polygon did not settle at 530");
+  }
+  if (Math.abs(middle.position.y - 510) > 0.5) {
+    throw new Error("middle stacked polygon did not settle at 510");
+  }
+  if (Math.abs(top.position.y - 490) > 0.5) {
+    throw new Error("top stacked polygon did not settle at 490");
+  }
+  const resting = [bottom, middle, top].map((item) => ({ ...item.position }));
+  for (let tick = 0; tick < 30; tick += 1) stepWorld(world);
+  const stack = [bottom, middle, top];
+  for (let index = 0; index < stack.length; index += 1) {
+    if (
+      Math.abs(stack[index].position.x - resting[index].x) > 1e-9 ||
+      Math.abs(stack[index].position.y - resting[index].y) > 1e-9
+    ) {
+      throw new Error("a sleeping stacked polygon moved");
+    }
+  }
+  const mover = makeFallingCircle(world, { x: 464, y: 530 }, 10);
+  mover.velocity.x = 200;
+  stepWorld(world);
+  if (bottom.sleeping) throw new Error("moving circle did not wake the bottom stacked polygon");
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  world.settings.gravityY = 0;
+  world.settings.damping = 1;
+  const heldBody = makeFallingCircle(world, { x: 200, y: 200 }, 18);
+  const otherBody = makeFallingCircle(world, { x: 260, y: 200 }, 18, 1000);
+  world.grab = { target: heldBody, point: { x: 300, y: 200 } };
+  for (let tick = 0; tick < 120; tick += 1) {
+    stepWorld(world);
+    const contact = outlineContact(bodyOutline(heldBody), bodyOutline(otherBody));
+    if (contact !== null && contact.depth > CONTACT_TOLERANCE) {
+      throw new Error("held body overlapped another body past the contact tolerance");
+    }
+    if (heldBody.sleeping) throw new Error("held body fell asleep");
+    if (
+      world.contacts.some(
+        (entry) =>
+          (entry.a === heldBody && entry.b === otherBody) ||
+          (entry.a === otherBody && entry.b === heldBody),
+      )
+    ) {
+      heldContact = true;
+    }
+  }
+  if (!heldContact) throw new Error("held body never contacted the other body");
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  const heldBody = world.bodies[0];
+  heldBody.position.y = world.height - heldBody.radius;
+  heldBody.velocity.x = 0;
+  heldBody.velocity.y = 0;
+  heldBody.angularVelocity = 0;
+  heldBody.restTimer = 0;
+  world.grab = { target: heldBody, point: { x: heldBody.position.x, y: heldBody.position.y } };
+  for (let tick = 0; tick < 200; tick += 1) stepWorld(world);
+  if (heldBody.sleeping) throw new Error("held body fell asleep while grabbed");
+}
+
 console.log("ok");
