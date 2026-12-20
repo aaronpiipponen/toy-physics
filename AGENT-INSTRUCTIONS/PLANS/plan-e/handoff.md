@@ -2,11 +2,11 @@
 
 ## Next action
 
-E2 detailed phase passed the orchestrator acceptance check. Start E2's implementer on `phases/E2-responsive-layout-and-accessibility.md`.
+E2 was implemented at `f64af13`. A fresh advancer is reviewing and advancing phase E2 of plan-e.
 
 ## Current state
 
-E1 is done (`phases/done/E1-performance-counts-and-the-stress-preset.md`). E2 is active and detailed. E4, E5 and E3 remain planned; SV, UT and REL follow.
+E2 is implemented and under review. E4, E5 and E3 remain planned; SV, UT and REL follow.
 
 ## Learned rules
 

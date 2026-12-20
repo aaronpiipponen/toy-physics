@@ -1,68 +1,116 @@
 ## Phase C2 - Tools, camera and touch
 
 **Status:** active.
-**Depends on:** <real completed phase/contract or none>.
-**Scope:** <exact boundary of this phase>.
-**Gate level:** <minimal | standard | full | security> - <why this level fits the risk>.
-**Simplicity statement:** <what is deliberately not handled (raises a clear error); legacy/defensive code deleted>.
+**Depends on:** C1 (frozen pointer, event, render and color contract in `phases/done/C1-canvas-presentation-and-drag-interaction.md`).
+**Scope:** add the `addBody`, `addCloth` and `erase` event cases to `js/events.js`; add the Add body, Add cloth and Erase buttons to the `tools` group and replace the drag-only pointer controller with one pointer-tool controller that records `grab`, `move`, `release`, `addBody`, `addCloth` and `erase` events for mouse and touch pointers; add the camera controls in `camera` group with a stated pan step and zoom factor; make the canvas backing store follow the device pixel ratio while drawing in CSS pixels; resize the world in CSS pixels and keep every body inside it. The panel controls are bare functional buttons in the starting groups; this phase styles nothing. Keyboard equivalents, trails and toggles belong to C3.
+**Gate level:** standard - user-visible canvas and panel interaction with no durable state, config or security seam; targeted DOM-free checks for the event cases, camera and resize plus the fast gate and browser checks at desktop and phone widths bound the risk.
+**Simplicity statement:** this phase handles three one-shot tool events, one pointer coordinator, fixed-step camera pan and zoom with clamped zoom, and a resize that clamps bodies. Erase removes the erased particle's incident constraints so the step and render never hold a dangling endpoint; it does no undo, confirmation, or cleanup of anything else. Resize clamps bodies only, as the requirement names; the step already clamps particles. Camera state is transient view state and is not stored on the world. It does not handle keyboard control, trails, toggles, collision while held, or panel styling. `createPointerDrag` is replaced by `createPointerTools` rather than kept beside it. No legacy or fallback path remains.
 
 **Current state (verified):**
-- `<path>` - <real symbol/signature/behavior>
-- `<path>` - <real symbol/signature/behavior>
+- `js/events.js` - `recordEvent(world, event)` stamps `world.tick`, appends to `world.recordedEvents` and calls `applyEvent`; `applyEvent` handles `pin`, `unpin`, `grab`, `move` and `release`, with `findParticle(world, id)` and `findTarget(world, id)` (particle first, then body). Unknown types and missing targets throw.
+- `js/interaction.js` - `outlineContains(outline, point)`, `nearestGrabbable(world, point)` (skips pinned particles; 24 px radius; body outline contains point; centre distance ranks bodies), and `createPointerDrag(canvas, getWorld)` returning `{ setActive(active) }`; `worldPoint(event, world)` maps client coordinates through `canvas.getBoundingClientRect()` and `world.width / rect.width`, with no camera.
+- `js/render.js` - `drawWorld(ctx, world, width, height)` clears the canvas and draws floor, constraints, particles, bodies and the grab mark directly in canvas pixels; no camera transform. `KIND_COLORS` and `MATERIALS` own the palette.
+- `js/world.js` - `createWorld(seed, width, height)`, `createOpeningState(world)`, `stepWorld(world)`; no resize helper. Bodies carry `position`, `velocity`, `radius`, `material`, `sleeping`; particles carry `position`, `previous`, `pinned`, `id`; constraints carry `{ a, b, rest }`.
+- `js/bodies.js` - `makeFallingCircle(world, position, radius, density = 1, material = "default")` throws on an unknown material; `wakeBody(body)` sets `body.sleeping = false`. `js/cloth.js` - `makeClothPatch(world, origin, columns, rows, spacing)` stamps ids, pins row 0 and adds constraints between grid neighbours.
+- `js/main.js` - `sizeCanvas()` sets `canvas.width` and `canvas.height` to the floored CSS box with no device pixel ratio; `world` is created from `canvas.width` and `canvas.height`; the resize listener updates `world.width` and `world.height` only; the frame loop calls `drawWorld(ctx, world, canvas.width, canvas.height)` and `createPointerDrag(canvas, () => world)`.
+- `js/app.js` - `mountApp(document, hooks)` wires Pause and Reset, collects `document.querySelectorAll('[data-group="tools"] button')`, selects one tool exclusively with `aria-pressed`, and calls `hooks.onSelectTool(selectedTool === null ? null : selectedTool.dataset.tool)`; hooks are `onReset`, `onTogglePause` and `onSelectTool`. Its header comment names HUD counters and Pause and Reset button wiring only.
+- `index.html` - the `tools` group holds only `<button id="drag-button" data-tool="drag" type="button" aria-pressed="false">Drag</button>`; the `camera` group is empty; the `toggles` and `scenarios` groups hold Pause and Reset.
+- `style.css` - `#scene` sets `display: block; width: 100%; height: 100%;` with no `touch-action`; `button` and `button:focus-visible` style all buttons.
+- `check.mjs` - one script asserting opening state, ids, determinism, outlines, pointer lookup, drag events, colors and unknown event rejection; it imports `bodyOutline`, `MATERIALS`, `KIND_COLORS`, `recordEvent`, `applyEvent`, `nearestGrabbable` and `outlineContains`.
 
 **Read first (do not invent):**
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
-- `<path>` - `<exact signature or table/config shape>` and why it matters.
+- `docs/requirements.md` items 31, 32, 33, 40, 41 and 42 - the exact user-visible tools, touch, camera, resize, device pixel ratio and recorded event behavior.
+- `js/events.js`, `js/interaction.js`, `js/render.js`, `js/world.js`, `js/bodies.js`, `js/cloth.js`, `js/main.js`, `js/app.js`, `index.html`, `style.css`, `check.mjs` - signatures and current structures listed above.
+- `AGENT-INSTRUCTIONS/LOCAL/gates.md` - fast gate, conditional browser-load gate and the `toy-physics-serve` lock on port 8912.
+- `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md` - no build step or dependency, one seeded generator, relative asset paths.
+- `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md` - no accepted reference element exists; the starting buttons are pending user acceptance.
+- `AGENT-INSTRUCTIONS/LOCAL/user-test.json` - `base_url` port 8912 for the browser check.
 
 **Build plan:**
-1. `<path>`, `<symbol>` - exact edit, including before -> after signature if changed.
-2. `<path>`, caller/wiring/import - exact ripple from step 1.
-3. `<path>`, tests - exact test edits/additions.
-4. `<docs path>` - exact page edit (create, update or delete).
+1. `js/events.js` - import `makeFallingCircle` and `wakeBody` from `./bodies.js` and `makeClothPatch` from `./cloth.js`. Add private constants `ADD_BODY_RADIUS = 18`, `ADD_CLOTH_COLUMNS = 5`, `ADD_CLOTH_ROWS = 4` and `ADD_CLOTH_SPACING = 20` (all in world units, which equal CSS pixels). Add three cases to `applyEvent`:
+   - `addBody` with event `{ tick, type: "addBody", point }`: `makeFallingCircle(world, event.point, ADD_BODY_RADIUS)`; the point is the new body centre in world coordinates.
+   - `addCloth` with event `{ tick, type: "addCloth", point }`: `makeClothPatch(world, event.point, ADD_CLOTH_COLUMNS, ADD_CLOTH_ROWS, ADD_CLOTH_SPACING)`; the point is the patch origin (top-left particle) in world coordinates.
+   - `erase` with event `{ tick, type: "erase", targetId }`: call a private `eraseTarget(world, event.targetId)`. `findTarget` throws when the id names no particle or body. When the target is a particle, remove it from `world.particles` and replace `world.constraints` with the constraints whose `a` and `b` are not that target. When the target is a body, remove it from `world.bodies`. Then, when `world.grab` is non-null and its `target` is the erased object, set `world.grab` to `null`; call `wakeBody` on every body still in `world.bodies`. Events carry only the point or target id; the sizes and cloth shape live once in these constants, so replay applies the same values.
+   Add the same point-or-id contract wording to the `applyEvent` doc comment, which already states the throw conditions.
+2. `js/camera.js` (create) - DOM-free camera view module. Export `PAN_STEP = 60` (CSS pixels), `ZOOM_FACTOR = 1.25`, `MIN_ZOOM = 0.5` and `MAX_ZOOM = 4`; `createCamera()` returns `{ offsetX: 0, offsetY: 0, zoom: 1 }`; `resetCamera(camera)` sets those three fields to their opening values in place; `panCamera(camera, dx, dy)` adds `dx` and `dy` CSS pixels to the offsets; `zoomCamera(camera, factor, width, height)` clamps `camera.zoom * factor` to `MIN_ZOOM..MAX_ZOOM`, applies the ratio from the old zoom to the clamped zoom to the offsets as `offset = center - (center - offset) * ratio` for each axis with `center = width / 2` and `height / 2`, and stores the clamped zoom; `screenToWorld(camera, point)` maps a canvas CSS-pixel point as `{ x: (point.x - camera.offsetX) / camera.zoom, y: (point.y - camera.offsetY) / camera.zoom }`; `applyCameraAction(camera, action, width, height)` dispatches exactly `"panLeft"` (add `PAN_STEP` to `offsetX`), `"panRight"` (subtract `PAN_STEP` from `offsetX`), `"panUp"` (add `PAN_STEP` to `offsetY`), `"panDown"` (subtract `PAN_STEP` from `offsetY`), `"zoomIn"` (`zoomCamera(camera, ZOOM_FACTOR, width, height)`) and `"zoomOut"` (`zoomCamera(camera, 1 / ZOOM_FACTOR, width, height)`), and throws `unknown camera action: <action>` for any other value. Positive x offset moves the content right; panning right moves the view right by moving content left. A zoom keeps the world point at the canvas centre fixed.
+3. `js/interaction.js` - update the header comment to say pointer hit testing and pointer tool input. Import `screenToWorld` from `./camera.js`. Replace the private radius name with `HIT_RADIUS = 24` (same value) and a private `nearestTarget(world, point, includePinned)` holding the existing particle-then-body preference and centre-distance ranking; `nearestGrabbable(world, point)` calls it excluding pinned particles, and a new exported `nearestErasable(world, point)` calls it including pinned particles, so erase reaches any particle under the pointer. Replace `createPointerDrag(canvas, getWorld)` with `createPointerTools(canvas, getWorld, camera)` returning `{ setTool(tool) }`: `tool` is `null`, `"drag"`, `"addBody"`, `"addCloth"` or `"erase"`, and starts as `null`. The canvas point comes from `screenToWorld(camera, { x: event.clientX - rect.left, y: event.clientY - rect.top })` using `canvas.getBoundingClientRect()`. On `pointerdown` with a tool selected and no drag in progress: `"drag"` finds `nearestGrabbable`, returns when `null`, records `{ type: "grab", targetId, point }` and starts a pointer-id-tracked grab with pointer capture; `"addBody"` records `{ type: "addBody", point }`; `"addCloth"` records `{ type: "addCloth", point }`; `"erase"` finds `nearestErasable`, returns when `null`, and records `{ type: "erase", targetId }`; any other selected tool throws. Only `"drag"` holds the drag state; `pointermove` records `{ type: "move", point }` for the matching pointer id and current world, and `pointerup` and `pointercancel` end the drag and record `{ type: "release" }` for the matching pointer id and current world, dropping the drag without events when the world was replaced by reset. Handlers call only `recordEvent` and never write the world; the drag is never added to `world.constraints`. Pointer events serve mouse and touch alike through `pointerId`.
+4. `js/world.js` - add exported `resizeWorld(world, width, height)`: set `world.width` and `world.height`, then clamp every body's `position.x` to `[body.radius, width - body.radius]` and `position.y` to `[body.radius, height - body.radius]` so every body stays wholly inside the resized world immediately, even while paused.
+5. `js/render.js` - change `drawWorld(ctx, world, width, height)` to `drawWorld(ctx, world, width, height, camera)`. Remove the `clearRect` call (the frame loop clears the full backing store). Wrap the existing drawing in `ctx.save()`, `ctx.translate(camera.offsetX, camera.offsetY)`, `ctx.scale(camera.zoom, camera.zoom)`, then the drawing in world coordinates, then `ctx.restore()`. Keep the floor, constraint, particle, body and grab-mark drawing and colors unchanged.
+6. `index.html` - add to the `tools` group, beside the Drag button: `<button id="add-body-button" data-tool="addBody" type="button" aria-pressed="false">Add body</button>`, `<button id="add-cloth-button" data-tool="addCloth" type="button" aria-pressed="false">Add cloth</button>` and `<button id="erase-button" data-tool="erase" type="button" aria-pressed="false">Erase</button>`. Fill the `camera` group with six plain buttons: "Pan left" (`id="camera-pan-left"`, `data-camera-action="panLeft"`), "Pan right" (`id="camera-pan-right"`, `data-camera-action="panRight"`), "Pan up" (`id="camera-pan-up"`, `data-camera-action="panUp"`), "Pan down" (`id="camera-pan-down"`, `data-camera-action="panDown"`), "Zoom in" (`id="camera-zoom-in"`, `data-camera-action="zoomIn"`) and "Zoom out" (`id="camera-zoom-out"`, `data-camera-action="zoomOut"`), each `type="button"`, with the visible text as its accessible name and no `aria-pressed`.
+7. `js/app.js` - update the file header comment to `// HUD counters, tool, camera, Pause and Reset button wiring.` Collect `document.querySelectorAll('[data-group="camera"] button')` in `cameraButtons`; for each, on `click`, call `hooks.onCameraAction(cameraButton.dataset.cameraAction)`. The existing tool-button loop already covers the three new tools and needs no logic change. The hooks `mountApp` accepts are `onReset`, `onTogglePause`, `onSelectTool` and `onCameraAction`.
+8. `style.css` - add `touch-action: none;` to the `#scene` rule so touch pointers reach the canvas handlers without browser pan or zoom gestures. Add no other style.
+9. `js/main.js` - update imports: `resizeWorld` from `./world.js`, `createCamera`, `resetCamera`, `applyCameraAction` from `./camera.js`, `createPointerTools` from `./interaction.js`. Change `sizeCanvas()` to read the CSS box, use `const dpr = window.devicePixelRatio || 1`, set `canvas.width = Math.max(1, Math.round(width * dpr))` and `canvas.height = Math.max(1, Math.round(height * dpr))`, and return `{ width, height, dpr }` with the unrounded CSS width and height. Keep a `viewport` variable from `sizeCanvas()`; create `world = createWorld(SEED, viewport.width, viewport.height)`, one `const camera = createCamera()` and `const pointerTools = createPointerTools(canvas, () => world, camera)`. Hook `onSelectTool(tool)` to `pointerTools.setTool(tool)`, `onCameraAction(action)` to `applyCameraAction(camera, action, viewport.width, viewport.height)`, and keep `onTogglePause`. In `onReset`, call `sizeCanvas()` into `viewport`, create a fresh world with `viewport.width` and `viewport.height`, and call `resetCamera(camera)` so reset restores the opening view. In the resize listener, set `viewport = sizeCanvas()` then call `resizeWorld(world, viewport.width, viewport.height)`; the camera view and its offset stay unchanged. In `frame()`, before drawing, set `ctx.setTransform(1, 0, 0, 1, 0, 0)`, `ctx.clearRect(0, 0, canvas.width, canvas.height)`, then `ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0)`, then `drawWorld(ctx, world, viewport.width, viewport.height, camera)`. World width and height are always CSS pixels, so world scale stays one world unit per CSS pixel across resize and device pixel ratio.
+10. `check.mjs` - keep the one script and add sections, no new test functions. Import `resizeWorld`, `nearestErasable`, `createCamera`, `resetCamera`, `screenToWorld`, `applyCameraAction`, `MIN_ZOOM`, `MAX_ZOOM`, `PAN_STEP`, `ZOOM_FACTOR` as needed. Assert:
+   - A fresh camera has zero offsets and zoom 1; `"panRight"` subtracts `PAN_STEP` from `offsetX`, `"panLeft"` adds it, `"panUp"` adds `PAN_STEP` to `offsetY`, `"panDown"` subtracts it; `"zoomIn"` sets zoom to `ZOOM_FACTOR` and maps the canvas-centre screen point back to the same world point before and after; repeated `"zoomIn"` clamps at `MAX_ZOOM`, repeated `"zoomOut"` clamps at `MIN_ZOOM`; an unknown action throws; `resetCamera` restores zero offsets and zoom 1.
+   - `resizeWorld(world, 200, 150)` sets the world size and leaves every body's centre inside `[radius, width - radius]` by `[radius, height - radius]`, including bodies that started outside the smaller bounds.
+   - `nearestErasable` returns a pinned cloth particle when the point is on it while `nearestGrabbable` does not return that pinned particle; `nearestErasable` still returns `null` on empty space.
+   - On a fresh world, `recordEvent(world, { type: "addBody", point })` increments the body count by one, appends a body at the point with radius 18 and material `"default"`, records the event at the current tick, and leaves ids unique; `recordEvent(world, { type: "addCloth", point })` adds 20 particles and 31 constraints, places the first new particle at the point pinned, the second at `point.x + 20`, the first particle of the second row at `point.y + 20` and unpinned, and every new constraint has endpoints in `world.particles`; `applyEvent` with an `erase` event for a missing id throws.
+   - `recordEvent(world, { type: "erase", targetId })` on a particle removes it and exactly its incident constraints, leaves no remaining constraint naming its id, and wakes every sleeping body while leaving a grab on a different target intact; erasing a grabbed sleeping body removes it, sets `world.grab` to `null`, and wakes every remaining body.
+11. No `docs/` page changes: `docs/requirements.md` items 31 to 33, 40, 41 and 42 already state this behavior, and `docs/interaction.md` is created in C3.
 
 **Callers / wiring to update:**
-- `<path:line or symbol>` - <required update>
+- `js/main.js` - sole caller of `createPointerDrag` (replaced by `createPointerTools`), `drawWorld` (new `camera` argument), and `mountApp` (adds `onCameraAction`); owns `viewport`, `camera`, resize listener, reset and frame clear/transform.
+- `js/app.js` - `mountApp` receives the camera group buttons through `[data-group="camera"] button` and calls `hooks.onCameraAction`; the existing `[data-group="tools"] button` loop covers the three new tool buttons.
+- `index.html` - the new tool buttons carry `data-tool` values `addBody`, `addCloth` and `erase` read by `js/app.js`; camera buttons carry `data-camera-action` values read by `js/app.js` and dispatched by `js/camera.js`.
+- `js/events.js` - `applyEvent` gains cases used by `recordEvent` and replay; `js/interaction.js` imports `recordEvent` and calls it for all six pointer event types.
+- `check.mjs` - imports the new helpers from `js/world.js`, `js/interaction.js` and `js/camera.js`.
 
 **Config / schema / migrations:**
-- <exact config keys or migration filenames, or "none">
-- Retained records and their named consumer/owner: none, or exact justified inventory.
+- None. No new world fields or settings; camera state is transient in `js/main.js` and is not stored on `world` or in `world.settings`.
+- Retained records: the existing `world.recordedEvents` log receives `addBody`, `addCloth` and `erase` events alongside the pointer events; its consumer is replay, which applies recorded events at their ticks, and `world.recordedEvents` is the sole owner. No new store, receipt or hash.
 
 **Touched files:**
 <!-- touched-files:start -->
-- `<path>` - <created | changed | deleted>: <one line on what changes>
-- Adds: <migration filenames, generated files, configuration keys, or "nothing">
+- `js/events.js` - changed: `addBody`, `addCloth` and `erase` cases, erase cleanup and wake, private add constants.
+- `js/camera.js` - created: camera state, pan and zoom, screen-to-world mapping, camera action dispatch.
+- `js/interaction.js` - changed: shared hit lookup, `nearestErasable`, `createPointerTools` replacing `createPointerDrag`, camera-aware point mapping.
+- `js/world.js` - changed: `resizeWorld`.
+- `js/render.js` - changed: `drawWorld` takes `camera`, applies the view transform, leaves clearing to the frame loop.
+- `js/app.js` - changed: camera button wiring, header comment names tool and camera wiring.
+- `js/main.js` - changed: device pixel ratio backing store, CSS-pixel viewport, camera, pointer tools, camera resize, reset view, frame clearing and transform.
+- `index.html` - changed: Add body, Add cloth and Erase buttons in `tools`; six camera buttons in `camera`.
+- `style.css` - changed: `touch-action: none` on `#scene`.
+- `check.mjs` - changed: camera, resize, erase lookup, add and erase event checks.
+- Adds: nothing
 <!-- touched-files:end -->
 
 **Rules / MUST NOT:**
-- <permissions, no duplicate path, no fake fallback, no scope creep>
+- Pointer handlers never write `world`, `world.grab`, or any world field; every pointer action enters only through `recordEvent`, and every effect lives in the matching `applyEvent` case. The drag is never added to `world.constraints`.
+- Bodies are located and drawn only through `bodyOutline`, never through `radius` directly.
+- No second pointer controller, no second drag state, no second world-resize path, and no duplicate camera action map.
+- Recorded events carry world coordinates and ids only; the add sizes and cloth shape live once in `js/events.js` constants; camera state is never written into an event or onto the world.
+- All ids come from `world.nextId` through `makeFallingCircle` and `makeClothPatch`; no randomness or duplicate id path is added.
+- No build step, backend, dependency, external asset or absolute path; every path stays relative.
+- `js/app.js` and `index.html` are shared with the scenarios plan: change only the named buttons, button wiring and header comment; leave Pause, Reset, the readout and panel group structure as they are. No styling of groups, buttons or selected state and no item 71 polish belongs here.
+- The starting page buttons carry no accepted-reference status in `AGENT-INSTRUCTIONS/LOCAL/ui-reference.md`; new buttons reuse the existing `button` and `button:focus-visible` rules and add no new style for appearance.
+- No new test functions; the existing `check.mjs` script is extended within REPO-RULES §3a.
+- Every source file keeps its one-sentence header comment; comments and permanent docs never name a plan or a phase and carry no history.
 
 **Tests:**
-- New/changed/deleted: `<test file>` - `<test_name>`: <behavior> (maximum 3 new test functions, not a quota; adapt existing tests first; zero new when unjustified; no line/count gates; REPO-RULES §3a)
-- Fast gate: <targeted tests + lint/format/diff checks that apply>.
-- Conditional gates: <only touched seams; state why each is required or `none`>.
-- Slow gate (>2 minutes): <command, reason, sole execution owner, blocking/nonblocking; or `none`>.
+- Changed: `check.mjs` (single script, no new test functions): camera pan, zoom factor, centre preservation, clamp, reset and unknown action; `resizeWorld` bounds; `nearestErasable` vs `nearestGrabbable` on a pinned particle; `addBody`, `addCloth` and `erase` through `recordEvent` with counts, positions, constraint cleanup, grab clearing, wake and missing-id throw.
+- Fast gate: `node check.mjs`, `node --check` per `js/` file (including `js/camera.js`), `python3 -m py_compile serve.py`, `git diff --check`.
+- Conditional gates: browser load at desktop width 1280x800 and phone width 390x844, because the canvas, modules, stylesheet, server-facing page and controls change; includes scripted pointer tools, touch pointer events, camera actions, resize and device pixel ratio checks.
+- Slow gate: none (the browser load is expected under two minutes; the implementer is its sole execution owner and its passing evidence blocks completion).
 
 **Acceptance test:**
-- **Executor:** <not required | agent | user - use user only when named capability is unavailable>.
-- Use `Not required - automated phase gates prove acceptance` when no distinct manual/runtime check adds evidence.
-- <numbered, concrete steps and exact result to observe>
-- For UI: which page, what to click/type, expected on-screen result; use user executor only
-  when correctness requires subjective visual/interaction judgment or unavailable access.
-- For backend-only: exact command or request and expected output/response; agent normally runs it.
-- Keep it short and unambiguous; this is the gate that catches breakage before next phase.
+- **Executor:** agent.
+- Run the fast gate and confirm `node check.mjs` prints `ok` and every check passes.
+- Take the `toy-physics-serve` lock, serve the root with `python3 serve.py --port 8912` capturing the server PID, run the browser checks below, then stop only that PID, confirm port 8912 no longer answers, and release the lock.
+- Desktop 1280x800: load the page with zero console errors and advancing tick counter. Select Add body and click a clear canvas point: the bodies counter rises by one and a circle appears at that point. Select Add cloth and click: particles rise by 20 and constraints by 31, and the patch appears with its top row pinned. Select Erase and click a body, then a cloth particle: each count drops, and dragging or clicking no longer hits the erased item. Click Zoom in twice and Pan right once: the rendered scene scales up around the canvas centre and shifts left; select Drag and drag a circle on the shifted view, confirming the grabbed circle moves toward the pointer under the shifted view with the grab mark shown then cleared. Click Reset: the opening scene returns at the default view. Compare computed font, padding, border, radius, colors and focus outline of each new tool and camera button with the Pause button; they match, and no control overlaps or overflows horizontally.
+- Device pixel ratio 2: in a browser context with `window.devicePixelRatio` set to 2 before the page script runs at 390x844 CSS, confirm `canvas.width === Math.round(cssWidth * 2)` and `canvas.height === Math.round(cssHeight * 2)`, and selecting Add body at a CSS point adds the body under that point, proving drawing and hit testing stay in CSS pixels.
+- Phone 390x844: load the page with zero console errors; confirm `world` bounds follow the CSS canvas box and no rendered body extends past the canvas edge after resizing the viewport from desktop; select Add body and dispatch a touch pointer press (`pointerType: "touch"`) on the canvas to add a body; select Drag and touch-drag a circle to move it toward the pointer with the grab mark shown then cleared; tap a camera button and confirm the view shifts; confirm no horizontal scroll and the controls fit.
 
 **Completion checklist (gate):**
 - [ ] Gate level requirements from `PLAN-PHASE-DETAILING.md` §3a are satisfied.
-- [ ] <verifiable item>
-- [ ] Named tests pass.
-- [ ] Test budget respected (REPO-RULES §3a); receipt reports functions added/deleted. Any line counts are observations, not gates.
-- [ ] Fast phase gate and justified affected conditional gates from `AGENT-INSTRUCTIONS/BUILDING/VERIFICATION-COMMITS-DEPLOY.md` §1 pass; slow gates ran once by named owner.
-- [ ] The named `docs/` pages are updated in this change, none is stale or wrong, and none refers to a plan.
-- [ ] Safety commit.
-- [ ] Revision-bound verification receipt exists; acceptance test has passing evidence only when separate acceptance was required.
-- [ ] On passing evidence: compress this file into `phases/done/C2-<title>.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
-- [ ] `REVIEW AND ADVANCE` continues in the same session: promote the next phase and detail it, unless
-  the next row is the user-test phase; then leave its `UT` row `ready` and report it, because it has no
-  phase document.
+- [ ] `applyEvent` handles `addBody`, `addCloth` and `erase`; erase removes incident constraints, clears a grab on the erased item and wakes every remaining body through `wakeBody`.
+- [ ] Pointer handlers record only `grab`, `move`, `release`, `addBody`, `addCloth` and `erase` through `recordEvent`; touch and mouse use the same pointer path and the drag stays out of `world.constraints`.
+- [ ] Camera pans by `PAN_STEP`, zooms by `ZOOM_FACTOR` around the canvas centre within `MIN_ZOOM..MAX_ZOOM`, and maps canvas CSS points to world points consistently with rendering.
+- [ ] The backing store scales with the device pixel ratio while drawing and pointer mapping stay in CSS pixels; resize updates the world bounds and keeps every body inside.
+- [ ] Named tests pass in `check.mjs`; no new test functions were added; receipt reports functions added and deleted.
+- [ ] Fast phase gate passes; browser-load gate passes at desktop and phone widths with the scripted tools, touch, camera, resize and device pixel ratio checks, and the `toy-physics-serve` lock and own server PID were released cleanly.
+- [ ] No `docs/` page was created or changed; `docs/interaction.md` remains C3's page and `docs/requirements.md` still matches.
+- [ ] Safety commit on branch `plan-c`; revision-bound verification receipt exists.
+- [ ] On passing evidence: compress this file into `phases/done/C2-tools-camera-and-touch.md` (frozen contract only) and flip the `full-plan.md` status row to `done`.
+- [ ] `REVIEW AND ADVANCE` continues in the same session: promote C3 and detail it from current code.
 
-**Exit:** <observable end state>.
+**Exit:** a user adds a body and a cloth patch, erases an item, pans and zooms the view, and drags or taps targets with mouse and touch at desktop and phone sizes through recorded events, with every body inside the resized world and the canvas drawn in CSS pixels at device pixel ratio.
