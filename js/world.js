@@ -1,7 +1,9 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepRigidBodies, wakeBody } from "./bodies.js";
+import { makeFallingCircle, bodyBounds, stepRigidBodies, wakeBody } from "./bodies.js";
+import { candidatePairs } from "./hash.js";
+import { narrowphaseContacts } from "./sat.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -23,7 +25,8 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `contacts` holds each substep's narrowphase contacts as transient
+ * per-step state, never part of a saved scenario.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -35,6 +38,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
+    contacts: [],
     settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
     particles: [],
     constraints: [],
@@ -107,18 +111,16 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp rigid bodies inside the side walls by shape bounds. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
+    const bounds = bodyBounds(body);
+    if (bounds.minX < 0) {
+      body.position.x -= bounds.minX;
       body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
+    } else if (bounds.maxX > world.width) {
+      body.position.x -= bounds.maxX - world.width;
       body.velocity.x = -Math.abs(body.velocity.x);
-    }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
     }
   }
 }
@@ -130,6 +132,7 @@ export function stepWorld(world) {
     integrateParticles(world, dt);
     pullGrab(world);
     stepRigidBodies(world, dt);
+    world.contacts = narrowphaseContacts(candidatePairs(world.bodies));
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);

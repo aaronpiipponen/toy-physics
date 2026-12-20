@@ -1,4 +1,4 @@
-// Rigid bodies, their outlines, floor contact and the one body step.
+// Rigid bodies, their shapes, outlines and bounds, floor contact and the one body step.
 
 /** Return the materials a body may name, keyed by name. Each entry carries the material's display color. */
 export const MATERIALS = { default: { color: "#ececf2" } };
@@ -38,12 +38,98 @@ export function makeFallingCircle(world, position, radius, density = 1, material
   return body;
 }
 
-/** Return a body's collision outline in world space: `{ kind: "circle", center, radius }` for a circle. Throws on a body kind it does not know. */
+/**
+ * Append one convex polygon body to the world and return it. The input points are local offsets
+ * relative to the body position, ordered around the polygon boundary. The body has zero velocity
+ * and angular velocity, a fresh world id, mass from its area and density, polygon inertia and an
+ * awake state. Density and material default to 1 and "default". An unknown material, fewer than
+ * three points or zero enclosed area throws.
+ */
+export function makePolygon(world, position, points, density = 1, material = "default") {
+  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (points.length < 3) throw new Error("a polygon needs at least three points");
+  const local = points.map((point) => ({ x: point.x, y: point.y }));
+  let doubledArea = 0;
+  let inertiaTerm = 0;
+  for (let index = 0; index < local.length; index += 1) {
+    const current = local[index];
+    const next = local[(index + 1) % local.length];
+    const cross = current.x * next.y - next.x * current.y;
+    const term =
+      current.x * current.x +
+      current.x * next.x +
+      next.x * next.x +
+      current.y * current.y +
+      current.y * next.y +
+      next.y * next.y;
+    doubledArea += cross;
+    inertiaTerm += cross * term;
+  }
+  if (doubledArea === 0) throw new Error("a polygon needs nonzero enclosed area");
+  const mass = (density * Math.abs(doubledArea)) / 2;
+  const inertia = (density / 12) * Math.abs(inertiaTerm);
+  const body = {
+    id: world.nextId++,
+    kind: "polygon",
+    position: { x: position.x, y: position.y },
+    velocity: { x: 0, y: 0 },
+    angle: 0,
+    angularVelocity: 0,
+    points: local,
+    density,
+    material,
+    mass,
+    inertia,
+    sleeping: false,
+  };
+  world.bodies.push(body);
+  return body;
+}
+
+/**
+ * Return a body's collision outline in world space. A circle is
+ * `{ kind: "circle", center, radius }` and a polygon is `{ kind: "polygon", points }` with the
+ * local points rotated by the body angle about its position. Throws on a body kind it does not
+ * know.
+ */
 export function bodyOutline(body) {
   if (body.kind === "circle") {
     return { kind: "circle", center: { x: body.position.x, y: body.position.y }, radius: body.radius };
   }
+  if (body.kind === "polygon") {
+    const cos = Math.cos(body.angle);
+    const sin = Math.sin(body.angle);
+    const points = body.points.map((point) => ({
+      x: body.position.x + point.x * cos - point.y * sin,
+      y: body.position.y + point.x * sin + point.y * cos,
+    }));
+    return { kind: "polygon", points };
+  }
   throw new Error(`no outline for body kind ${body.kind}`);
+}
+
+/** Return a body's axis-aligned collision bounds in world space as `{ minX, minY, maxX, maxY }`. */
+export function bodyBounds(body) {
+  const outline = bodyOutline(body);
+  if (outline.kind === "circle") {
+    return {
+      minX: outline.center.x - outline.radius,
+      minY: outline.center.y - outline.radius,
+      maxX: outline.center.x + outline.radius,
+      maxY: outline.center.y + outline.radius,
+    };
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const point of outline.points) {
+    if (point.x < minX) minX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y > maxY) maxY = point.y;
+  }
+  return { minX, minY, maxX, maxY };
 }
 
 /** Clear a body's sleeping flag so it is awake. */
@@ -53,7 +139,8 @@ export function wakeBody(body) {
 
 /**
  * Advance every rigid body for one substep: apply the world's gravity and damping, integrate
- * position and angle, and resolve contact with the floor at FLOOR_FRICTION and FLOOR_RESTITUTION.
+ * position and angle, and resolve contact with the floor by shape bounds at FLOOR_FRICTION and
+ * FLOOR_RESTITUTION.
  */
 export function stepRigidBodies(world, dt) {
   const damping = world.settings.damping;
@@ -65,9 +152,9 @@ export function stepRigidBodies(world, dt) {
     body.position.x += body.velocity.x * dt;
     body.position.y += body.velocity.y * dt;
     body.angle += body.angularVelocity * dt;
-    const floorY = world.height - body.radius;
-    if (body.position.y > floorY) {
-      body.position.y = floorY;
+    const bounds = bodyBounds(body);
+    if (bounds.maxY > world.height) {
+      body.position.y -= bounds.maxY - world.height;
       if (body.velocity.y > 0) {
         body.velocity.y = -body.velocity.y * FLOOR_RESTITUTION;
         if (Math.abs(body.velocity.y) < REST_SPEED) body.velocity.y = 0;
