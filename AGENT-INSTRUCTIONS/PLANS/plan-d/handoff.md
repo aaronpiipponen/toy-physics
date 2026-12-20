@@ -2,11 +2,11 @@
 
 ## Next action
 
-Start D3's implementer with `phase_subagent`, then handle its receipt.
+Wait for the D3 review to return, then proceed to the cleanup stage (`SV`).
 
 ## Current state
 
-D1, D2r and D2 are done (code head `c8c53ac`). D3 is active and detailed in `phases/D3-deterministic-replay-and-scenario-stats.md`; it passed the orchestrator acceptance check. The coordinator released the `plan-a-A3+plan-d-coding-done` hold. No D3 code is implemented yet.
+D3 is implemented at `cd6a603` with a green receipt (fast gate, docs reread and browser load gate on port 8913, own server stopped and lock released; no user-specific test). A fresh advancer is reviewing and advancing D3. All implementation phases are done or under review; next is the closing survey `SV`.
 
 ## Learned rules
 
