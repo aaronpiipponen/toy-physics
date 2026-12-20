@@ -48,7 +48,7 @@ export function createWorld(seed, width, height) {
 /** Populate a world with the seeded opening cloth patches and falling circles. */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeClothPatch(world, { x: 600, y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: 120, y: 260 }, 10, 6, 28);
   makeFallingCircle(world, { x: 200, y: 80 }, 18);
   makeFallingCircle(world, { x: 320, y: 40 }, 14);
   makeFallingCircle(world, { x: 420, y: 120 }, 22);
