@@ -2,11 +2,11 @@
 
 ## Next action
 
-Spawn the phase-implementer for no-code resolution phase C2r4 (`phases/C2r4-shared-world-settings-render-doc-and-check-split-contract.md`), then REVIEW AND ADVANCE it to promote and re-detail C2 fresh on top of C2r4 (with the exact merged `drawWorld` doc wording and release-merge assignment), then run C2, C3 and the cleanup rows.
+Spawn REVIEW AND ADVANCE for C2r4; after it promotes and re-details C2 fresh from current code and the C2r4 contract (exact merged `drawWorld` doc wording and release-merge assignment), follow the armed hold for pair plan-e-coding-done+plan-c-coding-done when it stops the status change or C2 phase start.
 
 ## Current state
 
-C1, C2r, C2r2, C2r3 done on branch plan-c (head `6515d5e`). Pair plan-a-coding-done+plan-c-C2 settled; shared design `shared/plan-a-coding-done+plan-c-C2.md`; C2r4 active (no-code contract/verification), C2 planned. Shared designs settled with plan-b, plan-d, plan-e. Release merge integrates all cross-branch pieces and the full check.mjs union. The plan includes a user test (`UT`).
+C1, C2r, C2r2, C2r3, C2r4 done on branch plan-c (head `6515d5e`, unchanged since C2r3). C2 is planned and needs fresh detail on top of C2r4. Armed hold pair plan-e-coding-done+plan-c-coding-done (plan-e leads, E6 overlaps C2 `drawWorld` floor/colors and main.js floor band/resize path). The plan includes a user test (`UT`).
 
 ## Learned rules
 
@@ -20,4 +20,4 @@ C1, C2r, C2r2, C2r3 done on branch plan-c (head `6515d5e`). Pair plan-a-coding-d
 - `js/events.js` `recordEvent` appends before `applyEvent`, so rejected events stay logged (starting-tree behavior, recorded in `autonomous-decisions.md`).
 - `js/bodies.js` `stepFallingBodies` ignores `sleeping` (belongs to rigid-body plan item 25).
 - `js/world.js` `createOpeningState` literal positions vs seeded-scene comment (item 12).
-- Stale `phases/C1-canvas-presentation-and-drag-interaction.md` exists beside `phases/done/C1-...`.
+- Stale `phases/C1-canvas-presentation-and-drag-interaction.md` duplicate beside `phases/done/C1-...`; `full-plan.md` carry-over check.mjs list omits plan-a blocks (C2r4 contract has full five-plan union).
