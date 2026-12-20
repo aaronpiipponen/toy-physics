@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, outline bounds, pointer lookup, drag events, camera actions and mapping, erase lookup, add and erase events, colors, world resize, trail history, overlay colors and keyboard shortcuts.
+// Headless deterministic check for the opening world state, ids, outlines, outline bounds, pointer lookup, drag events, camera actions and mapping, erase lookup, add and erase events, colors, world resize, trail history and pruning, overlay colors and keyboard shortcuts.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, resizeWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -12,7 +12,7 @@ import {
   applyPointTool,
   toggleGrabAt,
 } from "./js/interaction.js";
-import { createTrails, recordTrails, TRAIL_LENGTH } from "./js/trails.js";
+import { createTrails, recordTrails, pruneTrails, TRAIL_LENGTH } from "./js/trails.js";
 import { resolveKeyAction } from "./js/keyboard.js";
 import {
   createCamera,
@@ -492,6 +492,39 @@ const trailDroppedBody = trailStore.has(trailBody.id);
 if (trailDroppedBody) throw new Error("recordTrails kept the trail of an erased body");
 if (!trailStore.has(trailParticle.id)) {
   throw new Error("recordTrails dropped the trail of a remaining particle");
+}
+
+const trailPruneWorld = createWorld(SEED, 960, 540);
+const trailPruneStore = createTrails();
+const trailPruneBody = trailPruneWorld.bodies[0];
+const trailPruneParticle = trailPruneWorld.particles[0];
+recordTrails(trailPruneStore, trailPruneWorld);
+stepWorld(trailPruneWorld);
+recordTrails(trailPruneStore, trailPruneWorld);
+const trailPruneParticlePositions = trailPruneStore
+  .get(trailPruneParticle.id)
+  .map((position) => ({ x: position.x, y: position.y }));
+const trailPruneParticleLength = trailPruneParticlePositions.length;
+const trailPruneTick = trailPruneWorld.tick;
+recordEvent(trailPruneWorld, { type: "erase", targetId: trailPruneBody.id });
+pruneTrails(trailPruneStore, trailPruneWorld);
+if (trailPruneStore.has(trailPruneBody.id)) {
+  throw new Error("pruneTrails kept the trail of an erased body");
+}
+const trailPruneParticleTrail = trailPruneStore.get(trailPruneParticle.id);
+if (
+  trailPruneParticleTrail === undefined ||
+  trailPruneParticleTrail.length !== trailPruneParticleLength ||
+  trailPruneParticleTrail.some(
+    (position, index) =>
+      position.x !== trailPruneParticlePositions[index].x ||
+      position.y !== trailPruneParticlePositions[index].y
+  )
+) {
+  throw new Error("pruneTrails changed the trail of a remaining particle");
+}
+if (trailPruneWorld.tick !== trailPruneTick) {
+  throw new Error("pruneTrails advanced the world tick");
 }
 
 const keyboardCases = [

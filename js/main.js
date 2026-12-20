@@ -4,7 +4,7 @@ import { drawWorld, drawTrails, drawCollisionShapes } from "./render.js";
 import { mountApp } from "./app.js";
 import { createCamera, resetCamera, dispatchCameraAction, screenToWorld } from "./camera.js";
 import { createPointerTools, applyPointTool, toggleGrabAt } from "./interaction.js";
-import { createTrails, recordTrails } from "./trails.js";
+import { createTrails, recordTrails, pruneTrails } from "./trails.js";
 import { createKeyboardControls } from "./keyboard.js";
 
 const canvas = document.getElementById("scene");
@@ -116,6 +116,7 @@ function frame() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+  pruneTrails(trails, world);
   if (toggles.trails) drawTrails(ctx, trails, camera);
   drawWorld(ctx, world, viewport.width, viewport.height, camera);
   if (toggles.collisionShapes) drawCollisionShapes(ctx, world, camera);

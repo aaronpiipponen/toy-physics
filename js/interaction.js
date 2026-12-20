@@ -27,12 +27,12 @@ export function outlineContains(outline, point) {
   throw new Error(`no outline containment for kind ${outline.kind}`);
 }
 
-/** Return the nearest unpinned particle within 24 pixels of point, else the nearest body whose outline contains point, else null. */
+/** Return the nearest unpinned particle within 24 world units of point, else the nearest body whose outline contains point, else null. */
 export function nearestGrabbable(world, point) {
   return nearestParticle(world, point, false) ?? nearestBody(world, point);
 }
 
-/** Return the nearest particle within 24 pixels of point including pinned particles, else the nearest body whose outline contains point, else null. */
+/** Return the nearest particle within 24 world units of point including pinned particles, else the nearest body whose outline contains point, else null. */
 export function nearestErasable(world, point) {
   return nearestParticle(world, point, true) ?? nearestBody(world, point);
 }
