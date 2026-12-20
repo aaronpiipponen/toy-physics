@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the C2r2 resolution phase implementer with `phase_subagent` for C2r2; after it passes, freshly detail held C2 from current code per the plan-a shared design and reach the C2 hold as needed.
+Wait for the C2r2 review-and-advance result; then run the acceptance check on the freshly detailed C2 and start its implementer (the plan-a hold is resolved).
 
 ## Current state
 
-C1 (`76186fe..4628c7b`) and C2r (`4628c7b..91468eb`) are done and compressed. The pair plan-a-coding-done+plan-c-C2 is resolved and the channel closed; the shared design is `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-c-C2.md`. C2r2 is active and detailed at `phases/C2r2-camera-neutral-render-comment.md`; acceptance passed. C2 is planned with its old detail file; it will be freshly detailed after C2r2 lands.
+C1 (`76186fe..4628c7b`), C2r (`4628c7b..91468eb`) and C2r2 (`91468eb..d78be15`) are implemented on branch `plan-c` with clean receipts. The pair plan-a-coding-done+plan-c-C2 is resolved and closed; the shared design is `AGENT-INSTRUCTIONS/PLANS/shared/plan-a-coding-done+plan-c-C2.md`. A fresh advancer is reviewing/compressing C2r2 and freshly detailing C2 per that design and the plan-d shared design.
 
 ## Learned rules
