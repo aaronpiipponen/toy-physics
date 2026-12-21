@@ -50,12 +50,16 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/**
+ * Populate a world with the opening cloth patch and three falling circles at fixed fractions of the
+ * world width and height: medium, small and large from left to right at width fractions 0.18, 0.32
+ * and 0.44, all at height fraction 0.78.
+ */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  makeFallingCircle(world, { x: world.width * 0.18, y: world.height * 0.78 }, 18);
+  makeFallingCircle(world, { x: world.width * 0.32, y: world.height * 0.78 }, 14);
+  makeFallingCircle(world, { x: world.width * 0.44, y: world.height * 0.78 }, 22);
   return world;
 }
 

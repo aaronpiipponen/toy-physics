@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs, SAT contacts including containment, material colors and prototype material rejection, friction and restitution pairs, polygon wall contact, off-center impulse, centered and off-center stack settling, sleeping and waking, held-body contact and the exported grabbed body step.
+// Headless deterministic check for the opening world state, ids, opening-scene circle placement, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs, SAT contacts including containment, material colors and prototype material rejection, friction and restitution pairs, polygon wall contact, off-center impulse, centered and off-center stack settling, sleeping and waking, held-body contact and the exported grabbed body step.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -54,6 +54,60 @@ for (const body of first.bodies) {
 }
 const outline = bodyOutline(first.bodies[0]);
 if (outline.kind !== "circle" || outline.radius !== first.bodies[0].radius) throw new Error("circle outline is wrong");
+
+{
+  const xFractions = [0.18, 0.32, 0.44];
+  for (const [width, height] of [
+    [960, 720],
+    [390, 650],
+  ]) {
+    const world = createWorld(SEED, width, height);
+    if (world.bodies.length !== 3) throw new Error("opening scene does not place three circles");
+    let clothMinX = Infinity;
+    let clothMaxX = -Infinity;
+    let clothMinY = Infinity;
+    let clothMaxY = -Infinity;
+    const clothParticleIdLimit = world.bodies[0].id;
+    for (const particle of world.particles) {
+      if (particle.id >= clothParticleIdLimit) continue;
+      clothMinX = Math.min(clothMinX, particle.position.x);
+      clothMaxX = Math.max(clothMaxX, particle.position.x);
+      clothMinY = Math.min(clothMinY, particle.position.y);
+      clothMaxY = Math.max(clothMaxY, particle.position.y);
+    }
+    const radii = [18, 14, 22];
+    for (let index = 0; index < world.bodies.length; index += 1) {
+      const body = world.bodies[index];
+      if (body.radius !== radii[index]) {
+        throw new Error(`opening scene circle ${index} radius does not follow the medium, small, large order`);
+      }
+      if (
+        Math.abs(body.position.x - width * xFractions[index]) > 1e-9 ||
+        Math.abs(body.position.y - height * 0.78) > 1e-9
+      ) {
+        throw new Error(`opening scene circle ${index} is not placed relative to the world size`);
+      }
+      if (body.position.x - body.radius < 0 || body.position.x + body.radius > width) {
+        throw new Error(`opening scene circle ${index} is outside the world width`);
+      }
+      if (body.position.y - body.radius < 0 || body.position.y + body.radius >= height) {
+        throw new Error(`opening scene circle ${index} is not loose above the floor`);
+      }
+      const overlapsCloth =
+        body.position.x - body.radius < clothMaxX &&
+        body.position.x + body.radius > clothMinX &&
+        body.position.y - body.radius < clothMaxY &&
+        body.position.y + body.radius > clothMinY;
+      if (overlapsCloth) throw new Error(`opening scene circle ${index} overlaps the cloth patch`);
+      if (index > 0) {
+        const previous = world.bodies[index - 1];
+        if (!(body.position.x - body.radius > previous.position.x + previous.radius)) {
+          throw new Error("opening scene circles are not ordered left to right or overlap");
+        }
+      }
+    }
+  }
+}
 
 const squareVertices = [
   { x: -10, y: -10 },
