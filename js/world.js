@@ -11,6 +11,7 @@ import {
 import { findCandidatePairs } from "./hash.js";
 import { satContact } from "./sat.js";
 import { solveContacts } from "./solver.js";
+import { recordTrails } from "./trails.js";
 
 /** Return the fixed duration in seconds of one simulation tick. */
 export const FIXED_DT = 1 / 120;
@@ -33,11 +34,11 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
- * `damping` overrides that replace the world values for that kind. `settings.wind` is a wind
- * acceleration `{ x, y }` in world units per second squared applied to unpinned particles.
- * `settings.stretchLimit` is the excess length in world units beyond a constraint's rest length
- * above which the constraint pass removes the constraint. `contacts` holds the narrowphase
- * contacts of the last substep.
+ * `damping` overrides that replace the world values for that kind. `settings.damping` is the
+ * per-substep velocity multiplier. `settings.wind` is a wind acceleration `{ x, y }` in world units
+ * per second squared applied to unpinned particles. `settings.stretchLimit` is the excess length in
+ * world units beyond a constraint's rest length above which the constraint pass removes the
+ * constraint. `contacts` holds the narrowphase contacts of the last substep.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -65,9 +66,12 @@ export function createOpeningState(world) {
   const leftX = Math.max(spacing, world.width * 0.1);
   makeClothPatch(world, { x: leftX, y: world.height * 0.11 }, 10, 6, spacing);
   makeClothPatch(world, { x: world.width * 0.5, y: world.height * 0.36 }, 10, 6, spacing);
-  makeFallingCircle(world, { x: world.width * 0.208, y: world.height * 0.148 }, 18);
-  makeFallingCircle(world, { x: world.width * 0.333, y: world.height * 0.074 }, 14);
-  makeFallingCircle(world, { x: world.width * 0.438, y: world.height * 0.222 }, 22);
+  const firstCircle = makeFallingCircle(world, { x: world.width * 0.208, y: world.height * 0.148 }, 18);
+  firstCircle.velocity.x = 60;
+  const secondCircle = makeFallingCircle(world, { x: world.width * 0.333, y: world.height * 0.074 }, 14);
+  secondCircle.velocity.x = -75;
+  const thirdCircle = makeFallingCircle(world, { x: world.width * 0.438, y: world.height * 0.222 }, 22);
+  thirdCircle.velocity.x = 90;
   const softCenter = {
     x: world.width * 0.25 + world.rng.next() * 40,
     y: world.height * 0.84 + world.rng.next() * 10,
@@ -80,6 +84,33 @@ export function createOpeningState(world) {
   };
   makeRope(world, ropeOrigin, 6, 10, true, false);
   return world;
+}
+
+/**
+ * Set the world bounds and clamp every body inside them using its world-space bounds. A body beyond
+ * an edge is placed on that edge and its velocity along that axis is reversed to point back inside.
+ * A body already inside the bounds keeps its position and velocity.
+ */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const body of world.bodies) {
+    const bounds = bodyBounds(body);
+    if (bounds.minX < 0) {
+      body.position.x -= bounds.minX;
+      body.velocity.x = Math.abs(body.velocity.x);
+    } else if (bounds.maxX > width) {
+      body.position.x -= bounds.maxX - width;
+      body.velocity.x = -Math.abs(body.velocity.x);
+    }
+    if (bounds.minY < 0) {
+      body.position.y -= bounds.minY;
+      body.velocity.y = Math.abs(body.velocity.y);
+    } else if (bounds.maxY > height) {
+      body.position.y -= bounds.maxY - height;
+      body.velocity.y = -Math.abs(body.velocity.y);
+    }
+  }
 }
 
 /**
@@ -187,5 +218,6 @@ export function stepWorld(world) {
     collideBodies(world);
     updateBodySleep(world, dt);
   }
+  recordTrails(world);
   world.tick += 1;
 }
