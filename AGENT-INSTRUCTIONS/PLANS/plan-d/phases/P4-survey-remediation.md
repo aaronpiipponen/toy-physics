@@ -51,11 +51,11 @@
    A failure from `captureScenario()` or `downloadScenario()` writes `error.message` to `#scenario-error`; the line clears only after a successful download.
 5. `js/app.js`, header comment - replace the second paragraph line 3 with current-behavior wording for this module, for example `// The Pause button shows Play while paused and Pause while playing, and carries aria-pressed="true" while paused.` Do not mention toggles or tools that this module does not wire.
 6. `check.mjs`, `expectThrow` - change the signature to `expectThrow(label, run)`, remove the `pattern` parameter and the `thrown.message.includes(pattern)` branch, and keep the missing-throw error. Define the helper before its first use. Convert the unknown-event block at lines 72 to 78 to `expectThrow("unknown event type", () => applyEvent(pinned, { tick: 0, type: "unknown" }));`.
-7. `check.mjs`, validation block lines 182 to 218 - keep exactly three representative throw-only assertions using `expectThrow`:
-   - `expectThrow("bad version envelope", () => deserializeScenario({ ...serialized, version: 99 }));`
-   - delete `particles` from a `structuredClone(serialized)` copy and `expectThrow("missing particles", () => deserializeScenario(missingParticles));`
-   - `expectThrow("non-boolean paused", () => deserializeScenario({ ...serialized, paused: "yes" }));`
-   Remove the `zero nextId`, missing particle position, unknown body kind, unknown body material and unresolved constraint endpoint assertions, and remove the `openingSerialized` variable that only fed those checks. Do not add replacement field permutations or any message assertion.
+7. `check.mjs`, validation block lines 182 to 218 - base all three representative throw-only assertions on the already validated `envelope` (the JSON copy of `serializeScenario(scenarioWorld, true)` at line 176, whose world fields and boolean `paused` are valid), so each case isolates its single invalid value:
+   - `expectThrow("bad version envelope", () => deserializeScenario({ ...envelope, version: 99 }));`
+   - `expectThrow("non-numeric seed", () => deserializeScenario({ ...envelope, seed: "bad" }));`
+   - `expectThrow("non-boolean paused", () => deserializeScenario({ ...envelope, paused: "yes" }));`
+   Remove the `missing particles`, `zero nextId`, missing particle position, unknown body kind, unknown body material and unresolved constraint endpoint assertions, and remove the `openingSerialized` variable that only fed those checks. Do not add replacement field permutations or any message assertion.
 8. `check.mjs`, slot throw assertions lines 240 to 241 - change both to `expectThrow("missing slot", () => loadSlot(slotStorage, "missing"));` and `expectThrow("blank slot name", () => saveSlot(slotStorage, "   ", slotScenario));`.
 9. `check.mjs`, inline coverage additions (0 new test functions), all in the existing script:
    - After the `restoredScenario.paused === true` assertion, serialize `scenarioWorld` with `serializeScenario(scenarioWorld, false)` through a JSON copy, call `deserializeScenario` on it, and assert `restoredPlaying.paused === false` and `canonical(serializeWorld(restoredPlaying.world)) === canonical(serializeWorld(scenarioWorld))`.
