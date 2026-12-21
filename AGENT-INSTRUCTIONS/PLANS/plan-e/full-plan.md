@@ -17,7 +17,7 @@
 | E4 | Grouped panel and visible control states | done | standard | E2 | `phases/done/E4-grouped-panel-and-visible-control-states.md` | the panel is one labelled region, grouped into labelled sections, with the selected tool and each toggle state visible on the control | gates green |
 | E5 | Finished presentation at desktop and phone width | done | standard | E4 | `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
-| SV | Closing survey | ready | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
