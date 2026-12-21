@@ -24,11 +24,13 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `settings.kinds` maps a particle kind to optional `gravityY` and
- * `damping` values that replace the world values for particles of that kind. `settings.wind` is an
- * acceleration in pixels per second squared applied to every unpinned particle.
- * `settings.stretchLimit` is the extension in pixels beyond a constraint's rest length at which the
- * constraint breaks. The opening scene holds two cloth patches, three falling circles, a pinned
- * soft-body loop and a rope.
+ * `damping` values that replace the world values for particles of that kind. `settings.wind` is the
+ * wind acceleration in pixels per second squared at full strength, applied along its direction to
+ * every unpinned particle. `settings.windGust` is the fraction from 0 to 1 of the wind strength
+ * that falls away at the low point of a cycle. `settings.windPeriod` is the cycle duration in
+ * seconds and is positive. `settings.stretchLimit` is the extension in pixels beyond a constraint's
+ * rest length at which the constraint breaks. The opening scene holds two cloth patches, three
+ * falling circles, a pinned soft-body loop and a rope.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -46,6 +48,8 @@ export function createWorld(seed, width, height) {
       constraintIterations: 3,
       kinds: {},
       wind: { x: -200, y: 0 },
+      windGust: 1,
+      windPeriod: 4,
       stretchLimit: 8,
     },
     particles: [],
@@ -72,13 +76,19 @@ export function createOpeningState(world) {
 
 /**
  * Integrate verlet particles for one substep under gravity, wind and damping from world settings.
- * Gravity and wind are accelerations applied to every unpinned particle. Pinned particles do not
- * move. An entry in `settings.kinds` for a particle's kind replaces the world gravity or damping
- * for that kind.
+ * Gravity and wind are accelerations applied to every unpinned particle. Wind runs at full strength
+ * at tick zero, falls smoothly to `1 - settings.windGust` of full strength halfway through
+ * `settings.windPeriod`, and returns to full strength at the end of the period. The wind direction
+ * lies along `settings.wind`. Pinned particles do not move. An entry in `settings.kinds` for a
+ * particle's kind replaces the world gravity or damping for that kind.
  */
 function integrateParticles(world, dt) {
-  const windXStep = world.settings.wind.x * dt * dt;
-  const windYStep = world.settings.wind.y * dt * dt;
+  const seconds = world.tick * FIXED_DT;
+  const gust =
+    1 -
+    (world.settings.windGust * (1 - Math.cos((2 * Math.PI * seconds) / world.settings.windPeriod))) / 2;
+  const windXStep = world.settings.wind.x * gust * dt * dt;
+  const windYStep = world.settings.wind.y * gust * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const override = world.settings.kinds[particle.kind];

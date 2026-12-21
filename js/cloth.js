@@ -88,9 +88,11 @@ export function solveClothConstraints(world, iterations) {
 
 /**
  * Append a closed loop of `count` particles of kind `softbody` around `center` at `radius` with
- * fresh world ids and one constraint between each consecutive pair, including the last to the
- * first, and return its particles. Particle 0 sits at the top of the loop, and `pinTop` pins it.
- * Each constraint rest length is the initial distance between its two particles.
+ * fresh world ids, one constraint between each consecutive pair including the last to the first,
+ * and one across-loop constraint joining each particle in the first half of the loop to the
+ * particle `Math.floor(count / 2)` positions later, and return its particles. Particle 0 sits at
+ * the top of the loop, and `pinTop` pins it. Each constraint rest length is the initial distance
+ * between its two particles.
  */
 export function makeSoftBodyLoop(world, center, radius, count, pinTop) {
   const particles = [];
@@ -110,6 +112,12 @@ export function makeSoftBodyLoop(world, center, radius, count, pinTop) {
   for (let index = 0; index < count; index += 1) {
     const a = particles[index];
     const b = particles[(index + 1) % count];
+    world.constraints.push({ a, b, rest: distance(a.position, b.position) });
+  }
+  const half = Math.floor(count / 2);
+  for (let index = 0; index < half; index += 1) {
+    const a = particles[index];
+    const b = particles[index + half];
     world.constraints.push({ a, b, rest: distance(a.position, b.position) });
   }
   return particles;

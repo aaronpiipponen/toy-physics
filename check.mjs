@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides, wind, soft-body loops, ropes, seeded placement, constraint tearing, runtime pinning and cloth drape.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, cloth constraints, per-kind overrides, wind, soft-body loops, ropes, seeded placement, constraint tearing, runtime pinning, cloth drape and wind motion.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { makeRope } from "./js/cloth.js";
@@ -42,19 +42,37 @@ for (let index = 1; index < loop.length; index += 1) {
 const loopConstraints = first.constraints.filter(
   (constraint) => constraint.a.kind === "softbody" || constraint.b.kind === "softbody",
 );
-if (loopConstraints.length !== 10) throw new Error("opening soft-body loop does not hold 10 constraints");
+if (loopConstraints.length !== 15) throw new Error("opening soft-body loop does not hold 15 constraints");
 for (const constraint of loopConstraints) {
   if (constraint.a.kind !== "softbody" || constraint.b.kind !== "softbody") {
     throw new Error("soft-body loop constraint joins a particle outside the loop");
   }
   const rest = distance(constraint.a.position, constraint.b.position);
   if (Math.abs(constraint.rest - rest) > 1e-9 || !(constraint.rest > 0)) {
-    throw new Error("soft-body loop constraint rest length does not match its chord");
+    throw new Error("soft-body loop constraint rest length does not match its initial distance");
   }
 }
 for (const particle of loop) {
-  const degree = loopConstraints.filter((constraint) => constraint.a === particle || constraint.b === particle).length;
-  if (degree !== 2) throw new Error("soft-body loop particle is not in exactly two constraints");
+  const index = loop.indexOf(particle);
+  const before = loop[(index + loop.length - 1) % loop.length];
+  const after = loop[(index + 1) % loop.length];
+  const perimeterCount = loopConstraints.filter(
+    (constraint) =>
+      (constraint.a === particle && (constraint.b === before || constraint.b === after)) ||
+      (constraint.b === particle && (constraint.a === before || constraint.a === after)),
+  ).length;
+  if (perimeterCount !== 2) {
+    throw new Error("soft-body loop particle is not in exactly two perimeter constraints");
+  }
+  const opposite = loop[(index + loop.length / 2) % loop.length];
+  const acrossCount = loopConstraints.filter(
+    (constraint) =>
+      (constraint.a === particle && constraint.b === opposite) ||
+      (constraint.b === particle && constraint.a === opposite),
+  ).length;
+  if (acrossCount !== 1) {
+    throw new Error("soft-body loop particle is not joined to the particle across the loop");
+  }
 }
 const visitedLoop = [];
 let currentLoop = loop[0];
@@ -66,7 +84,11 @@ for (let walk = 0; walk < loop.length; walk += 1) {
     if (constraint.a === currentLoop) neighbours.push(constraint.b);
     else if (constraint.b === currentLoop) neighbours.push(constraint.a);
   }
-  const nextLoop = neighbours.find((particle) => particle !== previousLoop);
+  const ringNeighbours = neighbours.filter((particle) => {
+    const offset = Math.abs(loop.indexOf(particle) - loop.indexOf(currentLoop));
+    return offset === 1 || offset === loop.length - 1;
+  });
+  const nextLoop = ringNeighbours.find((particle) => particle !== previousLoop);
   if (nextLoop === undefined) throw new Error("soft-body loop walk has no next neighbour");
   previousLoop = currentLoop;
   currentLoop = nextLoop;
@@ -231,9 +253,9 @@ if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y ==
 {
   const defaultWorld = createWorld(SEED, 960, 540);
   if (defaultWorld.settings.stretchLimit !== 8) throw new Error("default stretch limit is not 8");
-  if (defaultWorld.constraints.length !== 225) throw new Error("opening world does not hold 225 constraints");
+  if (defaultWorld.constraints.length !== 230) throw new Error("opening world does not hold 230 constraints");
   for (let tick = 0; tick < 600; tick += 1) stepWorld(defaultWorld);
-  if (defaultWorld.constraints.length !== 225) throw new Error("opening constraints tore under the default stretch limit");
+  if (defaultWorld.constraints.length !== 230) throw new Error("opening constraints tore under the default stretch limit");
 }
 {
   for (const kind of ["cloth", "softbody", "rope"]) {
@@ -291,7 +313,7 @@ if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y ==
   raisedConstraint.b.previous.y = raisedConstraint.b.position.y;
   stepWorld(raisedWorld);
   if (raisedWorld.constraints !== raisedList) throw new Error("tearing replaced the constraint list");
-  if (raisedWorld.constraints.length !== 225 || !raisedWorld.constraints.includes(raisedConstraint)) {
+  if (raisedWorld.constraints.length !== 230 || !raisedWorld.constraints.includes(raisedConstraint)) {
     throw new Error("a 200 px stretch tore under a raised stretch limit");
   }
 }
@@ -329,6 +351,74 @@ if (bottomRope[0].position.x === bottomStart[0].x && bottomRope[0].position.y ==
     const movedX = Math.abs(drapeCloth[index].position.x - settledPositions[index].x);
     const movedY = Math.abs(drapeCloth[index].position.y - settledPositions[index].y);
     if (movedX > 0.1 || movedY > 0.1) throw new Error("draped cloth did not settle");
+  }
+}
+{
+  // The sampled opening world shows visible wind motion with pinned anchors held and the loop ring open.
+  const motionWorld = createWorld(SEED, 960, 540);
+  const motionCloth = motionWorld.particles.filter((particle) => particle.kind === "cloth");
+  const motionRope = motionWorld.particles.filter((particle) => particle.kind === "rope");
+  const motionLoop = motionWorld.particles.filter((particle) => particle.kind === "softbody");
+  const clothLeftFirst = motionCloth.slice(0, 60)[50];
+  const clothLeftSecond = motionCloth.slice(60, 120)[50];
+  const ropeFreeEnd = motionRope[7];
+  const loopBottom = motionLoop[5];
+  const ropeTopStart = { ...motionRope[0].position };
+  const loopTopStart = { ...motionLoop[0].position };
+  const clothFirstRange = { min: clothLeftFirst.position.x, max: clothLeftFirst.position.x };
+  const clothSecondRange = { min: clothLeftSecond.position.x, max: clothLeftSecond.position.x };
+  const ropeRange = { min: ropeFreeEnd.position.x, max: ropeFreeEnd.position.x };
+  const loopRange = { min: loopBottom.position.x, max: loopBottom.position.x };
+  for (let tick = 1; tick <= 2400; tick += 1) {
+    stepWorld(motionWorld);
+    if (tick >= 600 && tick % 120 === 0) {
+      clothFirstRange.min = Math.min(clothFirstRange.min, clothLeftFirst.position.x);
+      clothFirstRange.max = Math.max(clothFirstRange.max, clothLeftFirst.position.x);
+      clothSecondRange.min = Math.min(clothSecondRange.min, clothLeftSecond.position.x);
+      clothSecondRange.max = Math.max(clothSecondRange.max, clothLeftSecond.position.x);
+      ropeRange.min = Math.min(ropeRange.min, ropeFreeEnd.position.x);
+      ropeRange.max = Math.max(ropeRange.max, ropeFreeEnd.position.x);
+      loopRange.min = Math.min(loopRange.min, loopBottom.position.x);
+      loopRange.max = Math.max(loopRange.max, loopBottom.position.x);
+      if (motionRope[0].position.x !== ropeTopStart.x || motionRope[0].position.y !== ropeTopStart.y) {
+        throw new Error("opening rope top did not hold its position during wind motion");
+      }
+      if (motionLoop[0].position.x !== loopTopStart.x || motionLoop[0].position.y !== loopTopStart.y) {
+        throw new Error("opening soft-body loop top did not hold its position during wind motion");
+      }
+      let minLoopX = Infinity;
+      let maxLoopX = -Infinity;
+      let minLoopY = Infinity;
+      let maxLoopY = -Infinity;
+      for (const particle of motionLoop) {
+        minLoopX = Math.min(minLoopX, particle.position.x);
+        maxLoopX = Math.max(maxLoopX, particle.position.x);
+        minLoopY = Math.min(minLoopY, particle.position.y);
+        maxLoopY = Math.max(maxLoopY, particle.position.y);
+      }
+      if (!(maxLoopX - minLoopX > 40) || !(maxLoopY - minLoopY > 40)) {
+        throw new Error("opening soft-body loop ring width or height fell to 40 pixels or less during wind motion");
+      }
+      if (motionWorld.constraints.length !== 230) {
+        throw new Error("opening world constraints changed during wind motion");
+      }
+      for (const constraint of motionWorld.constraints) {
+        const stretch = Math.abs(distance(constraint.a.position, constraint.b.position) - constraint.rest);
+        if (stretch > 2) throw new Error(`constraint stretched ${stretch} pixels from rest during wind motion`);
+      }
+    }
+  }
+  if (!(clothFirstRange.max - clothFirstRange.min > 20)) {
+    throw new Error("first cloth patch bottom-left particle did not move in the wind");
+  }
+  if (!(clothSecondRange.max - clothSecondRange.min > 20)) {
+    throw new Error("second cloth patch bottom-left particle did not move in the wind");
+  }
+  if (!(ropeRange.max - ropeRange.min > 10)) {
+    throw new Error("rope free last particle did not move in the wind");
+  }
+  if (!(loopRange.max - loopRange.min > 8)) {
+    throw new Error("soft-body loop bottom particle did not move in the wind");
   }
 }
 console.log("ok");
