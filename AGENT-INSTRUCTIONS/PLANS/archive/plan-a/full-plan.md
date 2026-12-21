@@ -23,7 +23,7 @@
 | P1 | Survey remediation: cloth drape check and cloth documentation | done | standard | P1r | `phases/done/P1-survey-remediation-cloth-drape-check-and-cloth-documentation.md` | the requirement 14 drape check starts from a displaced cloth patch, proves real draping and settling within a stated tolerance, `docs/cloth.md` follows the technical-page style and unit rules, and the imprecise opening-state comment is corrected | gates green; survey note accepted |
 | UT | User test | done | - | SV | - | the browser stories pass: both cloth patches render, the opening soft body and rope hang and swing in the wind, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | P2 | User-test remediation: visible wind motion of cloth, rope and soft-body loop | done | standard | UT | `phases/done/P2-user-test-remediation-visible-wind-motion-of-cloth-rope-and-soft-body-loop.md` | the opening cloth patches sway or move in the wind, the rope swings with a moving free lower end, and the soft-body loop stays a closed loop that hangs from its pinned top and sways in the wind, with headless motion evidence and accurate docs | gates green; user-test problems fixed |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
