@@ -18,7 +18,7 @@
 | P4 | Closing survey remediation | done | standard | C3 | `phases/done/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: stale held input cleared on a replaced world, throw-only error assertions and corrected contract checks in `check.mjs`, and interaction comment/page wording | gates green; survey remediation accepted |
 | UT | User test | done | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | P5 | User test remediation | done | standard | UT | `phases/done/P5-user-test-remediation.md` | user test problems P1-P5 are fixed: control bar stays stable while readout changes, Add body adds a body, floor line and settled circles are fully visible at the default desktop view, default scene animates with visible trails, and a new cloth patch drops and sways after resuming | gates green; user test problems verified |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
