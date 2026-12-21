@@ -1,0 +1,17 @@
+## Phase P4 - Survey remediation
+
+**Status:** done.
+**Depends on:** D1, D2 and D3 (`phases/done/`), the survey note `findings/closing-survey-2026-12-21.md` findings 1 to 7, and the serial-run settlement recorded in `autonomous-decisions.md` for the `js/app.js` edits.
+**Gate level:** standard - bounded runtime behavior in existing DOM-free and wiring modules, proved by the headless check, the fast phase gate and the browser load gate at desktop and phone widths; no config, schema, migration or persistent-record change.
+
+**Frozen contract:**
+
+- `check.mjs` stays one inline script with 0 test functions. `expectThrow(label, run)` is throw-only and checks only that the call throws: no message-fragment or exact-error-text assertion and no DTO field-validation matrix remain. The validation block keeps three representative throw-only assertions on copies of a valid scenario envelope (bad version, non-numeric seed, non-boolean paused) alongside the meaningful round-trip, slot and replay equality assertions.
+- `check.mjs` inline coverage asserts: a playing scenario envelope round trips through `deserializeScenario` with `paused === false`; the object returned by `serializeWorld` is unchanged by later mutation of the source world without a JSON round trip; a replay event stamped exactly at `targetTick` is applied before `replayWorld` returns; a replayed world's `recordedEvents` share no event objects with the replay record; a slot named `__proto__` saves under the trimmed name, is listed by `listSlotNames` and loads unchanged; and corrupt stored slot JSON and non-object stored slot data make `listSlotNames` throw.
+- `js/world.js` `deserializeWorld` requires every body's `density` to be a finite number beside `radius`, rejecting a missing or non-number density while valid serialized bodies round trip. No other validation was added: no item-id uniqueness or order check and no event-tick or record validation.
+- `js/scenarios.js` `saveSlot` stores a trimmed user name as an own enumerable property of the parsed slots object, so every trimmed name including `__proto__` is saved, listed and loaded. The storage key `physics-playground.slots`, slot API signatures and the scenario format are unchanged.
+- `js/app.js` reads `window.localStorage` inside the mount try/catch, so a storage-access failure writes `error.message` into `#scenario-error` while the remaining controls still wire. No storage fallback, recovery logic or second storage read is added. Export is wrapped in the same try/catch shape as Save, Load and Replay: a failure from `captureScenario()` or `downloadScenario()` writes `error.message` into `#scenario-error`, and the line is cleared only after a successful download. The module header comment describes only the Pause button's label and `aria-pressed` behavior.
+- `docs/scenarios.md` states `next id` in the Exporting and importing section and states in the Replay section that Replay rebuilds at the canvas size. No other documentation page is affected by this phase.
+- Invariants: `js/world.js` and `js/scenarios.js` stay DOM-free; all asset paths stay relative; all randomness stays in `js/rng.js`; fixed ticks stay unchanged; no new stored record, storage key, file format, config key or control is added; no plan identifier, finding number or date appears in permanent docs or source comments.
+
+**Consumers:** the user-test stories exercise the preset panel, save and load slots, export and import, replay and the error line; the release archives the plan.
