@@ -25,7 +25,14 @@ body {
   padding: 10px 14px;
 }
 
-.readout,
+.readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.8fr);
+  gap: 4px 8px;
+  align-items: center;
+  flex: 0 0 460px;
+}
+
 .panel-group {
   display: contents;
 }
@@ -36,6 +43,18 @@ body {
 
 .counter {
   font-size: 15px;
+  white-space: nowrap;
+}
+
+#pause-button {
+  min-width: 5em;
+}
+
+@media (max-width: 600px) {
+  .readout {
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .counter output {

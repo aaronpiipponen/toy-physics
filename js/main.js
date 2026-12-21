@@ -2,8 +2,12 @@
 import { createWorld, stepWorld, FIXED_DT, SEED, resizeWorld } from "./world.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
-import { createCamera, panCamera, zoomCamera } from "./camera.js";
+import { createCamera, panCamera, zoomCamera, viewCenter } from "./camera.js";
 import { createPointerTools } from "./interaction.js";
+import { recordEvent } from "./events.js";
+
+/** Blank canvas strip in CSS pixels below the world floor. */
+const FLOOR_MARGIN = 24;
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
@@ -23,8 +27,8 @@ function sizeCanvas() {
 }
 
 let viewport = sizeCanvas();
-let world = createWorld(SEED, viewport.width, viewport.height);
-resizeWorld(world, viewport.width, viewport.height);
+let world = createWorld(SEED, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
+resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
 let camera = createCamera();
 let paused = false;
 const display = { trails: false, collisionShapes: false, keyboardPoint: null };
@@ -32,8 +36,8 @@ const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
     viewport = sizeCanvas();
-    world = createWorld(SEED, viewport.width, viewport.height);
-    resizeWorld(world, viewport.width, viewport.height);
+    world = createWorld(SEED, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
+    resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
     camera = createCamera();
   },
   onTogglePause(nextPaused) {
@@ -41,6 +45,9 @@ const update = mountApp(document, {
   },
   onSelectTool(tool) {
     pointerTools.setTool(tool);
+    if (tool === "addBody") {
+      recordEvent(world, { type: "addBody", point: viewCenter(camera, viewport.width, viewport.height) });
+    }
   },
   onPan(horizontalSteps, verticalSteps) {
     panCamera(camera, horizontalSteps, verticalSteps);
@@ -61,7 +68,7 @@ const update = mountApp(document, {
 
 addEventListener("resize", () => {
   viewport = sizeCanvas();
-  resizeWorld(world, viewport.width, viewport.height);
+  resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
 });
 
 let lastTime = null;

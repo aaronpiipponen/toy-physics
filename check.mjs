@@ -6,7 +6,7 @@ import { makeClothPatch } from "./js/cloth.js";
 import { bodyOutline, MATERIALS } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
 import { outlineContains, nearestGrabbable, nearestErasable } from "./js/interaction.js";
-import { PAN_STEP, createCamera, panCamera, zoomCamera } from "./js/camera.js";
+import { PAN_STEP, createCamera, panCamera, zoomCamera, viewCenter } from "./js/camera.js";
 import { KIND_COLORS } from "./js/render.js";
 import { TRAIL_LENGTH, trailFor } from "./js/trails.js";
 
@@ -19,6 +19,13 @@ function snapshot(world) {
 
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
+const pinnedOpening = first.particles.filter((particle) => particle.pinned);
+if (pinnedOpening.length !== 1 || pinnedOpening[0].id !== 0) {
+  throw new Error("opening cloth anchor is not the single pinned particle with id 0");
+}
+if (pinnedOpening[0].position.x !== 120 || pinnedOpening[0].position.y !== 60) {
+  throw new Error("opening cloth anchor is not at { x: 120, y: 60 }");
+}
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
@@ -316,6 +323,14 @@ panCamera(zoomedPan, 0, 1);
 if (zoomedPan.x !== 40 || zoomedPan.y !== 40) {
   throw new Error("panCamera changed x on a vertical step or did not move y by 80 divided by the zoom");
 }
+const centered = viewCenter(createCamera(), 800, 600);
+if (centered.x !== 400 || centered.y !== 300) {
+  throw new Error("viewCenter did not return the center of the default view");
+}
+const offsetCenter = viewCenter({ x: 10, y: 20, zoom: 2 }, 800, 600);
+if (offsetCenter.x !== 210 || offsetCenter.y !== 170) {
+  throw new Error("viewCenter did not account for camera position and zoom");
+}
 
 const zoomViewWidth = 800;
 const zoomViewHeight = 600;
@@ -416,5 +431,86 @@ if (lastBodyTrailPoint.x !== trailBody.position.x || lastBodyTrailPoint.y !== tr
   throw new Error("a body trail did not end at the current body position");
 }
 if (trailFor({}).length !== 0) throw new Error("trailFor returned points for an untracked item");
+
+const motionWorld = createWorld(SEED, 960, 540);
+for (let tick = 0; tick < 2400; tick += 1) stepWorld(motionWorld);
+const motionParticlesBefore = motionWorld.particles.map((particle) => ({ ...particle.position }));
+const motionBodiesBefore = motionWorld.bodies.map((body) => ({ ...body.position }));
+for (let tick = 0; tick < 60; tick += 1) stepWorld(motionWorld);
+let maxParticleMotion = 0;
+for (let index = 0; index < motionWorld.particles.length; index += 1) {
+  const before = motionParticlesBefore[index];
+  const after = motionWorld.particles[index].position;
+  const moved = Math.hypot(after.x - before.x, after.y - before.y);
+  if (moved > maxParticleMotion) maxParticleMotion = moved;
+}
+let maxBodyMotion = 0;
+for (let index = 0; index < motionWorld.bodies.length; index += 1) {
+  const before = motionBodiesBefore[index];
+  const after = motionWorld.bodies[index].position;
+  const moved = Math.hypot(after.x - before.x, after.y - before.y);
+  if (moved > maxBodyMotion) maxBodyMotion = moved;
+}
+if (!(maxParticleMotion > 0.5)) throw new Error("opening particles do not move across a long watch");
+if (!(maxBodyMotion > 0.5)) throw new Error("opening bodies do not move across a long watch");
+for (const body of motionWorld.bodies) {
+  const trail = trailFor(body);
+  if (trail.length !== TRAIL_LENGTH) throw new Error("an opening body trail did not fill TRAIL_LENGTH");
+  const xs = trail.map((point) => point.x);
+  const span = Math.max(...xs) - Math.min(...xs);
+  if (!(span > 1)) throw new Error("an opening body trail has no visible horizontal span");
+}
+
+const clothWorld = createWorld(SEED, 960, 540);
+const clothParticleCount = clothWorld.particles.length;
+const clothConstraintCount = clothWorld.constraints.length;
+recordEvent(clothWorld, { type: "addCloth", point: { x: 160, y: 90 } });
+if (clothWorld.particles.length !== clothParticleCount + 12) {
+  throw new Error("added cloth did not append 12 particles after the opening cloth");
+}
+const addedPatch = clothWorld.particles.slice(60);
+const topRowBefore = addedPatch.slice(0, 4).map((particle) => ({ ...particle.position }));
+const bottomRightBefore = { ...addedPatch[11].position };
+for (let tick = 0; tick < 60; tick += 1) stepWorld(clothWorld);
+for (let index = 0; index < 4; index += 1) {
+  const particle = addedPatch[index];
+  if (particle.position.x !== topRowBefore[index].x || particle.position.y !== topRowBefore[index].y) {
+    throw new Error("an added cloth top-row particle moved off its pin");
+  }
+}
+const bottomRightMoved = Math.hypot(
+  addedPatch[11].position.x - bottomRightBefore.x,
+  addedPatch[11].position.y - bottomRightBefore.y,
+);
+if (!(bottomRightMoved > 1)) throw new Error("an added cloth patch did not swing in its first 60 ticks");
+for (let tick = clothWorld.tick; tick < 2400; tick += 1) stepWorld(clothWorld);
+const clothBefore = addedPatch.map((particle) => ({ ...particle.position }));
+for (let tick = 0; tick < 60; tick += 1) stepWorld(clothWorld);
+let maxAddedMotion = 0;
+for (let index = 0; index < addedPatch.length; index += 1) {
+  const after = addedPatch[index].position;
+  const moved = Math.hypot(after.x - clothBefore[index].x, after.y - clothBefore[index].y);
+  if (moved > maxAddedMotion) maxAddedMotion = moved;
+}
+if (!(maxAddedMotion > 0.5)) throw new Error("an added cloth patch stopped moving by tick 2400");
+const erasedCorner = addedPatch[8];
+recordEvent(clothWorld, { type: "erase", targetId: erasedCorner.id });
+const remainingPatch = addedPatch.filter((particle) => particle !== erasedCorner);
+if (remainingPatch.length !== 11 || remainingPatch.some((particle) => !clothWorld.particles.includes(particle))) {
+  throw new Error("erasing the bottom-left corner removed more than that particle from the patch");
+}
+if (clothWorld.particles.length !== 71) throw new Error("erasing the bottom-left corner left the wrong particle total");
+if (clothWorld.constraints.length !== clothConstraintCount + 15) {
+  throw new Error("erasing the bottom-left corner left the wrong constraint total");
+}
+const remainingBefore = remainingPatch.map((particle) => ({ ...particle.position }));
+for (let tick = 0; tick < 60; tick += 1) stepWorld(clothWorld);
+let maxRemainingMotion = 0;
+for (let index = 0; index < remainingPatch.length; index += 1) {
+  const after = remainingPatch[index].position;
+  const moved = Math.hypot(after.x - remainingBefore[index].x, after.y - remainingBefore[index].y);
+  if (moved > maxRemainingMotion) maxRemainingMotion = moved;
+}
+if (!(maxRemainingMotion > 0.5)) throw new Error("the remaining added cloth stopped moving after erasing the corner");
 
 console.log("ok");

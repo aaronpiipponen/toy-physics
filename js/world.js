@@ -1,6 +1,6 @@
 // The DOM free fixed step world and its step loop.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, unpinParticle, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepFallingBodies, wakeBody, bodyOutline } from "./bodies.js";
 import { recordTrails } from "./trails.js";
 
@@ -24,7 +24,9 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `settings.wind` is the `{ x, y }` acceleration in world units per
+ * second squared applied to unpinned particles, and `settings.damping` is the per-substep velocity
+ * multiplier.
  */
 export function createWorld(seed, width, height) {
   const world = {
@@ -36,7 +38,7 @@ export function createWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: { gravityY: 900, damping: 0.9999, wind: { x: 300, y: 0 }, constraintIterations: 3 },
     particles: [],
     constraints: [],
     bodies: [],
@@ -45,12 +47,16 @@ export function createWorld(seed, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/** Populate a world with the corner-anchored opening cloth patch and rolling falling circles. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  const patch = makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  for (const particle of patch.slice(1, 10)) unpinParticle(world, particle);
+  const firstCircle = makeFallingCircle(world, { x: 200, y: 80 }, 18);
+  firstCircle.velocity.x = 60;
+  const secondCircle = makeFallingCircle(world, { x: 320, y: 40 }, 14);
+  secondCircle.velocity.x = -75;
+  const thirdCircle = makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  thirdCircle.velocity.x = 90;
   return world;
 }
 
@@ -82,17 +88,19 @@ export function resizeWorld(world, width, height) {
   }
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
+/** Integrate verlet particles for one substep with gravity, damping and wind. */
 function integrateParticles(world, dt) {
   const gravityStep = world.settings.gravityY * dt * dt;
+  const windX = world.settings.wind.x * dt * dt;
+  const windY = world.settings.wind.y * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
     const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
     const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windX;
+    particle.position.y += vy + gravityStep + windY;
   }
 }
 

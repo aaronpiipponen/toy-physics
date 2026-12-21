@@ -32,6 +32,18 @@ export function panCamera(camera, horizontalSteps, verticalSteps) {
 }
 
 /**
+ * Return the world point at the center of the current view. `viewportWidth` and
+ * `viewportHeight` are the viewport size in CSS pixels, and the returned `x` and `y` are in world
+ * units.
+ */
+export function viewCenter(camera, viewportWidth, viewportHeight) {
+  return {
+    x: camera.x + viewportWidth / (2 * camera.zoom),
+    y: camera.y + viewportHeight / (2 * camera.zoom),
+  };
+}
+
+/**
  * Zoom the camera in place by `steps` presses while keeping the world point at the viewport center
  * fixed. `viewportWidth` and `viewportHeight` are the viewport size in CSS pixels. The zoom stays
  * between `MIN_ZOOM` and `MAX_ZOOM`.

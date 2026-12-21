@@ -1,14 +1,27 @@
 // Cloth patches and distance constraint solving for the world.
 import { distance } from "./vec2.js";
 
-/** Append a grid of particles with fresh world ids and a pinned top row to the world and return its particles. */
+/** Horizontal displacement between `position` and `previous` per unpinned cloth row, in world units. */
+const CLOTH_INITIAL_SWAY = 0.4;
+
+/**
+ * Append a grid of particles with fresh world ids and a pinned top row to the world and return its
+ * particles. Positions stay at the spacing and unpinned rows start with a horizontal `previous`
+ * offset so the patch swings when stepping starts.
+ */
 export function makeClothPatch(world, origin, columns, rows, spacing) {
   const grid = [];
   for (let row = 0; row < rows; row += 1) {
     grid.push([]);
     for (let column = 0; column < columns; column += 1) {
       const position = { x: origin.x + column * spacing, y: origin.y + row * spacing };
-      const particle = { id: world.nextId++, position, previous: { ...position }, pinned: row === 0 };
+      const sway = row * CLOTH_INITIAL_SWAY;
+      const particle = {
+        id: world.nextId++,
+        position,
+        previous: { x: position.x - sway, y: position.y },
+        pinned: row === 0,
+      };
       world.particles.push(particle);
       grid[row].push(particle);
     }
