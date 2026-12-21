@@ -33,7 +33,7 @@ The [requirements list](/docs/requirements.md) states what the playground does.
 
 ### Seeded fixed-tick simulation
 
-Seed 1234 builds the opening scene: a 10 by 6 cloth patch with a pinned top row and three falling circles. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the floor and side walls.
+Seed 1234 builds the opening scene: a 10 by 6 cloth patch with a pinned top row and three falling circles. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the floor and side walls. The opening layout is placed from the world width and height, and a floor line marks the boundary above the bottom edge of the canvas.
 
 ### Live readout
 
@@ -45,7 +45,7 @@ The **Readout** section shows tick, step ms, fps, bodies, particles and constrai
 
 ### Labeled accessible panel
 
-The panel is an `aside` named **Controls** with labeled **Readout**, **Tools**, **Toggles**, **Scenarios** and **Camera** sections. **Pause** sits under **Toggles** and **Reset** under **Scenarios**. Every control carries an accessible name, a visible focus outline, hover and active colors and at least 40 px height. The page holds at phone width with no horizontal scroll, and the canvas fills the larger stage area.
+The panel is an `aside` named **Controls**. It shows a labeled section for each group that holds controls, and a group with no controls is not shown. **Pause** sits under **Toggles** and **Reset** under **Scenarios**. Every control carries an accessible name, a visible focus outline, hover and active colors and at least 40 px height. The page holds at phone width with no horizontal scroll, and the canvas fills the larger stage area.
 
 ## Tech stack
 

@@ -1,11 +1,13 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, SEED } from "./world.js";
+import { createWorld, stepWorld, SEED, resizeWorld } from "./world.js";
 import { advanceClock, recordStepMs } from "./clock.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
+// The floor sits 24 px above the canvas bottom edge so resting circles and the floor line stay visible.
+const FLOOR_MARGIN = 24;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
@@ -14,14 +16,14 @@ function sizeCanvas() {
 }
 
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let world = createWorld(SEED, canvas.width, canvas.height - FLOOR_MARGIN);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let paused = reducedMotion;
 const update = mountApp(document, {
   initialPaused: reducedMotion,
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = createWorld(SEED, canvas.width, canvas.height - FLOOR_MARGIN);
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -30,8 +32,7 @@ const update = mountApp(document, {
 
 addEventListener("resize", () => {
   sizeCanvas();
-  world.width = canvas.width;
-  world.height = canvas.height;
+  resizeWorld(world, canvas.width, canvas.height - FLOOR_MARGIN);
 });
 
 let lastTime = null;

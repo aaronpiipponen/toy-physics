@@ -18,6 +18,13 @@ export const GRAB_EASE = 0.25;
 /** Return the rate in 1/s at which a grabbed body's target velocity closes its gap to the pointer. */
 export const GRAB_PULL_RATE = 12;
 
+const OPENING_CLOTH = { columns: 10, rows: 6, spacing: 28, top: 60 };
+const OPENING_CIRCLES = [
+  { xFraction: 0.3, yFraction: 0.15, radius: 18 },
+  { xFraction: 0.55, yFraction: 0.07, radius: 14 },
+  { xFraction: 0.78, yFraction: 0.22, radius: 22 },
+];
+
 /**
  * Create a world and populate it with the seeded opening scene. `nextId` hands every particle and
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
@@ -46,11 +53,47 @@ export function createWorld(seed, width, height) {
 
 /** Populate a world with the seeded opening cloth patch and falling circles. */
 export function createOpeningState(world) {
-  makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  const clothWidth = (OPENING_CLOTH.columns - 1) * OPENING_CLOTH.spacing;
+  const originX = Math.max(0, (world.width - clothWidth) / 2);
+  makeClothPatch(
+    world,
+    { x: originX, y: OPENING_CLOTH.top },
+    OPENING_CLOTH.columns,
+    OPENING_CLOTH.rows,
+    OPENING_CLOTH.spacing,
+  );
+  for (const circle of OPENING_CIRCLES) {
+    makeFallingCircle(
+      world,
+      { x: world.width * circle.xFraction, y: world.height * circle.yFraction },
+      circle.radius,
+    );
+  }
   return world;
+}
+
+/**
+ * Resize the world to width and height, keeping the world scale by clamping out-of-bounds
+ * particles and bodies. Pinned particles are included, and a clamped particle keeps zero velocity.
+ * Bodies clamp inside the walls and floor by their radius.
+ */
+export function resizeWorld(world, width, height) {
+  world.width = width;
+  world.height = height;
+  for (const particle of world.particles) {
+    const x = Math.min(Math.max(particle.position.x, 0), width);
+    const y = Math.min(Math.max(particle.position.y, 0), height);
+    if (x !== particle.position.x || y !== particle.position.y) {
+      particle.position.x = x;
+      particle.position.y = y;
+      particle.previous.x = x;
+      particle.previous.y = y;
+    }
+  }
+  for (const body of world.bodies) {
+    body.position.x = Math.min(Math.max(body.position.x, body.radius), width - body.radius);
+    body.position.y = Math.min(Math.max(body.position.y, body.radius), height - body.radius);
+  }
 }
 
 /** Integrate verlet particles for one substep with gravity and damping. */
@@ -107,7 +150,7 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
     if (body.position.x - body.radius < 0) {

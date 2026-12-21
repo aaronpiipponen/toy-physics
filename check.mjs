@@ -1,7 +1,7 @@
 // Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock and the accessible names of page controls.
 import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
-import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { createWorld, stepWorld, SEED, resizeWorld } from "./js/world.js";
 import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
@@ -14,11 +14,36 @@ function snapshot(world) {
   };
 }
 
+function assertInside(world) {
+  for (const particle of world.particles) {
+    const { x, y } = particle.position;
+    if (x < 0 || x > world.width || y < 0 || y > world.height) {
+      throw new Error(`particle ${particle.id} is outside the world`);
+    }
+  }
+  for (const body of world.bodies) {
+    const { x, y } = body.position;
+    if (
+      x - body.radius < 0 ||
+      x + body.radius > world.width ||
+      y - body.radius < 0 ||
+      y + body.radius > world.height
+    ) {
+      throw new Error(`body ${body.id} is outside the world`);
+    }
+  }
+}
+
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
 if (new Set(ids(first)).size !== ids(first).length) throw new Error("particle and body ids are not unique");
 if (JSON.stringify(ids(first)) !== JSON.stringify(ids(second))) throw new Error("ids differ between two builds");
+assertInside(first);
+assertInside(createWorld(SEED, 265, 844));
+const resized = createWorld(SEED, 729, 516);
+resizeWorld(resized, 265, 820);
+assertInside(resized);
 const rng = createRng(SEED);
 if (!(rng.next() >= 0 && rng.next() >= 0)) throw new Error("seeded generator returned a negative value");
 for (let tick = 0; tick < 600; tick += 1) {
