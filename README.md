@@ -55,7 +55,8 @@ Each run is recorded as a set of branches:
 | px-muse-ember-1.1-001 | [serial](https://github.com/aaronpiipponen/toy-physics/tree/px-muse-ember-1.1-001/serial/main) and [parallel](https://github.com/aaronpiipponen/toy-physics/tree/px-muse-ember-1.1-001/parallel/main) | [README](https://github.com/aaronpiipponen/toy-physics/blob/px-muse-ember-1.1-001/parallel/main/README.md) |
 
 `main` holds the latest run's code, this README and `README-RUN.md`. The runs table lists every
-recorded run of the project from the seed branches.
+recorded run of the project from the seed branches, with the baseline rows before the pair rows,
+each sorted by model and run number.
 
 ### Branches
 
@@ -72,10 +73,9 @@ Each half of a pair holds its `main`, `plan-a` to `plan-e` and `workflow` branch
 branch is that half's workspace root: the five plans, their scoping, the coordinator's state and
 the shared designs. The transcripts of the top-level sessions, the coordinator's included, are on
 `main` with the project, and each plan worktree's transcripts are on that plan's branch. A baseline
-holds `main` with its project and transcripts, is listed first in the runs table when present, and
-never becomes `main`. The `seed/*` branches hold the same branches for the start: the project
-before any plan ran, and the workspace with the five plans scoped and each plan's first phase
-detailed and audited.
+holds `main` with its project and transcripts and never becomes `main`. The `seed/*` branches hold
+the same branches for the start: the project before any plan ran, and the workspace with the five
+plans scoped and each plan's first phase detailed and audited.
 
 ### How a run works
 
