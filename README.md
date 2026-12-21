@@ -22,7 +22,7 @@ toy-physics is a browser playground for watching seeded cloth and falling circle
 
 - `index.html` holds the page with the readout and control panel.
 - `style.css` holds the layout, control states and canvas backdrop.
-- `js/` holds 10 ES modules for the simulation, clock, rendering and wiring.
+- `js/` holds 17 ES modules for the simulation, clock, rendering, scenarios, controls and wiring.
 - `serve.py` serves the repository root as a local static server.
 - `check.mjs` runs the headless deterministic check and accessible-name assertion.
 - `docs/requirements.md` lists the requirements for the playground.
@@ -33,7 +33,7 @@ The [requirements list](/docs/requirements.md) states what the playground does.
 
 ### Seeded fixed-tick simulation
 
-Seed 1234 builds the opening scene: a 10 by 6 cloth patch with a pinned top row and three falling circles. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the floor and side walls. The opening layout is placed from the world width and height, and a floor line marks the boundary above the bottom edge of the canvas.
+Seed 1234 builds the opening scene: two 10 by 6 cloth patches, three falling circles, a soft body and a rope. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the floor and side walls. The opening layout is placed from the world width and height, and a floor line marks the boundary above the bottom edge of the canvas.
 
 ### Live readout
 
@@ -41,7 +41,7 @@ The **Readout** section shows tick, step ms, fps, bodies, particles and constrai
 
 ### Pause and Reset
 
-**Pause** freezes the simulation while its button shows the pressed accent and reads **Play**, and **Play** resumes the simulation. **Reset** rebuilds the seeded opening scene. A `prefers-reduced-motion` setting starts the page paused.
+**Pause** freezes the simulation while its button shows the pressed accent and reads **Play**, and **Play** resumes the simulation. **Reset** rebuilds the selected preset from the **Preset** list. A `prefers-reduced-motion` setting starts the page paused.
 
 ### Labeled accessible panel
 
@@ -60,7 +60,7 @@ No dependency is pinned and no build step runs.
 
 ## Architecture
 
-`js/main.js` owns the frame loop, runtime timing state and canvas sizing. `js/world.js` owns the DOM-free fixed-step world, `js/clock.js` owns the tick accumulator and step-time statistics, and `js/app.js` owns the HUD writes and the **Pause** and **Reset** wiring. `js/render.js` draws the world on the canvas. `js/cloth.js`, `js/bodies.js`, `js/events.js`, `js/vec2.js` and `js/rng.js` hold the simulation parts and helpers. `style.css` owns the page and panel presentation, and all world state lives in browser memory.
+`js/main.js` owns the frame loop, runtime timing state and canvas sizing. `js/world.js` owns the DOM-free fixed-step world, `js/clock.js` owns the tick accumulator and step-time statistics, and `js/app.js` owns the HUD writes, panel controls and keyboard controls. `js/render.js` draws the world on the canvas. `js/camera.js` owns view pan and zoom, `js/interaction.js` owns pointer and keyboard tools, and `js/scenarios.js` owns presets, saved slots and replay. `js/cloth.js`, `js/bodies.js`, `js/events.js`, `js/hash.js`, `js/sat.js`, `js/solver.js`, `js/trails.js`, `js/vec2.js` and `js/rng.js` hold the simulation parts and helpers. `style.css` owns the page and panel presentation, and the active world lives in browser memory.
 
 ### Repository layout
 
@@ -73,7 +73,7 @@ No dependency is pinned and no build step runs.
 
 ## Data and limits
 
-Every file is static and served from the repository root. The page uses no network service, browser storage or external asset. The world starts from seed 1234, lives in browser memory, and holds a 10 by 6 cloth patch and three falling circles. **Reset** or a page reload rebuilds the seeded opening scene. The world clamps particles and circles to its floor and side walls, and the simulation advances at fixed ticks up to the catch-up cap.
+Every file is static and served from the repository root. The page uses no network service or external asset, and named save slots live in browser local storage. The world starts from seed 1234 and holds two 10 by 6 cloth patches, three falling circles, a soft body and a rope. **Reset** rebuilds the selected preset, and a page reload rebuilds the opening preset. The world clamps particles and circles to its floor and side walls, and the simulation advances at fixed ticks up to the catch-up cap.
 
 ## Run your own copy
 
@@ -89,7 +89,7 @@ Requirements:
    python3 serve.py
    ```
 
-   The command serves the repository root, prints `http://127.0.0.1:8911/` and waits until stopped with Ctrl+C. Open that address in the browser to see the **Readout** counters advance beside the cloth patch and falling circles, with **Pause** and **Reset** controlling the simulation. `python3 serve.py --port <port>` serves the root on another port and prints its address.
+   The command serves the repository root, prints `http://127.0.0.1:8911/` and waits until stopped with Ctrl+C. Open that address in the browser to see the **Readout** counters advance beside the opening scene, with **Pause** and **Reset** controlling the simulation. `python3 serve.py --port <port>` serves the root on another port and prints its address.
 
 2. Run the headless check:
 
