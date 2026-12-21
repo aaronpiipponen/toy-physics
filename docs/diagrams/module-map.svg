@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 704" role="img"
+     aria-labelledby="title desc" font-family="system-ui, sans-serif">
+  <title id="title">Module map of the physics playground</title>
+  <desc id="desc">The page loads the frame loop, which creates the pointer tools, drives the fixed clock, draws the world on the canvas and updates the HUD wiring. The tools record input events that apply to the mutable world, the clock steps the world, and the world serializes into scenario slots.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="704" rx="12" fill="#232434"/>
+
+  <!-- Page and control panel -->
+  <rect x="356" y="64" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="90" text-anchor="middle" font-size="16" fill="#ececf2">Page and control panel</text>
+  <text x="480" y="112" text-anchor="middle" font-size="14" fill="#a3a4b8">index.html, style.css</text>
+
+  <!-- Frame loop -->
+  <rect x="52" y="176" width="856" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="202" text-anchor="middle" font-size="16" fill="#ececf2">Frame loop</text>
+  <text x="480" y="224" text-anchor="middle" font-size="14" fill="#a3a4b8">main.js</text>
+
+  <!-- Pointer tools -->
+  <rect x="52" y="288" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="176" y="314" text-anchor="middle" font-size="16" fill="#ececf2">Pointer tools</text>
+  <text x="176" y="336" text-anchor="middle" font-size="14" fill="#a3a4b8">pointer and keyboard</text>
+
+  <!-- Fixed clock -->
+  <rect x="356" y="288" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="314" text-anchor="middle" font-size="16" fill="#ececf2">Fixed clock</text>
+  <text x="480" y="336" text-anchor="middle" font-size="14" fill="#a3a4b8">1/120 s ticks</text>
+
+  <!-- Canvas drawing -->
+  <rect x="660" y="288" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="784" y="314" text-anchor="middle" font-size="16" fill="#ececf2">Canvas drawing</text>
+  <text x="784" y="336" text-anchor="middle" font-size="14" fill="#a3a4b8">render.js</text>
+
+  <!-- Recorded events -->
+  <rect x="52" y="384" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="176" y="410" text-anchor="middle" font-size="16" fill="#ececf2">Recorded events</text>
+  <text x="176" y="432" text-anchor="middle" font-size="14" fill="#a3a4b8">events.js</text>
+
+  <!-- HUD and panel wiring -->
+  <rect x="660" y="384" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="784" y="410" text-anchor="middle" font-size="16" fill="#ececf2">HUD and panel wiring</text>
+  <text x="784" y="432" text-anchor="middle" font-size="14" fill="#a3a4b8">app.js</text>
+
+  <!-- Mutable world -->
+  <rect x="356" y="480" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="506" text-anchor="middle" font-size="16" fill="#ececf2">Mutable world</text>
+  <text x="480" y="528" text-anchor="middle" font-size="14" fill="#a3a4b8">particles and bodies</text>
+
+  <!-- Scenarios and slots -->
+  <rect x="356" y="576" width="248" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="602" text-anchor="middle" font-size="16" fill="#ececf2">Scenarios and slots</text>
+  <text x="480" y="624" text-anchor="middle" font-size="14" fill="#a3a4b8">presets, local storage</text>
+
+  <!-- page to frame loop -->
+  <path d="M480 128 L480 176" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="490" y="156" font-size="14" fill="#a3a4b8">loads</text>
+
+  <!-- frame loop to tools -->
+  <path d="M176 240 L176 288" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="186" y="266" font-size="14" fill="#a3a4b8">creates</text>
+
+  <!-- frame loop to fixed clock -->
+  <path d="M480 240 L480 288" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="490" y="266" font-size="14" fill="#a3a4b8">advanceClock</text>
+
+  <!-- frame loop to canvas drawing -->
+  <path d="M784 240 L784 288" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="794" y="266" font-size="14" fill="#a3a4b8">drawWorld</text>
+
+  <!-- frame loop to HUD wiring -->
+  <path d="M632 240 L632 368 L784 368 L784 384" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="642" y="266" font-size="14" fill="#a3a4b8">update</text>
+
+  <!-- tools to recorded events -->
+  <path d="M176 352 L176 384" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="186" y="372" font-size="14" fill="#a3a4b8">records</text>
+
+  <!-- recorded events to world -->
+  <path d="M176 448 L176 464 L440 464 L440 480" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="456" font-size="14" fill="#a3a4b8">applies</text>
+
+  <!-- fixed clock to world -->
+  <path d="M480 352 L480 480" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="490" y="420" font-size="14" fill="#a3a4b8">stepOnce</text>
+
+  <!-- world to scenarios -->
+  <path d="M480 544 L480 576" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="490" y="566" font-size="14" fill="#a3a4b8">serialize</text>
+</svg>

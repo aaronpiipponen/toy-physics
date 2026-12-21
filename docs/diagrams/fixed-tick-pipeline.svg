@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 664" role="img"
+     aria-labelledby="title desc" font-family="system-ui, sans-serif">
+  <title id="title">Fixed tick pipeline of one animation frame</title>
+  <desc id="desc">A frame callback measures elapsed time and advances the fixed clock by whole 1/120 second ticks up to five catch-up ticks. Each tick runs two substeps in a fixed order, then records trails and increments the tick, and the frame draws the world and updates the readout.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="664" rx="12" fill="#232434"/>
+
+  <!-- frame callback -->
+  <rect x="72" y="56" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="82" text-anchor="middle" font-size="16" fill="#ececf2">Animation frame</text>
+  <text x="222" y="104" text-anchor="middle" font-size="14" fill="#a3a4b8">requestAnimationFrame or timer</text>
+
+  <!-- elapsed time -->
+  <rect x="72" y="152" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="178" text-anchor="middle" font-size="16" fill="#ececf2">Elapsed time</text>
+  <text x="222" y="200" text-anchor="middle" font-size="14" fill="#a3a4b8">min(0.25 s, raw frame)</text>
+
+  <!-- fixed clock and cap -->
+  <rect x="72" y="248" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="274" text-anchor="middle" font-size="16" fill="#ececf2">Fixed clock</text>
+  <text x="222" y="296" text-anchor="middle" font-size="14" fill="#a3a4b8">whole 1/120 s ticks, cap 5</text>
+
+  <!-- two substeps -->
+  <rect x="72" y="344" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="370" text-anchor="middle" font-size="16" fill="#ececf2">Two substeps</text>
+  <text x="222" y="392" text-anchor="middle" font-size="14" fill="#a3a4b8">one 1/120 s tick</text>
+
+  <!-- trail record and tick -->
+  <rect x="72" y="440" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="466" text-anchor="middle" font-size="16" fill="#ececf2">Trail record and tick</text>
+  <text x="222" y="488" text-anchor="middle" font-size="14" fill="#a3a4b8">recordTrails, tick + 1</text>
+
+  <!-- draw and readout -->
+  <rect x="72" y="536" width="300" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="222" y="562" text-anchor="middle" font-size="16" fill="#ececf2">Draw and readout</text>
+  <text x="222" y="584" text-anchor="middle" font-size="14" fill="#a3a4b8">drawWorld, update</text>
+
+  <!-- substep order detail -->
+  <rect x="492" y="248" width="396" height="352" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="512" y="276" font-size="16" fill="#ececf2">Each substep, in order</text>
+  <text x="512" y="310" font-size="14" fill="#a3a4b8">1. integrateParticles</text>
+  <text x="512" y="340" font-size="14" fill="#a3a4b8">2. pullGrab</text>
+  <text x="512" y="370" font-size="14" fill="#a3a4b8">3. stepRigidBodies</text>
+  <text x="512" y="400" font-size="14" fill="#a3a4b8">4. detectBodyContacts</text>
+  <text x="512" y="430" font-size="14" fill="#a3a4b8">5. solveContacts</text>
+  <text x="512" y="460" font-size="14" fill="#a3a4b8">6. solveClothConstraints</text>
+  <text x="512" y="490" font-size="14" fill="#a3a4b8">7. collideParticles</text>
+  <text x="512" y="520" font-size="14" fill="#a3a4b8">8. collideBodies</text>
+  <text x="512" y="550" font-size="14" fill="#a3a4b8">9. updateBodySleep</text>
+
+  <!-- chain arrows -->
+  <path d="M222 120 L222 152" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="140" font-size="14" fill="#a3a4b8">measures</text>
+
+  <path d="M222 216 L222 248" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="236" font-size="14" fill="#a3a4b8">adds elapsed</text>
+
+  <path d="M222 312 L222 344" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="332" font-size="14" fill="#a3a4b8">per due tick</text>
+
+  <path d="M222 408 L222 440" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="428" font-size="14" fill="#a3a4b8">after both substeps</text>
+
+  <path d="M222 504 L222 536" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="524" font-size="14" fill="#a3a4b8">every frame</text>
+
+  <!-- detail arrow -->
+  <path d="M372 376 L432 376 L432 424 L492 424" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="376" y="364" font-size="14" fill="#a3a4b8">substep calls</text>
+</svg>

@@ -2,7 +2,7 @@
 
 A static soft-body, cloth and rigid-body playground runs from plain files and simulates a seeded world on a canvas.
 
-The playground includes no fluid or gas simulation, no cloth self-collision, no 3D, no backend or network play, no build step, and no external assets or libraries.
+The simulation is two-dimensional and covers particles, distance constraints, cloth, soft bodies, ropes, circles and convex polygons. The page is a static set of HTML, CSS and JavaScript files that runs from the repository root, uses its own assets and modules, and keeps the simulation and all state in the browser.
 
 ## Particle core, cloth, soft bodies and ropes
 
@@ -23,7 +23,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 
 ## Rigid bodies and collision
 
-15. Rigid bodies include circles and convex polygons, and each body carries an angle and an angular velocity. The starting page's falling circles are rigid bodies from this section onward: there is one body step, and every body in the world integrates and collides as a rigid body.
+15. Rigid bodies include circles and convex polygons, and each body carries an angle and an angular velocity. The starting page's falling circles are rigid bodies. There is one body step, and every body in the world integrates and collides as a rigid body.
 16. Mass and inertia come from a body shape and its density.
 17. Rigid bodies integrate in fixed ticks under gravity and damping from world settings.
 18. A spatial hash broadphase rebuilds on each step and reports candidate pairs for narrowphase testing.
@@ -41,7 +41,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 ## Interaction and presentation
 
 29. The canvas renders every particle, constraint, rigid body and falling body on each frame.
-30. A pointer drag holds the grabbed target toward the pointer for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held.
+30. A pointer drag holds the grabbed target toward the pointer for the duration of the drag. A grabbed rigid body stays a live body. Grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held.
 31. Touch pointers add bodies, drag targets and operate the controls at phone size.
 32. The Add body tool places one body at the center of the view when its button is selected, and a pointer press with the tool selected places a body under the pointer. The Add cloth tool adds a cloth patch and the Erase tool removes the body or particle under the pointer. Erasing an item wakes every sleeping body in the world.
 33. Camera controls pan the view and zoom the view by a stated factor.
@@ -81,7 +81,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 61. Keyboard equivalents operate every pointer tool.
 62. Every control carries an accessible name and shows a visible focus indicator.
 63. A `prefers-reduced-motion` setting starts the simulation in the paused state.
-64. The layout holds at phone width with no overlapping controls and no horizontal scroll. Controls are at least 40 px tall with at least 8 px gaps between them; the panel covers no more than one quarter of the viewport width on desktop and one third on phone width; no label or counter clips or wraps at phone width.
+64. The layout holds at phone width with no overlapping controls and no horizontal scroll. Controls are at least 40 px tall with at least 8 px gaps between them. The panel covers no more than one quarter of the viewport width on desktop and one third on phone width. No label or counter clips or wraps at phone width.
 65. Counter and label text is at least 12 px at desktop width and at phone width, and counters stay in one fixed readout region.
 66. `README.md` presents the product and states how to run the playground and its checks.
 67. Documentation pages describe the simulation, the interaction controls and the scenarios.
