@@ -21,8 +21,8 @@
 - `AGENT-INSTRUCTIONS/LOCAL/gates.md` and `AGENT-INSTRUCTIONS/LOCAL/repo-rules-domain.md`.
 
 **Build plan:**
-1. `js/scenarios.js` (create) - `PRESETS` with the six entries. Each `build(world)` clears particles, constraints and bodies, then fills the scene from `world.rng` through `makeClothPatch` and `makeFallingCircle`. The opening preset delegates to `createOpeningState` without a second copy of its placements. `Stress` places 2,000 circles at seeded positions inside the world.
-2. `index.html` - a labelled preset `<select>` in the `scenarios` group listing every preset, the opening preset selected at page load. `js/app.js` reports the selection through the existing hooks shape.
+1. `js/scenarios.js` (create) - `PRESETS` with the six entries. Each `build(world)` clears particles, constraints and bodies, then fills the scene from `world.rng` through `makeClothPatch` and `makeFallingCircle`. The opening preset delegates to `createOpeningState` without a second copy of its placements. For the rope drop use a one-column `makeClothPatch` chain and for the stack corner place its circles through `makeFallingCircle`; no rope or body builder is added. `Stress` places 2,000 circles at seeded positions inside the world.
+2. `index.html` and `js/app.js` - a labelled preset `<select id="preset-select">` in the `scenarios` group; `js/app.js` fills its options from `PRESETS` so preset names have one source, selects the opening preset at page load, and reports a selection change through a new hook on the existing hooks object. `js/main.js` keeps the selected preset name and rebuilds through that hook.
 3. `js/main.js` - Reset calls `createWorld(SEED, width, height)`, runs the selected preset's `build`, and keeps the tick counter at the built state; a change of selection rebuilds the same way.
 4. `check.mjs` - every preset builds twice with identical serialized positions, `Stress` builds exactly 2,000 bodies, and a reset after 600 ticks returns a selected preset other than the opening one to its tick zero positions.
 

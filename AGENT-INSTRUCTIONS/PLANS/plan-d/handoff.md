@@ -2,10 +2,12 @@
 
 ## Next action
 
-Run the orchestrator acceptance check on `phases/D1-seeded-presets-and-exact-reset.md`, then start D1's implementer.
+Run `REVIEW AND ADVANCE` advancer for D1, then the next phase's detail loop.
 
 ## Current state
 
-The plan is scoped, and the initial active phase D1 is detailed in `phases/D1-seeded-presets-and-exact-reset.md`. No code is implemented yet.
+D1 implemented at `c4d4444` (`REVIEW`: 2 passes, no real finding; fast gate and browser load gate passed; zero new test functions). Awaits D1 review and advancement.
 
 ## Learned rules
+
+- In this serial toy run no coordinator exists; per-phase shared-file edits needed by the active phase proceed and are recorded in `autonomous-decisions.md`.
