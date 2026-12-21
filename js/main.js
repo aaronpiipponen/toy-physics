@@ -1,5 +1,6 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
+import { PRESETS } from "./scenarios.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 
@@ -12,13 +13,32 @@ function sizeCanvas() {
   canvas.height = Math.max(1, Math.floor(box.height));
 }
 
+function findPreset(name) {
+  const preset = PRESETS.find((candidate) => candidate.name === name);
+  if (preset === undefined) throw new Error(`unknown preset: ${name}`);
+  return preset;
+}
+
 sizeCanvas();
-let world = createWorld(SEED, canvas.width, canvas.height);
+let selectedPreset = PRESETS[0].name;
 let paused = false;
+
+function buildPresetWorld() {
+  const world = createWorld(SEED, canvas.width, canvas.height);
+  findPreset(selectedPreset).build(world);
+  return world;
+}
+
+let world = buildPresetWorld();
 const update = mountApp(document, {
   onReset() {
     sizeCanvas();
-    world = createWorld(SEED, canvas.width, canvas.height);
+    world = buildPresetWorld();
+  },
+  onSelectPreset(name) {
+    selectedPreset = name;
+    sizeCanvas();
+    world = buildPresetWorld();
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;

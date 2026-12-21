@@ -1,6 +1,7 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and Pause, Reset and preset selection wiring. An on toggle or a selected tool carries aria-pressed="true".
+import { PRESETS } from "./scenarios.js";
 
-/** Mount the HUD and buttons and return the world counter update function. */
+/** Mount the HUD, buttons and preset selector and return the world counter update function. */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
   const bodies = document.getElementById("counter-bodies");
@@ -8,6 +9,17 @@ export function mountApp(document, hooks) {
   const constraints = document.getElementById("counter-constraints");
   const pauseButton = document.getElementById("pause-button");
   const resetButton = document.getElementById("reset-button");
+  const presetSelect = document.getElementById("preset-select");
+  for (const preset of PRESETS) {
+    const option = document.createElement("option");
+    option.value = preset.name;
+    option.textContent = preset.name;
+    presetSelect.append(option);
+  }
+  presetSelect.value = PRESETS[0].name;
+  presetSelect.addEventListener("change", () => {
+    hooks.onSelectPreset(presetSelect.value);
+  });
   let paused = false;
   pauseButton.addEventListener("click", () => {
     paused = !paused;

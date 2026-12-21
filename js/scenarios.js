@@ -1,0 +1,91 @@
+// Seeded preset scenes built from the world seed.
+import { createOpeningState } from "./world.js";
+import { makeClothPatch } from "./cloth.js";
+import { makeFallingCircle } from "./bodies.js";
+
+const STRESS_BODY_COUNT = 2000;
+
+function clearWorld(world) {
+  world.particles.length = 0;
+  world.constraints.length = 0;
+  world.bodies.length = 0;
+}
+
+function randomBetween(rng, min, max) {
+  return min + rng.next() * (max - min);
+}
+
+function buildClothDrape(world) {
+  clearWorld(world);
+  const columns = 10 + Math.floor(world.rng.next() * 4);
+  const rows = 6 + Math.floor(world.rng.next() * 3);
+  const origin = { x: randomBetween(world.rng, 80, 260), y: randomBetween(world.rng, 40, 90) };
+  makeClothPatch(world, origin, columns, rows, 26);
+}
+
+function buildRopeDrop(world) {
+  clearWorld(world);
+  const x = randomBetween(world.rng, 160, Math.max(160, world.width - 160));
+  const rows = 12 + Math.floor(world.rng.next() * 5);
+  makeClothPatch(world, { x, y: 40 }, 1, rows, 20);
+}
+
+function buildBallRain(world) {
+  clearWorld(world);
+  for (let index = 0; index < 24; index += 1) {
+    const radius = randomBetween(world.rng, 10, 22);
+    const position = {
+      x: randomBetween(world.rng, radius, Math.max(radius, world.width - radius)),
+      y: randomBetween(world.rng, radius, Math.max(radius, 140)),
+    };
+    makeFallingCircle(world, position, radius);
+  }
+}
+
+function buildStackCorner(world) {
+  clearWorld(world);
+  const radius = 18;
+  const columns = 5;
+  const rows = 5;
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const position = {
+        x: radius + 24 + column * (radius * 2 + 2) + randomBetween(world.rng, -2, 2),
+        y: world.height - 24 - radius - row * (radius * 2 + 2) + randomBetween(world.rng, -2, 2),
+      };
+      makeFallingCircle(world, position, radius);
+    }
+  }
+}
+
+function buildStress(world) {
+  clearWorld(world);
+  for (let index = 0; index < STRESS_BODY_COUNT; index += 1) {
+    const radius = randomBetween(world.rng, 3, 8);
+    const position = {
+      x: randomBetween(world.rng, radius, Math.max(radius, world.width - radius)),
+      y: randomBetween(world.rng, radius, Math.max(radius, world.height - radius)),
+    };
+    makeFallingCircle(world, position, radius);
+  }
+}
+
+/**
+ * The built-in scenarios as `{ name, build }` entries. Each `build(world)` clears the world's
+ * particles, constraints and bodies and fills the scene from the world's seeded generator. The
+ * opening entry is first and delegates to the world's opening state.
+ */
+export const PRESETS = [
+  {
+    name: "Opening",
+    build(world) {
+      clearWorld(world);
+      createOpeningState(world);
+    },
+  },
+  { name: "Cloth drape", build: buildClothDrape },
+  { name: "Rope drop", build: buildRopeDrop },
+  { name: "Ball rain", build: buildBallRain },
+  { name: "Stack corner", build: buildStackCorner },
+  { name: "Stress", build: buildStress },
+];
