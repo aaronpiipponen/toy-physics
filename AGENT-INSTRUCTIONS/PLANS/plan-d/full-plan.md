@@ -14,7 +14,8 @@
 | D1 | Seeded presets and exact reset | done | standard | - | `phases/done/D1-seeded-presets-and-exact-reset.md` | five named presets and `Stress` build from the seed and reset reproduces the selected preset's tick zero | gates green, browser load switches presets |
 | D2 | Save, load, export and import | done | standard | D1 | `phases/done/D2-save-load-export-and-import.md` | named slots and JSON export and import round trip a scenario with its paused or playing state | gates green |
 | D3 | Deterministic replay and scenario stats | done | standard | D2 | `phases/done/D3-deterministic-replay-and-scenario-stats.md` | replay from a replay record reproduces positions at a tick | gates green |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| P4 | Survey remediation | active | standard | D3 | `phases/P4-survey-remediation.md` | survey findings 1-7 fixed: §3a-clean tests and small coverage additions, density validation, wrapped Export, guarded storage access, own-property slot save, docs and comment accuracy | gates green; survey remediation accepted |
 | UT | User test | ready | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
@@ -56,9 +57,13 @@ Named `localStorage` slots, JSON export to a download, and JSON import with a lo
 
 A replay record is `{ seed, preset, events }`: the seed, the name of the preset the run was built from, and `world.recordedEvents` since that build. Replay builds `createWorld(seed, width, height)` plus that preset and steps it, applying each event through `applyEvent` before the step of its tick (items 50 and 51). A run that began at a load or import has no preset base, so Replay reports that a Reset is needed first. The headless check records `pin` and `unpin` events during a run and asserts the replay matches positions at the checked tick (item 56). The stats readout, the starting `section.readout` region, shows per-scenario body and particle counts and elapsed ticks (item 52). `docs/scenarios.md` describes presets, saving, import and export, and replay as built.
 
+### P4 - Survey remediation
+
+Fix findings 1 to 7 in `findings/closing-survey-2026-12-21.md`: throw-only, representative validation assertions and small inline coverage additions in `check.mjs` (0 new test functions); finite-number `density` validation in `js/world.js`; Export wrapped in the error line and storage access inside the mount guard in `js/app.js`; own-property slot saving in `js/scenarios.js`; and the `docs/scenarios.md` and `js/app.js` comment accuracy fixes. Standard gate.
+
 ## Cleanup
 
-The plan ends with the cleanup stage: `SV` surveys the scenarios module, the serialization seam, the preset panel and the replay path, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey includes the final browser load and the user's acceptance of it. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: switching presets and saving, loading, exporting and replaying scenarios through the panel, and seeing the rebuilt scene.
+The plan ends with the cleanup stage: `SV` surveys the scenarios module, the serialization seam, the preset panel and the replay path, and the tests and docs this plan changed; `REL` releases and archives the plan. The survey results await the user's acceptance, and a remediation phase follows when findings need work. These rows are never detailed; the `cleanup` skill holds the instructions. Its UT stories exercise user-visible behaviour the headless checks do not prove: switching presets and saving, loading, exporting and replaying scenarios through the panel, and seeing the rebuilt scene.
 
 ## Carry-overs
 
