@@ -18,7 +18,7 @@ Loading does not change the **Preset** selection, so **Reset** rebuilds the sele
 
 ## Exporting and importing
 
-**Export** downloads the active scenario as a JSON file named scenario.json. The file holds the scenario's format version 1, seed, tick, next ids, dimensions, settings, particles, constraints, bodies and paused or playing state.
+**Export** downloads the active scenario as a JSON file named scenario.json. The file holds the scenario's format version 1, seed, tick, next id, dimensions, settings, particles, constraints, bodies and paused or playing state.
 
 To import a scenario, select **Import** and choose a JSON file. A valid file replaces the active scenario, restores its paused or playing state and uses the canvas size. The **Preset** selection does not change, so **Reset** rebuilds the selected preset.
 
@@ -26,7 +26,7 @@ An import file that is not valid JSON, has a bad shape or carries a format versi
 
 ## Replay
 
-**Replay** rebuilds the active scenario from its seed and preset, reapplies the recorded events at their ticks up to the scenario's tick, and leaves the same positions, tick, body, particle and constraint counts. The paused or playing state does not change. A paused scenario does not start running, and a playing scenario continues to run.
+**Replay** rebuilds the active scenario from its seed and preset at the canvas size, reapplies the recorded events at their ticks up to the scenario's tick, and leaves the same positions, tick, body, particle and constraint counts. The paused or playing state does not change. A paused scenario does not start running, and a playing scenario continues to run.
 
 A scenario opened by **Load** or **Import** has no preset base. **Replay** on that scenario shows an error in the panel asking for **Reset** first and leaves the active scenario unchanged. **Reset** rebuilds the selected preset, and **Replay** works on the rebuilt scenario.
 

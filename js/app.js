@@ -1,6 +1,7 @@
 // HUD counters and panel wiring for Pause, Reset, presets, save, load, export, import and replay.
 //
-// An on toggle or a selected tool carries aria-pressed="true".
+// The Pause button shows Play while paused and Pause while playing, and carries
+// aria-pressed="true" while paused.
 import { PRESETS, listSlotNames, saveSlot, loadSlot } from "./scenarios.js";
 
 function downloadScenario(document, scenario) {
@@ -33,7 +34,7 @@ export function mountApp(document, hooks) {
   const importFile = document.getElementById("import-file");
   const replayButton = document.getElementById("replay-button");
   const errorText = document.getElementById("scenario-error");
-  const storage = window.localStorage;
+  let storage;
   for (const preset of PRESETS) {
     const option = document.createElement("option");
     option.value = preset.name;
@@ -75,6 +76,7 @@ export function mountApp(document, hooks) {
     }
   }
   try {
+    storage = window.localStorage;
     refreshSlotSelect();
   } catch (error) {
     errorText.textContent = error.message;
@@ -99,8 +101,12 @@ export function mountApp(document, hooks) {
     }
   });
   exportButton.addEventListener("click", () => {
-    errorText.textContent = "";
-    downloadScenario(document, hooks.captureScenario());
+    try {
+      downloadScenario(document, hooks.captureScenario());
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
+    }
   });
   importButton.addEventListener("click", () => {
     importFile.click();

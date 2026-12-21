@@ -174,7 +174,7 @@ export function saveSlot(storage, name, scenario) {
   const trimmed = name.trim();
   if (trimmed === "") throw new Error("slot name is required");
   const slots = readSlots(storage);
-  slots[trimmed] = scenario;
+  Object.defineProperty(slots, trimmed, { value: scenario, enumerable: true, writable: true, configurable: true });
   storage.setItem(SLOT_STORAGE_KEY, JSON.stringify(slots));
   return trimmed;
 }

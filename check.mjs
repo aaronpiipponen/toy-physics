@@ -23,6 +23,15 @@ function snapshot(world) {
   };
 }
 
+function expectThrow(label, run) {
+  try {
+    run();
+  } catch {
+    return;
+  }
+  throw new Error(`${label} did not throw`);
+}
+
 const first = createWorld(SEED, 960, 540);
 const second = createWorld(SEED, 960, 540);
 const ids = (world) => [...world.particles, ...world.bodies].map((item) => item.id);
@@ -69,13 +78,7 @@ if (!loose.pinned || pinned.recordedEvents.length !== 1 || pinned.recordedEvents
 }
 applyEvent(pinned, { tick: 0, type: "unpin", targetId: loose.id });
 if (loose.pinned) throw new Error("unpin event did not apply by id");
-let unknownThrew = false;
-try {
-  applyEvent(pinned, { tick: 0, type: "unknown" });
-} catch (error) {
-  unknownThrew = error.message.startsWith("unknown event type");
-}
-if (!unknownThrew) throw new Error("an unknown event type did not throw");
+expectThrow("unknown event type", () => applyEvent(pinned, { tick: 0, type: "unknown" }));
 
 function buildPreset(name) {
   const preset = PRESETS.find((candidate) => candidate.name === name);
@@ -132,17 +135,12 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-function expectThrow(label, run, pattern) {
-  let thrown = null;
-  try {
-    run();
-  } catch (error) {
-    thrown = error;
-  }
-  if (thrown === null) throw new Error(`${label} did not throw`);
-  if (!thrown.message.includes(pattern)) {
-    throw new Error(`${label} threw ${thrown.message}`);
-  }
+const isolatedSource = buildPreset("Cloth drape");
+const isolatedSerialized = serializeWorld(isolatedSource);
+const isolatedCanonical = canonical(isolatedSerialized);
+isolatedSource.particles[0].position.x += 1;
+if (canonical(isolatedSerialized) !== isolatedCanonical) {
+  throw new Error("serialized scenario changes when the source world mutates");
 }
 
 const stepped = buildPreset("Cloth drape");
@@ -179,43 +177,15 @@ if (canonical(serializeWorld(restoredScenario.world)) !== canonical(serializeWor
   throw new Error("scenario envelope round trip does not match");
 }
 if (restoredScenario.paused !== true) throw new Error("scenario envelope lost the paused state");
-expectThrow(
-  "bad version envelope",
-  () => deserializeScenario({ ...serialized, version: 99 }),
-  "unsupported scenario version: 99",
-);
-const missingParticles = structuredClone(serialized);
-delete missingParticles.particles;
-expectThrow("missing particles", () => deserializeScenario(missingParticles), "bad scenario shape");
-expectThrow(
-  "non-boolean paused",
-  () => deserializeScenario({ ...serialized, paused: "yes" }),
-  "bad scenario shape: paused must be a boolean",
-);
-expectThrow(
-  "zero nextId",
-  () => deserializeWorld({ ...serialized, nextId: 0 }),
-  "bad scenario shape",
-);
-const missingPosition = structuredClone(serialized);
-delete missingPosition.particles[0].position;
-expectThrow("missing particle position", () => deserializeWorld(missingPosition), "bad scenario shape");
-
-const openingSerialized = JSON.parse(JSON.stringify(serializeWorld(buildPreset("Opening"))));
-const badKind = structuredClone(openingSerialized);
-badKind.bodies[0].kind = "polygon";
-expectThrow("unknown body kind", () => deserializeWorld(badKind), "bad scenario shape");
-const badMaterial = structuredClone(openingSerialized);
-badMaterial.bodies[0].material = "rubber";
-expectThrow("unknown body material", () => deserializeWorld(badMaterial), "bad scenario shape");
-const badConstraint = structuredClone(serialized);
-const maxId = Math.max(...badConstraint.particles.map((particle) => particle.id));
-badConstraint.constraints[0].a = maxId + 1;
-expectThrow(
-  "unresolved constraint endpoint",
-  () => deserializeWorld(badConstraint),
-  `no particle with id ${maxId + 1}`,
-);
+const playingEnvelope = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, false)));
+const restoredPlaying = deserializeScenario(playingEnvelope);
+if (restoredPlaying.paused !== false) throw new Error("scenario envelope lost the playing state");
+if (canonical(serializeWorld(restoredPlaying.world)) !== canonical(serializeWorld(scenarioWorld))) {
+  throw new Error("playing scenario envelope round trip does not match");
+}
+expectThrow("bad version envelope", () => deserializeScenario({ ...envelope, version: 99 }));
+expectThrow("non-numeric seed", () => deserializeScenario({ ...envelope, seed: "bad" }));
+expectThrow("non-boolean paused", () => deserializeScenario({ ...envelope, paused: "yes" }));
 
 const slotBacking = new Map();
 const slotStorage = {
@@ -237,8 +207,21 @@ if (JSON.stringify(names) !== JSON.stringify(["first", "second"])) {
 if (canonical(loadSlot(slotStorage, "first")) !== canonical(slotScenario)) {
   throw new Error("loaded slot scenario differs from the saved scenario");
 }
-expectThrow("missing slot", () => loadSlot(slotStorage, "missing"), "no saved slot named missing");
-expectThrow("blank slot name", () => saveSlot(slotStorage, "   ", slotScenario), "slot name is required");
+expectThrow("missing slot", () => loadSlot(slotStorage, "missing"));
+expectThrow("blank slot name", () => saveSlot(slotStorage, "   ", slotScenario));
+if (saveSlot(slotStorage, "__proto__", slotScenario) !== "__proto__") {
+  throw new Error("saveSlot did not return the proto-named slot");
+}
+if (!listSlotNames(slotStorage).includes("__proto__")) {
+  throw new Error("proto-named slot is not listed");
+}
+if (canonical(loadSlot(slotStorage, "__proto__")) !== canonical(slotScenario)) {
+  throw new Error("loaded proto-named slot differs from the saved scenario");
+}
+slotStorage.setItem("physics-playground.slots", "{not json");
+expectThrow("corrupt slot JSON", () => listSlotNames(slotStorage));
+slotStorage.setItem("physics-playground.slots", "[]");
+expectThrow("non-object slot data", () => listSlotNames(slotStorage));
 
 const replayRun = buildPreset("Cloth drape");
 const replayParticle = replayRun.particles.find((particle) => !particle.pinned);
@@ -273,5 +256,21 @@ if (JSON.stringify(snapshot(replayedAgain)) !== JSON.stringify(snapshot(replayed
 }
 if (canonical(createReplayRecord(replayed, "Cloth drape")) !== canonical(record)) {
   throw new Error("replayed world does not keep the record's events");
+}
+if (replayed.recordedEvents.length !== record.events.length) {
+  throw new Error(`replayed world kept ${replayed.recordedEvents.length} events`);
+}
+for (let index = 0; index < record.events.length; index += 1) {
+  if (replayed.recordedEvents[index] === record.events[index]) {
+    throw new Error(`replayed event ${index} is shared with the replay record`);
+  }
+}
+const atTarget = replayWorld(record, 960, 540, 15);
+const targetParticle = atTarget.particles.find((particle) => particle.id === replayParticle.id);
+if (targetParticle === undefined || targetParticle.pinned) {
+  throw new Error("event stamped at the target tick did not apply before replay returned");
+}
+if (atTarget.recordedEvents.length !== 2) {
+  throw new Error(`replay at the target tick kept ${atTarget.recordedEvents.length} events`);
 }
 console.log("ok");

@@ -80,6 +80,7 @@ function validateBody(body, index) {
   validatePoint(body.position, `${label} position`);
   validatePoint(body.velocity, `${label} velocity`);
   check(isFiniteNumber(body.radius), `${label} radius must be a finite number`);
+  check(isFiniteNumber(body.density), `${label} density must be a finite number`);
   check(typeof body.sleeping === "boolean", `${label} sleeping must be a boolean`);
   check(body.kind === "circle", `${label} kind must be circle`);
   check(typeof body.material === "string" && Object.hasOwn(MATERIALS, body.material), `${label} unknown material`);
