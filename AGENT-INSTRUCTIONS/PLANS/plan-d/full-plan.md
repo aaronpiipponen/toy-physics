@@ -16,7 +16,8 @@
 | D3 | Deterministic replay and scenario stats | done | standard | D2 | `phases/done/D3-deterministic-replay-and-scenario-stats.md` | replay from a replay record reproduces positions at a tick | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | P4 | Survey remediation | done | standard | D3 | `phases/done/P4-survey-remediation.md` | survey findings 1-7 fixed: §3a-clean tests and small coverage additions, density validation, wrapped Export, guarded storage access, own-property slot save, docs and comment accuracy | gates green; survey remediation accepted |
-| UT | User test | ready | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | done | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| P5 | User test remediation | active | standard | UT | `phases/P5-user-test-remediation.md` | user test problems P1-P5 are fixed: cloth presets visibly move, Stack corner stays visible as a stack, resting bodies are not clipped, the toolbar holds still as counters change, and Load keeps the Preset selector and Reset in step | gates green; user test problems verified |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -51,7 +52,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ### D2 - Save, load, export and import
 
-Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on data with a bad shape or version (items 45 to 48). A saved scenario carries the format version, seed, tick, `nextId`, settings, particles, constraints with their endpoints and rest lengths, bodies, and the paused or playing state (items 13 and 49); it never carries `world.grab` or `world.recordedEvents`, and a load clears both. A load restores the paused or playing state on the page (item 54). Loading does not change the selected preset, so Reset after a load or import rebuilds the selected preset.
+Named `localStorage` slots, JSON export to a download, and JSON import with a loud error on data with a bad shape or version (items 45 to 48). A saved scenario carries the format version, seed, tick, `nextId`, settings, particles, constraints with their endpoints and rest lengths, bodies, the paused or playing state and the preset name (items 13 and 49); it never carries `world.grab` or `world.recordedEvents`, and a load clears both. A load restores the paused or playing state on the page (item 54). Loading or importing selects the saved scenario's preset in the Preset list so Reset rebuilds that preset; Replay on a loaded or imported scenario still reports that a Reset is needed first.
 
 ### D3 - Deterministic replay and scenario stats
 
@@ -60,6 +61,10 @@ A replay record is `{ seed, preset, events }`: the seed, the name of the preset 
 ### P4 - Survey remediation
 
 Fix findings 1 to 7 in `findings/closing-survey-2026-12-21.md`: throw-only, representative validation assertions and small inline coverage additions in `check.mjs` (0 new test functions); finite-number `density` validation in `js/world.js`; Export wrapped in the error line and storage access inside the mount guard in `js/app.js`; own-property slot saving in `js/scenarios.js`; and the `docs/scenarios.md` and `js/app.js` comment accuracy fixes. Standard gate.
+
+### P5 - User test remediation
+
+Fix problems P1 to P5 in `user-stories/report.md`, all treated as real non-interactive user-test problems: P1 `Cloth drape` (and the Opening cloth) must visibly move as the simulation runs; P2 `Stack corner` must keep its 5x5 stack of 25 circles visible after running rather than collapsing into one row; P3 resting bodies must be fully visible above the world floor at desktop default view; P4 the toolbar must hold still while the readout counter widths change; P5 after Load the Preset selector must not stay stale and Reset must not rebuild an unrelated earlier preset instead of the loaded scenario's preset. Where a reported problem conflicts with an earlier plan sentence (for example the D2 rule that loading never changes the selected preset), the user's declaration that the problem is real governs; update the affected docs to match. The user test is closed and not retried; no shadow session is started. Standard gate.
 
 ## Cleanup
 
