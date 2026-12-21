@@ -2,11 +2,11 @@
 
 ## Next action
 
-Start the P5 user-test remediation implementer, then its review loop and `REVIEW AND ADVANCE` advancer. On P5 acceptance all rows before `REL` are done; report ready and stop for the user's separate release session.
+Run `REVIEW AND ADVANCE` advancer for P5. On P5 acceptance all rows before `REL` are done; report ready and stop for the user's separate release session.
 
 ## Current state
 
-D1, D2, D3, P4, SV and UT are done; the worktree is clean at `dcdf2a3`. The user test report `user-stories/report.md` lists P1-P5, all declared real and non-interactive and closed without retry. P5 is active and detailed in `phases/P5-user-test-remediation.md`; the orchestrator acceptance check passed. `docs-pass.md` is `None.` P5 shared-file and format decisions are recorded in `autonomous-decisions.md`.
+D1, D2, D3, P4, SV and UT are done; worktree clean before P5 implementation. P5 implemented at `c14bee5` (`dcdf2a3..c14bee5`; fast gate and browser load gate passed at desktop 1280x720 and phone 390x844 with P1-P5 measurements, zero console/page errors; 0 new test functions; 2 review passes clean). Awaits P5 review, compression and status update.
 
 ## Learned rules
 
