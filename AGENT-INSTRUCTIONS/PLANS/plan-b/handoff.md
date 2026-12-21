@@ -2,10 +2,10 @@
 
 ## Next action
 
-Wait for the driver's `/user-test` run and its approved report; keep the UT row ready and the server running on port 8912 under the held `toy-physics-serve` lock.
+Spawn a fresh phase-advancer in `DETAIL ACTIVE` mode to detail user-test remediation phase P2 from the user-test report at head `32a1f7f`.
 
 ## Current state
 
-All coding phases through B3r4, SV and P1 are done at branch head `32a1f7f` (runtime tested at `2bf8f17`), worktree clean; survey accepted. User-story suite written under `AGENT-INSTRUCTIONS/PLANS/plan-b/user-stories/watch-the-opening-scene/` (circles-settle-on-the-floor and readout-advances-while-running A/B stories). UT is ready and not done. Static server `serve.py --port 8912` is running from the plan-b worktree with captured PID `327190` (`/tmp/opencode/plan-b-ut-serve.pid`, log `/tmp/opencode/plan-b-ut-serve.log`) while this session holds `toy-physics-serve`. REL remains ready for a separate release session after UT.
+All coding phases through B3r4, SV, P1 and UT are done; branch `plan-b` is at `32a1f7f`, worktree clean, server still running on port 8912 under the held `toy-physics-serve` lock with captured PID `327190`. User-test report at `AGENT-INSTRUCTIONS/PLANS/plan-b/user-stories/report.md` lists two real non-interactive problems to fix in one remediation phase P2: P1 no visible floor line and settled circles clipped at the bottom of the viewport, and P2 Reset opening scene places circles near the top around the cloth instead of loose above the floor line. UT row is done; P2 is active with no phase document; REL remains ready.
 
 ## Learned rules
