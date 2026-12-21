@@ -7,22 +7,82 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
+<section class="panel" aria-label="Controls">
   <section class="readout" aria-label="Readout">
-    <span class="counter">tick <output id="counter-tick">0</output></span>
-    <span class="counter">bodies <output id="counter-bodies">0</output></span>
-    <span class="counter">particles <output id="counter-particles">0</output></span>
-    <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    <span class="panel-label" aria-hidden="true">Readout</span>
+    <div class="group-row">
+      <span class="counter">tick <output id="counter-tick">0</output></span>
+      <span class="counter">step <output id="counter-step">0</output></span>
+      <span class="counter">fps <output id="counter-fps">0</output></span>
+      <span class="counter">bodies <output id="counter-bodies">0</output></span>
+      <span class="counter">particles <output id="counter-particles">0</output></span>
+      <span class="counter">constraints <output id="counter-constraints">0</output></span>
+    </div>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
+  <section class="panel-group" data-group="tools" aria-label="Tools">
+    <span class="panel-label" aria-hidden="true">Tools</span>
+    <div class="group-row">
+      <button id="drag-button" data-tool="drag" type="button" aria-pressed="false">Drag</button>
+      <button id="add-body-button" data-tool="addBody" type="button" aria-pressed="false">Add body</button>
+      <button id="add-cloth-button" data-tool="addCloth" type="button" aria-pressed="false">Add cloth</button>
+      <button id="erase-button" data-tool="erase" type="button" aria-pressed="false">Erase</button>
+    </div>
+  </section>
   <section class="panel-group" data-group="toggles" aria-label="Toggles">
-    <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+    <span class="panel-label" aria-hidden="true">Toggles</span>
+    <div class="group-row">
+      <button id="pause-button" type="button" aria-pressed="false">Pause</button>
+      <button id="trails-button" data-toggle="trails" type="button" aria-pressed="false">Trails</button>
+      <button id="collision-shapes-button" data-toggle="collisionShapes" type="button" aria-pressed="false">Collision shapes</button>
+      <button id="stats-button" data-toggle="stats" type="button" aria-pressed="true">Stats</button>
+    </div>
   </section>
   <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
-    <button id="reset-button" type="button">Reset</button>
+    <span class="panel-label" aria-hidden="true">Scenarios</span>
+    <div class="group-row">
+      <div class="field">
+        <label for="preset-select">Preset</label>
+        <select id="preset-select">
+          <option value="Opening" selected>Opening</option>
+          <option value="Cloth drape">Cloth drape</option>
+          <option value="Rope drop">Rope drop</option>
+          <option value="Ball rain">Ball rain</option>
+          <option value="Stack corner">Stack corner</option>
+          <option value="Stress">Stress</option>
+        </select>
+      </div>
+      <button id="reset-button" type="button">Reset</button>
+      <button id="replay-button" type="button">Replay</button>
+      <div class="field">
+        <label for="slot-name-input">Slot name</label>
+        <input id="slot-name-input" type="text" autocomplete="off">
+        <button id="save-slot-button" type="button">Save</button>
+      </div>
+      <div class="field">
+        <label for="slot-select">Saved slots</label>
+        <select id="slot-select" disabled></select>
+        <button id="load-slot-button" type="button" disabled>Load</button>
+      </div>
+      <button id="export-button" type="button">Export</button>
+      <div class="field">
+        <label for="import-input">Import</label>
+        <input id="import-input" type="file" accept=".json,application/json">
+      </div>
+      <span id="scenario-message" role="alert" hidden></span>
+    </div>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
-</header>
+  <section class="panel-group" data-group="camera" aria-label="Camera">
+    <span class="panel-label" aria-hidden="true">Camera</span>
+    <div class="group-row">
+      <button id="pan-left-button" type="button" data-camera-action="pan-left">Pan left</button>
+      <button id="pan-right-button" type="button" data-camera-action="pan-right">Pan right</button>
+      <button id="pan-up-button" type="button" data-camera-action="pan-up">Pan up</button>
+      <button id="pan-down-button" type="button" data-camera-action="pan-down">Pan down</button>
+      <button id="zoom-in-button" type="button" data-camera-action="zoom-in">Zoom in</button>
+      <button id="zoom-out-button" type="button" data-camera-action="zoom-out">Zoom out</button>
+    </div>
+  </section>
+</section>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
 </main>
