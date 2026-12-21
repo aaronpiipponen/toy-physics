@@ -33,7 +33,7 @@ The [requirements list](/docs/requirements.md) states what the playground does.
 
 ### Seeded fixed-tick simulation
 
-Seed 1234 builds the opening scene: a 10 by 6 cloth patch with a pinned top row and three falling circles. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the world bounds.
+Seed 1234 builds the opening scene: a 10 by 6 cloth patch with a pinned top row and three falling circles. A fixed tick lasts 1/120 second and runs two substeps. Elapsed time drives the ticks independent of the display frame rate, and each frame runs at most 5 catch-up ticks and drops leftover time past the cap. Circles bounce on the floor and particles and circles stay inside the floor and side walls.
 
 ### Live readout
 
@@ -73,7 +73,7 @@ No dependency is pinned and no build step runs.
 
 ## Data and limits
 
-Every file is static and served from the repository root. The page uses no network service, browser storage or external asset. The world starts from seed 1234, lives in browser memory, and holds a 10 by 6 cloth patch and three falling circles. **Reset** or a page reload rebuilds the seeded opening scene. The world clamps particles and circles to its own bounds, and the simulation advances at fixed ticks up to the catch-up cap.
+Every file is static and served from the repository root. The page uses no network service, browser storage or external asset. The world starts from seed 1234, lives in browser memory, and holds a 10 by 6 cloth patch and three falling circles. **Reset** or a page reload rebuilds the seeded opening scene. The world clamps particles and circles to its floor and side walls, and the simulation advances at fixed ticks up to the catch-up cap.
 
 ## Run your own copy
 
