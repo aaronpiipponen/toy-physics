@@ -2,11 +2,11 @@
 
 ## Next action
 
-E4's `REVIEW AND ADVANCE` advancer is running. On its next-phase handoff, run the orchestrator acceptance check on the next phase before starting its implementer.
+E5 is implemented and its receipt returned; judge the receipt, then start the E5 `REVIEW AND ADVANCE` advancer or resume the implementer if the review loop is incomplete.
 
 ## Current state
 
-E1 and E2 are done. E4 is implemented at commit `35ec524` (base `b79f619`); receipt: fast gate green, browser load desktop/phone green with all measured panel/label/control/pressed-state checks, review 1 no real finding, 0 new test functions. In-scope deviation: `.panel { padding: 10px 6px; }` inside the phone media query to stop the constraints counter clipping at 390 width. Screenshots in `/tmp/opencode/e4/`.
+E1, E2 and E4 are done. E5 is active and detailed in `phases/E5-finished-presentation-at-desktop-and-phone-width.md`; the orchestrator acceptance check passed (CSS-only polish, no markup/script/test/docs changes, no new machinery, scope matches full-plan.md and item 71). Orchestrator corrected the stale full-plan E5 line that attributed the user-test stories to E5; the UT row owns them.
 
 ## Learned rules
 

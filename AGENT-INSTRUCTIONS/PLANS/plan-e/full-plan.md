@@ -60,7 +60,7 @@ A control with `aria-pressed="true"` is visibly indicated on the control itself.
 
 ### E5 - Finished presentation at desktop and phone width
 
-A finished-presentation pass over the whole interface at 960 by 540 and at 390 by 844: coherent spacing and color, a scene that reads clearly at a glance, controls that visibly respond, and every remaining visible presentation defect fixed (item 71). E5 adds no feature and changes no behavior. It ends with screenshots at both widths and this plan's user-test stories.
+A finished-presentation pass over the whole interface at 960 by 540 and at 390 by 844: coherent spacing and color, a scene that reads clearly at a glance, controls that visibly respond, and every remaining visible presentation defect fixed (item 71). E5 adds no feature and changes no behavior. It ends with screenshots at both widths; the user-test story suite is written when the `UT` row is reached.
 
 ### E3 - Documentation and release polish
 
