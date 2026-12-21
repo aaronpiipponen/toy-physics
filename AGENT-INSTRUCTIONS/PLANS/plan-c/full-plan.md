@@ -16,7 +16,8 @@
 | C3 | Trails, toggles and keyboard control | done | standard | C2 | `phases/done/C3-trails-toggles-and-keyboard-control.md` | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | P4 | Closing survey remediation | done | standard | C3 | `phases/done/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: stale held input cleared on a replaced world, throw-only error assertions and corrected contract checks in `check.mjs`, and interaction comment/page wording | gates green; survey remediation accepted |
-| UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| UT | User test | done | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| P5 | User test remediation | active | standard | UT | `phases/P5-user-test-remediation.md` | user test problems P1-P5 are fixed: control bar stays stable while readout changes, Add body adds a body, floor line and settled circles are fully visible at the default desktop view, default scene animates with visible trails, and a new cloth patch drops and sways after resuming | gates green; user test problems verified |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
@@ -62,6 +63,10 @@ Trails from recent positions, toggles for trails, collision shapes and the stats
 ### P4 - Closing survey remediation
 
 Fix the seven findings in `findings/closing-survey-2026-12-21.md`: clear stale held pointer drag or keyboard grab on a replaced world before the early returns in `js/interaction.js` pointer and keyboard handlers; replace error-message wording assertions in `check.mjs` with throw-only assertions; make the pinned-exclusion fixture actually require unpinned preference; add inline assertions for unknown outline kind, nearest-body ranking and `addCloth`/successful `erase` recorded events; fix the `js/interaction.js` keyboard-cursor and pointer-drag doc comments; and correct `docs/interaction.md` keyboard parity and ignored-keys wording. Zero new test functions; no new scope or new behavior beyond ending stale held state on a replaced world.
+
+### P5 - User test remediation
+
+Fix the five problems in `user-stories/report.md`, all real and non-interactive: P1 the control bar reflows when the tick readout width changes; P2 clicking Add body does not add a body; P3 the default view at 1280x720 clips the floor line and settled circles; P4 trails never appear and the default scene's cloth and circles do not move across long watches; P5 a new cloth patch never drops or sways after resuming. The user test is closed and is not retried; no shadow session is started. Changes stay within the current product code and tests, keep the fixed-tick seeded invariants, and add no build step, backend, dependency or external asset.
 
 ## Cleanup
 
