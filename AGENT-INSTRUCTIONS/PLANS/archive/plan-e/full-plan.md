@@ -20,7 +20,7 @@
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | done | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | E6 | User-test remediation | done | standard | UT | `phases/done/E6-user-test-remediation.md` | the user-test report problems are resolved: phone-width scene fits the stage and stays readable, empty panel groups do not leave unfinished headings, settled bodies and the floor line are fully visible, and the tester viewport gap is recorded | gates green, desktop and phone screenshots and measurements recorded |
-| REL | Release | ready | - | UT, E6 | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT, E6 | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
