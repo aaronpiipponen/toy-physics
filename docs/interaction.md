@@ -8,7 +8,7 @@ The tool buttons select one tool at a time. Selecting the same tool again clears
 
 - **Drag** grabs the nearest grabbable target and marks it. Moving the pointer pulls the target toward the pointer. Releasing the pointer ends the drag.
 - **Add body** selects the tool and places one body at the center of the view. A canvas press with Add body selected places a body at the press point.
-- **Add cloth** adds a cloth patch at the pointer; its unpinned rows swing under gravity and wind.
+- **Add cloth** adds a cloth patch at the pointer. Its unpinned rows swing under gravity and wind.
 - **Erase** removes the nearest particle or body at the pointer. Erasing an item wakes every body in the world.
 
 While a pointer drag is held, other pointer presses are ignored, as are the arrow keys and the `G`, `B`, `C` and `E` keys. The playback keys `P`, `.` and `R` act during a pointer drag.
