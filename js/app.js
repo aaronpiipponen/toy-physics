@@ -1,8 +1,25 @@
-// HUD counters, button and toggle wiring, tool selection, camera buttons and keyboard controls, with aria-pressed="true" on an on toggle or a selected tool.
+// HUD counters, panel controls, tools, toggles, camera buttons and keyboard controls, including
+// preset selection, scenario slots, import, export and replay.
+//
+// The Pause button shows Play while paused and Pause while playing, and carries
+// aria-pressed="true" while paused. Each on toggle and selected tool carries aria-pressed="true".
+import { PRESETS, listSlotNames, saveSlot, loadSlot } from "./scenarios.js";
+
+function downloadScenario(document, scenario) {
+  const blob = new Blob([JSON.stringify(scenario, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "scenario.json";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
 
 /**
- * Mount the HUD, buttons, tools, camera controls, toggles and keyboard controls and return the
- * world counter update function.
+ * Mount the HUD counters, panel controls, scenario error line, tools, toggles, camera buttons and
+ * keyboard controls and return the world counter update function.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
@@ -15,12 +32,39 @@ export function mountApp(document, hooks) {
   const trailsButton = document.getElementById("trails-button");
   const collisionShapesButton = document.getElementById("collision-shapes-button");
   const statsButton = document.getElementById("stats-button");
+  const presetSelect = document.getElementById("preset-select");
+  const slotNameInput = document.getElementById("slot-name");
+  const slotSelect = document.getElementById("slot-select");
+  const saveButton = document.getElementById("save-button");
+  const loadButton = document.getElementById("load-button");
+  const exportButton = document.getElementById("export-button");
+  const importButton = document.getElementById("import-button");
+  const importFile = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
+  const errorText = document.getElementById("scenario-error");
   const toolButtons = [
     [document.getElementById("drag-button"), "drag"],
     [document.getElementById("add-body-button"), "addBody"],
     [document.getElementById("add-cloth-button"), "addCloth"],
     [document.getElementById("erase-button"), "erase"],
   ];
+  const panButtons = [
+    [document.getElementById("pan-left-button"), -1, 0],
+    [document.getElementById("pan-right-button"), 1, 0],
+    [document.getElementById("pan-up-button"), 0, -1],
+    [document.getElementById("pan-down-button"), 0, 1],
+  ];
+  let storage;
+  for (const preset of PRESETS) {
+    const option = document.createElement("option");
+    option.value = preset.name;
+    option.textContent = preset.name;
+    presetSelect.append(option);
+  }
+  presetSelect.value = PRESETS[0].name;
+  presetSelect.addEventListener("change", () => {
+    hooks.onSelectPreset(presetSelect.value);
+  });
   let paused = false;
   let trailsOn = false;
   let collisionShapesOn = false;
@@ -35,12 +79,6 @@ export function mountApp(document, hooks) {
       hooks.onSelectTool(selectedTool);
     });
   }
-  const panButtons = [
-    [document.getElementById("pan-left-button"), -1, 0],
-    [document.getElementById("pan-right-button"), 1, 0],
-    [document.getElementById("pan-up-button"), 0, -1],
-    [document.getElementById("pan-down-button"), 0, 1],
-  ];
   for (const [button, horizontalSteps, verticalSteps] of panButtons) {
     button.addEventListener("click", () => {
       hooks.onPan(horizontalSteps, verticalSteps);
@@ -94,6 +132,89 @@ export function mountApp(document, hooks) {
     } else if (key === "r") {
       hooks.onReset();
       event.preventDefault();
+    }
+  });
+  function refreshSlotSelect(preferred) {
+    slotSelect.replaceChildren();
+    const names = listSlotNames(storage);
+    for (const name of names) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      slotSelect.append(option);
+    }
+    if (preferred !== undefined && names.includes(preferred)) {
+      slotSelect.value = preferred;
+    } else if (names.length > 0) {
+      slotSelect.value = names[0];
+    } else {
+      slotSelect.value = "";
+    }
+  }
+  try {
+    storage = window.localStorage;
+    refreshSlotSelect();
+  } catch (error) {
+    errorText.textContent = error.message;
+  }
+  saveButton.addEventListener("click", () => {
+    try {
+      const saved = saveSlot(storage, slotNameInput.value, hooks.captureScenario());
+      slotNameInput.value = saved;
+      refreshSlotSelect(saved);
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
+    }
+  });
+  loadButton.addEventListener("click", () => {
+    try {
+      const loaded = hooks.applyScenario(loadSlot(storage, slotSelect.value));
+      presetSelect.value = loaded.preset;
+      setPaused(loaded.paused);
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
+    }
+  });
+  exportButton.addEventListener("click", () => {
+    try {
+      downloadScenario(document, hooks.captureScenario());
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
+    }
+  });
+  importButton.addEventListener("click", () => {
+    importFile.click();
+  });
+  importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    if (file === undefined) return;
+    try {
+      const text = await file.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error("import file is not valid JSON");
+      }
+      const loaded = hooks.applyScenario(data);
+      presetSelect.value = loaded.preset;
+      setPaused(loaded.paused);
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
+    } finally {
+      importFile.value = "";
+    }
+  });
+  replayButton.addEventListener("click", () => {
+    try {
+      hooks.onReplay();
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
     }
   });
   return function update(world) {

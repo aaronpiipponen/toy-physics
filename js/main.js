@@ -1,5 +1,13 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED, resizeWorld } from "./world.js";
+import {
+  PRESETS,
+  findPreset,
+  serializeScenario,
+  deserializeScenario,
+  createReplayRecord,
+  replayWorld,
+} from "./scenarios.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 import { createCamera, panCamera, zoomCamera, viewCenter } from "./camera.js";
@@ -27,18 +35,37 @@ function sizeCanvas() {
 }
 
 let viewport = sizeCanvas();
-let world = createWorld(SEED, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
-resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
-let camera = createCamera();
+let selectedPreset = PRESETS[0].name;
 let paused = false;
+let runPreset = selectedPreset;
+let camera = createCamera();
 const display = { trails: false, collisionShapes: false, keyboardPoint: null };
+
+function playfieldHeight() {
+  return Math.max(1, viewport.height - FLOOR_MARGIN);
+}
+
+function buildPresetWorld() {
+  const world = createWorld(SEED, viewport.width, playfieldHeight());
+  findPreset(selectedPreset).build(world);
+  resizeWorld(world, viewport.width, playfieldHeight());
+  return world;
+}
+
+let world = buildPresetWorld();
 const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
   onReset() {
     viewport = sizeCanvas();
-    world = createWorld(SEED, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
-    resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
+    world = buildPresetWorld();
+    runPreset = selectedPreset;
     camera = createCamera();
+  },
+  onSelectPreset(name) {
+    selectedPreset = name;
+    viewport = sizeCanvas();
+    world = buildPresetWorld();
+    runPreset = selectedPreset;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -63,6 +90,26 @@ const update = mountApp(document, {
   },
   onToggleCollisionShapes(nextShapes) {
     display.collisionShapes = nextShapes;
+  },
+  captureScenario() {
+    return serializeScenario(world, paused, selectedPreset);
+  },
+  applyScenario(data) {
+    const loaded = deserializeScenario(data);
+    viewport = sizeCanvas();
+    world = loaded.world;
+    world.width = viewport.width;
+    world.height = playfieldHeight();
+    selectedPreset = loaded.preset;
+    runPreset = null;
+    return { paused: loaded.paused, preset: loaded.preset };
+  },
+  onReplay() {
+    if (runPreset === null) throw new Error("Reset is needed before replay");
+    const targetTick = world.tick;
+    viewport = sizeCanvas();
+    const record = createReplayRecord(world, runPreset);
+    world = replayWorld(record, viewport.width, playfieldHeight(), targetTick);
   },
 });
 

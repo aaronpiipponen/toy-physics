@@ -28,8 +28,8 @@ export function drawWorld(ctx, world, viewport, camera, display) {
   ctx.strokeStyle = "#a3a4b8";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, world.height - 1);
-  ctx.lineTo(world.width, world.height - 1);
+  ctx.moveTo(0, world.height);
+  ctx.lineTo(world.width, world.height);
   ctx.stroke();
   ctx.strokeStyle = KIND_COLORS.constraint;
   ctx.lineWidth = 1;
