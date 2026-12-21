@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <section class="readout" aria-label="Readout">
+<aside class="panel" aria-label="Controls">
+  <section class="readout" aria-labelledby="readout-label">
+    <h2 id="readout-label" class="panel-label">Readout</h2>
     <span class="counter">tick <output id="counter-tick">0</output></span>
     <span class="counter">step ms <output id="counter-step">0</output></span>
     <span class="counter">fps <output id="counter-fps">0</output></span>
@@ -16,15 +17,21 @@
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools"></section>
-  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+  <section class="panel-group" data-group="tools" aria-labelledby="tools-label">
+    <h2 id="tools-label" class="panel-label">Tools</h2>
+  </section>
+  <section class="panel-group" data-group="toggles" aria-labelledby="toggles-label">
+    <h2 id="toggles-label" class="panel-label">Toggles</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
   </section>
-  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+  <section class="panel-group" data-group="scenarios" aria-labelledby="scenarios-label">
+    <h2 id="scenarios-label" class="panel-label">Scenarios</h2>
     <button id="reset-button" type="button">Reset</button>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera"></section>
-</header>
+  <section class="panel-group" data-group="camera" aria-labelledby="camera-label">
+    <h2 id="camera-label" class="panel-label">Camera</h2>
+  </section>
+</aside>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
 </main>

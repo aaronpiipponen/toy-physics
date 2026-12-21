@@ -1,4 +1,4 @@
-// HUD counters and Pause and Reset button wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and Pause and Reset button wiring, and the aria-pressed state carried by an on toggle or a selected tool.
 
 /** Mount the HUD and buttons and return the update function that writes the world counters, the step-time mean and the frame rate. The hooks object supplies the starting paused state as `initialPaused` and the `onReset` and `onTogglePause` callbacks. */
 export function mountApp(document, hooks) {
