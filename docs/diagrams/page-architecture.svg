@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img"
+     aria-labelledby="t d" font-family="system-ui, sans-serif">
+  <title id="t">Page architecture</title>
+  <desc id="d">Panel controls feed the app controller, which calls the frame loop through control hooks. The frame loop owns the clock, world, renderer, input, trails and scenarios. The world step uses cloth, bodies, spatial hash, narrowphase and solver.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#232434"/>
+
+  <rect x="396" y="24" width="168" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="49" text-anchor="middle" font-size="16" fill="#ececf2">Panel controls</text>
+
+  <path d="M480 64 V100" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="488" y="87" font-size="14" fill="#a3a4b8">control events</text>
+
+  <rect x="396" y="100" width="168" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="125" text-anchor="middle" font-size="16" fill="#ececf2">App controller</text>
+
+  <path d="M480 140 V176" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="488" y="163" font-size="14" fill="#a3a4b8">control hooks</text>
+
+  <rect x="27" y="176" width="906" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="201" text-anchor="middle" font-size="16" fill="#ececf2">Frame loop</text>
+
+  <path d="M69 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="77" y="248" font-size="14" fill="#a3a4b8">owns</text>
+  <path d="M239 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="247" y="248" font-size="14" fill="#a3a4b8">owns</text>
+  <path d="M431 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="439" y="248" font-size="14" fill="#a3a4b8">owns</text>
+  <path d="M585 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="593" y="248" font-size="14" fill="#a3a4b8">owns</text>
+  <path d="M720 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="728" y="248" font-size="14" fill="#a3a4b8">owns</text>
+  <path d="M873 216 V272" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="881" y="248" font-size="14" fill="#a3a4b8">owns</text>
+
+  <rect x="27" y="272" width="84" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="69" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Clock</text>
+  <text x="69" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">ticks</text>
+
+  <rect x="159" y="272" width="160" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="239" y="298" text-anchor="middle" font-size="16" fill="#ececf2">World</text>
+  <text x="239" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">step loop</text>
+
+  <rect x="367" y="272" width="128" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="431" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Renderer</text>
+  <text x="431" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">camera view</text>
+
+  <rect x="543" y="272" width="84" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="585" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Input</text>
+  <text x="585" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">keys</text>
+
+  <rect x="675" y="272" width="90" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="720" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Trails</text>
+  <text x="720" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">paths</text>
+
+  <rect x="813" y="272" width="120" height="64" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="873" y="298" text-anchor="middle" font-size="16" fill="#ececf2">Scenarios</text>
+  <text x="873" y="320" text-anchor="middle" font-size="14" fill="#a3a4b8">events</text>
+
+  <path d="M175 336 V440 H151 V488" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="159" y="468" font-size="14" fill="#a3a4b8">uses</text>
+  <path d="M207 336 V420 H284 V488" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="292" y="468" font-size="14" fill="#a3a4b8">uses</text>
+  <path d="M239 336 V400 H451 V488" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="459" y="468" font-size="14" fill="#a3a4b8">uses</text>
+  <path d="M271 336 V380 H642 V488" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="650" y="468" font-size="14" fill="#a3a4b8">uses</text>
+  <path d="M303 336 V360 H804 V488" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="812" y="468" font-size="14" fill="#a3a4b8">uses</text>
+
+  <rect x="111" y="488" width="80" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="151" y="513" text-anchor="middle" font-size="16" fill="#ececf2">Cloth</text>
+
+  <rect x="239" y="488" width="90" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="284" y="513" text-anchor="middle" font-size="16" fill="#ececf2">Bodies</text>
+
+  <rect x="377" y="488" width="148" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="451" y="513" text-anchor="middle" font-size="16" fill="#ececf2">Spatial hash</text>
+
+  <rect x="573" y="488" width="138" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="642" y="513" text-anchor="middle" font-size="16" fill="#ececf2">Narrowphase</text>
+
+  <rect x="759" y="488" width="90" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="804" y="513" text-anchor="middle" font-size="16" fill="#ececf2">Solver</text>
+</svg>

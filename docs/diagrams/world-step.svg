@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img"
+     aria-labelledby="t d" font-family="system-ui, sans-serif">
+  <title id="t">World step</title>
+  <desc id="d">A fixed tick of 1/120 second runs two substeps. Each substep runs nine stages in order from particle integration through the body bounds clamp.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a3a4b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="720" rx="12" fill="#232434"/>
+
+  <text x="300" y="38" font-size="16" fill="#a3a4b8">Fixed tick of 1/120 second, two substeps</text>
+  <text x="300" y="58" font-size="16" fill="#a3a4b8">Each substep runs these stages in order</text>
+
+  <rect x="300" y="72" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="97" text-anchor="middle" font-size="16" fill="#ececf2">Integrate particles</text>
+  <path d="M480 112 V144" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="144" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="169" text-anchor="middle" font-size="16" fill="#ececf2">Pull grab</text>
+  <path d="M480 184 V216" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="216" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="241" text-anchor="middle" font-size="16" fill="#ececf2">Step rigid bodies</text>
+  <path d="M480 256 V288" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="288" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="313" text-anchor="middle" font-size="16" fill="#ececf2">Rebuild spatial hash</text>
+  <path d="M480 328 V360" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="360" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="385" text-anchor="middle" font-size="16" fill="#ececf2">Detect contacts</text>
+  <path d="M480 400 V432" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="432" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="457" text-anchor="middle" font-size="16" fill="#ececf2">Solve contacts</text>
+  <path d="M480 472 V504" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="504" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="529" text-anchor="middle" font-size="16" fill="#ececf2">Solve cloth constraints</text>
+  <path d="M480 544 V576" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="576" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="601" text-anchor="middle" font-size="16" fill="#ececf2">Clamp particles</text>
+  <path d="M480 616 V648" fill="none" stroke="#a3a4b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="648" width="360" height="40" rx="8"
+        fill="#2e3045" stroke="#4a4c6b" stroke-width="1.5"/>
+  <text x="480" y="673" text-anchor="middle" font-size="16" fill="#ececf2">Clamp bodies</text>
+</svg>

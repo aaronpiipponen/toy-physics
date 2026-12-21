@@ -1,29 +1,41 @@
 # Scenarios and replay
 
-This page describes the built-in presets, saving, export and import, replay and the counter readout.
+This page describes the built-in presets, saving and loading, export and import, replay and the counter readout.
 
 ## Built-in presets
 
 The **Preset** selector lists six built-in presets in this order: **Opening**, **Cloth drape**, **Rope drop**, **Ball rain**, **Stack corner** and **Stress**. **Opening** is selected when the page loads. Selecting a preset builds its scene at tick zero, and **Reset** rebuilds the selected preset at tick zero with the same positions.
 
-**Opening** uses fixed placements, and the other five presets place their content from the world seed. **Cloth drape** is a cloth patch pinned at its two top corners that sags and drapes under gravity. **Rope drop** is an 18-particle chain pinned at both ends that sags into a curve under gravity. **Stack corner** is eight circles resting in a column in the lower-left corner while the tick runs. **Stress** is 2,000 circles spread across the scene that drift and bounce between the side walls while the tick runs. **Ball rain** falls under gravity.
+When reduced motion is enabled in the browser or operating system, the page starts paused and the **Pause** button shows **Play** in its pressed state. Otherwise the **Opening** scene animates at page load.
 
-## Saving, exporting and importing
+**Opening** uses fixed positions for two cloth patches and three falling circles, and it places a soft-body loop and a rope from the world seed. The other presets place their content from the world seed.
 
-Type a name in **Slot name** and select **Save** to store the active scenario in the browser's local storage under the trimmed slot name. **Save** trims surrounding whitespace from the slot name and reports `Enter a slot name.` when the trimmed name is empty.
+- **Cloth drape** is a cloth patch of 12 columns and eight rows with only its two top corners pinned, and it drapes under gravity.
+- **Rope drop** is a chain of 18 particles pinned at both ends, and it sags under gravity.
+- **Ball rain** is 24 circles of varied size that fall under gravity.
+- **Stack corner** is a stack of eight circles resting in the lower-left corner.
+- **Stress** is 2,000 circles with gravity off that drift and bounce between the side walls.
 
-**Saved slots** lists the stored slot names. While no slots exist, **Saved slots** shows `No saved slots` and the select and **Load** are disabled. Select a slot and select **Load** to rebuild the scenario stored in it.
+## Save, load, export and import
 
-**Export** downloads `scenario.json` with the active scenario and shows `Exported scenario.json.`. **Import** opens a JSON scenario file and rebuilds the scenario it holds. Data whose shape, version or preset name is not valid shows an alert message without replacing the active scenario.
+Type a name in **Slot name** and select **Save** to store the active scenario in browser local storage under the trimmed slot name. When the trimmed name is empty, **Save** shows `Enter a slot name.`
 
-A saved scenario carries its preset name and the paused or playing state. **Load** and **Import** restore the paused or playing state and set the **Preset** selector and selected preset to the scenario's stored preset. **Reset** after a load or import rebuilds that preset.
+**Saved slots** lists the stored slot names in sorted order. While no slots exist, the **Saved slots** selector shows `No saved slots` and is disabled, and **Load** is disabled. Select a slot and select **Load** to rebuild the scenario stored in it.
+
+**Export** downloads `scenario.json` with the active scenario and shows `Exported scenario.json.`
+
+**Import** opens a JSON scenario file and rebuilds the scenario it holds. A file with an invalid shape, version or preset shows an alert message and leaves the active scenario in place.
+
+A saved scenario carries its preset name and the paused or playing state. **Load** and **Import** restore the paused or playing state and set the **Preset** selector to the scenario's stored preset. **Reset** after a **Load** or **Import** rebuilds that preset.
 
 ## Replay
 
-**Replay** rebuilds the current run at tick zero from its seed and the preset the run started from, then reapplies the recorded input events at their ticks. **Replay** uses the current paused or playing state.
+**Replay** rebuilds the run at tick zero from its seed and the preset it started from, applies the recorded input events at their ticks, and does not change the paused or playing state.
 
-After a **Load** or **Import**, the active scenario has no preset it started from, so **Replay** shows the alert `Reset the scenario before replaying.` and leaves the scene as it is. Select **Reset** to rebuild the selected preset, then select **Replay** to replay that rebuilt run.
+After a **Load** or **Import**, **Replay** shows `Reset the scenario before replaying.` and leaves the scene as it is. Select **Reset** to rebuild the selected preset, then select **Replay** to replay the rebuilt run.
 
 ## Readout
 
-The readout shows the elapsed **tick**, the mean step time in milliseconds, the frame rate, and the **bodies**, **particles** and **constraints** counts for the active scenario. The values update as the scene runs.
+The **Readout** shows the **tick** count, the mean **step** time in milliseconds, the **fps** frame rate, and the **bodies**, **particles** and **constraints** counts for the active scene. The values update as the page runs.
+
+**Stats** in the **Toggles** section shows or hides the **Readout**.

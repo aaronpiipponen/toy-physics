@@ -2,67 +2,68 @@
 
 The playground simulates particles connected by distance constraints as cloth patches, soft-body loops and ropes.
 
-## Fixed-step simulation
+## Particles and integration
 
-The simulation advances in fixed ticks of 1/120 second with two substeps per tick. Each substep integrates the particles, pulls any grabbed target, steps the bodies, solves the constraints, and clamps particles and bodies inside the world walls.
+Each particle carries an integer id, a kind, a position, a previous position and a pinned flag. The kinds are `cloth`, `softbody` and `rope`. Pinned particles hold their positions and skip integration and wall clamps.
 
-Each particle has a unique integer id, a kind, a position, a previous position and a pinned flag. Verlet integration derives the particle velocity from the difference between its position and its previous position.
+An unpinned particle integrates once per substep, with two substeps per 1/120 second tick. Integration derives velocity from the distance between the particle position and its previous position, scales that displacement by damping, and adds gravity and wind displacements for the substep. Gravity pulls downward and wind pushes along the world wind direction. The settings and defaults appear in [Simulation](/docs/simulation.md).
 
-## World settings
-
-| Setting | Default | Effect |
-|---|---|---|
-| `settings.gravityY` | 900 pixels per second squared | Accelerates every unpinned particle downward. |
-| `settings.damping` | 0.99 | Scales an unpinned particle's velocity on each substep. |
-| `settings.kinds` | `{}` | Maps a particle kind to optional `gravityY` and `damping` values that replace the world values for that kind. |
-| `settings.constraintIterations` | 3 | Sets the number of constraint solve passes per substep. |
-| `settings.wind` | `{ x: -200, y: 0 }` | The wind acceleration in pixels per second squared at full strength, applied along its direction to every unpinned particle. |
-| `settings.windGust` | `1` | The fraction from 0 to 1 of the wind strength that falls away at the low point of a cycle. A value of 1 drops the wind to zero at the low point. |
-| `settings.windPeriod` | `4 seconds` | The duration of one wind strength cycle. |
-| `settings.stretchLimit` | 8 pixels | The extension beyond a constraint rest length at which the constraint breaks. |
-
-The wind strength starts at full strength at tick zero, falls smoothly to `1 - settings.windGust` of full strength halfway through `settings.windPeriod`, and returns to full strength at the end of the period. The wind direction lies along `settings.wind`.
-
-Unpinned particles clamp to the floor and the side walls. Pinned particles skip integration and wall clamps.
+Every unpinned particle clamps to the floor at the world height and to the left and right walls. A particle that crosses a boundary lands on it with its previous position set to the same point, so the boundary stops further motion across it. Pinned particles skip this clamp.
 
 ## Cloth patches
 
-A cloth patch is a grid of `cloth` particles at a spacing with distance constraints between horizontal and vertical neighbors. Each constraint rest length is the initial neighbor distance, and the top row is pinned.
+A cloth patch is a grid of `cloth` particles at a spacing. Horizontal and vertical neighbors carry distance constraints, each with a rest length equal to the initial neighbor distance. The top row is pinned when the patch is built.
 
-The opening world holds two cloth patches of 10 columns by six rows at a spacing of 28 pixels, with origins at x 120 pixels and y 60 pixels, and at x 120 pixels and y 260 pixels. Cloth placement is the same for every seed. The wind holds both opening patches within the stretch limit, and both patches sway while the pinned top rows hold their positions.
+The opening preset holds two patches of 10 columns by six rows at 28 pixel spacing, with origins at x 120 pixels and y 60 pixels, and at x 120 pixels and y 260 pixels. Each patch has 60 particles and 104 constraints. Cloth placement is the same for every seed. Under the default wind, both patches sway while their pinned top rows hold their positions, and every constraint length lies within 2 pixels of its rest length through the sampled wind motion.
+
+An **Add cloth** action builds a patch of six columns by four rows at 20 pixel spacing with its top row pinned at the event point.
 
 ## Soft-body loops
 
-A soft-body loop is a closed ring of `softbody` particles around a center at a radius, with the first particle at the top. One constraint joins each consecutive pair, including the last particle to the first, at a rest length equal to the initial chord length. Internal constraints join pairs of particles across the loop at the initial distance between them. These constraints hold the ring open and keep it closed as it rocks in the wind. The top particle can be pinned.
+A soft-body loop is a closed ring of `softbody` particles around a center at a radius, with the first particle at the top of the ring. One constraint joins each consecutive pair, including the last particle to the first, at a rest length equal to the initial chord length. A second set of constraints joins each particle in the first half of the loop to the particle halfway around the ring at the initial distance between them. The ring of perimeter constraints holds the loop closed, and the across-loop constraints hold the ring open as it rocks in the wind. The top particle can be pinned.
 
-The opening world holds one loop of 10 particles at a radius of 24 pixels with its top particle pinned and 15 constraints.
+The opening preset holds one loop of 10 particles at a radius of 24 pixels with its top particle pinned. The loop carries 15 constraints, with 10 around the perimeter and five across the loop.
 
 ## Ropes
 
-A rope is a vertical chain of `rope` particles downward from an origin at a spacing, with one constraint between each consecutive pair at a rest length equal to the spacing. The first end and the last end can each be pinned.
+A rope is a vertical chain of `rope` particles downward from an origin at a spacing. One constraint joins each consecutive pair at a rest length equal to the initial distance between the pair. The first end and the last end can each be pinned.
 
-The opening world holds one rope of eight particles at a spacing of 10 pixels with the first particle pinned and the last particle free. The pinned first particle holds its position while the free lower end swings as the wind strength cycles.
+The opening preset holds one rope of eight particles at a spacing of 10 pixels with the first particle pinned and the last particle free. The pinned first particle holds its position while the free lower end swings as the wind strength cycles.
 
 ## Seeded placement
 
-The world seed initializes the one seeded generator. The same seed reproduces tick-zero ids and positions. The opening loop center is placed between x 36 and 52 pixels and between y 432 and 448 pixels, and the opening rope origin is placed between x 90 and 110 pixels and between y 420 and 440 pixels. Loop and rope placement varies with the seed, while the cloth patches and the three falling circles sit at fixed positions.
+The world seed initializes the one seeded generator. The same seed reproduces tick-zero ids and positions. The opening soft-body loop center sits between x 36 and 52 pixels and between y 432 and 448 pixels. The opening rope origin sits between x 90 and 110 pixels and between y 420 and 440 pixels. Loop and rope placement varies with the seed, while the cloth patches sit at fixed positions. The opening world holds 230 constraints in total.
 
-## Pinning
+## Pinning and runtime pin events
 
-Pinning marks a particle as pinned, so the particle holds its current position. In constraints a pinned particle acts as a fixed anchor. Runtime pin and unpin actions change that state, so an unpinned particle integrates again.
+Pinning marks a particle as pinned, so the particle holds its position. In a distance constraint a pinned endpoint acts as a fixed anchor while the other endpoint moves toward its rest distance. Unpinning clears the flag, so the particle integrates and clamps again.
 
-Runtime pin and unpin are recorded events of types `pin` and `unpin` that carry the target particle id and apply at their recorded tick. These events are the one pin path.
+Runtime pin and unpin actions are recorded events of types `pin` and `unpin`. Each event carries the target particle id and applies at its recorded tick. The events follow the same recorded input path as pointer tools, so a replay applies them at the same ticks. A pin event marks the particle pinned at its current position, and an unpin event clears the pinned flag.
 
 ## Tearing
 
-Every distance constraint breaks when the distance between its endpoints exceeds its rest length plus `settings.stretchLimit`, which defaults to 8 pixels. Tearing applies to extension only. Tearing runs at the start of every constraint solve, before the solve passes, and applies to every constraint of every kind and to constraints with pinned endpoints.
+A distance constraint tears when the distance between its endpoints exceeds its rest length plus `settings.stretchLimit`, which defaults to 8 pixels. Tearing applies to extension only. A constraint shorter than its rest length does not tear.
 
-Tearing deletes a torn constraint from the world constraint list in place, and the order of the other constraints does not change. A torn constraint is not restored or reconnected, and its particles continue to simulate. The pointer grab is not a constraint, so tearing does not affect a grab.
+The tearing pass runs at the start of every constraint solve, before the solve passes. It checks every constraint of every kind, including constraints with pinned endpoints. A torn constraint is deleted from the world constraint list in place, and the order of the other constraints does not change. A torn constraint is never restored or reconnected, and its particles continue to simulate. The pointer grab is not a constraint, so tearing does not affect a grab.
+
+## Wind and per-kind overrides
+
+The wind strength starts at full strength at tick zero, falls smoothly to `1 - settings.windGust` of full strength halfway through `settings.windPeriod`, and returns to full strength at the end of the period. The wind pushes along `settings.wind` at the strength `settings.wind` gives in world pixels per second squared at full strength. With the default `windGust` of 1 and `windPeriod` of 4 seconds, the wind drops to zero halfway through each four-second cycle.
+
+An entry in `settings.kinds` for a particle kind overrides the world `gravityY` and `damping` values for particles of that kind. Each entry can set either value or both. Wind applies to every unpinned particle in every kind.
+
+## Constraint solving
+
+Each substep runs the tearing pass once, then solves the remaining distance constraints `settings.constraintIterations` times, with a default of three passes. Each pass moves the endpoints of every constraint toward their rest distance. When one endpoint is pinned, the other endpoint takes the whole correction and the pinned endpoint holds its position. When both endpoints are pinned, the constraint is left untouched. A constraint with two free endpoints splits the correction between them. The solve stops moving a pair when both endpoints coincide.
+
+## Opening scene composition
+
+The opening preset places two cloth patches, three falling circle bodies, one soft-body loop and one rope. The cloth patches account for 120 particles and 208 constraints, the loop for 10 particles and 15 constraints, and the rope for eight particles and seven constraints. The three circles sit at width fractions 0.18, 0.32 and 0.44 and height fraction 0.78, with radii 18, 14 and 22 pixels. The circle bodies follow [Rigid bodies and collision](/docs/bodies.md).
 
 ## Cloth drape check
 
-The headless check lifts every unpinned cloth particle 12 pixels with wind set to zero, steps the world 600 ticks, and requires every cloth constraint length to lie within 0.1 pixels of its rest length and every cloth particle to move no more than 0.1 pixels on the following tick. It also requires every unpinned cloth particle to move downward more than 10 pixels as the patches settle.
+The headless check lifts every unpinned cloth particle 12 pixels with wind set to zero, then steps the world 600 ticks. At the end, every cloth constraint length lies within 0.1 pixels of its rest length, every unpinned cloth particle has moved downward by more than 10 pixels from its lifted position, and every cloth particle moves no more than 0.1 pixels on the following tick.
 
 ## Wind motion check
 
-The headless check steps a fresh opening world through tick 2400 and samples ticks 600, 720, and every 120 ticks to tick 2400. It requires a bottom-row particle of each cloth patch to move more than 20 pixels in x, the rope free lower end to move more than 10 pixels in x, and the soft-body loop bottom to move more than 8 pixels in x. At every sample it also requires the pinned rope top and loop top to hold their positions, the loop to span more than 40 pixels in width and height, the world to hold 230 constraints, and every constraint length to lie within 2 pixels of its rest length.
+The headless check steps a fresh opening world to tick 2400 and samples ticks 600, 720 and every 120 ticks through tick 2400. At every sample the pinned rope top and soft-body loop top hold their positions, the loop spans more than 40 pixels in width and in height, the world holds 230 constraints, and every constraint length lies within 2 pixels of its rest length. Across the samples, a bottom-row particle of each cloth patch moves more than 20 pixels in x, the free rope lower end moves more than 10 pixels in x, and the soft-body loop bottom moves more than 8 pixels in x.

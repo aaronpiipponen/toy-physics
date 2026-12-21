@@ -1,6 +1,8 @@
-<h1 align="center">toy-physics</h1>
+<p align="center">
+  <img src="/docs/assets/brand/logo.svg" alt="toy-physics" width="440">
+</p>
 
-<p align="center">A static soft-body, cloth and rigid-body physics playground that runs as plain files from the repository root.</p>
+<p align="center">A static soft-body, cloth and rigid-body physics playground that runs from plain files at the repository root.</p>
 
 ---
 
@@ -16,58 +18,79 @@
 
 ## Why it exists
 
-The playground simulates a seeded soft-body and rigid-body scene directly from plain files, so it opens in a browser with no build step and no dependencies. The simulation advances in fixed ticks, the readout shows readable counters, and the controls hold at desktop and phone width.
+The playground explores cloth, soft-body loops, ropes and rigid-body collision in one two-dimensional canvas that opens from plain files at the repository root. Scenes build from a seed, the simulation advances in fixed ticks, and the readout reports the cost and counts of the running scene.
 
 ## What exists in the project
 
-- `index.html` holds the page markup.
-- `style.css` holds the layout and control styling.
-- `js/` holds the simulation, drawing and interface modules.
-- `serve.py` serves the page from the repository root for local use.
-- `check.mjs` runs headless checks on the world, clock, events and page controls.
-- [the playground's requirements](/docs/requirements.md) state the behavior the playground provides.
-- [the scenarios documentation](/docs/scenarios.md) describes presets, saving, export, import and replay.
+- [index.html](/index.html) holds the page markup, the grouped control panel and the canvas.
+- [style.css](/style.css) holds the page layout and control styling.
+- [js](/js/) holds the simulation, drawing, interaction and scenario modules.
+- [serve.py](/serve.py) serves the page from the repository root on `127.0.0.1`.
+- [check.mjs](/check.mjs) runs the headless deterministic check.
+- [the docs folder](/docs/) holds the documentation pages, the [documentation overview](/docs/README.md) and the [requirements](/docs/requirements.md).
 
 ## Features
 
-### Seeded scene
+The [playground documentation](/docs/README.md) describes each feature and its modules in detail.
 
-The playground opens on a scene built with seed `1234` so every load starts from the same state. The scene holds a 10 by 6 cloth patch with a pinned top row and three falling circles. Each fixed 1/120 s tick advances the particles under gravity and damping and the bodies under gravity, solves the cloth constraints over two substeps, and holds the scene inside the canvas floor and side walls. The canvas draws the floor, every constraint and particle, and each circle on every frame.
+### Seeded opening scene
 
-### Fixed ticks and readout counters
+The playground opens on a scene built from seed `1234` so every load starts from the same state. The opening scene holds two pinned cloth patches of 10 columns by six rows at a 28 px spacing, three falling circles, a soft-body loop of 10 particles with its top particle pinned, and a rope of eight particles with its first particle pinned. The simulation advances in fixed ticks of 1/120 s with two substeps each, under gravity, damping and a wind force that cycles in strength.
 
-Simulation speed follows elapsed time in fixed ticks and ignores the display frame rate. The frame loop catches up at most 5 ticks per frame and resets the accumulator to zero when a whole tick or more remains past that cap. The `Readout` section shows the tick, the mean step time in milliseconds, the frame rate, and the body, particle and constraint counts.
+### Cloth, soft bodies and ropes
 
-### Panel controls and responsive layout
+Cloth patches, soft-body loops and ropes connect particles with distance constraints so flexible material deforms under gravity and wind. A cloth patch is a grid with a pinned top row, a soft-body loop joins its particles around a ring with cross-loop constraints, and a rope is a hanging chain with pinned or free ends. Each constraint solves toward its rest length over the iteration count in the world settings. A constraint breaks when its extension passes the 8 px stretch limit, and runtime actions pin and unpin particles.
 
-The control panel sits above the canvas and groups the `Readout`, `Tools`, `Toggles`, `Scenarios` and `Camera` sections with a label on each group and visible separation between groups. A section that holds no controls is not shown unless it is the `Readout` section. The `Toggles` section holds the `Pause` button, which reads `Play` and is marked pressed while the simulation is paused, and the `Scenarios` section holds the preset selector, `Reset`, `Replay` and the save, load, export and import controls. Controls show hover, active and focus states, a pressed control shows its pressed state, and the layout holds at desktop and phone width with controls at least 40 px tall.
+### Rigid bodies and collision
 
-### Accessibility
+Rigid circle and convex polygon bodies move under gravity and damping and collide through a spatial hash broadphase, a separating axis contact test and an impulse solver. Each body carries mass and inertia from its shape and density and names one of four materials, `default`, `wood`, `stone` and `rubber`, each with its own color, friction coefficient and restitution coefficient. Contacts combine the material pair, apply friction and restitution, separate overlapping bodies and resolve in ascending body-id order. A body sleeps once it rests below the speed thresholds and wakes on contact with a moving body, on a grab or on an erase action.
 
-Every control carries an accessible name and shows a visible focus outline. Counter and label text uses at least 12 px type at desktop and phone width. When the browser reports `prefers-reduced-motion: reduce`, the page starts paused through the same `Pause` button state.
+### Canvas tools and camera
+
+The **Tools** group and canvas let a visitor select **Drag** to pull a particle or body toward the pointer, **Add body** to place a circle, **Add cloth** to place a pinned cloth patch, or **Erase** to remove the item under the pointer. Camera controls pan the view by 60 CSS pixels per press and zoom by a factor of 1.25 about the canvas center between 0.5 and 4, and pointer presses map through the camera to world points. Touch pointers operate the canvas and every control, and keyboard shortcuts cover pause, single-tick advance, reset and the pointer tool actions at the view center.
+
+### Toggles and readout counters
+
+The **Toggles** group holds **Pause**, **Trails**, **Collision shapes** and **Stats** so a viewer can stop the run, show recent-position trails or collision outlines, and show or hide the **Readout**. **Pause** switches its label to **Play** and its pressed state while the simulation is paused. The **Readout** shows the tick count, mean step time in milliseconds, frame rate, and body, particle and constraint counts. The frame loop advances the simulation at fixed ticks while capping catch-up at five ticks per frame.
+
+### Presets, saving and replay
+
+The **Scenarios** group builds six presets, **Opening**, **Cloth drape**, **Rope drop**, **Ball rain**, **Stack corner** and **Stress**, from the world and seed so a preset and seed always build the same scene. Named slots store the active scenario in browser local storage, and the export and import controls write and read a JSON scenario record. The record carries the format version, seed, tick, settings, particles, bodies, constraints, preset name and paused state. **Import** validates a file before replacing the live scene and shows an alert when the shape, version or preset is rejected. **Replay** rebuilds a run from its seed and applies the recorded input events at their ticks, so replaying the same record produces identical positions.
+
+### Responsive accessible panel
+
+The control panel groups the **Readout**, **Tools**, **Toggles**, **Scenarios** and **Camera** sections above the canvas with a label on each group. Every control carries an accessible name and a visible focus outline, controls are at least 40 px tall, and text is at least 12 px at desktop and phone width. The panel wraps its sections and controls at phone width, and a browser `prefers-reduced-motion: reduce` preference starts the page paused with the **Play** button in its pressed state.
+
+### Headless deterministic check
+
+The headless check exercises the browser modules under Node.js so it verifies simulation behavior from the command line. It compares seeded builds, presets, replay, cloth drape, wind motion, body collision, sleeping, camera actions, pointer and keyboard lookup, scenario records, trails and the page's control markup.
 
 ## Tech stack
 
 | Layer | Technology | Role |
 |---|---|---|
-| Page markup and styling | HTML and CSS | Provide the page structure, layout and control styling with no build step. |
-| Simulation and interface | Browser ECMAScript modules | Advance the world, draw the canvas and wire the controls with no dependencies. |
+| Page markup and styling | HTML and CSS | Hold the page structure, grouped control panel, canvas and responsive layout. |
+| Simulation and interaction | Browser ECMAScript modules | Run the modules under `js/` for the fixed-step world, drawing, tools, camera and scenarios. |
 | Local server | Python 3 standard library (`http.server`) | Serve the repository root on `127.0.0.1` for local use. |
-| Headless check | Node.js (`node:fs`) | Run deterministic checks on the world, clock, events and page controls. |
+| Headless check | Node.js | Run `check.mjs` against the simulation modules with `node:fs`. |
 
 ## Architecture
 
-`js/main.js` owns the frame loop and runtime state. `js/world.js` is the DOM-free fixed-tick world, `js/render.js` draws the world on the canvas, and `js/app.js` wires the counters and controls and returns the app controller. `index.html` holds the page structure and `style.css` holds the layout and presentation.
+`index.html` and `style.css` hold the page structure and presentation. `js/main.js` owns the frame loop and the runtime state that drives the live run, `js/app.js` wires the panel controls and readout and returns the app controller, `js/world.js` owns the DOM-free fixed-step world and its step loop, and `js/render.js` draws the world, trails and collision shapes on the canvas.
+
+The architecture diagram shows how the page's logical parts relate, with the panel controls connecting through the app controller to the frame loop and the world step running cloth constraints, rigid bodies, the spatial hash broadphase, narrowphase contact detection and the impulse solver.
+
+![Panel controls connect through the app controller to the frame loop, and the world step runs cloth constraints, rigid bodies, the spatial hash broadphase, narrowphase contact detection and the impulse solver.](/docs/diagrams/page-architecture.svg)
 
 ### Repository layout
 
-- [the js folder](/js/) holds the simulation, drawing and interface modules.
-- [the docs folder](/docs/) holds the playground's requirements and scenario documentation.
-- `index.html`, `style.css`, `serve.py` and `check.mjs` are the root files.
+- [js](/js/) holds the simulation, drawing, interaction and scenario modules.
+- [docs](/docs/) holds the documentation pages, the architecture diagram and the brand logo.
+- [index.html](/index.html), [style.css](/style.css), [serve.py](/serve.py) and [check.mjs](/check.mjs) are the root files.
 
 ## Data and limits
 
-The page runs from plain files with no backend, network play or external assets. Live simulation state lives in the page and is rebuilt on load and on `Reset`. Named scenarios save in the browser's local storage and can be loaded, exported and imported. All randomness comes from the one seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic for a given seed. The scene is bounded by the canvas floor and side walls.
+The playground runs from plain files in a browser with no backend, network play or external assets. Live simulation state lives in the page and rebuilds on load, on **Reset** and on preset selection. Named scenarios save in browser local storage under `scenario:` keys, and exported and imported scenarios are JSON files. All randomness comes from the single seeded generator in `js/rng.js`, and fixed ticks make the simulation deterministic for a given seed and input record. The scene is two-dimensional and bounded by the canvas floor and side walls.
 
 ## Run your own copy
 
@@ -75,15 +98,17 @@ The page runs from plain files with no backend, network play or external assets.
 - Node.js for the headless check.
 - A modern browser for the playground.
 
-1. Run the server.
+1. Start the local server from the repository root.
 
     ```bash
     python3 serve.py
     ```
 
-    The server prints `http://127.0.0.1:8911/`. The optional `--port PORT` argument binds `127.0.0.1` on another port.
+    The command prints `http://127.0.0.1:8911/`. The optional `--port PORT` argument binds `127.0.0.1` on another port and prints its URL.
 
-2. Open the printed URL in a browser. The canvas shows the seeded cloth patch and falling circles, and the readout counters update.
+2. Open the printed URL in a browser.
+
+    The canvas shows the seeded opening scene and the **Readout** counters update while the scene runs.
 
 3. Run the headless check.
 
@@ -91,4 +116,6 @@ The page runs from plain files with no backend, network play or external assets.
     node check.mjs
     ```
 
-    The command prints `ok` and exits 0 when the checks pass.
+    The command prints `ok` and exits 0 when every check passes.
+
+The full procedure is on [Running the playground](/docs/running.md).
