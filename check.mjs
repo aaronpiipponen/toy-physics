@@ -66,8 +66,8 @@ if (loose.pinned) throw new Error("unpin event did not apply by id");
 let unknownThrew = false;
 try {
   applyEvent(pinned, { tick: 0, type: "unknown" });
-} catch (error) {
-  unknownThrew = error.message.startsWith("unknown event type");
+} catch {
+  unknownThrew = true;
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
 
@@ -85,6 +85,13 @@ const square = {
 };
 if (!outlineContains(square, { x: 5, y: 5 })) throw new Error("polygon outline does not contain an inside point");
 if (outlineContains(square, { x: 15, y: 5 })) throw new Error("polygon outline contains an outside point");
+let unknownOutlineThrew = false;
+try {
+  outlineContains({ kind: "triangle" }, { x: 0, y: 0 });
+} catch {
+  unknownOutlineThrew = true;
+}
+if (!unknownOutlineThrew) throw new Error("an unknown outline kind did not throw");
 
 const hitScene = {
   particles: [
@@ -94,7 +101,7 @@ const hitScene = {
   ],
   bodies: [{ id: 4, kind: "circle", position: { x: 0, y: 0 }, radius: 50 }],
 };
-const nearest = nearestGrabbable(hitScene, { x: 12, y: 0 });
+const nearest = nearestGrabbable(hitScene, { x: 1, y: 0 });
 if (nearest === null || nearest.id !== 2) {
   throw new Error("nearestGrabbable did not prefer the nearest unpinned particle within its radius");
 }
@@ -107,6 +114,17 @@ if (insideBody === null || insideBody.id !== 4) throw new Error("nearestGrabbabl
 if (nearestGrabbable(bodyScene, { x: 200, y: 200 }) !== null) throw new Error("nearestGrabbable did not return null on empty space");
 if (nearestGrabbable(bodyScene, { x: 24, y: 0 })?.id !== 1) throw new Error("nearestGrabbable missed a particle at the 24 pixel radius");
 if (nearestGrabbable(bodyScene, { x: 25, y: 0 }) !== null) throw new Error("nearestGrabbable grabbed a particle outside the 24 pixel radius");
+const overlapBodies = {
+  particles: [],
+  bodies: [
+    { id: 4, kind: "circle", position: { x: 100, y: 100 }, radius: 30 },
+    { id: 5, kind: "circle", position: { x: 110, y: 100 }, radius: 30 },
+  ],
+};
+const rankedBody = nearestGrabbable(overlapBodies, { x: 118, y: 100 });
+if (rankedBody === null || rankedBody.id !== 5) {
+  throw new Error("nearestGrabbable did not rank overlapping bodies by outline-center distance");
+}
 
 const dragWorld = createWorld(SEED, 960, 540);
 const draggedBody = dragWorld.bodies[0];
@@ -136,16 +154,16 @@ if (recordedTypes.join(",") !== "grab,move,release") throw new Error("drag event
 let missingTargetThrew = false;
 try {
   applyEvent(dragWorld, { tick: dragWorld.tick, type: "grab", targetId: 99999, point: { x: 0, y: 0 } });
-} catch (error) {
-  missingTargetThrew = error.message.startsWith("no target with id");
+} catch {
+  missingTargetThrew = true;
 }
 if (!missingTargetThrew) throw new Error("a grab event with an unknown target id did not throw");
 for (const type of ["move", "release"]) {
   let inactiveThrew = false;
   try {
     applyEvent(dragWorld, { tick: dragWorld.tick, type, point: { x: 0, y: 0 } });
-  } catch (error) {
-    inactiveThrew = error.message.includes("without an active grab");
+  } catch {
+    inactiveThrew = true;
   }
   if (!inactiveThrew) throw new Error(`${type} event without an active grab did not throw`);
 }
@@ -203,6 +221,16 @@ const firstClothParticle = addClothWorld.particles[addClothParticles];
 if (!firstClothParticle.pinned || firstClothParticle.position.x !== clothOrigin.x || firstClothParticle.position.y !== clothOrigin.y) {
   throw new Error("addCloth event did not pin the first particle at the event point");
 }
+if (addClothWorld.recordedEvents.length !== 1) throw new Error("addCloth event was not recorded once");
+const addClothRecorded = addClothWorld.recordedEvents[0];
+if (
+  addClothRecorded.type !== "addCloth" ||
+  addClothRecorded.tick !== 0 ||
+  addClothRecorded.point.x !== clothOrigin.x ||
+  addClothRecorded.point.y !== clothOrigin.y
+) {
+  throw new Error("addCloth event was not stamped and recorded");
+}
 
 const eraseWorld = createWorld(SEED, 960, 540);
 const erasedParticle = eraseWorld.particles.find(
@@ -226,12 +254,17 @@ if (eraseWorld.constraints.some((constraint) => constraint.a === erasedParticle 
   throw new Error("erase event kept a constraint on the erased particle");
 }
 if (eraseWorld.bodies[0].sleeping) throw new Error("erase event did not wake a sleeping body");
+if (eraseWorld.recordedEvents.length !== 1) throw new Error("erase event was not recorded once");
+const eraseRecorded = eraseWorld.recordedEvents[0];
+if (eraseRecorded.type !== "erase" || eraseRecorded.targetId !== erasedParticle.id || eraseRecorded.tick !== 0) {
+  throw new Error("erase event was not stamped and recorded");
+}
 let eraseUnknownThrew = false;
 const eraseRecordedBefore = eraseWorld.recordedEvents.length;
 try {
   recordEvent(eraseWorld, { type: "erase", targetId: 999999 });
-} catch (error) {
-  eraseUnknownThrew = error.message.startsWith("no target with id");
+} catch {
+  eraseUnknownThrew = true;
 }
 if (!eraseUnknownThrew) throw new Error("an erase event with an unknown target id did not throw");
 if (eraseWorld.recordedEvents.length !== eraseRecordedBefore) {

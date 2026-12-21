@@ -11,7 +11,7 @@ The tool buttons select one tool at a time. Selecting the same tool again clears
 - **Add cloth** adds a cloth patch at the pointer.
 - **Erase** removes the nearest particle or body at the pointer. Erasing an item wakes every body in the world.
 
-While a pointer drag is held, other pointer presses and the keyboard tool keys are ignored.
+While a pointer drag is held, other pointer presses are ignored, as are the arrow keys and the `G`, `B`, `C` and `E` keys. The playback keys `P`, `.` and `R` act during a pointer drag.
 
 ## Camera controls
 
@@ -38,7 +38,7 @@ Touch pointers operate the canvas tools and the panel buttons. A touch drag pull
 
 ## Keyboard controls
 
-The keyboard keys provide the same pause, single step, reset and tool actions as the buttons.
+The keyboard keys operate playback, advance the simulation by one tick, reset the world and operate the pointer tools.
 
 - `P` pauses or plays the simulation and updates the **Pause** button in the same way as a button press.
 - `.` advances the simulation by one fixed tick.

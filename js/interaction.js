@@ -43,20 +43,22 @@ export function nearestErasable(world, point) {
  * Create the canvas pointer and keyboard tools controller. `setTool(tool)` selects `null`,
  * `"drag"`, `"addBody"`, `"addCloth"` or `"erase"` and ends any held drag or keyboard grab by
  * recording its release when `getWorld()` returns the held world. `getKeyboardPoint()` returns the
- * keyboard cursor in world coordinates, or null before the first keyboard tool action.
+ * keyboard cursor in world coordinates, or null before the first arrow or tool key.
  *
  * The controller attaches the pointer listeners on `canvas` once and one `keydown` listener on
  * `canvas.ownerDocument` once. Pointer presses map through the camera from `getCamera()` into world
- * coordinates. One action at a time: while a pointer drag is held, a second pointer press and the
- * keyboard tool keys are ignored; while a keyboard grab is held, pointer presses and the `B`, `C`
- * and `E` keys are ignored, while `G`, the arrow keys and the keyboard pause, single-step and reset
- * keys still act. The keyboard cursor starts at the canvas center on the first keyboard tool action
- * or arrow press and moves by `KEYBOARD_STEP` CSS pixels per arrow press converted by the zoom. `G`
- * grabs the nearest grabbable target at the cursor or releases the held grab, `B` adds a body at
- * the cursor, `C` adds a cloth patch at the cursor and `E` erases the nearest target at the cursor.
- * A grab ends without recording a release when `getWorld()` returns a different world than the one
- * that recorded its grab. The pointer and keyboard handlers call only `recordEvent` for world
- * changes and read the current world through `getWorld()`.
+ * coordinates. One action at a time: while a pointer drag is held, a second pointer press, the
+ * arrow keys and the `G`, `B`, `C` and `E` keys are ignored, while the keyboard pause, single-step
+ * and reset keys act. While a keyboard grab is held, pointer presses and the `B`, `C` and `E` keys
+ * are ignored, while `G`, the arrow keys and the keyboard pause, single-step and reset keys act.
+ * The keyboard cursor starts at the canvas center on the first arrow or tool key and moves by
+ * `KEYBOARD_STEP` CSS pixels per arrow press converted by the zoom. `G` grabs the nearest grabbable
+ * target at the cursor or releases the held grab, `B` adds a body at the cursor, `C` adds a cloth
+ * patch at the cursor and `E` erases the nearest target at the cursor. A drag or keyboard grab
+ * ends without recording a release when `getWorld()` returns a different world, and a pointer
+ * press or handled key clears such a stale hold before its other checks. The pointer and keyboard
+ * handlers call only `recordEvent` for world changes and read the current world through
+ * `getWorld()`.
  */
 export function createPointerTools(canvas, getWorld, getCamera) {
   let tool = null;
@@ -93,9 +95,10 @@ export function createPointerTools(canvas, getWorld, getCamera) {
   }
 
   function onPointerDown(event) {
-    if (keyboardGrab !== null && getWorld() !== keyboardGrab.world) keyboardGrab = null;
-    if (tool === null || event.button !== 0 || drag !== null || keyboardGrab !== null) return;
     const world = getWorld();
+    if (drag !== null && world !== drag.world) endDrag(false);
+    if (keyboardGrab !== null && world !== keyboardGrab.world) keyboardGrab = null;
+    if (tool === null || event.button !== 0 || drag !== null || keyboardGrab !== null) return;
     const point = worldPoint(event.clientX, event.clientY);
     if (tool === "drag") {
       const target = nearestGrabbable(world, point);
@@ -131,13 +134,15 @@ export function createPointerTools(canvas, getWorld, getCamera) {
   }
 
   function onKeyDown(event) {
+    const world = getWorld();
+    if (drag !== null && world !== drag.world) endDrag(false);
+    if (keyboardGrab !== null && world !== keyboardGrab.world) keyboardGrab = null;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const handled = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "g", "b", "c", "e"];
     if (!handled.includes(key)) return;
     event.preventDefault();
     if (drag !== null) return;
-    if (keyboardGrab !== null && getWorld() !== keyboardGrab.world) keyboardGrab = null;
     if (event.repeat && key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowUp" && key !== "ArrowDown") {
       return;
     }
@@ -155,13 +160,12 @@ export function createPointerTools(canvas, getWorld, getCamera) {
     }
     if (key === "g") {
       if (keyboardGrab !== null) {
-        const world = keyboardGrab.world;
+        const heldWorld = keyboardGrab.world;
         keyboardGrab = null;
-        recordEvent(world, { type: "release" });
+        recordEvent(heldWorld, { type: "release" });
         return;
       }
       ensureKeyboardPoint();
-      const world = getWorld();
       const target = nearestGrabbable(world, keyboardPoint);
       if (target === null) return;
       keyboardGrab = { world };
@@ -170,7 +174,6 @@ export function createPointerTools(canvas, getWorld, getCamera) {
     }
     if (keyboardGrab !== null) return;
     ensureKeyboardPoint();
-    const world = getWorld();
     if (key === "e") {
       const target = nearestErasable(world, keyboardPoint);
       if (target === null) return;
