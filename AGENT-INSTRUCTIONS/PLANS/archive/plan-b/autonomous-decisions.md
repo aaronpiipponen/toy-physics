@@ -23,6 +23,8 @@ their reason and how to undo them.
   clear defects toward stated requirements and were fixed in one phase; the contact-model change
   is listed in the survey note's user-review list for acceptance. Undo by reverting P1 and
   restoring the B3/B2r contact and overlap behavior.
+- **User-test remediation P2 added and implemented for report problems P1 and P2:** moved the opening circles to world-size fractions clear of the cloth and above the floor, added the 24px floor band and inset world height with the floor line at `world.height`, and added a headless placement assertion. Both reported problems were real and agent-verifiable; user test not retried. Undo by reverting `0cce6cf` if the placement or floor band is rejected at release.
 - **Final closing-survey browser load run on post-remediation head `32a1f7f` on port 8912 under the
   `toy-physics-serve` lock:** confirmed the opening cloth patch and three circles render with the
   counters moving and zero errors at desktop and phone widths. Undo not applicable to evidence.
+- **P2 opening placement and floor-inset release merge note recorded in the P2 done contract:** the release merge-resolution pass must carry the world-size-relative circle placement and the inset floor band/line into the merged opening state, `js/main.js` and the plan-c camera renderer, superseding older fixed positions where the user-test report requires it. Undo by revisiting at release merge resolution.
