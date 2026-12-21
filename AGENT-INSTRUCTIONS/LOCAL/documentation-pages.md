@@ -1,1 +1,1 @@
-The documentation is `README.md` and `docs/requirements.md`, plus the docs pages the product plans add.
+The documentation is `README.md`, the `docs/README.md` folder overview, and the pages under `docs/`: `requirements.md`, `simulation.md`, `cloth.md`, `bodies.md`, `interaction.md`, `scenarios.md`, `developer-guide.md` and `running.md`. Diagrams live in `docs/diagrams/` and the product logo lives at `docs/assets/brand/logo.svg`. The workspace publishes no documentation site and has no separate glossary file; each page defines the terms it uses.
