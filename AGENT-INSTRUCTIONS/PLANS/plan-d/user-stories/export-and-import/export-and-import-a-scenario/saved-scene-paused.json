@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "seed": 4242,
+  "tick": 40,
+  "nextId": 8,
+  "width": 960,
+  "height": 540,
+  "settings": {
+    "gravityY": 900,
+    "damping": 0.99,
+    "constraintIterations": 3
+  },
+  "particles": [
+    { "id": 1, "position": { "x": 300, "y": 100 }, "previous": { "x": 300, "y": 100 }, "pinned": true },
+    { "id": 2, "position": { "x": 330, "y": 100 }, "previous": { "x": 330, "y": 100 }, "pinned": true },
+    { "id": 3, "position": { "x": 300, "y": 130 }, "previous": { "x": 300, "y": 128.5 }, "pinned": false },
+    { "id": 4, "position": { "x": 330, "y": 130 }, "previous": { "x": 330, "y": 128.5 }, "pinned": false },
+    { "id": 5, "position": { "x": 300, "y": 160 }, "previous": { "x": 300, "y": 158.5 }, "pinned": false },
+    { "id": 6, "position": { "x": 330, "y": 160 }, "previous": { "x": 330, "y": 158.5 }, "pinned": false }
+  ],
+  "constraints": [
+    { "a": 1, "b": 2, "rest": 30 },
+    { "a": 3, "b": 4, "rest": 30 },
+    { "a": 5, "b": 6, "rest": 30 },
+    { "a": 1, "b": 3, "rest": 30 },
+    { "a": 2, "b": 4, "rest": 30 },
+    { "a": 3, "b": 5, "rest": 30 },
+    { "a": 4, "b": 6, "rest": 30 }
+  ],
+  "bodies": [
+    {
+      "id": 7,
+      "kind": "circle",
+      "position": { "x": 520, "y": 180 },
+      "velocity": { "x": 0, "y": 60 },
+      "radius": 20,
+      "density": 1,
+      "material": "default",
+      "sleeping": false
+    }
+  ],
+  "paused": true
+}
