@@ -1,5 +1,6 @@
-// Seeded preset scenes and saved scenario slots built from the world seed.
-import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
+// Seeded preset scenes, saved scenario slots and deterministic replay.
+import { createWorld, createOpeningState, stepWorld, serializeWorld, deserializeWorld } from "./world.js";
+import { applyEvent } from "./events.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -89,6 +90,53 @@ export const PRESETS = [
   { name: "Stack corner", build: buildStackCorner },
   { name: "Stress", build: buildStress },
 ];
+
+/** Return the preset with the given name. Throws when no preset has that name. */
+export function findPreset(name) {
+  const preset = PRESETS.find((candidate) => candidate.name === name);
+  if (preset === undefined) throw new Error(`unknown preset: ${name}`);
+  return preset;
+}
+
+/**
+ * Return the in-memory replay record `{ seed, preset, events }` for a run built from the named
+ * preset. The events are a clone of `world.recordedEvents`.
+ */
+export function createReplayRecord(world, preset) {
+  return { seed: world.seed, preset, events: structuredClone(world.recordedEvents) };
+}
+
+/**
+ * Rebuild a world from the record's seed and preset, apply each recorded event through
+ * `applyEvent` before the step of its tick up to `targetTick`, and return the world at
+ * `targetTick` carrying the record's events as its `recordedEvents`. Events must be in recorded
+ * order. Throws when the record names an unknown preset, when an event is stamped after
+ * `targetTick`, or when `applyEvent` rejects an event.
+ */
+export function replayWorld(record, width, height, targetTick) {
+  const preset = findPreset(record.preset);
+  const world = createWorld(record.seed, width, height);
+  preset.build(world);
+  const events = structuredClone(record.events);
+  let next = 0;
+  while (world.tick < targetTick) {
+    while (next < events.length && events[next].tick <= world.tick) {
+      applyEvent(world, events[next]);
+      next += 1;
+    }
+    stepWorld(world);
+  }
+  while (next < events.length) {
+    const event = events[next];
+    if (event.tick > targetTick) {
+      throw new Error(`event tick ${event.tick} is after replay tick ${targetTick}`);
+    }
+    applyEvent(world, event);
+    next += 1;
+  }
+  world.recordedEvents = events;
+  return world;
+}
 
 const SLOT_STORAGE_KEY = "physics-playground.slots";
 

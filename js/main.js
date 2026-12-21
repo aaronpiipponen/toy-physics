@@ -1,6 +1,13 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
-import { PRESETS, serializeScenario, deserializeScenario } from "./scenarios.js";
+import {
+  PRESETS,
+  findPreset,
+  serializeScenario,
+  deserializeScenario,
+  createReplayRecord,
+  replayWorld,
+} from "./scenarios.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 
@@ -13,15 +20,10 @@ function sizeCanvas() {
   canvas.height = Math.max(1, Math.floor(box.height));
 }
 
-function findPreset(name) {
-  const preset = PRESETS.find((candidate) => candidate.name === name);
-  if (preset === undefined) throw new Error(`unknown preset: ${name}`);
-  return preset;
-}
-
 sizeCanvas();
 let selectedPreset = PRESETS[0].name;
 let paused = false;
+let runPreset = selectedPreset;
 
 function buildPresetWorld() {
   const world = createWorld(SEED, canvas.width, canvas.height);
@@ -34,11 +36,13 @@ const update = mountApp(document, {
   onReset() {
     sizeCanvas();
     world = buildPresetWorld();
+    runPreset = selectedPreset;
   },
   onSelectPreset(name) {
     selectedPreset = name;
     sizeCanvas();
     world = buildPresetWorld();
+    runPreset = selectedPreset;
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
@@ -52,7 +56,15 @@ const update = mountApp(document, {
     world = loaded.world;
     world.width = canvas.width;
     world.height = canvas.height;
+    runPreset = null;
     return loaded.paused;
+  },
+  onReplay() {
+    if (runPreset === null) throw new Error("Reset is needed before replay");
+    const targetTick = world.tick;
+    sizeCanvas();
+    const record = createReplayRecord(world, runPreset);
+    world = replayWorld(record, canvas.width, canvas.height, targetTick);
   },
 });
 

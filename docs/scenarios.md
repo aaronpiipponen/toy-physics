@@ -1,6 +1,6 @@
 # Scenarios
 
-The scenarios panel selects a built-in preset and saves, loads, exports and imports scenarios.
+The scenarios panel selects a built-in preset, saves, loads, exports, imports and replays scenarios.
 
 ## Built-in presets
 
@@ -23,3 +23,13 @@ Loading does not change the **Preset** selection, so **Reset** rebuilds the sele
 To import a scenario, select **Import** and choose a JSON file. A valid file replaces the active scenario, restores its paused or playing state and uses the canvas size. The **Preset** selection does not change, so **Reset** rebuilds the selected preset.
 
 An import file that is not valid JSON, has a bad shape or carries a format version other than 1 shows an error in the panel and does not change the active scenario or its paused or playing state.
+
+## Replay
+
+**Replay** rebuilds the active scenario from its seed and preset, reapplies the recorded events at their ticks up to the scenario's tick, and leaves the same positions, tick, body, particle and constraint counts. The paused or playing state does not change. A paused scenario does not start running, and a playing scenario continues to run.
+
+A scenario opened by **Load** or **Import** has no preset base. **Replay** on that scenario shows an error in the panel asking for **Reset** first and leaves the active scenario unchanged. **Reset** rebuilds the selected preset, and **Replay** works on the rebuilt scenario.
+
+## Readout
+
+The readout shows the active scenario's elapsed ticks, body count, particle count and constraint count. The values update as the scenario steps and when **Reset**, a preset selection, **Load**, **Import** or **Replay** changes the active scenario.

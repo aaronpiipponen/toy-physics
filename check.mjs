@@ -1,5 +1,5 @@
-// Headless deterministic check for the seeded presets, ids, outlines, the grab pull, recorded events
-// and the scenario round trip.
+// Headless deterministic check for the seeded presets, ids, outlines, the grab pull, recorded events,
+// the scenario round trip and deterministic replay.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED, serializeWorld, deserializeWorld } from "./js/world.js";
 import {
@@ -9,6 +9,8 @@ import {
   listSlotNames,
   saveSlot,
   loadSlot,
+  createReplayRecord,
+  replayWorld,
 } from "./js/scenarios.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
@@ -237,4 +239,39 @@ if (canonical(loadSlot(slotStorage, "first")) !== canonical(slotScenario)) {
 }
 expectThrow("missing slot", () => loadSlot(slotStorage, "missing"), "no saved slot named missing");
 expectThrow("blank slot name", () => saveSlot(slotStorage, "   ", slotScenario), "slot name is required");
+
+const replayRun = buildPreset("Cloth drape");
+const replayParticle = replayRun.particles.find((particle) => !particle.pinned);
+recordEvent(replayRun, { type: "pin", targetId: replayParticle.id });
+for (let tick = 0; tick < 15; tick += 1) stepWorld(replayRun);
+recordEvent(replayRun, { type: "unpin", targetId: replayParticle.id });
+for (let tick = 0; tick < 25; tick += 1) stepWorld(replayRun);
+const record = createReplayRecord(replayRun, "Cloth drape");
+if (record.seed !== SEED) throw new Error(`replay record seed is ${record.seed}`);
+if (record.preset !== "Cloth drape") throw new Error(`replay record preset is ${record.preset}`);
+if (record.events.length !== 2) throw new Error(`replay record holds ${record.events.length} events`);
+if (record.events[0].tick !== 0 || record.events[0].type !== "pin" || record.events[0].targetId !== replayParticle.id) {
+  throw new Error("replay record first event does not match the recorded pin");
+}
+if (
+  record.events[1].tick !== 15 ||
+  record.events[1].type !== "unpin" ||
+  record.events[1].targetId !== replayParticle.id
+) {
+  throw new Error("replay record second event does not match the recorded unpin");
+}
+const replayed = replayWorld(record, 960, 540, 40);
+const replayedAgain = replayWorld(record, 960, 540, 40);
+if (replayed.tick !== 40 || replayedAgain.tick !== 40) {
+  throw new Error(`replayed worlds are at ticks ${replayed.tick} and ${replayedAgain.tick}`);
+}
+if (JSON.stringify(snapshot(replayed)) !== JSON.stringify(snapshot(replayRun))) {
+  throw new Error("replayed positions differ from the recorded run at tick 40");
+}
+if (JSON.stringify(snapshot(replayedAgain)) !== JSON.stringify(snapshot(replayed))) {
+  throw new Error("two replays of one record differ at tick 40");
+}
+if (canonical(createReplayRecord(replayed, "Cloth drape")) !== canonical(record)) {
+  throw new Error("replayed world does not keep the record's events");
+}
 console.log("ok");

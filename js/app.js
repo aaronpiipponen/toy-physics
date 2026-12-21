@@ -1,4 +1,4 @@
-// HUD counters and panel wiring for Pause, Reset, presets, save, load, export and import.
+// HUD counters and panel wiring for Pause, Reset, presets, save, load, export, import and replay.
 //
 // An on toggle or a selected tool carries aria-pressed="true".
 import { PRESETS, listSlotNames, saveSlot, loadSlot } from "./scenarios.js";
@@ -31,6 +31,7 @@ export function mountApp(document, hooks) {
   const exportButton = document.getElementById("export-button");
   const importButton = document.getElementById("import-button");
   const importFile = document.getElementById("import-file");
+  const replayButton = document.getElementById("replay-button");
   const errorText = document.getElementById("scenario-error");
   const storage = window.localStorage;
   for (const preset of PRESETS) {
@@ -122,6 +123,14 @@ export function mountApp(document, hooks) {
       errorText.textContent = error.message;
     } finally {
       importFile.value = "";
+    }
+  });
+  replayButton.addEventListener("click", () => {
+    try {
+      hooks.onReplay();
+      errorText.textContent = "";
+    } catch (error) {
+      errorText.textContent = error.message;
     }
   });
   return function update(world) {
