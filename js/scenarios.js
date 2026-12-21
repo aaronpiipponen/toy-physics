@@ -1,7 +1,7 @@
 // Seeded preset scenes, saved scenario slots and deterministic replay.
 import { createWorld, createOpeningState, stepWorld, serializeWorld, deserializeWorld } from "./world.js";
 import { applyEvent } from "./events.js";
-import { makeClothPatch } from "./cloth.js";
+import { makeClothPatch, unpinParticle } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
 const STRESS_BODY_COUNT = 2000;
@@ -21,7 +21,8 @@ function buildClothDrape(world) {
   const columns = 10 + Math.floor(world.rng.next() * 4);
   const rows = 6 + Math.floor(world.rng.next() * 3);
   const origin = { x: randomBetween(world.rng, 80, 260), y: randomBetween(world.rng, 40, 90) };
-  makeClothPatch(world, origin, columns, rows, 26);
+  const patch = makeClothPatch(world, origin, columns, rows, 26);
+  for (const particle of patch.slice(1, columns - 1)) unpinParticle(world, particle);
 }
 
 function buildRopeDrop(world) {
@@ -51,10 +52,12 @@ function buildStackCorner(world) {
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const position = {
-        x: radius + 24 + column * (radius * 2 + 2) + randomBetween(world.rng, -2, 2),
-        y: world.height - 24 - radius - row * (radius * 2 + 2) + randomBetween(world.rng, -2, 2),
+        x: radius + 24 + column * (radius * 2 + 2) + randomBetween(world.rng, -1, 1),
+        y: world.height - radius - row * (radius * 2 + 2),
       };
-      makeFallingCircle(world, position, radius);
+      const body = makeFallingCircle(world, position, radius);
+      // The preset is a resting stack, so its bodies start asleep.
+      body.sleeping = true;
     }
   }
 }
@@ -140,18 +143,22 @@ export function replayWorld(record, width, height, targetTick) {
 
 const SLOT_STORAGE_KEY = "physics-playground.slots";
 
-/** Return a saved scenario envelope carrying the world fields plus its paused boolean. */
-export function serializeScenario(world, paused) {
-  return { ...serializeWorld(world), paused };
+/** Return a saved scenario envelope carrying the world fields, paused boolean and preset name. */
+export function serializeScenario(world, paused, preset) {
+  return { ...serializeWorld(world), paused, preset };
 }
 
-/** Return the world and paused state of a saved scenario envelope. Throws on an invalid world or paused value. */
+/** Return the world, paused state and preset name of a saved scenario envelope. Throws on an invalid world, paused value or preset name. */
 export function deserializeScenario(data) {
   const world = deserializeWorld(data);
   if (typeof data.paused !== "boolean") {
     throw new Error("bad scenario shape: paused must be a boolean");
   }
-  return { world, paused: data.paused };
+  if (typeof data.preset !== "string") {
+    throw new Error("bad scenario shape: preset must be a string");
+  }
+  findPreset(data.preset);
+  return { world, paused: data.paused, preset: data.preset };
 }
 
 function readSlots(storage) {

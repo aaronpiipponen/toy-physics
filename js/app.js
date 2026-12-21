@@ -93,8 +93,9 @@ export function mountApp(document, hooks) {
   });
   loadButton.addEventListener("click", () => {
     try {
-      const nextPaused = hooks.applyScenario(loadSlot(storage, slotSelect.value));
-      setPaused(nextPaused);
+      const loaded = hooks.applyScenario(loadSlot(storage, slotSelect.value));
+      presetSelect.value = loaded.preset;
+      setPaused(loaded.paused);
       errorText.textContent = "";
     } catch (error) {
       errorText.textContent = error.message;
@@ -122,8 +123,9 @@ export function mountApp(document, hooks) {
       } catch {
         throw new Error("import file is not valid JSON");
       }
-      const nextPaused = hooks.applyScenario(data);
-      setPaused(nextPaused);
+      const loaded = hooks.applyScenario(data);
+      presetSelect.value = loaded.preset;
+      setPaused(loaded.paused);
       errorText.textContent = "";
     } catch (error) {
       errorText.textContent = error.message;

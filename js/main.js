@@ -13,11 +13,17 @@ import { mountApp } from "./app.js";
 
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
+// Height in pixels between the floor line and the bottom of the canvas.
+const FLOOR_MARGIN = 24;
 
 function sizeCanvas() {
   const box = canvas.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(box.width));
   canvas.height = Math.max(1, Math.floor(box.height));
+}
+
+function playfieldHeight() {
+  return Math.max(1, canvas.height - FLOOR_MARGIN);
 }
 
 sizeCanvas();
@@ -26,7 +32,7 @@ let paused = false;
 let runPreset = selectedPreset;
 
 function buildPresetWorld() {
-  const world = createWorld(SEED, canvas.width, canvas.height);
+  const world = createWorld(SEED, canvas.width, playfieldHeight());
   findPreset(selectedPreset).build(world);
   return world;
 }
@@ -48,30 +54,31 @@ const update = mountApp(document, {
     paused = nextPaused;
   },
   captureScenario() {
-    return serializeScenario(world, paused);
+    return serializeScenario(world, paused, selectedPreset);
   },
   applyScenario(data) {
     const loaded = deserializeScenario(data);
     sizeCanvas();
     world = loaded.world;
     world.width = canvas.width;
-    world.height = canvas.height;
+    world.height = playfieldHeight();
+    selectedPreset = loaded.preset;
     runPreset = null;
-    return loaded.paused;
+    return { paused: loaded.paused, preset: loaded.preset };
   },
   onReplay() {
     if (runPreset === null) throw new Error("Reset is needed before replay");
     const targetTick = world.tick;
     sizeCanvas();
     const record = createReplayRecord(world, runPreset);
-    world = replayWorld(record, canvas.width, canvas.height, targetTick);
+    world = replayWorld(record, canvas.width, playfieldHeight(), targetTick);
   },
 });
 
 addEventListener("resize", () => {
   sizeCanvas();
   world.width = canvas.width;
-  world.height = canvas.height;
+  world.height = playfieldHeight();
 });
 
 let lastTime = null;

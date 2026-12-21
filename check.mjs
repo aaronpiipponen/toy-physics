@@ -116,12 +116,72 @@ const resetPreset = "Cloth drape";
 const zero = snapshot(buildPreset(resetPreset));
 const running = buildPreset(resetPreset);
 for (let tick = 0; tick < 600; tick += 1) stepWorld(running);
-if (JSON.stringify(zero) === JSON.stringify(snapshot(running))) {
+const runningSnapshot = snapshot(running);
+if (JSON.stringify(zero) === JSON.stringify(runningSnapshot)) {
   throw new Error(`${resetPreset} did not move before reset`);
+}
+let maxDisplacement = 0;
+for (let index = 0; index < zero.particles.length; index += 1) {
+  const dx = runningSnapshot.particles[index].x - zero.particles[index].x;
+  const dy = runningSnapshot.particles[index].y - zero.particles[index].y;
+  maxDisplacement = Math.max(maxDisplacement, Math.hypot(dx, dy));
+}
+if (!(maxDisplacement > 5)) {
+  throw new Error(`${resetPreset} displaced at most ${maxDisplacement} px before reset`);
 }
 const reset = buildPreset(resetPreset);
 if (JSON.stringify(snapshot(reset)) !== JSON.stringify(zero)) {
   throw new Error(`reset of ${resetPreset} did not reproduce its tick zero positions`);
+}
+
+const opening = createWorld(SEED, 960, 540);
+const openingPinned = opening.particles.filter((particle) => particle.pinned);
+if (
+  openingPinned.length !== 1 ||
+  openingPinned[0] !== opening.particles[0] ||
+  openingPinned[0].position.x !== 120 ||
+  openingPinned[0].position.y !== 60
+) {
+  throw new Error("opening cloth is not anchored only at its top-left particle");
+}
+const openingAnchor = { ...opening.particles[0].position };
+const openingZero = snapshot(opening);
+for (let tick = 0; tick < 60; tick += 1) stepWorld(opening);
+const openingNow = snapshot(opening);
+if (
+  openingNow.particles[0].x !== openingAnchor.x ||
+  openingNow.particles[0].y !== openingAnchor.y
+) {
+  throw new Error("opening cloth anchor moved");
+}
+let openingDrop = 0;
+for (let index = 1; index < opening.particles.length; index += 1) {
+  openingDrop = Math.max(openingDrop, openingNow.particles[index].y - openingZero.particles[index].y);
+}
+if (!(openingDrop > 1)) throw new Error(`opening cloth dropped ${openingDrop} px`);
+
+const stack = buildPreset("Stack corner");
+if (stack.bodies.length !== 25) throw new Error(`Stack corner placed ${stack.bodies.length} bodies`);
+if (!stack.bodies.every((body) => body.sleeping === true)) {
+  throw new Error("Stack corner bodies do not start asleep");
+}
+const stackZero = snapshot(stack);
+for (let tick = 0; tick < 600; tick += 1) stepWorld(stack);
+if (JSON.stringify(snapshot(stack)) !== JSON.stringify(stackZero)) {
+  throw new Error("Stack corner bodies moved while resting");
+}
+const levelCounts = new Map();
+const roundedPositions = new Set();
+for (const body of stack.bodies) {
+  const y = Math.round(body.position.y);
+  levelCounts.set(y, (levelCounts.get(y) ?? 0) + 1);
+  roundedPositions.add(`${Math.round(body.position.x)},${y}`);
+}
+if (levelCounts.size !== 5 || [...levelCounts.values()].some((count) => count !== 5)) {
+  throw new Error("Stack corner bodies do not form five rows of five");
+}
+if (roundedPositions.size !== 25) {
+  throw new Error(`Stack corner holds ${roundedPositions.size} distinct positions`);
 }
 
 function canonical(value) {
@@ -171,21 +231,24 @@ if (JSON.stringify(snapshot(stepped)) !== JSON.stringify(snapshot(restored))) {
 
 const scenarioWorld = buildPreset("Cloth drape");
 for (let tick = 0; tick < 25; tick += 1) stepWorld(scenarioWorld);
-const envelope = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, true)));
+const envelope = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, true, "Cloth drape")));
 const restoredScenario = deserializeScenario(envelope);
 if (canonical(serializeWorld(restoredScenario.world)) !== canonical(serializeWorld(scenarioWorld))) {
   throw new Error("scenario envelope round trip does not match");
 }
 if (restoredScenario.paused !== true) throw new Error("scenario envelope lost the paused state");
-const playingEnvelope = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, false)));
+if (restoredScenario.preset !== "Cloth drape") throw new Error("scenario envelope lost the preset name");
+const playingEnvelope = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, false, "Cloth drape")));
 const restoredPlaying = deserializeScenario(playingEnvelope);
 if (restoredPlaying.paused !== false) throw new Error("scenario envelope lost the playing state");
+if (restoredPlaying.preset !== "Cloth drape") throw new Error("scenario envelope lost the playing preset name");
 if (canonical(serializeWorld(restoredPlaying.world)) !== canonical(serializeWorld(scenarioWorld))) {
   throw new Error("playing scenario envelope round trip does not match");
 }
 expectThrow("bad version envelope", () => deserializeScenario({ ...envelope, version: 99 }));
 expectThrow("non-numeric seed", () => deserializeScenario({ ...envelope, seed: "bad" }));
 expectThrow("non-boolean paused", () => deserializeScenario({ ...envelope, paused: "yes" }));
+expectThrow("missing preset", () => deserializeScenario({ ...envelope, preset: undefined }));
 
 const slotBacking = new Map();
 const slotStorage = {
@@ -196,7 +259,7 @@ const slotStorage = {
     slotBacking.set(key, String(value));
   },
 };
-const slotScenario = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, false)));
+const slotScenario = JSON.parse(JSON.stringify(serializeScenario(scenarioWorld, false, "Cloth drape")));
 const savedName = saveSlot(slotStorage, "  first  ", slotScenario);
 if (savedName !== "first") throw new Error(`saveSlot returned ${savedName}`);
 saveSlot(slotStorage, "second", slotScenario);

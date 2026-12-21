@@ -25,17 +25,38 @@ body {
   padding: 10px 14px;
 }
 
-.readout,
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .panel-group {
   display: contents;
 }
 
 .counter {
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .counter output {
   font-variant-numeric: tabular-nums;
+  display: inline-block;
+  text-align: right;
+}
+
+#counter-tick {
+  min-width: 6ch;
+}
+
+#counter-bodies,
+#counter-particles,
+#counter-constraints {
+  min-width: 4ch;
 }
 
 button,
