@@ -1,0 +1,3 @@
+# Read the counters moving with playback and stepping
+
+The playground page shows a fixed readout above the canvas with four labelled counters: tick, bodies, particles and constraints. The scene runs continuously on the canvas, with Pause and Reset buttons in the controls and the keyboard keys P, . and R for the same playback job. Your goal is to use the readout as a person watching the playground would: confirm the tick counter advances while the scene runs, Pause and the P key stop and resume it, the . key advances exactly one tick while paused, and Reset or the R key rebuilds the opening scene and restarts the counters. Explore the page freely and check that the counter values stay readable and move visibly when you operate playback.

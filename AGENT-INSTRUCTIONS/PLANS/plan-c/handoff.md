@@ -2,13 +2,15 @@
 
 ## Next action
 
-P4 implementation: `phase-implementer` is running for phase P4 (`phases/P4-closing-survey-remediation.md`).
+User test suite: `user-story-writer` is running for the UT row of plan-c, writing the suite under `AGENT-INSTRUCTIONS/PLANS/plan-c/user-stories/`. Wait for its completion message; then tell the user the suite is ready. The UT row stays `ready` (not done) until the user's `/user-test` run is complete and its report approved or its remediation done.
 
 ## Current state
 
-- Closing survey completed and dated note written at `findings/closing-survey-2026-12-21.md`; seven findings to fix, accepted and out-of-scope lists recorded.
-- P4 was promoted active and detailed by the advancer after DETAIL READY. Orchestrator acceptance check passed: scope is exactly survey findings 1-7, standard gate, zero new test functions, touched files `js/interaction.js`, `check.mjs`, `docs/interaction.md`; no shared protected file edits; browser load gate includes the held-drag reset probe at desktop and phone widths.
-- Plan status table: C1-C3 done, SV planned, P4 active (`phases/P4-closing-survey-remediation.md`), UT ready, REL ready.
+- The user accepted the closing survey and P4 remediation; SV is marked `done`.
+- C1, C2, C3, P4 and SV are done; UT is `ready`; REL is `ready`. Rows before UT are done.
+- Tested head `8fd0f58`, clean worktree on `plan-c`. `docs-pass.md` None.
+- User will run `/user-test` once rows before it are done and the story suite is ready; never run `/user-test` or the release.
+- User test runs once: if its report lists problems, add one remediation phase for them and continue; if it fails in any way, continue without it; never ask for or wait on a retry.
 
 ## Learned rules
 
@@ -16,4 +18,5 @@ P4 implementation: `phase-implementer` is running for phase P4 (`phases/P4-closi
 - Phase documents consumed by children must not point at `autonomous-decisions.md`; state the settled authorization directly instead.
 - Visible pressed-state styling is out of plan-c scope; it belongs to the polish plan.
 - Closing survey method (binding): one read-only ops-scout per area in parallel, then one cross-check ops-scout over all findings, then the orchestrator writes the dated survey note from the saved returns.
-- Survey remediation rows are normal advancer/implementer phases using the next free normal phase id (P4 here), placed directly after SV with SV back to planned; `SV` becomes done after the survey is accepted and remediation is done.
+- Survey remediation rows are normal advancer/implementer phases using the next free normal phase id (P4 here), placed directly after SV with SV back to planned; `SV` becomes done only after the user accepts the survey and remediation is done.
+- Report ready and stop at acceptance milestones (survey approval, user test, release); the driver answers acceptance asks; release is always a separate session.
