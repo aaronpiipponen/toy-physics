@@ -1,5 +1,6 @@
 // Fixed step frame loop and entry point for the playground page.
-import { createWorld, stepWorld, FIXED_DT, SEED, resizeWorld } from "./world.js";
+import { createWorld, stepWorld, SEED, resizeWorld } from "./world.js";
+import { advanceClock, recordStepMs } from "./clock.js";
 import {
   PRESETS,
   findPreset,
@@ -14,7 +15,7 @@ import { createCamera, panCamera, zoomCamera, viewCenter } from "./camera.js";
 import { createPointerTools } from "./interaction.js";
 import { recordEvent } from "./events.js";
 
-/** Blank canvas strip in CSS pixels below the world floor. */
+/** Blank canvas strip in CSS pixels below the world floor, so settled bodies and the floor line stay visible. */
 const FLOOR_MARGIN = 24;
 
 const canvas = document.getElementById("scene");
@@ -36,7 +37,8 @@ function sizeCanvas() {
 
 let viewport = sizeCanvas();
 let selectedPreset = PRESETS[0].name;
-let paused = false;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = reducedMotion;
 let runPreset = selectedPreset;
 let camera = createCamera();
 const display = { trails: false, collisionShapes: false, keyboardPoint: null };
@@ -55,6 +57,7 @@ function buildPresetWorld() {
 let world = buildPresetWorld();
 const pointerTools = createPointerTools(canvas, () => world, () => camera);
 const update = mountApp(document, {
+  initialPaused: reducedMotion,
   onReset() {
     viewport = sizeCanvas();
     world = buildPresetWorld();
@@ -115,30 +118,35 @@ const update = mountApp(document, {
 
 addEventListener("resize", () => {
   viewport = sizeCanvas();
-  resizeWorld(world, viewport.width, Math.max(1, viewport.height - FLOOR_MARGIN));
+  resizeWorld(world, viewport.width, playfieldHeight());
 });
 
 let lastTime = null;
-let accumulator = 0;
+let fps = 0;
+const clock = { accumulator: 0 };
+const stepStats = { stepMs: 0, samples: [] };
+// Share of each new frame-rate sample applied to the displayed rate, so one delayed frame changes the readout slightly.
+const FRAME_RATE_SMOOTHING = 0.1;
 
 function frame() {
   const time = performance.now();
-  if (lastTime === null) lastTime = time;
-  const elapsed = Math.min(0.25, (time - lastTime) / 1000);
+  const rawSeconds = lastTime === null ? 0 : (time - lastTime) / 1000;
   lastTime = time;
+  if (rawSeconds > 0) {
+    const rate = 1 / rawSeconds;
+    fps = fps === 0 ? rate : fps + (rate - fps) * FRAME_RATE_SMOOTHING;
+  }
+  const elapsed = Math.min(0.25, rawSeconds);
   if (!paused) {
-    accumulator += elapsed;
-    let ticks = 0;
-    while (accumulator >= FIXED_DT && ticks < 5) {
+    advanceClock(clock, elapsed, () => {
+      const start = performance.now();
       stepWorld(world);
-      accumulator -= FIXED_DT;
-      ticks += 1;
-    }
-    if (accumulator >= FIXED_DT) accumulator = 0;
+      recordStepMs(stepStats, performance.now() - start);
+    });
   }
   display.keyboardPoint = pointerTools.getKeyboardPoint();
   drawWorld(ctx, world, viewport, camera, display);
-  update(world);
+  update(world, stepStats.stepMs, fps);
 }
 
 // Some browser environments deliver no animation frames while timers run, so a timer runs the same frame when the animation frame callback stays pending past 34 milliseconds. A queue token lets exactly one of the two callbacks run each frame.

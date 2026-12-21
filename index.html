@@ -7,42 +7,49 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header class="hud">
-  <section class="readout" id="readout" aria-label="Readout">
+<aside class="panel" aria-label="Controls">
+  <section class="readout" id="readout" aria-labelledby="readout-label">
+    <h2 id="readout-label" class="panel-label">Readout</h2>
     <span class="counter">tick <output id="counter-tick">0</output></span>
+    <span class="counter">step ms <output id="counter-step">0</output></span>
+    <span class="counter">fps <output id="counter-fps">0</output></span>
     <span class="counter">bodies <output id="counter-bodies">0</output></span>
     <span class="counter">particles <output id="counter-particles">0</output></span>
     <span class="counter">constraints <output id="counter-constraints">0</output></span>
   </section>
-  <section class="panel-group" data-group="tools" aria-label="Tools">
+  <section class="panel-group" data-group="tools" aria-labelledby="tools-label">
+    <h2 id="tools-label" class="panel-label">Tools</h2>
     <button id="drag-button" type="button" aria-pressed="false">Drag</button>
     <button id="add-body-button" type="button" aria-pressed="false">Add body</button>
     <button id="add-cloth-button" type="button" aria-pressed="false">Add cloth</button>
     <button id="erase-button" type="button" aria-pressed="false">Erase</button>
   </section>
-  <section class="panel-group" data-group="toggles" aria-label="Toggles">
+  <section class="panel-group" data-group="toggles" aria-labelledby="toggles-label">
+    <h2 id="toggles-label" class="panel-label">Toggles</h2>
     <button id="pause-button" type="button" aria-pressed="false">Pause</button>
     <button id="trails-button" type="button" aria-pressed="false">Trails</button>
     <button id="collision-shapes-button" type="button" aria-pressed="false">Collision shapes</button>
     <button id="stats-button" type="button" aria-pressed="true">Stats</button>
   </section>
-  <section class="panel-group" data-group="scenarios" aria-label="Scenarios">
+  <section class="panel-group" data-group="scenarios" aria-labelledby="scenarios-label">
+    <h2 id="scenarios-label" class="panel-label">Scenarios</h2>
     <label for="preset-select">Preset</label>
-    <select id="preset-select"></select>
+    <select id="preset-select" aria-label="Preset"></select>
     <button id="reset-button" type="button">Reset</button>
     <label for="slot-name">Slot name</label>
-    <input id="slot-name" type="text">
+    <input id="slot-name" type="text" aria-label="Slot name">
     <button id="save-button" type="button">Save</button>
     <label for="slot-select">Slot</label>
-    <select id="slot-select"></select>
+    <select id="slot-select" aria-label="Slot"></select>
     <button id="load-button" type="button">Load</button>
     <button id="export-button" type="button">Export</button>
-    <input id="import-file" type="file" accept=".json,application/json" hidden>
+    <input id="import-file" type="file" accept=".json,application/json" aria-label="Scenario file" hidden>
     <button id="import-button" type="button">Import</button>
     <button id="replay-button" type="button">Replay</button>
     <p id="scenario-error" role="alert"></p>
   </section>
-  <section class="panel-group" data-group="camera" aria-label="Camera">
+  <section class="panel-group" data-group="camera" aria-labelledby="camera-label">
+    <h2 id="camera-label" class="panel-label">Camera</h2>
     <button id="pan-left-button" type="button">Pan left</button>
     <button id="pan-right-button" type="button">Pan right</button>
     <button id="pan-up-button" type="button">Pan up</button>
@@ -50,7 +57,7 @@
     <button id="zoom-in-button" type="button">Zoom in</button>
     <button id="zoom-out-button" type="button">Zoom out</button>
   </section>
-</header>
+</aside>
 <main class="stage">
   <canvas id="scene" aria-label="Physics playground canvas"></canvas>
 </main>

@@ -226,13 +226,24 @@ export function createOpeningState(world) {
 }
 
 /**
- * Set the world bounds and clamp every body inside them using its world-space bounds. A body beyond
- * an edge is placed on that edge and its velocity along that axis is reversed to point back inside.
- * A body already inside the bounds keeps its position and velocity.
+ * Set the world bounds, clamp every particle inside them, and clamp every body inside them using
+ * its world-space bounds. Pinned particles are included, and a moved particle keeps zero velocity.
+ * A body beyond an edge is placed on that edge and its velocity along that axis is reversed to
+ * point back inside. A body already inside the bounds keeps its position and velocity.
  */
 export function resizeWorld(world, width, height) {
   world.width = width;
   world.height = height;
+  for (const particle of world.particles) {
+    const x = Math.min(Math.max(particle.position.x, 0), width);
+    const y = Math.min(Math.max(particle.position.y, 0), height);
+    if (x !== particle.position.x || y !== particle.position.y) {
+      particle.position.x = x;
+      particle.position.y = y;
+      particle.previous.x = x;
+      particle.previous.y = y;
+    }
+  }
   for (const body of world.bodies) {
     const bounds = bodyBounds(body);
     if (bounds.minX < 0) {
@@ -314,7 +325,7 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls and above the floor. */
+/** Clamp bodies inside the world walls and floor. */
 function collideBodies(world) {
   for (const body of world.bodies) {
     const bounds = bodyBounds(body);

@@ -1,8 +1,4 @@
-// HUD counters, panel controls, tools, toggles, camera buttons and keyboard controls, including
-// preset selection, scenario slots, import, export and replay.
-//
-// The Pause button shows Play while paused and Pause while playing, and carries
-// aria-pressed="true" while paused. Each on toggle and selected tool carries aria-pressed="true".
+// HUD counters, panel controls, tools, toggles, camera buttons and keyboard controls, including preset selection, scenario slots, import, export and replay.
 import { PRESETS, listSlotNames, saveSlot, loadSlot } from "./scenarios.js";
 
 function downloadScenario(document, scenario) {
@@ -19,10 +15,14 @@ function downloadScenario(document, scenario) {
 
 /**
  * Mount the HUD counters, panel controls, scenario error line, tools, toggles, camera buttons and
- * keyboard controls and return the world counter update function.
+ * keyboard controls and return the update function that writes the world counters, the step-time
+ * mean and the frame rate. The hooks object supplies the starting paused state as `initialPaused`
+ * and the callbacks for reset, preset selection, pause, tools, camera, scenarios and replay.
  */
 export function mountApp(document, hooks) {
   const tick = document.getElementById("counter-tick");
+  const step = document.getElementById("counter-step");
+  const fps = document.getElementById("counter-fps");
   const bodies = document.getElementById("counter-bodies");
   const particles = document.getElementById("counter-particles");
   const constraints = document.getElementById("counter-constraints");
@@ -65,7 +65,9 @@ export function mountApp(document, hooks) {
   presetSelect.addEventListener("change", () => {
     hooks.onSelectPreset(presetSelect.value);
   });
-  let paused = false;
+  let paused = hooks.initialPaused;
+  pauseButton.textContent = paused ? "Play" : "Pause";
+  pauseButton.setAttribute("aria-pressed", String(paused));
   let trailsOn = false;
   let collisionShapesOn = false;
   let statsOn = true;
@@ -217,8 +219,10 @@ export function mountApp(document, hooks) {
       errorText.textContent = error.message;
     }
   });
-  return function update(world) {
+  return function update(world, stepMs, frameRate) {
     tick.textContent = String(world.tick);
+    step.textContent = stepMs.toFixed(2);
+    fps.textContent = String(Math.round(frameRate));
     bodies.textContent = String(world.bodies.length);
     particles.textContent = String(world.particles.length);
     constraints.textContent = String(world.constraints.length);
