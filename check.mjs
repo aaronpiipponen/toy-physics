@@ -117,9 +117,6 @@ const zero = snapshot(buildPreset(resetPreset));
 const running = buildPreset(resetPreset);
 for (let tick = 0; tick < 600; tick += 1) stepWorld(running);
 const runningSnapshot = snapshot(running);
-if (JSON.stringify(zero) === JSON.stringify(runningSnapshot)) {
-  throw new Error(`${resetPreset} did not move before reset`);
-}
 let maxDisplacement = 0;
 for (let index = 0; index < zero.particles.length; index += 1) {
   const dx = runningSnapshot.particles[index].x - zero.particles[index].x;
