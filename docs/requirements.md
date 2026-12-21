@@ -27,13 +27,13 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 16. Mass and inertia come from a body shape and its density.
 17. Rigid bodies integrate in fixed ticks under gravity and damping from world settings.
 18. A spatial hash broadphase rebuilds on each step and reports candidate pairs for narrowphase testing.
-19. A separating axis test narrowphase reports contacts for polygon pairs and circle pairs.
+19. A separating axis test narrowphase reports contacts for polygon pairs, circle pairs and mixed circle-polygon pairs.
 20. An impulse solver resolves each contact with the impulses the contact requires.
-21. Friction and restitution values come from the material pair of each contact.
+21. Friction and restitution values for body-to-body contacts come from the material pair of the two bodies, and floor contact uses friction 0.4 and restitution 0.2.
 22. Rigid bodies collide with the floor and with the side walls of the world.
 23. An impulse applied away from a body center changes the body angle and angular velocity.
 24. A stack of rigid bodies settles and holds its resting positions under gravity.
-25. Sleeping bodies stop integrating and wake on contact with a moving body.
+25. Sleeping bodies stop integrating and wake on contact with an awake body whose linear speed exceeds 2 world units per second or whose absolute angular speed exceeds 0.05 radians per second.
 26. Contacts resolve in a deterministic order derived from body identity.
 27. A step with thousands of bodies completes at an interactive frame rate on a desktop browser.
 28. Collision shapes supply the data the debug draw renders for each body.
@@ -43,7 +43,7 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 29. The canvas renders every particle, constraint, rigid body and falling body on each frame.
 30. A pointer drag holds the grabbed target toward the pointer for the duration of the drag. A grabbed rigid body stays a live body: grabbing wakes it, it is pulled toward the pointer rather than placed on it, and it keeps colliding with other bodies while held.
 31. Touch pointers add bodies, drag targets and operate the controls at phone size.
-32. Tools add a body, add a cloth patch and erase the body or particle under the pointer. Erasing an item wakes every sleeping body in the world.
+32. The Add body tool places one body at the center of the view when its button is selected, and a pointer press with the tool selected places a body under the pointer. The Add cloth tool adds a cloth patch and the Erase tool removes the body or particle under the pointer. Erasing an item wakes every sleeping body in the world.
 33. Camera controls pan the view and zoom the view by a stated factor.
 34. Keyboard controls pause the simulation, advance a single tick and reset the world.
 35. Toggles show and hide trails, collision shapes and the stats readout. The selected tool and each toggle's on/off state are visibly indicated on the control itself.
@@ -58,12 +58,12 @@ The playground includes no fluid or gas simulation, no cloth self-collision, no 
 ## Scenarios, persistence and replay
 
 43. At least five built-in presets build seeded scenes, and each preset uses only the world seed.
-44. Reset rebuilds the selected preset and reproduces its tick zero positions exactly. The opening preset is selected at page load.
+44. Reset rebuilds the preset shown in the Preset list and reproduces its tick zero positions exactly. The opening preset is selected at page load.
 45. Named save slots in localStorage store scenarios under names the user chooses.
-46. Loading a named slot rebuilds the scenario held in that slot.
+46. Loading a named slot rebuilds the scenario held in that slot and selects the preset the scenario names.
 47. Export writes the active scenario to a JSON download.
 48. Import reads a JSON scenario file and reports a loud error on data with a bad shape or version.
-49. A saved scenario carries the seed, bodies, particles, constraints, settings, the paused or playing state and a format version.
+49. A saved scenario carries the seed, bodies, particles, constraints, settings, the paused or playing state, the preset name and a format version.
 50. Replay rebuilds a world from its seed and applies the recorded events at their ticks.
 51. Replay reproduces identical positions at a given tick on every run from the same seed and events.
 52. The stats readout shows per-scenario body and particle counts and elapsed ticks.
