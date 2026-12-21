@@ -2,11 +2,11 @@
 
 ## Next action
 
-Detail user-test remediation phase P5 through a fresh advancer in `DETAIL ACTIVE` mode, then run its implementer and review loop. After P5 is accepted, all rows before `REL` are done; report ready and stop for the user's separate release session.
+Start the P5 user-test remediation implementer, then its review loop and `REVIEW AND ADVANCE` advancer. On P5 acceptance all rows before `REL` are done; report ready and stop for the user's separate release session.
 
 ## Current state
 
-D1, D2, D3, P4 and SV are done and compressed at `dcdf2a3`; the closing survey and its remediation are accepted. The user test ran once and its report `user-stories/report.md` lists P1-P5; the user declared every problem real and non-interactive, closed the user test without retry, marked `UT` done, and authorized one remediation phase. `P5` is the sole active row with no phase document yet. The 8911 server was stopped and the port confirmed closed; no lock is held. `docs-pass.md` is `None.`
+D1, D2, D3, P4, SV and UT are done; the worktree is clean at `dcdf2a3`. The user test report `user-stories/report.md` lists P1-P5, all declared real and non-interactive and closed without retry. P5 is active and detailed in `phases/P5-user-test-remediation.md`; the orchestrator acceptance check passed. `docs-pass.md` is `None.` P5 shared-file and format decisions are recorded in `autonomous-decisions.md`.
 
 ## Learned rules
 
