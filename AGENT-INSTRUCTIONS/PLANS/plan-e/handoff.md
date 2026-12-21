@@ -2,11 +2,11 @@
 
 ## Next action
 
-E6 (user-test remediation) is implemented and its receipt returned; judge the receipt, then start the E6 `REVIEW AND ADVANCE` advancer or resume the implementer if the review loop is incomplete.
+E6's `REVIEW AND ADVANCE` advancer is running. On its completion, the next row is REL (release) — a user milestone the orchestrator never starts: report the user-test remediation outcome and stop for the user to run `/release`.
 
 ## Current state
 
-E1, E2, E4, E5, E3, SV and UT are done. E6 is active and detailed in `phases/E6-user-test-remediation.md`; the orchestrator acceptance check passed (one remediation phase for report problems P1-P4: P1 records the tester viewport gap in a findings note, P2 derives opening scene layout from world dimensions and adds `resizeWorld`, P3 hides empty panel groups by selector, P4 adds a 24 px floor margin in world height and draws the floor at `world.height`; no new test functions; deterministic seeded replay, clock, panel and accessibility contracts preserved; README updated; full-plan allows `js/world.js` and `js/render.js` for E6). The E6 implementer has been started.
+E1, E2, E4, E5, E3, SV and UT are done. E6 is implemented at commit `d269778` (base `3734929`); receipt: fast gate green, browser load gate at 960x540 and 390x844 green with screenshots in `/tmp/opencode/e6/`, review 1 no real finding, 0 new test functions. P1 findings note at `findings/tester-viewport-gap-2026-12-21.md`; `js/world.js`, `js/main.js`, `js/render.js`, `style.css`, `README.md`, `check.mjs` changed.
 
 ## Learned rules
 
