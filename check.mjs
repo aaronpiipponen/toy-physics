@@ -1,4 +1,4 @@
-// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs, SAT contacts, material colors, friction and restitution pairs, polygon wall contact, off-center impulse, stack settling, sleeping and waking and held-body contact.
+// Headless deterministic check for the opening world state, ids, circle and polygon body mass, inertia and outlines, floor settling, the grab pull, recorded events, spatial hash candidate pairs, SAT contacts including containment, material colors and prototype material rejection, friction and restitution pairs, polygon wall contact, off-center impulse, centered and off-center stack settling, sleeping and waking, held-body contact and the exported grabbed body step.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import "./js/cloth.js";
@@ -178,6 +178,44 @@ const contactCases = [
   ["circle-polygon contact", circleAgainstBox, box, { x: 1, y: 0 }, 2],
   ["polygon-circle contact", box, circleAgainstBox, { x: -1, y: 0 }, 2],
   ["separated circle and polygon", circleOutsideBox, box, null],
+  [
+    "contained circle contact",
+    { kind: "circle", center: { x: 0, y: 0 }, radius: 5 },
+    {
+      kind: "polygon",
+      points: [
+        { x: -50, y: -50 },
+        { x: 50, y: -50 },
+        { x: 50, y: 50 },
+        { x: -50, y: 50 },
+      ],
+    },
+    { x: 0, y: 1 },
+    55,
+  ],
+  [
+    "contained polygon contact",
+    {
+      kind: "polygon",
+      points: [
+        { x: -5, y: -5 },
+        { x: 5, y: -5 },
+        { x: 5, y: 5 },
+        { x: -5, y: 5 },
+      ],
+    },
+    {
+      kind: "polygon",
+      points: [
+        { x: -50, y: -50 },
+        { x: 50, y: -50 },
+        { x: 50, y: 50 },
+        { x: -50, y: 50 },
+      ],
+    },
+    { x: 0, y: 1 },
+    55,
+  ],
 ];
 for (const [label, outlineA, outlineB, normal, depth] of contactCases) {
   const contact = outlineContact(outlineA, outlineB);
@@ -266,6 +304,27 @@ let heldContact = false;
     if (material.color === "#232434") throw new Error("a material color matches the page background");
     if (seenColors.has(material.color)) throw new Error(`material color ${material.color} is not distinct`);
     seenColors.add(material.color);
+  }
+  const world = createWorld(SEED, 960, 540);
+  for (const name of ["toString", "constructor", "__proto__"]) {
+    let circleThrew = false;
+    try {
+      makeFallingCircle(world, { x: 100, y: 100 }, 5, 1, name);
+    } catch (error) {
+      circleThrew = error.message.startsWith("unknown material:");
+    }
+    if (!circleThrew) {
+      throw new Error(`makeFallingCircle did not reject the inherited material key ${name}`);
+    }
+    let polygonThrew = false;
+    try {
+      makeConvexPolygon(world, { x: 100, y: 100 }, squareVertices, 1, name);
+    } catch (error) {
+      polygonThrew = error.message.startsWith("unknown material:");
+    }
+    if (!polygonThrew) {
+      throw new Error(`makeConvexPolygon did not reject the inherited material key ${name}`);
+    }
   }
 }
 
@@ -382,6 +441,100 @@ let heldContact = false;
   mover.velocity.x = 200;
   stepWorld(world);
   if (bottom.sleeping) throw new Error("moving circle did not wake the bottom stacked polygon");
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  const base = makeConvexPolygon(
+    world,
+    { x: 700, y: 525 },
+    [
+      { x: -50, y: -10 },
+      { x: 50, y: -10 },
+      { x: 50, y: 10 },
+      { x: -50, y: 10 },
+    ],
+  );
+  const top = makeConvexPolygon(
+    world,
+    { x: 740, y: 505 },
+    [
+      { x: -5, y: -5 },
+      { x: 5, y: -5 },
+      { x: 5, y: 5 },
+      { x: -5, y: 5 },
+    ],
+  );
+  for (let tick = 0; tick < 1200; tick += 1) stepWorld(world);
+  if (!base.sleeping || !top.sleeping) {
+    throw new Error("off-center top polygon stack did not sleep");
+  }
+  if (Math.abs(base.position.y - 530) > 0.5) {
+    throw new Error("off-center base polygon did not settle at 530");
+  }
+  if (Math.abs(top.position.y - 515) > 0.5) {
+    throw new Error("off-center top polygon did not settle at 515");
+  }
+  const resting = [base, top].map((item) => ({ ...item.position }));
+  for (let tick = 0; tick < 30; tick += 1) stepWorld(world);
+  const stack = [base, top];
+  for (let index = 0; index < stack.length; index += 1) {
+    if (
+      Math.abs(stack[index].position.x - resting[index].x) > 1e-9 ||
+      Math.abs(stack[index].position.y - resting[index].y) > 1e-9
+    ) {
+      throw new Error("an off-center top sleeping polygon moved");
+    }
+  }
+}
+
+{
+  const world = createWorld(SEED, 960, 540);
+  const vertices = [
+    { x: -50, y: -10 },
+    { x: 50, y: -10 },
+    { x: 50, y: 10 },
+    { x: -50, y: 10 },
+  ];
+  const bottom = makeConvexPolygon(world, { x: 700, y: 525 }, vertices);
+  const top = makeConvexPolygon(world, { x: 710, y: 500 }, vertices);
+  for (let tick = 0; tick < 1200; tick += 1) stepWorld(world);
+  if (!bottom.sleeping || !top.sleeping) {
+    throw new Error("offset rectangle stack did not sleep");
+  }
+  if (Math.abs(bottom.position.y - 530) > 0.5) {
+    throw new Error("offset bottom rectangle did not settle at 530");
+  }
+  if (Math.abs(top.position.y - 510) > 0.5) {
+    throw new Error("offset top rectangle did not settle at 510");
+  }
+  const resting = [bottom, top].map((item) => ({ ...item.position }));
+  for (let tick = 0; tick < 30; tick += 1) stepWorld(world);
+  const stack = [bottom, top];
+  for (let index = 0; index < stack.length; index += 1) {
+    if (
+      Math.abs(stack[index].position.x - resting[index].x) > 1e-9 ||
+      Math.abs(stack[index].position.y - resting[index].y) > 1e-9
+    ) {
+      throw new Error("an offset sleeping rectangle moved");
+    }
+  }
+}
+
+{
+  const { stepRigidBodies } = await import("./js/bodies.js");
+  const world = createWorld(SEED, 960, 540);
+  const body = world.bodies[0];
+  body.sleeping = true;
+  body.velocity.x = 0;
+  body.velocity.y = 0;
+  body.angularVelocity = 0;
+  body.restTimer = 0;
+  world.grab = { target: body, point: { x: body.position.x, y: body.position.y } };
+  stepRigidBodies(world, 1 / 240);
+  if (body.sleeping || body.restTimer !== 0) {
+    throw new Error("exported body step did not wake a sleeping grabbed body");
+  }
 }
 
 {

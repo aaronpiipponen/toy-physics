@@ -4,15 +4,15 @@ Rigid circle and convex polygon bodies move under gravity, collide with one anot
 
 ## Bodies and outlines
 
-Every rigid body carries a position, velocity, angle, angular velocity, material, mass, inertia, sleeping flag and rest timer. Circles use a radius, and polygons use convex vertices stored as offsets from the body position, which is the center of rotation.
+Every rigid body carries a position, velocity, angle, angular velocity, material, mass, inertia, sleeping state and rest timer. Circles use a radius, and polygons use convex ordered vertices stored as offsets from the body position, which is the center of rotation. A polygon needs at least three corners in convex order.
 
-Mass and inertia derive from the body shape and density. A circle takes density times the disc area for mass and half the mass times the radius squared for inertia. A polygon takes density times the polygon area for mass and density times the polygon second moment about its position for inertia.
+Mass and inertia come from the body shape and its density. A circle's mass follows from the disc area, and its inertia follows from the mass and radius. A polygon's mass follows from the polygon area, and its inertia from the polygon second moment about the body position.
 
-`bodyOutline` returns a body's collision outline in world space. A circle outline carries `kind: "circle"`, center and radius. A polygon outline carries `kind: "polygon"` and its local vertices rotated by the body angle around the body position. `outlineBounds` returns the axis-aligned bounds of an outline as `minX`, `maxX`, `minY` and `maxY`, and throws for an unknown outline kind.
+Each body reports its collision shape in world space as either a circle with center and radius or a polygon with its stored vertices rotated by the body angle around its position. Axis-aligned bounds give the minimum and maximum coordinate on each axis. Another shape kind raises an error.
 
 ## Materials
 
-`MATERIALS` maps a material name to its display color, friction coefficient and restitution coefficient. A body maker throws for a material name outside the table.
+Each body names one of the four materials below, with its display color, friction coefficient and restitution coefficient.
 
 | Material | Color | Friction | Restitution |
 |---|---|---|---|
@@ -21,20 +21,22 @@ Mass and inertia derive from the body shape and density. A circle takes density 
 | `stone` | `#8d99ae` | 0.8 | 0 |
 | `rubber` | `#e5383b` | 0.9 | 0.8 |
 
-Two contacting bodies combine their material coefficients. Friction is the geometric mean `Math.sqrt(ma.friction * mb.friction)` of the two friction coefficients. Restitution is the greater of the two restitution coefficients. Floor and wall contacts pair the body's material with `default`.
+A material name outside the table raises an error, including inherited property names. Two contacting bodies combine friction as the geometric mean of their friction coefficients and restitution as the greater of their restitution coefficients. Floor and wall contacts pair the body's material with `default`.
 
 ## Collision
 
-Each fixed tick runs two substeps. In each substep the spatial hash reports candidate body pairs, the separating axis test reports contacts, the impulse solver resolves contacts, and finally the body clamp shifts positions back inside the world bounds. Body contacts resolve in `world.contacts` order, which derives from sorted body ids. Floor and wall contacts follow body order, with floor, left wall and right wall order per body.
+Each fixed tick runs two substeps. Each substep reports candidate body pairs through the spatial hash, detects contacts with the separating axis test, resolves contacts with the impulse solver, and finishes with the bounds clamp. Body contacts resolve in ascending body-id order, and each body's floor, left-wall and right-wall contacts follow floor, left wall and right wall order.
 
-Each contact gets a contact point from the outlines. The solver runs four velocity iterations over the contacts, applying a normal impulse and a friction impulse in each iteration. Restitution applies when the approach speed times restitution reaches 1 unit per second, and restitution becomes zero below that cutoff. After the velocity iterations the solver separates each contact once by its overlap depth along the normal without changing rotation.
+Overlapping shapes produce a contact, and separated shapes produce none. A contact carries a unit normal from the first shape toward the second, oriented between their centers with a polygon center taken as the average of its corner points, and a positive overlap depth in world pixels. The depth is the smallest separation along the winning axis, so a shape contained in another reports the distance that separates their projections. Circle pairs, polygon pairs and circle-polygon pairs produce contacts.
 
-An impulse at a contact point away from the body position changes the body angular velocity by the cross product of the offset and the impulse divided by the inertia. A contact away from the center therefore changes the body angle and angular velocity.
+A flat face contact supports the overlapping portion of the two faces, including floor and wall faces, so a body resting off-center on another face is supported across the shared area. Corner contacts and circle contacts have one contact point. Contacts receive normal and friction impulses, with friction resisting sliding up to the friction coefficient of the material pair. Restitution applies when the approach speed multiplied by the restitution coefficient reaches 1 world pixel per second, and restitution is zero below that cutoff. After contact resolution, each contact separates the bodies once along its normal by its overlap depth without changing rotation. Floor and wall surfaces are immovable.
 
-Floor and wall contacts come from each awake body's outline bounds. A body whose bounds extend past the floor receives an upward normal, one past the left wall receives a rightward normal, and one past the right wall receives a leftward normal. A floor or wall contact treats the surface as immovable. After the solver, `collideBodies` clamps every body by shifting its position from `outlineBounds(bodyOutline(body))` without writing velocity.
+An impulse applied at a contact point away from the body position changes the body angle and angular velocity.
+
+Floor and wall contacts come from each awake body's outline bounds. A body extending past the floor receives an upward normal, one past the left wall receives a rightward normal, and one past the right wall receives a leftward normal. After the solver, every body's position is shifted by its outline bounds to stay inside the walls and floor without changing velocity.
 
 ## Sleeping
 
-A body counts as moving when its linear speed exceeds 8 units per second or the absolute value of its angular velocity exceeds 0.5 radians per second. A body below both thresholds accumulates rest time. When the rest timer reaches 0.5 seconds, the body sleeps, its velocity and angular velocity become zero, and it skips integration.
+A body counts as moving when linear speed exceeds 8 world pixels per second or absolute angular velocity exceeds 0.5 radians per second. Below both thresholds rest time accumulates, and when the rest timer reaches 0.5 seconds the body sleeps, its velocity and angular velocity become zero, and it skips integration.
 
-A contact between a sleeping body and a body that is not moving treats the sleeping body as immovable support, and a contact between two sleeping bodies is ignored. A sleeping body gets no floor or wall contacts. A sleeping body wakes when a moving body contacts it, a grab targets it, or `wakeBody` is called. `wakeBody` clears the sleeping flag and resets the rest timer to zero. A grabbed body wakes each substep, does not sleep, and collides with other bodies while the grab holds.
+A contact between a sleeping body and a body that is not moving treats the sleeping body as immovable support, and a contact between two sleeping bodies is ignored. A sleeping body receives no floor or wall contacts. A sleeping body wakes when a moving body contacts it, when a grab targets it, or when it is explicitly woken. Waking clears the sleeping state and resets the rest timer to zero. A grabbed body wakes each substep even when it was sleeping, does not sleep, and collides with other bodies while the grab holds.

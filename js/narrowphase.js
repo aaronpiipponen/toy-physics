@@ -52,7 +52,9 @@ function projectOutline(outline, axis) {
  * Return `{ normal, depth }` when two outlines overlap and `null` when they do not. An outline is a
  * circle `{ kind: "circle", center, radius }` or a convex polygon `{ kind: "polygon", points }` with
  * its points in order. `normal` is a unit vector from `outlineA` toward `outlineB`, pointing along
- * `{ x: 1, y: 0 }` for coincident circle centers, and `depth` is the positive overlap in world pixels.
+ * `{ x: 1, y: 0 }` for coincident circle centers, and `depth` is the smallest positive separation
+ * along the winning axis in world pixels, including when one outline's projection is contained in
+ * the other's.
  */
 export function outlineContact(outlineA, outlineB) {
   const centerA = outlineCenter(outlineA);
@@ -89,8 +91,10 @@ export function outlineContact(outlineA, outlineB) {
   for (const axis of axes) {
     const projectionA = projectOutline(outlineA, axis);
     const projectionB = projectOutline(outlineB, axis);
-    const overlap =
-      Math.min(projectionA.max, projectionB.max) - Math.max(projectionA.min, projectionB.min);
+    const overlap = Math.min(
+      projectionA.max - projectionB.min,
+      projectionB.max - projectionA.min,
+    );
     if (overlap <= 0) return null;
     if (overlap < depth) {
       depth = overlap;

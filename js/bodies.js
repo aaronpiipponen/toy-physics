@@ -20,11 +20,11 @@ const SLEEP_TIME = 0.5;
 /**
  * Append one rigid circle with zero velocity and angular velocity, a fresh world id, an awake state
  * and a zero rest timer to the world and return it. Mass is density times the disc area and inertia
- * is one half times mass times radius squared. Density and material default to 1 and "default". An
- * unknown material throws.
+ * is one half times mass times radius squared. Density and material default to 1 and "default". A
+ * material name that is not an own key of the material table throws.
  */
 export function makeFallingCircle(world, position, radius, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   const mass = Math.PI * radius * radius * density;
   const body = {
     id: world.nextId++,
@@ -50,11 +50,11 @@ export function makeFallingCircle(world, position, radius, density = 1, material
  * awake state and a zero rest timer to the world and return it. `vertices` are the polygon's corners
  * in order as offsets from `position`, the body's center of rotation, so the polygon is convex with
  * at least three vertices. Mass is density times polygon area and inertia is density times the
- * second moment about `position`. Density and material default to 1 and "default". An unknown
- * material throws.
+ * second moment about `position`. Density and material default to 1 and "default". A material name
+ * that is not an own key of the material table throws.
  */
 export function makeConvexPolygon(world, position, vertices, density = 1, material = "default") {
-  if (!(material in MATERIALS)) throw new Error(`unknown material: ${material}`);
+  if (!Object.hasOwn(MATERIALS, material)) throw new Error(`unknown material: ${material}`);
   let twiceArea = 0;
   let momentSum = 0;
   for (let index = 0; index < vertices.length; index += 1) {
@@ -155,17 +155,20 @@ export function isBodyMoving(body) {
 }
 
 /**
- * Integrate every awake rigid body for one substep under world gravity and damping. A grabbed body or
- * a moving body resets its rest timer. A body below the sleep thresholds for SLEEP_TIME seconds
- * sleeps with its velocity and angular velocity zero and skips integration.
+ * Integrate every rigid body for one substep under world gravity and damping. A grabbed body wakes
+ * even when sleeping and resets its rest timer. A moving body resets its rest timer. A body below
+ * the sleep thresholds for SLEEP_TIME seconds sleeps with its velocity and angular velocity zero
+ * and skips integration. Every held or awake body applies damping and gravity to velocity, angular
+ * damping to angular velocity, and advances position and angle.
  */
 export function stepRigidBodies(world, dt) {
   for (const body of world.bodies) {
-    if (body.sleeping) continue;
     const held = world.grab !== null && world.grab.target === body;
     if (held) {
       body.sleeping = false;
       body.restTimer = 0;
+    } else if (body.sleeping) {
+      continue;
     } else if (isBodyMoving(body)) {
       body.restTimer = 0;
     } else {
