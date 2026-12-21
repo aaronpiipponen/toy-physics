@@ -2,14 +2,15 @@
 
 ## Next action
 
-E3's `REVIEW AND ADVANCE` advancer is running. When E3 is done, cleanup starts at the SV closing survey; load the `cleanup` skill before running the survey.
+Waiting for the user to run `/user-test` once. The server is running on port 8911 (PID 973069, pid file `/tmp/opencode/plan-e-serve.pid`) under the `toy-physics-serve` lock held by this session. On the user's report message: mark UT `done` in `full-plan.md`, send one closing message, stop at the REL milestone (never run release). If the report lists problems, add one remediation phase for them and continue; if the user test fails in any way, continue without it and never wait for a retry.
 
 ## Current state
 
-E1, E2, E4 and E5 are done. E3 is implemented at commit `ab3e890` (base `62985f3`); receipt: `node check.mjs` ok, `git diff --check` clean, README verified against guides, browser load zero console errors at desktop and phone, review 1 no real finding, 0 new test functions. Screenshots in `/tmp/opencode/e3/`. Next row after E3 is SV (closing survey), then UT (user test), then REL.
+E1, E2, E4, E5, E3 and SV are done. The UT story suite is written under `AGENT-INSTRUCTIONS/PLANS/plan-e/user-stories/` (4 epics, 8 story pairs). UT row is `ready`; `/user-test` is the user's to run. Plan worktree HEAD `3734929`; all gates green. Out-of-scope for final merge/plan-c: phone cloth clipping (req 40), missing devicePixelRatio (req 41); workspace-owned `project.md` stale map.
 
 ## Learned rules
 
 - Never use the question tool in this run; autonomous mode records decisions in `autonomous-decisions.md`.
 - Out-of-scope pre-existing findings are carried, not pulled into an in-scope phase.
-- `AGENT-INSTRUCTIONS/LOCAL/project.md` line 5 has a stale `js/cloth.js` description and names a missing `docs/cloth.md`; do not edit workspace-owned files, carry for the harness/release.
+- Never run `/user-test` or the release; stop at those user milestones.
+- The `base_url` server for `/user-test` is started from the plan worktree by the orchestrator with its own PID captured while holding the `toy-physics-serve` lock, and stays running until stopped by that PID after the test.

@@ -1,0 +1,3 @@
+# Read the live counters
+
+The playground page shows a fixed readout of six counters: tick, step ms, fps, bodies, particles and constraints. The scene runs continuously on the canvas, with Pause and Reset in the control panel. Your goal is to use the readout as a person watching the playground would: confirm the tick climbs while the scene runs, the step time and frame rate show live numbers, the body, particle and constraint counts match the opening scene, and Pause and Reset act on the tick and the scene. Explore the page freely, then judge that the counters move and stay readable while you operate playback.

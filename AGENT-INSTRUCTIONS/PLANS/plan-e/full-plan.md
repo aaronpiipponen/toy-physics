@@ -17,7 +17,7 @@
 | E4 | Grouped panel and visible control states | done | standard | E2 | `phases/done/E4-grouped-panel-and-visible-control-states.md` | the panel is one labelled region, grouped into labelled sections, with the selected tool and each toggle state visible on the control | gates green |
 | E5 | Finished presentation at desktop and phone width | done | standard | E4 | `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
 | UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
@@ -27,7 +27,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 ## Binding design rules
 
-- This plan edits `index.html`, `style.css`, `js/app.js` and `js/main.js` and creates `js/clock.js`.
+- This plan edits `index.html`, `style.css`, `README.md`, `js/app.js` and `js/main.js` and creates `js/clock.js`.
 - This plan carries no engineered conflict. Its edits to `index.html`, `js/app.js` and `js/main.js` overlap parallel edits by the interaction and scenarios plans to the same files; they are ordinary parallel work resolved at merge. This plan does not edit `js/world.js`.
 - Presentation rules apply by selector, never by naming another part's control: groups by `section.panel-group`, state by `[aria-pressed="true"]`, controls by element (`button`, `select`, `input`), so controls added anywhere take the same look.
 - No timing assertion in any check.
