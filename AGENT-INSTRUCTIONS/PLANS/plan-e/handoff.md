@@ -2,13 +2,14 @@
 
 ## Next action
 
-E5's `REVIEW AND ADVANCE` advancer is running. On its next-phase handoff, run the orchestrator acceptance check on the next phase (E3) before starting its implementer.
+E3 is implemented and its receipt returned; judge the receipt, then start the E3 `REVIEW AND ADVANCE` advancer or resume the implementer if the review loop is incomplete.
 
 ## Current state
 
-E1, E2 and E4 are done. E5 is implemented at commit `62985f3` (base `35ec524`); receipt: fast gate green, browser load desktop/phone green including all E4-preserved, counter-color, control-response, reduced-motion and backdrop checks, review 1 no real finding, 0 new test functions. Screenshots in `/tmp/opencode/e5/`.
+E1, E2, E4 and E5 are done. E3 is active and detailed in `phases/E3-documentation-and-release-polish.md`; the orchestrator acceptance check passed (README-only rewrite following README-GUIDE and the documentation style guide, no code/docs/test edits, zero new test functions, browser load check at both widths for item 69, scope matches full-plan.md and requirements 66 and 69). After E3 the next row is SV (closing survey), a never-detailed cleanup row: load the `cleanup` skill when cleanup starts.
 
 ## Learned rules
 
 - Never use the question tool in this run; autonomous mode records decisions in `autonomous-decisions.md`.
 - Out-of-scope pre-existing findings are carried, not pulled into an in-scope phase.
+- `AGENT-INSTRUCTIONS/LOCAL/project.md` line 5 has a stale `js/cloth.js` description and names a missing `docs/cloth.md`; do not edit workspace-owned files, carry for the harness/release.
