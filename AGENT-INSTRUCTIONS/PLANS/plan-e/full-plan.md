@@ -18,8 +18,9 @@
 | E5 | Finished presentation at desktop and phone width | done | standard | E4 | `phases/done/E5-finished-presentation-at-desktop-and-phone-width.md` | the interface reads as finished at desktop and phone width, with screenshots at both widths | gates green |
 | E3 | Documentation and release polish | done | standard | E5 | `phases/done/E3-documentation-and-release-polish.md` | the README presents the playground and the page loads with zero console errors at both widths | gates green |
 | SV | Closing survey | done | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
-| UT | User test | ready | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| UT | User test | done | - | SV | - | the browser stories pass: counters move, the frame rate shows, Pause shows its pressed state, the panel holds at phone width, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
+| E6 | User-test remediation | active | standard | UT | `phases/E6-user-test-remediation.md` | the user-test report problems are resolved: phone-width scene fits the stage and stays readable, empty panel groups do not leave unfinished headings, settled bodies and the floor line are fully visible, and the tester viewport gap is recorded | gates green, desktop and phone screenshots and measurements recorded |
+| REL | Release | ready | - | UT, E6 | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
@@ -28,6 +29,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 ## Binding design rules
 
 - This plan edits `index.html`, `style.css`, `README.md`, `js/app.js` and `js/main.js` and creates `js/clock.js`.
+- E6 (user-test remediation, `phases/E6-user-test-remediation.md`) may also edit `js/world.js` and `js/render.js` to resolve the user-test report problems in the opening scene placement, settled bodies, floor line and panel content, while preserving the fixed-tick determinism and the seeded opening world.
 - This plan carries no engineered conflict. Its edits to `index.html`, `js/app.js` and `js/main.js` overlap parallel edits by the interaction and scenarios plans to the same files; they are ordinary parallel work resolved at merge. This plan does not edit `js/world.js`.
 - Presentation rules apply by selector, never by naming another part's control: groups by `section.panel-group`, state by `[aria-pressed="true"]`, controls by element (`button`, `select`, `input`), so controls added anywhere take the same look.
 - No timing assertion in any check.
@@ -65,6 +67,17 @@ A finished-presentation pass over the whole interface at 960 by 540 and at 390 b
 ### E3 - Documentation and release polish
 
 `README.md` presenting the product and how to run the playground and its checks, linking the docs pages under `docs/` (item 66), and a clean load with zero console errors at desktop and phone width (item 69).
+
+### E6 - User-test remediation
+
+The user-test report lists four problems, all treated as real and non-interactive:
+
+- P1: the tester browser has no viewport-resize control, blocking phone-width and 960x540 checks. The remediation resolves what product code can and records the tester-tooling gap for the harness owners; the user test is closed and is not retried.
+- P2: at phone width the opening scene is cropped and piles against the right edge because the opening scene uses fixed desktop coordinates while the canvas is about 265 px wide. The opening scene fits the stage at phone width and stays readable, with bodies inside the resized world (requirement 40 and item 71).
+- P3: empty Tools and Camera groups leave empty headings and a large blank panel area, making the panel read as unfinished. A named group with no controls is omitted or otherwise does not leave an unfinished empty section, while groups that get controls keep their existing styling (item 71).
+- P4: settled bodies are clipped at the bottom edge and the floor line is not visible at rest. Settled bodies and the floor boundary line read cleanly at desktop and phone width (item 71).
+
+The remediation keeps deterministic seeded replay, fixed ticks, the panel and accessibility contracts, and the existing checks. E6 ends with measured browser checks and screenshots at 960x540 and 390x844.
 
 ## Cleanup
 
