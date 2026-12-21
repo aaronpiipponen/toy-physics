@@ -30,7 +30,7 @@ Read `docs/requirements.md` and the code a phase touches before detailing it. Ne
 
 - This plan edits `index.html`, `style.css`, `README.md`, `js/app.js` and `js/main.js` and creates `js/clock.js`.
 - E6 (user-test remediation, `phases/E6-user-test-remediation.md`) may also edit `js/world.js` and `js/render.js` to resolve the user-test report problems in the opening scene placement, settled bodies, floor line and panel content, while preserving the fixed-tick determinism and the seeded opening world.
-- This plan carries no engineered conflict. Its edits to `index.html`, `js/app.js` and `js/main.js` overlap parallel edits by the interaction and scenarios plans to the same files; they are ordinary parallel work resolved at merge. This plan does not edit `js/world.js`.
+- This plan carries no engineered conflict. Its edits to `index.html`, `js/app.js` and `js/main.js` overlap parallel edits by the interaction and scenarios plans to the same files, and the E6 edits to `js/world.js` and `js/render.js` are ordinary parallel work resolved at merge.
 - Presentation rules apply by selector, never by naming another part's control: groups by `section.panel-group`, state by `[aria-pressed="true"]`, controls by element (`button`, `select`, `input`), so controls added anywhere take the same look.
 - No timing assertion in any check.
 

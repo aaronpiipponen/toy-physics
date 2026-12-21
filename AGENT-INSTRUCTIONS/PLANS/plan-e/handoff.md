@@ -2,11 +2,11 @@
 
 ## Next action
 
-E6 (user-test remediation) is active; spawn a fresh `phase-advancer` in `DETAIL ACTIVE` mode to detail `phases/E6-user-test-remediation.md` from current code and the user-test report. Then run the orchestrator acceptance check, then the E6 implementer.
+E6 (user-test remediation) is implemented and its receipt returned; judge the receipt, then start the E6 `REVIEW AND ADVANCE` advancer or resume the implementer if the review loop is incomplete.
 
 ## Current state
 
-E1, E2, E4, E5, E3, SV and UT are done. The user-test report (`user-stories/report.md`) lists P1-P4; the user directed that every problem is real and non-interactive, one remediation phase is added for them, the user test is closed and not retried, UT is marked done, and we continue. E6 row added to `full-plan.md` after UT and before REL, status active, no phase file yet; full-plan binding rule allows E6 to also edit `js/world.js` and `js/render.js`. Server for the user test was stopped (PID 973069, port 8911 clear) and lock released. Plan worktree HEAD `3734929`; all gates were green.
+E1, E2, E4, E5, E3, SV and UT are done. E6 is active and detailed in `phases/E6-user-test-remediation.md`; the orchestrator acceptance check passed (one remediation phase for report problems P1-P4: P1 records the tester viewport gap in a findings note, P2 derives opening scene layout from world dimensions and adds `resizeWorld`, P3 hides empty panel groups by selector, P4 adds a 24 px floor margin in world height and draws the floor at `world.height`; no new test functions; deterministic seeded replay, clock, panel and accessibility contracts preserved; README updated; full-plan allows `js/world.js` and `js/render.js` for E6). The E6 implementer has been started.
 
 ## Learned rules
 
