@@ -49,13 +49,16 @@ body {
 
 .counter {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   font-size: 13px;
+  color: #a3a4b8;
   white-space: nowrap;
 }
 
 .counter output {
+  color: #ececf2;
   font-variant-numeric: tabular-nums;
 }
 
@@ -72,10 +75,34 @@ input {
   cursor: pointer;
 }
 
+button:not([aria-pressed="true"]):hover,
+select:not([aria-pressed="true"]):hover,
+input:not([aria-pressed="true"]):hover {
+  background: #383a58;
+  border-color: #6b6d8f;
+}
+
+button:not([aria-pressed="true"]):active,
+select:not([aria-pressed="true"]):active,
+input:not([aria-pressed="true"]):active {
+  background: #25273a;
+  border-color: #6b6d8f;
+}
+
 [aria-pressed="true"] {
   background: #a98ae0;
   border-color: #a98ae0;
   color: #232434;
+}
+
+[aria-pressed="true"]:hover {
+  background: #b9a5ea;
+  border-color: #b9a5ea;
+}
+
+[aria-pressed="true"]:active {
+  background: #8e70cf;
+  border-color: #8e70cf;
 }
 
 button:focus-visible,
@@ -94,6 +121,7 @@ input:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
+  background: radial-gradient(ellipse at 50% 42%, #2e3045 0%, #232434 60%, #1b1c29 100%);
 }
 
 @media (max-width: 600px) {
