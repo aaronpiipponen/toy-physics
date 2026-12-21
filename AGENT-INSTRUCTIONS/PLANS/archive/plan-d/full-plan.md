@@ -18,7 +18,7 @@
 | P4 | Survey remediation | done | standard | D3 | `phases/done/P4-survey-remediation.md` | survey findings 1-7 fixed: §3a-clean tests and small coverage additions, density validation, wrapped Export, guarded storage access, own-property slot save, docs and comment accuracy | gates green; survey remediation accepted |
 | UT | User test | done | - | SV | - | the browser stories pass: run each preset, reset reproduces the selected preset, save and load a slot, export and import, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | P5 | User test remediation | done | standard | UT | `phases/done/P5-user-test-remediation.md` | user test problems P1-P5 are fixed: cloth presets visibly move, Stack corner stays visible as a stack, resting bodies are not clipped, the toolbar holds still as counters change, and Load keeps the Preset selector and Reset in step | gates green; user test problems verified |
-| REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
+| REL | Release | done | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
 ## How to implement this plan
 
