@@ -1,5 +1,5 @@
-// Seeded preset scenes built from the world seed.
-import { createOpeningState } from "./world.js";
+// Seeded preset scenes and saved scenario slots built from the world seed.
+import { createOpeningState, serializeWorld, deserializeWorld } from "./world.js";
 import { makeClothPatch } from "./cloth.js";
 import { makeFallingCircle } from "./bodies.js";
 
@@ -89,3 +89,53 @@ export const PRESETS = [
   { name: "Stack corner", build: buildStackCorner },
   { name: "Stress", build: buildStress },
 ];
+
+const SLOT_STORAGE_KEY = "physics-playground.slots";
+
+/** Return a saved scenario envelope carrying the world fields plus its paused boolean. */
+export function serializeScenario(world, paused) {
+  return { ...serializeWorld(world), paused };
+}
+
+/** Return the world and paused state of a saved scenario envelope. Throws on an invalid world or paused value. */
+export function deserializeScenario(data) {
+  const world = deserializeWorld(data);
+  if (typeof data.paused !== "boolean") {
+    throw new Error("bad scenario shape: paused must be a boolean");
+  }
+  return { world, paused: data.paused };
+}
+
+function readSlots(storage) {
+  const stored = storage.getItem(SLOT_STORAGE_KEY);
+  if (stored === null) return {};
+  const slots = JSON.parse(stored);
+  if (slots === null || typeof slots !== "object" || Array.isArray(slots)) {
+    throw new Error("saved slots are corrupt");
+  }
+  return slots;
+}
+
+/** Return the saved slot names sorted. */
+export function listSlotNames(storage) {
+  return Object.keys(readSlots(storage)).sort();
+}
+
+/** Store a scenario in a storage slot under the trimmed name and return that name. Throws when the name is blank. */
+export function saveSlot(storage, name, scenario) {
+  const trimmed = name.trim();
+  if (trimmed === "") throw new Error("slot name is required");
+  const slots = readSlots(storage);
+  slots[trimmed] = scenario;
+  storage.setItem(SLOT_STORAGE_KEY, JSON.stringify(slots));
+  return trimmed;
+}
+
+/** Return the scenario stored under the slot name unchanged. Throws when no slot has that name. */
+export function loadSlot(storage, name) {
+  const slots = readSlots(storage);
+  if (!Object.hasOwn(slots, name)) {
+    throw new Error(`no saved slot named ${name}`);
+  }
+  return slots[name];
+}

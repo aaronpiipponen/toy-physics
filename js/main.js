@@ -1,6 +1,6 @@
 // Fixed step frame loop and entry point for the playground page.
 import { createWorld, stepWorld, FIXED_DT, SEED } from "./world.js";
-import { PRESETS } from "./scenarios.js";
+import { PRESETS, serializeScenario, deserializeScenario } from "./scenarios.js";
 import { drawWorld } from "./render.js";
 import { mountApp } from "./app.js";
 
@@ -42,6 +42,17 @@ const update = mountApp(document, {
   },
   onTogglePause(nextPaused) {
     paused = nextPaused;
+  },
+  captureScenario() {
+    return serializeScenario(world, paused);
+  },
+  applyScenario(data) {
+    const loaded = deserializeScenario(data);
+    sizeCanvas();
+    world = loaded.world;
+    world.width = canvas.width;
+    world.height = canvas.height;
+    return loaded.paused;
   },
 });
 
