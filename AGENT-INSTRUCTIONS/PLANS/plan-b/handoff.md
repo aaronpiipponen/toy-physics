@@ -2,10 +2,10 @@
 
 ## Next action
 
-Start the P2 implementer with `phase_subagent` for remediation phase P2.
+Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for remediation phase P2.
 
 ## Current state
 
-All coding phases through B3r4, SV, P1 and UT are done; branch `plan-b` at `32a1f7f`, worktree clean, user-test server stopped and lock released. P2 is active and detailed at `phases/P2-user-test-remediation-opening-scene-placement-and-floor-line.md`; it passed the orchestrator acceptance check and phase-spec-auditor. P2 fixes user-test problems P1/P2: `FLOOR_BAND_HEIGHT = 24` inset so the floor line renders at `world.height` with a visible band below and circles settle fully inside the canvas; opening circles placed at width fractions 0.18/0.32/0.44 and height fraction 0.78, radii 18/14/22, clear of cloth and above the floor, with a check.mjs placement assertion; release merge notes recorded. REL remains ready.
+All coding through B3r4, SV, P1 and UT are done; P2 implementation returned commit `0cce6cf` with receipt: node check.mjs ok; node --check world/render/main/check pass; py_compile pass; git diff --check clean; browser load on port 8912 desktop 1280x720 and phone 390x844 pass (zero console errors, visible 24px floor band/line, opening circles at fractions clear of cloth above floor, settled circles fully visible on floor line, no scroll); reviewer pass 1 NO PROBLEMS; server stopped and lock released. Relevant implementer comments: P2 compression/status flip left for advancer; outside-scope pre-existing polygon renderer limitation noted. User-specific test: NOT REQUIRED (remediation already verified by agent acceptance). Next is P2 review and advancement; REL remains ready.
 
 ## Learned rules
