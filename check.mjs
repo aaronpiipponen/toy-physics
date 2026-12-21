@@ -1,6 +1,7 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull and recorded events.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events and the fixed-tick clock.
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
+import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
 import "./js/cloth.js";
 import { bodyOutline } from "./js/bodies.js";
 import { recordEvent, applyEvent } from "./js/events.js";
@@ -65,4 +66,49 @@ try {
   unknownThrew = error.message.startsWith("unknown event type");
 }
 if (!unknownThrew) throw new Error("an unknown event type did not throw");
+
+const batched = createWorld(SEED, 960, 540);
+const spread = createWorld(SEED, 960, 540);
+const batchedClock = { accumulator: 0 };
+const spreadClock = { accumulator: 0 };
+let batchedTicks = 0;
+let spreadTicks = 0;
+for (let frame = 0; frame < 14; frame += 1) {
+  batchedTicks += advanceClock(batchedClock, 0.02, () => stepWorld(batched));
+}
+for (let frame = 0; frame < 7; frame += 1) {
+  spreadTicks += advanceClock(spreadClock, 0.04, () => stepWorld(spread));
+}
+if (batchedTicks === 0 || batchedTicks !== spreadTicks) {
+  throw new Error(`elapsed batches ran ${batchedTicks} and ${spreadTicks} ticks`);
+}
+const batchedState = snapshot(batched);
+const spreadState = snapshot(spread);
+for (let index = 0; index < batchedState.particles.length; index += 1) {
+  if (JSON.stringify(batchedState.particles[index]) !== JSON.stringify(spreadState.particles[index])) {
+    throw new Error(`particle ${index} differs between elapsed batches at tick ${batched.tick}`);
+  }
+}
+for (let index = 0; index < batchedState.bodies.length; index += 1) {
+  if (JSON.stringify(batchedState.bodies[index]) !== JSON.stringify(spreadState.bodies[index])) {
+    throw new Error(`body ${index} differs between elapsed batches at tick ${batched.tick}`);
+  }
+}
+
+const capClock = { accumulator: 0 };
+const capTicks = advanceClock(capClock, 0.25, () => {});
+if (capTicks !== MAX_CATCHUP_TICKS) {
+  throw new Error(`a 0.25 second frame ran ${capTicks} ticks instead of ${MAX_CATCHUP_TICKS}`);
+}
+if (capClock.accumulator !== 0) throw new Error("the catch-up cap kept leftover accumulator time");
+
+const stepStats = { stepMs: 0, samples: [] };
+for (let sample = 1; sample <= 60; sample += 1) recordStepMs(stepStats, sample);
+if (Math.abs(stepStats.stepMs - 30.5) > 1e-9 || stepStats.samples.length !== 60) {
+  throw new Error("the step-time mean does not cover 60 samples");
+}
+recordStepMs(stepStats, 120);
+if (Math.abs(stepStats.stepMs - 1949 / 60) > 1e-9 || stepStats.samples.length !== 60) {
+  throw new Error("the step-time mean did not drop the oldest sample");
+}
 console.log("ok");
