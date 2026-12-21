@@ -1,6 +1,6 @@
 // The DOM free fixed step world, its step loop and scenario serialization.
 import { createRng } from "./rng.js";
-import { makeClothPatch, solveClothConstraints } from "./cloth.js";
+import { makeClothPatch, makeRope, makeSoftBodyLoop, solveClothConstraints } from "./cloth.js";
 import { makeFallingCircle, stepRigidBodies, wakeBody, bodyOutline, outlineBounds } from "./bodies.js";
 import { rebuildSpatialHash } from "./spatialHash.js";
 import { detectContacts } from "./narrowphase.js";
@@ -29,7 +29,14 @@ export const GRAB_PULL_RATE = 12;
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
  * as `js/events.js` describes. `candidatePairs` holds the body pairs the spatial hash reports and
- * `contacts` holds the SAT contacts detected in the last substep.
+ * `contacts` holds the SAT contacts detected in the last substep. `settings.kinds` maps a particle
+ * kind to optional `gravityY` and `damping` values that replace the world values for particles of
+ * that kind. `settings.wind` is the wind acceleration in pixels per second squared at full strength,
+ * applied along its direction to every unpinned particle. `settings.windGust` is the fraction from 0
+ * to 1 of the wind strength that falls away at the low point of a cycle. `settings.windPeriod` is the
+ * cycle duration in seconds and is positive. `settings.stretchLimit` is the extension in pixels
+ * beyond a constraint's rest length at which the constraint breaks. The opening scene holds two
+ * cloth patches, three falling circles, a pinned soft-body loop and a rope.
  */
 export function createWorld(seed, width, height) {
   return createOpeningState(createBaseWorld(seed, width, height));
@@ -46,7 +53,16 @@ function createBaseWorld(seed, width, height) {
     nextId: 0,
     grab: null,
     recordedEvents: [],
-    settings: { gravityY: 900, damping: 0.99, constraintIterations: 3 },
+    settings: {
+      gravityY: 900,
+      damping: 0.99,
+      constraintIterations: 3,
+      kinds: {},
+      wind: { x: -200, y: 0 },
+      windGust: 1,
+      windPeriod: 4,
+      stretchLimit: 8,
+    },
     particles: [],
     constraints: [],
     bodies: [],
@@ -176,29 +192,50 @@ export function deserializeWorld(data, width, height) {
 }
 
 /**
- * Populate a world with the opening cloth patch and three falling circles at fixed fractions of the
- * world width and height: medium, small and large from left to right at width fractions 0.18, 0.32
- * and 0.44, all at height fraction 0.78.
+ * Populate a world with two fixed-position cloth patches, three falling circles at fixed fractions
+ * of the world width and height (medium, small and large from left to right at width fractions 0.18,
+ * 0.32 and 0.44, all at height fraction 0.78), and a seeded soft-body loop and rope.
  */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
+  makeClothPatch(world, { x: 120, y: 260 }, 10, 6, 28);
   makeFallingCircle(world, { x: world.width * 0.18, y: world.height * 0.78 }, 18);
   makeFallingCircle(world, { x: world.width * 0.32, y: world.height * 0.78 }, 14);
   makeFallingCircle(world, { x: world.width * 0.44, y: world.height * 0.78 }, 22);
+  const loopCenter = { x: 44 + (world.rng.next() - 0.5) * 16, y: 440 + (world.rng.next() - 0.5) * 16 };
+  makeSoftBodyLoop(world, loopCenter, 24, 10, true);
+  const ropeOrigin = { x: 100 + (world.rng.next() - 0.5) * 20, y: 430 + (world.rng.next() - 0.5) * 20 };
+  makeRope(world, ropeOrigin, 8, 10, true, false);
   return world;
 }
 
-/** Integrate verlet particles for one substep with gravity and damping. */
+/**
+ * Integrate verlet particles for one substep under gravity, wind and damping from world settings.
+ * Gravity and wind are accelerations applied to every unpinned particle. Wind runs at full strength
+ * at tick zero, falls smoothly to `1 - settings.windGust` of full strength halfway through
+ * `settings.windPeriod`, and returns to full strength at the end of the period. The wind direction
+ * lies along `settings.wind`. Pinned particles do not move. An entry in `settings.kinds` for a
+ * particle's kind replaces the world gravity or damping for that kind.
+ */
 function integrateParticles(world, dt) {
-  const gravityStep = world.settings.gravityY * dt * dt;
+  const seconds = world.tick * FIXED_DT;
+  const gust =
+    1 -
+    (world.settings.windGust * (1 - Math.cos((2 * Math.PI * seconds) / world.settings.windPeriod))) / 2;
+  const windXStep = world.settings.wind.x * gust * dt * dt;
+  const windYStep = world.settings.wind.y * gust * dt * dt;
   for (const particle of world.particles) {
     if (particle.pinned) continue;
-    const vx = (particle.position.x - particle.previous.x) * world.settings.damping;
-    const vy = (particle.position.y - particle.previous.y) * world.settings.damping;
+    const override = world.settings.kinds[particle.kind];
+    const gravityY = override?.gravityY ?? world.settings.gravityY;
+    const damping = override?.damping ?? world.settings.damping;
+    const gravityStep = gravityY * dt * dt;
+    const vx = (particle.position.x - particle.previous.x) * damping;
+    const vy = (particle.position.y - particle.previous.y) * damping;
     particle.previous.x = particle.position.x;
     particle.previous.y = particle.position.y;
-    particle.position.x += vx;
-    particle.position.y += vy + gravityStep;
+    particle.position.x += vx + windXStep;
+    particle.position.y += vy + gravityStep + windYStep;
   }
 }
 
@@ -278,8 +315,9 @@ export function resizeWorld(world, width, height) {
 }
 
 /**
- * Advance the world by exactly one fixed tick. Each substep detects and solves body contacts after
- * the body step and before the cloth constraint pass.
+ * Advance the world by exactly one fixed tick, running the cloth constraint pass
+ * `world.settings.constraintIterations` times in each substep. Each substep detects and solves
+ * body contacts after the body step and before the cloth constraint pass.
  */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
