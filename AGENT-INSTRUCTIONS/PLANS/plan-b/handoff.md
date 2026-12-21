@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `REVIEW AND ADVANCE` mode for remediation phase P1.
+Start the `user-story-writer` child for the UT row and wait for its completion message.
 
 ## Current state
 
-Closing survey note written at `AGENT-INSTRUCTIONS/PLANS/plan-b/findings/2026-12-21-closing-survey.md`. P1 implementation returned commit `2bf8f17` with receipt: node check.mjs ok; node --check all files pass; py_compile pass; git diff --check clean; browser load on 8912 desktop/phone pass (tick advancing, 3/60/104 counters, zero console errors, circles at rest, no horizontal scroll); reviewer pass 1 NO PROBLEMS; generated __pycache__ removed. Relevant implementer comments: P1 compression/status flip left for advancer. User-specific test: NOT REQUIRED. Next is P1 review and advancement; SV remains awaiting survey acceptance, UT and REL stay ready.
+All coding phases through B3r4, closing survey SV and remediation P1 are done at branch head `32a1f7f` (runtime tested at `2bf8f17`), worktree clean. Survey accepted by the driver. UT is the next row and is ready with no phase document; start the user-story writer to write the suite under `AGENT-INSTRUCTIONS/PLANS/plan-b/user-stories/`. REL remains ready for a separate release session after UT.
 
 ## Learned rules

@@ -42,7 +42,7 @@ One remediation phase `P1` is added for the in-scope product and documentation f
 
 ## Final browser load
 
-Recorded after remediation below when the post-remediation survey head is loaded.
+The orchestrator ran the final browser load on the post-remediation head `32a1f7f` (docs-only clarification after the tested runtime head `2bf8f17`) on port `8912` under the held `toy-physics-serve` lock with the serve.py PID `318197` captured and stopped. Desktop 1280x800 advanced the tick from 38 to 158 and phone 390x844 from 37 to 157, with zero console and page errors, `3` bodies, `60` particles and `104` constraints, no horizontal scroll at either width, and inspected screenshots `/tmp/opencode/plan-b-survey-desktop.png` and `/tmp/opencode/plan-b-survey-phone.png` showing the opening cloth patch and the three rigid circles at rest on the floor. Port `8912` confirmed closed and the lock released afterwards. The P1 phase receipt at `2bf8f17` records the same passing browser load and fast gate before the docs-only commit.
 
 ## Evidence commands
 
