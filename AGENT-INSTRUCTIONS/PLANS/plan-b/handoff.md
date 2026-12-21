@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer in `DETAIL ACTIVE` mode to detail user-test remediation phase P2 from the user-test report at head `32a1f7f`.
+Start the P2 implementer with `phase_subagent` for remediation phase P2.
 
 ## Current state
 
-All coding phases through B3r4, SV, P1 and UT are done; branch `plan-b` is at `32a1f7f`, worktree clean, server still running on port 8912 under the held `toy-physics-serve` lock with captured PID `327190`. User-test report at `AGENT-INSTRUCTIONS/PLANS/plan-b/user-stories/report.md` lists two real non-interactive problems to fix in one remediation phase P2: P1 no visible floor line and settled circles clipped at the bottom of the viewport, and P2 Reset opening scene places circles near the top around the cloth instead of loose above the floor line. UT row is done; P2 is active with no phase document; REL remains ready.
+All coding phases through B3r4, SV, P1 and UT are done; branch `plan-b` at `32a1f7f`, worktree clean, user-test server stopped and lock released. P2 is active and detailed at `phases/P2-user-test-remediation-opening-scene-placement-and-floor-line.md`; it passed the orchestrator acceptance check and phase-spec-auditor. P2 fixes user-test problems P1/P2: `FLOOR_BAND_HEIGHT = 24` inset so the floor line renders at `world.height` with a visible band below and circles settle fully inside the canvas; opening circles placed at width fractions 0.18/0.32/0.44 and height fraction 0.78, radii 18/14/22, clear of cloth and above the floor, with a check.mjs placement assertion; release merge notes recorded. REL remains ready.
 
 ## Learned rules
