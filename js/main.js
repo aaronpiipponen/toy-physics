@@ -15,8 +15,10 @@ function sizeCanvas() {
 
 sizeCanvas();
 let world = createWorld(SEED, canvas.width, canvas.height);
-let paused = false;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = reducedMotion;
 const update = mountApp(document, {
+  initialPaused: reducedMotion,
   onReset() {
     sizeCanvas();
     world = createWorld(SEED, canvas.width, canvas.height);

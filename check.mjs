@@ -1,4 +1,5 @@
-// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events and the fixed-tick clock.
+// Headless deterministic check for the opening world state, ids, outlines, the grab pull, recorded events, the fixed-tick clock and the accessible names of page controls.
+import { readFileSync } from "node:fs";
 import { createRng } from "./js/rng.js";
 import { createWorld, stepWorld, SEED } from "./js/world.js";
 import { advanceClock, recordStepMs, MAX_CATCHUP_TICKS } from "./js/clock.js";
@@ -111,4 +112,22 @@ recordStepMs(stepStats, 120);
 if (Math.abs(stepStats.stepMs - 1949 / 60) > 1e-9 || stepStats.samples.length !== 60) {
   throw new Error("the step-time mean did not drop the oldest sample");
 }
+
+const html = readFileSync(new URL("./index.html", import.meta.url), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+const ariaLabel = (attributes) => {
+  const match = /\baria-label\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attributes);
+  return match ? (match[1] ?? match[2]).trim() : "";
+};
+let controlCount = 0;
+for (const match of html.matchAll(/<(button|select)\b([^>]*)>([\s\S]*?)<\/\1\s*>|<input\b([^>]*)>/gi)) {
+  controlCount += 1;
+  const tag = match[1] ? match[1].toLowerCase() : "input";
+  const attributes = match[1] ? match[2] : match[4];
+  const label = ariaLabel(attributes);
+  const text = match[1] ? match[3].replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() : "";
+  if (!label && !text) {
+    throw new Error(`control <${tag}>${attributes.trim() ? ` ${attributes.trim()}` : ""} has neither text nor aria-label`);
+  }
+}
+if (controlCount === 0) throw new Error("index.html contains no button, select or input control");
 console.log("ok");
