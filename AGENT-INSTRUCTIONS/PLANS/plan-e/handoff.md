@@ -2,11 +2,11 @@
 
 ## Next action
 
-E2's `REVIEW AND ADVANCE` advancer is running. On its next-phase handoff, run the orchestrator acceptance check on the next phase before starting its implementer.
+E4's `REVIEW AND ADVANCE` advancer is running. On its next-phase handoff, run the orchestrator acceptance check on the next phase before starting its implementer.
 
 ## Current state
 
-E1 is done. E2 is implemented at commit `b79f619` (base `a56db49`); receipt: fast gate green, browser load desktop/phone green including focus and reduced-motion checks, review 1 no real finding, 0 new test functions. Outside-scope pre-existing style findings for the advancer/survey: `js/app.js:1` two-sentence header, `docs/requirements.md:5` negative list.
+E1 and E2 are done. E4 is implemented at commit `35ec524` (base `b79f619`); receipt: fast gate green, browser load desktop/phone green with all measured panel/label/control/pressed-state checks, review 1 no real finding, 0 new test functions. In-scope deviation: `.panel { padding: 10px 6px; }` inside the phone media query to stop the constraints counter clipping at 390 width. Screenshots in `/tmp/opencode/e4/`.
 
 ## Learned rules
 
