@@ -1,4 +1,6 @@
-// HUD counters and Pause, Reset and preset selection wiring. An on toggle or a selected tool carries aria-pressed="true".
+// HUD counters and Pause, Reset and preset selection wiring.
+//
+// An on toggle or a selected tool carries aria-pressed="true".
 import { PRESETS } from "./scenarios.js";
 
 /** Mount the HUD, buttons and preset selector and return the world counter update function. */
