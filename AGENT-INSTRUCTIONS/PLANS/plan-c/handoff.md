@@ -2,18 +2,15 @@
 
 ## Next action
 
-P5 implementation: `phase-implementer` is running for phase P5 (`phases/P5-user-test-remediation.md`).
+Review and advance phase P5: fresh `phase-advancer` spawned with the P5 implementer's verification receipt (tested head `4bb288c`, base `8fd0f58`; browser acceptance on code head `d80d539` plus docs-only wording commit `4bb288c`).
 
 ## Current state
 
-- P5 was promoted active and detailed by the advancer after DETAIL READY. Orchestrator acceptance check passed:
-  - P1 stable readout grid and Pause fixed width in `style.css`, phone media query, no pressed-state styling.
-  - P2 Add body button selection records one `addBody` at `viewCenter` through `recordEvent`, pointer placement still works.
-  - P3 `FLOOR_MARGIN = 24` subtracted from world height on load, reset and resize.
-  - P4/P5 add in-memory `settings.wind {x:300,y:0}`, damping `0.9999`, corner-anchored opening cloth with unpinned top row, rolling opening circles, and initial per-row cloth sway in `makeClothPatch`.
-  - Tests: inline assertions only in `check.mjs`, 0 new test functions; docs updated `docs/interaction.md` and `docs/requirements.md` item 32; touched files exclude shared protected app files and interaction/render/events; browser gate at desktop 1280x720 and phone 390x844 proves P1-P5; no records/schema machinery, no scope pulled from polish/other plans beyond fixes user directed.
+- P5 implemented in commits `8fd0f58..4bb288c`; receipt returned with 0/0 test functions, no user-specific test required.
+- Fast gate passed (`node check.mjs`, per-file `node --check`, `py_compile`, `git diff --check`); browser acceptance passed at 1280x720 and 390x844 under `toy-physics-serve` lock with zero console/page errors, server stopped and port 8911 free; code acceptance ran on committed head `d80d539`, docs-only wording commit `4bb288c` after.
+- Implementer noted plan status/compression left for advancer; Add cloth bullet semicolon in phase spec was split into two sentences to follow documentation style guide.
 - Plan table: C1-C3, SV, P4, UT done; P5 active; REL ready.
-- User test is closed and not retried; no shadow session.
+- User test is closed and not retried; no shadow session; release is a separate session started by the user.
 
 ## Learned rules
 
