@@ -22,3 +22,14 @@ export function length(a) {
 export function distance(a, b) {
   return length(sub(a, b));
 }
+
+/** Return the unit vector in the direction of `a`. `a` must be non-zero and the result has length 1. */
+export function normalize(a) {
+  const magnitude = length(a);
+  return { x: a.x / magnitude, y: a.y / magnitude };
+}
+
+/** Return `a` turned a quarter turn, the left normal `{ x: -a.y, y: a.x }`. */
+export function perpendicular(a) {
+  return { x: -a.y, y: a.x };
+}

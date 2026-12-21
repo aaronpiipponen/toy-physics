@@ -1,7 +1,10 @@
 // The DOM free fixed step world, its step loop and scenario serialization.
 import { createRng } from "./rng.js";
 import { makeClothPatch, solveClothConstraints } from "./cloth.js";
-import { makeFallingCircle, stepFallingBodies, bodyOutline, outlineBounds, wakeBody } from "./bodies.js";
+import { makeFallingCircle, stepRigidBodies, wakeBody, bodyOutline, outlineBounds } from "./bodies.js";
+import { rebuildSpatialHash } from "./spatialHash.js";
+import { detectContacts } from "./narrowphase.js";
+import { solveContacts } from "./solver.js";
 
 const SCENARIO_VERSION = 1;
 
@@ -25,13 +28,14 @@ export const GRAB_PULL_RATE = 12;
  * body a unique integer id in build order. `grab` is null or `{ target, point }`, where the target
  * is the grabbed particle or body object; it is transient input state, never part of a saved
  * scenario, and a load or reset clears it. `recordedEvents` holds the input events applied so far,
- * as `js/events.js` describes.
+ * as `js/events.js` describes. `candidatePairs` holds the body pairs the spatial hash reports and
+ * `contacts` holds the SAT contacts detected in the last substep.
  */
 export function createWorld(seed, width, height) {
   return createOpeningState(createBaseWorld(seed, width, height));
 }
 
-/** Return an empty world with seeded generator, default settings and null grab. */
+/** Return an empty world with a fresh seeded generator, default settings, null grab, empty recorded events and empty transient contact lists. */
 function createBaseWorld(seed, width, height) {
   return {
     seed,
@@ -46,6 +50,8 @@ function createBaseWorld(seed, width, height) {
     particles: [],
     constraints: [],
     bodies: [],
+    contacts: [],
+    candidatePairs: [],
   };
 }
 
@@ -128,7 +134,16 @@ export function deserializeWorld(data, width, height) {
     if (!isPlainObject(body) || !isFiniteNumber(body.id)) fail("body must have a finite id");
     requirePoint(body.position, "body.position");
     requirePoint(body.velocity, "body.velocity");
-    if (!isFiniteNumber(body.radius)) fail("body.radius must be a finite number");
+    if (body.kind === "circle") {
+      if (!isFiniteNumber(body.radius)) fail("body.radius must be a finite number");
+    } else if (body.kind === "polygon") {
+      if (!Array.isArray(body.vertices) || body.vertices.length < 3) {
+        fail("body.vertices must hold at least three points");
+      }
+      for (const vertex of body.vertices) requirePoint(vertex, "body.vertices");
+    } else {
+      fail("body.kind must be circle or polygon");
+    }
   }
   const entityIds = new Set();
   for (const entity of [...data.particles, ...data.bodies]) {
@@ -160,12 +175,16 @@ export function deserializeWorld(data, width, height) {
   return world;
 }
 
-/** Populate a world with the seeded opening cloth patch and falling circles. */
+/**
+ * Populate a world with the opening cloth patch and three falling circles at fixed fractions of the
+ * world width and height: medium, small and large from left to right at width fractions 0.18, 0.32
+ * and 0.44, all at height fraction 0.78.
+ */
 export function createOpeningState(world) {
   makeClothPatch(world, { x: 120, y: 60 }, 10, 6, 28);
-  makeFallingCircle(world, { x: 200, y: 80 }, 18);
-  makeFallingCircle(world, { x: 320, y: 40 }, 14);
-  makeFallingCircle(world, { x: 420, y: 120 }, 22);
+  makeFallingCircle(world, { x: world.width * 0.18, y: world.height * 0.78 }, 18);
+  makeFallingCircle(world, { x: world.width * 0.32, y: world.height * 0.78 }, 14);
+  makeFallingCircle(world, { x: world.width * 0.44, y: world.height * 0.78 }, 22);
   return world;
 }
 
@@ -223,18 +242,19 @@ function collideParticles(world) {
   }
 }
 
-/** Clamp bodies inside the world walls. */
+/** Clamp bodies inside the world walls and floor by their outline bounds without changing velocity. */
 function collideBodies(world) {
   for (const body of world.bodies) {
-    if (body.position.x - body.radius < 0) {
-      body.position.x = body.radius;
-      body.velocity.x = Math.abs(body.velocity.x);
-    } else if (body.position.x + body.radius > world.width) {
-      body.position.x = world.width - body.radius;
-      body.velocity.x = -Math.abs(body.velocity.x);
+    const bounds = outlineBounds(bodyOutline(body));
+    if (bounds.minX < 0) {
+      body.position.x -= bounds.minX;
+    } else if (bounds.maxX > world.width) {
+      body.position.x -= bounds.maxX - world.width;
     }
-    if (body.position.y + body.radius > world.height) {
-      body.position.y = world.height - body.radius;
+    if (bounds.minY < 0) {
+      body.position.y -= bounds.minY;
+    } else if (bounds.maxY > world.height) {
+      body.position.y -= bounds.maxY - world.height;
     }
   }
 }
@@ -257,13 +277,19 @@ export function resizeWorld(world, width, height) {
   }
 }
 
-/** Advance the world by exactly one fixed tick. */
+/**
+ * Advance the world by exactly one fixed tick. Each substep detects and solves body contacts after
+ * the body step and before the cloth constraint pass.
+ */
 export function stepWorld(world) {
   const dt = FIXED_DT / SUBSTEPS;
   for (let substep = 0; substep < SUBSTEPS; substep += 1) {
     integrateParticles(world, dt);
     pullGrab(world);
-    stepFallingBodies(world, dt);
+    stepRigidBodies(world, dt);
+    rebuildSpatialHash(world);
+    detectContacts(world);
+    solveContacts(world);
     solveClothConstraints(world, world.settings.constraintIterations);
     collideParticles(world);
     collideBodies(world);
