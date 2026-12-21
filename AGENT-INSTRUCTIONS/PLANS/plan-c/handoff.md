@@ -2,14 +2,13 @@
 
 ## Next action
 
-Detail P4 (closing survey remediation): fresh `phase-advancer` spawned in DETAIL ACTIVE mode with the survey note `findings/closing-survey-2026-12-21.md`.
+P4 implementation: `phase-implementer` is running for phase P4 (`phases/P4-closing-survey-remediation.md`).
 
 ## Current state
 
-- Closing survey completed by the binding method: four parallel read-only area `ops-scout` returns, then one independent cross-check `ops-scout` verifying every claim. Dated note written at `findings/closing-survey-2026-12-21.md`.
-- Seven real findings to fix (stale held drag on world replacement; error-message wording assertions in `check.mjs`; vacuous pinned-exclusion fixture; four small contract assertions; interaction doc comment inconsistency; interaction page keyboard-parity wording; ignored-keys wording in page and comment). Other claims accepted or reported out-of-scope in the note.
-- `autonomous-decisions.md` now records the serial-run shared-file authorization for C1, C2 and C3.
-- Plan status table: C1-C3 done, SV planned, P4 active (no phase file yet), UT ready, REL ready.
+- Closing survey completed and dated note written at `findings/closing-survey-2026-12-21.md`; seven findings to fix, accepted and out-of-scope lists recorded.
+- P4 was promoted active and detailed by the advancer after DETAIL READY. Orchestrator acceptance check passed: scope is exactly survey findings 1-7, standard gate, zero new test functions, touched files `js/interaction.js`, `check.mjs`, `docs/interaction.md`; no shared protected file edits; browser load gate includes the held-drag reset probe at desktop and phone widths.
+- Plan status table: C1-C3 done, SV planned, P4 active (`phases/P4-closing-survey-remediation.md`), UT ready, REL ready.
 
 ## Learned rules
 

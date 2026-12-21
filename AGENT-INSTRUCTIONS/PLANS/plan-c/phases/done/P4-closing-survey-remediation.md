@@ -1,0 +1,10 @@
+## Phase P4 - Closing survey remediation
+
+**Status:** done.
+**Depends on:** C3, frozen in `phases/done/C3-trails-toggles-and-keyboard-control.md`.
+
+**Frozen contract:**
+- `js/interaction.js` `onPointerDown` and `onKeyDown` clear a stale held pointer drag through `endDrag(false)` and a stale keyboard grab by clearing the closure field whenever `getWorld()` differs from the held world. The clear runs at handler entry before every early return and records no event, and the duplicate stale-grab checks are removed. `onPointerMove`, `onPointerEnd` and `setTool` mismatch handling are unchanged, and no handler signature, return shape, event type or `recordEvent` path changes.
+- `check.mjs` error assertions are throw-only and read no error field, so four error-message checks are gone. The pinned-exclusion fixture queries `nearestGrabbable(hitScene, { x: 1, y: 0 })` so removing pinned filtering returns the pinned particle. Inline assertions cover an unknown outline kind, overlapping circle-body ranking by outline-center distance, and the recorded `addCloth` and successful `erase` events with type, tick and point or target id. Zero test functions added or deleted, and inline assertions stay in the single script.
+- `js/interaction.js` `createPointerTools` doc comment and `docs/interaction.md` match the built behavior: during a held pointer drag, other pointer presses, the arrow keys and `G`, `B`, `C` and `E` are ignored while `P`, `.` and `R` act; during a held keyboard grab, pointer presses and `B`, `C` and `E` are ignored while `G`, arrow keys and playback keys act. The keyboard cursor is null before the first arrow or tool key, and the page names no single-step button.
+- Gate: standard. Fast gate (`node check.mjs`, `node --check` on each `js/` file, `python3 -m py_compile serve.py`, `git diff --check`) and the browser load gate at desktop 1280x800 and phone 375x667 pass with zero console and page errors, advancing counters, and the held-drag reset probe adding one body. Slow gates: none.
