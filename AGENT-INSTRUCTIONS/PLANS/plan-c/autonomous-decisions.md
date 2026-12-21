@@ -12,3 +12,8 @@
   touched files for the tool and camera buttons only; no serialization state is settled here.
   Undo: revert C2's commits touching those files; a later parallel merge can reconcile them as
   ordinary parallel work.
+- **C3 has the same settlement for `js/app.js` and `index.html`.** This serial toy run has no
+  coordinator and no concurrent plan; C3 explicitly lists both files among its touched files for
+  the toggle buttons, readout id and keyboard hooks only. Reason: no serialization state is
+  settled here. Undo: revert C3's commits touching those files; a later parallel merge can
+  reconcile them as ordinary parallel work.

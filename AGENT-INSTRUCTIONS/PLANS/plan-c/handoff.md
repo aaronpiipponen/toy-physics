@@ -2,15 +2,14 @@
 
 ## Next action
 
-C3 is done and compressed; cleanup stage started with `SV` marked `active`. Dispatch independent read-only `ops-scout` surveys of the assigned areas in parallel, then one cross-check `ops-scout`, then write the dated survey note.
+Detail P4 (closing survey remediation): fresh `phase-advancer` spawned in DETAIL ACTIVE mode with the survey note `findings/closing-survey-2026-12-21.md`.
 
 ## Current state
 
-- All implementation phases C1, C2, C3 are `done` and compressed under `phases/done/`.
-- C3 tested head `ce86d1e58d40963ee9c0639d9883b30ad4077177` plus docs-only review fix commit `93defc5`; receipt reused.
-- Plan status table: C1..C3 done, SV active, UT ready, REL ready.
-- `docs/interaction.md` exists; `docs/requirements.md` unchanged; `docs-pass.md` None.
-- No remediation phase yet.
+- Closing survey completed by the binding method: four parallel read-only area `ops-scout` returns, then one independent cross-check `ops-scout` verifying every claim. Dated note written at `findings/closing-survey-2026-12-21.md`.
+- Seven real findings to fix (stale held drag on world replacement; error-message wording assertions in `check.mjs`; vacuous pinned-exclusion fixture; four small contract assertions; interaction doc comment inconsistency; interaction page keyboard-parity wording; ignored-keys wording in page and comment). Other claims accepted or reported out-of-scope in the note.
+- `autonomous-decisions.md` now records the serial-run shared-file authorization for C1, C2 and C3.
+- Plan status table: C1-C3 done, SV planned, P4 active (no phase file yet), UT ready, REL ready.
 
 ## Learned rules
 
@@ -18,3 +17,4 @@ C3 is done and compressed; cleanup stage started with `SV` marked `active`. Disp
 - Phase documents consumed by children must not point at `autonomous-decisions.md`; state the settled authorization directly instead.
 - Visible pressed-state styling is out of plan-c scope; it belongs to the polish plan.
 - Closing survey method (binding): one read-only ops-scout per area in parallel, then one cross-check ops-scout over all findings, then the orchestrator writes the dated survey note from the saved returns.
+- Survey remediation rows are normal advancer/implementer phases using the next free normal phase id (P4 here), placed directly after SV with SV back to planned; `SV` becomes done after the survey is accepted and remediation is done.

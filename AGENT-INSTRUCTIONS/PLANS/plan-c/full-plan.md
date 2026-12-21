@@ -14,7 +14,8 @@
 | C1 | Canvas presentation and drag interaction | done | standard | - | `phases/done/C1-canvas-presentation-and-drag-interaction.md` | a pointer drag pulls the grabbed circle toward the pointer through recorded events and the tick counter advances | gates green, browser load with a scripted drag |
 | C2 | Tools, camera and touch | done | standard | C1 | `phases/done/C2-tools-camera-and-touch.md` | tools add and erase through recorded events, the camera pans and zooms, and resize keeps the world scale | gates green |
 | C3 | Trails, toggles and keyboard control | done | standard | C2 | `phases/done/C3-trails-toggles-and-keyboard-control.md` | trails and toggles operate, the keyboard pauses, single-steps and resets, and every pointer tool has a keyboard equivalent | gates green |
-| SV | Closing survey | active | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| SV | Closing survey | planned | - | - | - | the survey note is accepted, or its remediation is done | the user accepts the survey results and its remediation is done |
+| P4 | Closing survey remediation | active | standard | C3 | `phases/P4-closing-survey-remediation.md` | survey findings 1-7 are fixed: stale held input cleared on a replaced world, throw-only error assertions and corrected contract checks in `check.mjs`, and interaction comment/page wording | gates green; survey remediation accepted |
 | UT | User test | ready | - | SV | - | the browser stories pass: drag a body, add a body, erase it, toggle trails, pause and single-step from the keyboard, counters move, with `python3 serve.py` running at the configured `base_url` under the `toy-physics-serve` lock | the merged user test report is accepted |
 | REL | Release | ready | - | UT | - | the release is complete and the plan is archived | the user runs `/release` and it completes |
 
@@ -57,6 +58,10 @@ Tools to add a body, add cloth and erase, through the `addBody`, `addCloth` and 
 ### C3 - Trails, toggles and keyboard control
 
 Trails from recent positions, toggles for trails, collision shapes and the stats readout, keyboard pause, single step and reset through the existing hooks (items 34 to 36), and a keyboard equivalent for every pointer tool, recorded through the same events as the pointer (item 61). `docs/interaction.md` describes the tools, camera, toggles and keyboard controls as built.
+
+### P4 - Closing survey remediation
+
+Fix the seven findings in `findings/closing-survey-2026-12-21.md`: clear stale held pointer drag or keyboard grab on a replaced world before the early returns in `js/interaction.js` pointer and keyboard handlers; replace error-message wording assertions in `check.mjs` with throw-only assertions; make the pinned-exclusion fixture actually require unpinned preference; add inline assertions for unknown outline kind, nearest-body ranking and `addCloth`/successful `erase` recorded events; fix the `js/interaction.js` keyboard-cursor and pointer-drag doc comments; and correct `docs/interaction.md` keyboard parity and ignored-keys wording. Zero new test functions; no new scope or new behavior beyond ending stale held state on a replaced world.
 
 ## Cleanup
 
