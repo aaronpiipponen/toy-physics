@@ -2,10 +2,10 @@
 
 ## Next action
 
-Spawn a fresh phase-advancer: `REVIEW AND ADVANCE: Review and advance phase P2 of plan-a.` Implementer receipt: `a8732b3..17d7348`, fast gate pass, browser-load gate pass desktop and phone (3 bodies/138 particles/230 constraints, motion screenshots two seconds apart, zero errors), deterministic sampled motion evidence pass. Relevant implementer comments: browser-load evidence captured before two wording-only edits (doc comment and check error message) at committed head, behavior unchanged, fast gate rerun; compression and status flip left to orchestrator. User-specific test result: not required.
+Report the plan ready for release and stop. `REL` is the next row, ready, with no phase document; the user starts the release as a separate session. Never run release from the orchestrator.
 
 ## Current state
 
-All coding phases, survey remediation P1, P1r and UT are done. P2 is implemented and committed at `17d7348` through its review loop; awaiting review and advance. After P2: compress P2 with release merge carry-over, flip P2 row to done, and the plan is ready for release (REL is the next row, ready; never run release). User test is closed and not retried.
+All phases, survey remediation P1/P1r, user test and user-test remediation P2 are done at head `17d7348` on branch `plan-a`. UT is done and the user test is closed and not retried. No repository file is modified; the worktree is clean. Closing survey note at `findings/2026-12-21-closing-survey.md`; docs-pass.md is None. P2 done contract records the wind cycle settings `windGust: 1` and `windPeriod: 4`, opening counts 230 constraints (208 cloth, 15 loop, 7 rope), and release merge carry-over for the shared designs and merged createBaseWorld settings union. The release must keep the settled release merge-resolution assignments and only archive the plan after its user gates.
 
 ## Learned rules
