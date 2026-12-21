@@ -2,11 +2,11 @@
 
 ## Next action
 
-E3 is implemented and its receipt returned; judge the receipt, then start the E3 `REVIEW AND ADVANCE` advancer or resume the implementer if the review loop is incomplete.
+E3's `REVIEW AND ADVANCE` advancer is running. When E3 is done, cleanup starts at the SV closing survey; load the `cleanup` skill before running the survey.
 
 ## Current state
 
-E1, E2, E4 and E5 are done. E3 is active and detailed in `phases/E3-documentation-and-release-polish.md`; the orchestrator acceptance check passed (README-only rewrite following README-GUIDE and the documentation style guide, no code/docs/test edits, zero new test functions, browser load check at both widths for item 69, scope matches full-plan.md and requirements 66 and 69). After E3 the next row is SV (closing survey), a never-detailed cleanup row: load the `cleanup` skill when cleanup starts.
+E1, E2, E4 and E5 are done. E3 is implemented at commit `ab3e890` (base `62985f3`); receipt: `node check.mjs` ok, `git diff --check` clean, README verified against guides, browser load zero console errors at desktop and phone, review 1 no real finding, 0 new test functions. Screenshots in `/tmp/opencode/e3/`. Next row after E3 is SV (closing survey), then UT (user test), then REL.
 
 ## Learned rules
 
